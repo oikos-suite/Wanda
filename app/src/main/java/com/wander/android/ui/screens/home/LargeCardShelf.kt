@@ -3,6 +3,7 @@ package com.wander.android.ui.screens.home
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -29,6 +30,8 @@ import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.Artwork
 import com.wander.android.ui.components.isPlayableNow
 import com.wander.android.ui.components.rememberPressScale
+import com.wander.android.ui.components.rememberShelfArtworkShape
+import com.wander.android.ui.components.rememberShelfEntranceScale
 import com.wander.android.ui.components.scrollingTitle
 
 /**
@@ -63,6 +66,7 @@ internal fun LargeCardShelf(
         ) { index, track ->
             LargeTrackCard(
                 track = track,
+                index = index,
                 onPlay = { onPlay(index) },
                 onLongPress = { onLongPress(track) }
             )
@@ -74,17 +78,21 @@ internal fun LargeCardShelf(
 @Composable
 private fun LargeTrackCard(
     track: UnifiedTrack,
+    index: Int,
     onPlay: () -> Unit,
     onLongPress: () -> Unit,
     enabled: Boolean = track.isPlayableNow()
 ) {
     val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
     val scale by rememberPressScale(interactionSource, label = "largeCardPress")
+    val entranceScale = rememberShelfEntranceScale(index)
+    val artworkShape = rememberShelfArtworkShape(isPressed)
 
     Column(
         modifier = Modifier
             .width(CardWidth)
-            .scale(scale)
+            .scale(scale * entranceScale)
             .graphicsLayer { alpha = if (enabled) 1f else DisabledAlpha }
             .combinedClickable(
                 interactionSource = interactionSource,
@@ -97,7 +105,7 @@ private fun LargeTrackCard(
             url = track.artworkUrl,
             contentDescription = track.title,
             sizeDp = CardWidth,
-            shape = MaterialTheme.shapes.large,
+            shape = artworkShape,
             modifier = Modifier.size(CardWidth)
         )
 
