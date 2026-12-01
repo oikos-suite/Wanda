@@ -14,13 +14,18 @@ import kotlinx.coroutines.flow.stateIn
 
 /** The song the appearance preview draws: the one the player shows, or none. */
 @Immutable
-internal data class PreviewTrack(val title: String, val artist: String, val artworkUrl: String?)
+internal data class PreviewTrack(
+    val title: String,
+    val artist: String,
+    val album: String?,
+    val artworkUrl: String?
+)
 
 /** Feeds the appearance preview the player's current song, and nothing else of its state. */
 @HiltViewModel
 class AppearancePreviewViewModel @Inject constructor(playerConnection: PlayerConnection) : ViewModel() {
     internal val track: StateFlow<PreviewTrack?> = playerConnection.state
-        .map { state -> state.shownTrack?.let { PreviewTrack(it.title, it.artist, it.artworkUrl) } }
+        .map { state -> state.shownTrack?.let { PreviewTrack(it.title, it.artist, it.album, it.artworkUrl) } }
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 

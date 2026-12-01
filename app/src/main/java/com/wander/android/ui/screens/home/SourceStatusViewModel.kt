@@ -6,7 +6,9 @@ import androidx.lifecycle.viewModelScope
 import com.wander.android.core.network.ConnectivityObserver
 import com.wander.android.core.playback.PlayerConnection
 import com.wander.android.core.security.SecureStorage
+import com.wander.android.data.model.SourceType
 import com.wander.android.data.repository.MusicRepository
+import com.wander.android.data.repository.SourceReachability
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -20,22 +22,24 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.withIndex
 import kotlinx.coroutines.launch
 
-/** Why only part of the library can play right now. */
-internal enum class OfflineReason { OFFLINE_MODE, NO_CONNECTION }
+/** How much of the library the app can reach right now, from all of it down to this phone. */
+internal enum class Reach { EVERYTHING, LOCAL_SERVER, NO_CONNECTION, OFFLINE_MODE }
 
-/** What Home says under its greeting while the network is out of reach, and how much still plays. */
+/** What Home says under its greeting, and how many songs play without the internet. */
 @Immutable
-internal data class SourceStatus(val reason: OfflineReason, val playable: Int)
+internal data class SourceStatus(val reach: Reach, val playable: Int)
 
 /**
- * The line under Home's greeting that says, in words, when the app is cut off and how many songs
- * still play. Rows already dim one by one; this says why, once, where the eye lands first.
+ * The line under Home's greeting that says, in words, what the app can reach, and when it is cut
+ * off how many songs still play. Rows already dim one by one; this says why, once, where the eye
+ * lands first.
  *
- * Nothing is probed: the state comes from the network callback and the offline switch the app
- * already holds. The count is only observed while cut off, so a normal session never re-runs it on
- * every write to the tracks table.
+ * Nothing is probed: the state comes from the network callback, the offline switch and the same
+ * reachability rule playback and search use. The count is only observed while cut off, so a
+ * normal session never re-runs it on every write to the tracks table.
  */
 @HiltViewModel
 class SourceStatusViewModel @Inject constructor(
@@ -45,23 +49,29 @@ class SourceStatusViewModel @Inject constructor(
     private val playerConnection: PlayerConnection
 ) : ViewModel() {
 
+    private val reachability = SourceReachability(connectivity, secureStorage)
+
     @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
     internal val status: StateFlow<SourceStatus?> =
         combine(connectivity.isOnline, secureStorage.isOfflineMode) { online, offlineMode ->
             when {
-                offlineMode -> OfflineReason.OFFLINE_MODE
-                !online -> OfflineReason.NO_CONNECTION
-                else -> null
+                offlineMode -> Reach.OFFLINE_MODE
+                online -> Reach.EVERYTHING
+                reachability.isReachable(SourceType.NAVIDROME) -> Reach.LOCAL_SERVER
+                else -> Reach.NO_CONNECTION
             }
         }
-            // A lift or a Wi-Fi handover drops the network for a moment; that is not news.
-            .debounce(STATUS_SETTLE_MS)
             .distinctUntilChanged()
-            .flatMapLatest { reason ->
-                if (reason == null) {
-                    flowOf(null)
+            // A lift or a Wi-Fi handover drops the network for a moment; that is not news. The
+            // first state is shown at once, since there is nothing on screen yet to keep.
+            .withIndex()
+            .debounce { if (it.index == 0) 0L else STATUS_SETTLE_MS }
+            .map { it.value }
+            .flatMapLatest { reach ->
+                if (reach == Reach.EVERYTHING) {
+                    flowOf(SourceStatus(reach, 0))
                 } else {
-                    musicRepository.offlineTrackCount().map { SourceStatus(reason, it) }
+                    musicRepository.offlineTrackCount().map { SourceStatus(reach, it) }
                 }
             }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
