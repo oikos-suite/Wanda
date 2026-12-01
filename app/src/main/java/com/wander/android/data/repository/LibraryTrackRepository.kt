@@ -42,6 +42,12 @@ internal class LibraryTrackRepository(
         trackDao.getOfflineTracksOnce().map(TrackEntity::toUnifiedTrack)
     }
 
+    fun offlineTrackCount(): Flow<Int> = trackDao.observeOfflineTrackCount().distinctUntilChanged()
+
+    suspend fun randomOfflineTracks(limit: Int): List<UnifiedTrack> = withContext(Dispatchers.IO) {
+        trackDao.getRandomOfflineTracks(limit).map(TrackEntity::toUnifiedTrack)
+    }
+
     /**
      * The full play log, paged. See [HistoryDao.pagedHistory] for why this cannot be the same
      * dedup'd flow [getRecentlyPlayedFlow] uses.

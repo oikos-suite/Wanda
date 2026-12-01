@@ -1,5 +1,6 @@
 package com.wander.android.ui.screens.home
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -19,6 +20,19 @@ import com.wander.android.R
 
 @Composable
 internal fun HomeHeader(
+    greeting: String,
+    hasSession: Boolean,
+    onOpenSessions: () -> Unit,
+    onOpenSettings: () -> Unit
+) {
+    Column {
+        HomeGreetingRow(greeting, hasSession, onOpenSessions, onOpenSettings)
+        SourceStatusLine()
+    }
+}
+
+@Composable
+private fun HomeGreetingRow(
     greeting: String,
     hasSession: Boolean,
     onOpenSessions: () -> Unit,

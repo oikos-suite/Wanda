@@ -535,10 +535,10 @@
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/com/wander/android/data/repository/MusicRepository.kt">
-        <error line="152" column="121" source="standard:max-line-length" />
-        <error line="153" column="121" source="standard:max-line-length" />
-        <error line="163" column="121" source="standard:max-line-length" />
-        <error line="175" column="121" source="standard:max-line-length" />
+        <error line="154" column="121" source="standard:max-line-length" />
+        <error line="155" column="121" source="standard:max-line-length" />
+        <error line="165" column="121" source="standard:max-line-length" />
+        <error line="177" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/data/repository/OffGridListenAlongPoller.kt">
         <error line="3" column="1" source="standard:import-ordering" />
