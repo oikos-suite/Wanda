@@ -188,6 +188,7 @@ fun TrackRow(
                     modifier = Modifier.scrollingTitle()
                 )
             }
+            OfflineUnavailableNote(track, enabled)
         }
 
         Column(horizontalAlignment = Alignment.End) {

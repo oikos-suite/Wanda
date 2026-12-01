@@ -49,6 +49,7 @@
     <string name="track_info_status_cached">Disponible hors ligne</string>
     <string name="track_details_on_phone">Sur le téléphone</string>
     <string name="track_details_streamed">En streaming</string>
+    <string name="track_not_on_phone">Pas sur le téléphone</string>
     <string name="track_info_disc_track">Disque %1$d, piste %2$d</string>
     <string name="track_info_track_number">Piste %1$d</string>
     <string name="action_speed_and_pitch">Vitesse &amp; hauteur</string>
@@ -280,17 +281,19 @@
         <item quantity="other">%1$d plays</item>
     </plurals>
     <string name="home_sessions_other_devices">Sessions sur d\'autres appareils</string>
-    <plurals name="home_status_offline_mode">
-        <item quantity="one">Mode hors ligne · %1$d titre sur le téléphone</item>
-        <item quantity="other">Mode hors ligne · %1$d titres sur le téléphone</item>
+    <string name="home_status_everything">Toutes les sources sont joignables</string>
+    <string name="home_status_local_server">Pas d\'internet · Navidrome répond sur ce réseau</string>
+    <string name="home_status_no_connection">Pas d\'internet</string>
+    <string name="home_status_offline_mode">Mode hors ligne</string>
+    <plurals name="home_status_playable">
+        <item quantity="one">%1$d titre jouable sans internet</item>
+        <item quantity="other">%1$d titres jouables sans internet</item>
     </plurals>
-    <plurals name="home_status_no_connection">
-        <item quantity="one">Pas d\'internet · %1$d titre sur le téléphone</item>
-        <item quantity="other">Pas d\'internet · %1$d titres sur le téléphone</item>
-    </plurals>
+    <string name="home_status_playable_where">Téléchargés ou sur ce téléphone</string>
     <string name="home_status_play">Lire</string>
     <string name="home_status_play_description">Lire au hasard les titres du téléphone</string>
     <string name="home_rail_artist_new">%1$s, nouvelle sortie</string>
+    <string name="home_rail_new_release">Nouvelle sortie</string>
     <!-- Importer -->
     <string name="importer_edit_title">Éditer le titre</string>
     <string name="importer_import_playlist">Importer une playlist</string>
@@ -641,6 +644,8 @@
     <string name="settings_section_colours">Couleurs</string>
     <string name="settings_appearance_preview_description">Aperçu du lecteur avec ces couleurs</string>
     <string name="settings_appearance_preview_idle">Lancez un titre pour le voir ici</string>
+    <string name="settings_appearance_preview_lyric_sung">On garde la mer pour nous</string>
+    <string name="settings_appearance_preview_lyric_next">et le sel sur les mains</string>
     <string name="settings_section_motion_effects">Motion &amp; effets</string>
     <string name="settings_section_now_playing">En cours de lecture</string>
     <string name="settings_reduce_motion_already_off">Déjà parti</string>
