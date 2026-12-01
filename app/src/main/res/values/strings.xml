@@ -291,6 +291,16 @@
         <item quantity="other">%1$d plays</item>
     </plurals>
     <string name="home_sessions_other_devices">Sessions on other devices</string>
+    <plurals name="home_status_offline_mode">
+        <item quantity="one">Offline mode · %1$d song on this phone</item>
+        <item quantity="other">Offline mode · %1$d songs on this phone</item>
+    </plurals>
+    <plurals name="home_status_no_connection">
+        <item quantity="one">No internet · %1$d song on this phone</item>
+        <item quantity="other">No internet · %1$d songs on this phone</item>
+    </plurals>
+    <string name="home_status_play">Play</string>
+    <string name="home_status_play_description">Shuffle the songs on this phone</string>
 
     <!-- Importer -->
     <string name="importer_edit_title">Edit Title</string>

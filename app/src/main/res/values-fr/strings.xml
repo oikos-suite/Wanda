@@ -278,6 +278,16 @@
         <item quantity="other">%1$d plays</item>
     </plurals>
     <string name="home_sessions_other_devices">Sessions sur d\'autres appareils</string>
+    <plurals name="home_status_offline_mode">
+        <item quantity="one">Mode hors ligne · %1$d titre sur le téléphone</item>
+        <item quantity="other">Mode hors ligne · %1$d titres sur le téléphone</item>
+    </plurals>
+    <plurals name="home_status_no_connection">
+        <item quantity="one">Pas d\'internet · %1$d titre sur le téléphone</item>
+        <item quantity="other">Pas d\'internet · %1$d titres sur le téléphone</item>
+    </plurals>
+    <string name="home_status_play">Lire</string>
+    <string name="home_status_play_description">Lire au hasard les titres du téléphone</string>
     <!-- Importer -->
     <string name="importer_edit_title">Éditer le titre</string>
     <string name="importer_import_playlist">Importer une playlist</string>
