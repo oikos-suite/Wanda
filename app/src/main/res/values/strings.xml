@@ -301,6 +301,7 @@
     </plurals>
     <string name="home_status_play">Play</string>
     <string name="home_status_play_description">Shuffle the songs on this phone</string>
+    <string name="home_rail_artist_new">%1$s, new release</string>
 
     <!-- Importer -->
     <string name="importer_edit_title">Edit Title</string>
