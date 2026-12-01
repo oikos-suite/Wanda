@@ -143,6 +143,8 @@ class MusicRepository @Inject constructor(
     fun getLikedTracksFlow(limit: Int) = libraryTracks.getLikedTracksFlow(limit)
     fun getRecentlyPlayedFlow() = libraryTracks.getRecentlyPlayedFlow()
     suspend fun downloadedTracks() = libraryTracks.downloadedTracks()
+    fun offlineTrackCount() = libraryTracks.offlineTrackCount()
+    suspend fun randomOfflineTracks(limit: Int) = libraryTracks.randomOfflineTracks(limit)
     fun pagedHistory() = libraryTracks.pagedHistory()
     suspend fun trackById(trackId: String) = libraryTracks.trackById(trackId)
 

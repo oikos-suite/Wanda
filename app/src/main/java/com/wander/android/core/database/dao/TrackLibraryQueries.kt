@@ -239,4 +239,15 @@ interface TrackLibraryQueries {
 
     @Query("SELECT * FROM tracks WHERE id IN (:ids)")
     suspend fun getTracksByIds(ids: List<String>): List<TrackEntity>
+
+    /** How many songs play with no network: downloads and the phone's own files. */
+    @Query("SELECT COUNT(*) FROM tracks WHERE $PLAYABLE_OFFLINE")
+    fun observeOfflineTrackCount(): Flow<Int>
+
+    /** A random draw from what plays with no network, for Home's "play what's here" action. */
+    @Query("SELECT * FROM tracks WHERE $PLAYABLE_OFFLINE ORDER BY RANDOM() LIMIT :limit")
+    suspend fun getRandomOfflineTracks(limit: Int): List<TrackEntity>
 }
+
+/** Songs (not episodes, not live streams) that need no network to play. */
+private const val PLAYABLE_OFFLINE = "(isDownloaded = 1 OR source = 'LOCAL') AND isEpisode = 0 AND isLive = 0"

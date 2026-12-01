@@ -1,6 +1,7 @@
 package com.wander.android.ui.screens.album
 
 import com.wander.android.ui.theme.heroTitle
+import com.wander.android.ui.components.TrackDetailsHost
 import com.wander.android.ui.components.albumArtKey
 import com.wander.android.ui.components.rememberShelfEntranceScale
 import androidx.compose.ui.draw.scale
@@ -122,80 +123,82 @@ fun AlbumScreen(
             }
 
             else -> {
-                LazyColumn(
-                    state = listState,
-                    contentPadding = contentPadding.listInset(),
-                    modifier = Modifier.fillMaxSize()
-                        // The list carries the side insets; the hero inside it must not add them again.
-                        .consumeWindowInsets(contentPadding.listInset())
-                ) {
-                    item(key = "header", contentType = "header") {
-                        val current = album
-                        AlbumHero(
-                            title = current?.title ?: tracks.firstOrNull()?.album.orEmpty(),
-                            subtitle = albumSubtitle(
-                                artist = current?.artist ?: tracks.firstOrNull()?.artist.orEmpty(),
-                                year = current?.year,
-                                trackCount = tracks.size
-                            ),
-                            artworkUrl = current?.coverArtUrl
-                                ?: tracks.firstNotNullOfOrNull { it.artworkUrl },
-                            sharedKey = albumArtKey(viewModel.albumId),
-                            onPlay = viewModel::playAll,
-                            onShuffle = viewModel::shuffle,
-                            // No `canShare` gate: an album link describes the record rather than
-                            // naming a server, so it works from every source.
-                            onShare = viewModel::shareAlbum.takeIf { current != null },
-                            onDownload = downloadAlbum,
-                            modifier = Modifier
-                                .padding(bottom = 16.dp),
-                            titleModifier = Modifier.collapsingTitleSource(titleState)
-                        )
-                    }
-
-                    loadError?.let { error ->
-                        item(key = "load-error", contentType = "load-error") {
-                            EmptyState(
-                                title = stringResource(R.string.collection_tracks_load_failed),
-                                message = stringResource(error),
-                                actionLabel = stringResource(R.string.error_retry),
-                                onAction = viewModel::refresh,
-                                modifier = Modifier.padding(vertical = 24.dp)
+                TrackDetailsHost {
+                    LazyColumn(
+                        state = listState,
+                        contentPadding = contentPadding.listInset(),
+                        modifier = Modifier.fillMaxSize()
+                            // The list carries the side insets; the hero inside it must not add them again.
+                            .consumeWindowInsets(contentPadding.listInset())
+                    ) {
+                        item(key = "header", contentType = "header") {
+                            val current = album
+                            AlbumHero(
+                                title = current?.title ?: tracks.firstOrNull()?.album.orEmpty(),
+                                subtitle = albumSubtitle(
+                                    artist = current?.artist ?: tracks.firstOrNull()?.artist.orEmpty(),
+                                    year = current?.year,
+                                    trackCount = tracks.size
+                                ),
+                                artworkUrl = current?.coverArtUrl
+                                    ?: tracks.firstNotNullOfOrNull { it.artworkUrl },
+                                sharedKey = albumArtKey(viewModel.albumId),
+                                onPlay = viewModel::playAll,
+                                onShuffle = viewModel::shuffle,
+                                // No `canShare` gate: an album link describes the record rather than
+                                // naming a server, so it works from every source.
+                                onShare = viewModel::shareAlbum.takeIf { current != null },
+                                onDownload = downloadAlbum,
+                                modifier = Modifier
+                                    .padding(bottom = 16.dp),
+                                titleModifier = Modifier.collapsingTitleSource(titleState)
                             )
                         }
-                    }
 
-                    // The artist name is a way *out* of this page, into the rest of their work.
-                    item(key = "artist-link", contentType = "artist-link") {
-                        val artist = album?.artist ?: tracks.firstOrNull()?.artist
-                        if (!artist.isNullOrBlank()) {
-                            ArtistLinkRow(
-                                artist = artist,
-                                onClick = { onOpenArtist(artist, album?.artistId) }
-                            )
+                        loadError?.let { error ->
+                            item(key = "load-error", contentType = "load-error") {
+                                EmptyState(
+                                    title = stringResource(R.string.collection_tracks_load_failed),
+                                    message = stringResource(error),
+                                    actionLabel = stringResource(R.string.error_retry),
+                                    onAction = viewModel::refresh,
+                                    modifier = Modifier.padding(vertical = 24.dp)
+                                )
+                            }
                         }
-                    }
 
-                    itemsIndexed(
-                        items = tracks,
-                        key = { _, track -> track.id },
-                        contentType = { _, _ -> "track" }
-                    ) { index, track ->
-                        val item = SelectedTrack(track.id, track)
-                        TrackSwipeBox(
-                            track = track,
-                            enabled = !selection.isActive,
-                            modifier = Modifier
-                                .animateItem()
-                                .scale(rememberShelfEntranceScale(index))
-                                .groupedListItem(index, tracks.size)
-                        ) {
-                            TrackRow(
+                        // The artist name is a way *out* of this page, into the rest of their work.
+                        item(key = "artist-link", contentType = "artist-link") {
+                            val artist = album?.artist ?: tracks.firstOrNull()?.artist
+                            if (!artist.isNullOrBlank()) {
+                                ArtistLinkRow(
+                                    artist = artist,
+                                    onClick = { onOpenArtist(artist, album?.artistId) }
+                                )
+                            }
+                        }
+
+                        itemsIndexed(
+                            items = tracks,
+                            key = { _, track -> track.id },
+                            contentType = { _, _ -> "track" }
+                        ) { index, track ->
+                            val item = SelectedTrack(track.id, track)
+                            TrackSwipeBox(
                                 track = track,
-                                onPlay = selection.onTap(item) { viewModel.play(index) },
-                                onLongPress = selection.onLongPress(item) { actionsFor = track },
-                                selected = selection.stateOf(item.key)
-                            )
+                                enabled = !selection.isActive,
+                                modifier = Modifier
+                                    .animateItem()
+                                    .scale(rememberShelfEntranceScale(index))
+                                    .groupedListItem(index, tracks.size)
+                            ) {
+                                TrackRow(
+                                    track = track,
+                                    onPlay = selection.onTap(item) { viewModel.play(index) },
+                                    onLongPress = selection.onLongPress(item) { actionsFor = track },
+                                    selected = selection.stateOf(item.key)
+                                )
+                            }
                         }
                     }
                 }
