@@ -660,6 +660,8 @@
     <string name="settings_section_device_library_sync">Device &amp; library sync</string>
     <string name="settings_section_language">Language</string>
     <string name="settings_section_colours">Colours</string>
+    <string name="settings_appearance_preview_description">Preview of the player with these colours</string>
+    <string name="settings_appearance_preview_idle">Play a song to see it here</string>
     <string name="settings_section_motion_effects">Motion &amp; effects</string>
     <string name="settings_section_now_playing">Now playing</string>
     <string name="settings_reduce_motion_already_off">Already off</string>

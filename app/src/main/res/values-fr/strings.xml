@@ -636,6 +636,8 @@
     <string name="settings_section_device_library_sync">Synchronisation de la bibliothèque « &amp; » sur l\'appareil</string>
     <string name="settings_section_language">Langue</string>
     <string name="settings_section_colours">Couleurs</string>
+    <string name="settings_appearance_preview_description">Aperçu du lecteur avec ces couleurs</string>
+    <string name="settings_appearance_preview_idle">Lancez un titre pour le voir ici</string>
     <string name="settings_section_motion_effects">Motion &amp; effets</string>
     <string name="settings_section_now_playing">En cours de lecture</string>
     <string name="settings_reduce_motion_already_off">Déjà parti</string>
