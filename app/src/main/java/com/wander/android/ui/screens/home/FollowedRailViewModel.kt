@@ -18,7 +18,8 @@ import kotlinx.coroutines.launch
  * One face on Home's rail of followed artists.
  *
  * [release] is the catalogue position of their newest release from the last fortnight, or 0 when
- * there is none. [fresh] holds until the artist is opened; [turn] is true only the first time the
+ * there is none, and [releaseTitle] what it is called, when the server knows. [fresh] holds until
+ * the artist is opened; [turn] is true only the first time the
  * fresh face is shown, so its halo goes round once per release rather than on every visit.
  */
 @Immutable
@@ -28,6 +29,7 @@ internal data class RailArtist(
     val channelId: String?,
     val portrait: String?,
     val release: Long,
+    val releaseTitle: String?,
     val fresh: Boolean,
     val turn: Boolean
 )
@@ -73,10 +75,11 @@ internal class FollowedRailViewModel @Inject constructor(
         // An Agro without releases still has follows worth a shortcut, just no halos.
         val latest = subscriptions.newReleases(since).getOrNull().orEmpty()
             .groupBy { it.artistId }
-            .mapValues { (_, releases) -> releases.maxOf { it.updatedAt } }
+            .mapValues { (_, releases) -> releases.maxBy { it.updatedAt } }
         _artists.value = followed
             .map { artist ->
-                val release = latest[artist.artistId] ?: 0L
+                val newest = latest[artist.artistId]
+                val release = newest?.updatedAt ?: 0L
                 val fresh = release > 0L && release > prefs.seen(artist.artistId)
                 RailArtist(
                     artistId = artist.artistId,
@@ -84,6 +87,7 @@ internal class FollowedRailViewModel @Inject constructor(
                     channelId = artist.externalId?.takeIf { it.isNotBlank() },
                     portrait = portraitFor(artist.displayName),
                     release = release,
+                    releaseTitle = newest?.let { it.title ?: it.album }?.takeIf(String::isNotBlank),
                     fresh = fresh,
                     turn = fresh && release > prefs.turned(artist.artistId)
                 )

@@ -107,7 +107,8 @@ fun PlaylistScreen(
     DetailRefreshBox(
         isRefreshing = isRefreshing,
         onRefresh = viewModel::pullToRefresh,
-        topInset = contentPadding.calculateTopPadding()
+        topInset = contentPadding.calculateTopPadding(),
+        artworkUrl = playlist?.coverArtUrl ?: tracks.firstNotNullOfOrNull { it.artworkUrl }
     ) {
         when {
             isLoading && playlist == null && tracks.isEmpty() -> {

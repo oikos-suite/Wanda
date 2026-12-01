@@ -50,6 +50,7 @@
     <string name="track_info_status_cached">Cached offline</string>
     <string name="track_details_on_phone">On this phone</string>
     <string name="track_details_streamed">Streamed</string>
+    <string name="track_not_on_phone">Not on this phone</string>
     <string name="track_info_disc_track">Disc %1$d, track %2$d</string>
     <string name="track_info_track_number">Track %1$d</string>
     <string name="action_speed_and_pitch">Speed &amp; Pitch</string>
@@ -293,17 +294,19 @@
         <item quantity="other">%1$d plays</item>
     </plurals>
     <string name="home_sessions_other_devices">Sessions on other devices</string>
-    <plurals name="home_status_offline_mode">
-        <item quantity="one">Offline mode · %1$d song on this phone</item>
-        <item quantity="other">Offline mode · %1$d songs on this phone</item>
+    <string name="home_status_everything">Every source can be reached</string>
+    <string name="home_status_local_server">No internet · Navidrome still answers on this network</string>
+    <string name="home_status_no_connection">No internet</string>
+    <string name="home_status_offline_mode">Offline mode</string>
+    <plurals name="home_status_playable">
+        <item quantity="one">%1$d song plays without internet</item>
+        <item quantity="other">%1$d songs play without internet</item>
     </plurals>
-    <plurals name="home_status_no_connection">
-        <item quantity="one">No internet · %1$d song on this phone</item>
-        <item quantity="other">No internet · %1$d songs on this phone</item>
-    </plurals>
+    <string name="home_status_playable_where">Downloaded or on this phone</string>
     <string name="home_status_play">Play</string>
     <string name="home_status_play_description">Shuffle the songs on this phone</string>
     <string name="home_rail_artist_new">%1$s, new release</string>
+    <string name="home_rail_new_release">New release</string>
 
     <!-- Importer -->
     <string name="importer_edit_title">Edit Title</string>
@@ -665,6 +668,8 @@
     <string name="settings_section_colours">Colours</string>
     <string name="settings_appearance_preview_description">Preview of the player with these colours</string>
     <string name="settings_appearance_preview_idle">Play a song to see it here</string>
+    <string name="settings_appearance_preview_lyric_sung">Down where the river turns</string>
+    <string name="settings_appearance_preview_lyric_next">and the lights go out</string>
     <string name="settings_section_motion_effects">Motion &amp; effects</string>
     <string name="settings_section_now_playing">Now playing</string>
     <string name="settings_reduce_motion_already_off">Already off</string>

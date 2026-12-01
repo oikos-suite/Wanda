@@ -1,120 +1,99 @@
 package com.wander.android.ui.screens.home
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wander.android.R
 
 /**
- * "No internet · 1,240 songs on this phone", under the greeting, with a button that plays them.
+ * Under the greeting: a coloured dot and a few words on what the app can reach, and when it is cut
+ * off, a card with how many songs still play and a button that plays them.
  *
- * Grows in and folds away with the network; a change of reason slides the old words up and out.
- * Silent while every source can answer: there is nothing to report then.
+ * A change of state slides the old words up and out as the new ones rise in, while the dot blends
+ * to its new colour; the card opens out under the line and folds away when the network is back.
  */
 @Composable
 internal fun SourceStatusLine(viewModel: SourceStatusViewModel = hiltViewModel()) {
     val status by viewModel.status.collectAsStateWithLifecycle()
-    // The last status shown, so the line keeps its words while it folds away.
-    var held by remember { mutableStateOf<SourceStatus?>(null) }
-    LaunchedEffect(status) { status?.let { held = it } }
-    val motion = MaterialTheme.motionScheme
-
-    AnimatedVisibility(
-        visible = status != null,
-        enter = expandVertically(motion.defaultSpatialSpec()) + fadeIn(motion.defaultEffectsSpec()),
-        exit = shrinkVertically(motion.defaultSpatialSpec()) + fadeOut(motion.fastEffectsSpec())
-    ) {
-        val current = status ?: held ?: return@AnimatedVisibility
-        StatusRow(current, onPlay = viewModel::playOffline)
+    val current = status ?: return
+    Column {
+        StatusRow(current.reach)
+        PlayableCard(status = current.takeIf { it.reach != Reach.EVERYTHING }, onPlay = viewModel::playOffline)
     }
 }
 
 @Composable
-private fun StatusRow(current: SourceStatus, onPlay: () -> Unit) {
+private fun StatusRow(reach: Reach) {
     val motion = MaterialTheme.motionScheme
+    val dot by animateColorAsState(reach.dotColor(), motion.slowEffectsSpec(), label = "sourceStatusDot")
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp)
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(LINE_HEIGHT.dp)
+            .padding(horizontal = 20.dp)
     ) {
-        Box(
-            Modifier
-                .size(8.dp)
-                .background(current.reason.dotColor(), CircleShape)
-        )
+        Box(Modifier.size(8.dp).background(dot, CircleShape))
         Spacer(Modifier.width(10.dp))
         AnimatedContent(
-            targetState = current,
+            targetState = reach,
             transitionSpec = {
                 (slideInVertically(motion.defaultSpatialSpec()) { it } + fadeIn(motion.defaultEffectsSpec()))
                     .togetherWith(
                         slideOutVertically(motion.defaultSpatialSpec()) { -it } + fadeOut(motion.fastEffectsSpec())
                     )
             },
-            contentKey = { it.reason },
             label = "sourceStatusText",
             modifier = Modifier.weight(1f)
-        ) { shownStatus ->
+        ) { shown ->
             Text(
-                text = shownStatus.text(),
+                text = stringResource(shown.textRes()),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1
             )
-        }
-        if (current.playable > 0) {
-            val description = stringResource(R.string.home_status_play_description)
-            TextButton(
-                onClick = onPlay,
-                modifier = Modifier.semantics { contentDescription = description }
-            ) {
-                Text(stringResource(R.string.home_status_play))
-            }
         }
     }
 }
 
-@Composable
-private fun SourceStatus.text(): String = pluralStringResource(reason.textRes(), playable, playable)
-
-private fun OfflineReason.textRes(): Int = when (this) {
-    OfflineReason.OFFLINE_MODE -> R.plurals.home_status_offline_mode
-    OfflineReason.NO_CONNECTION -> R.plurals.home_status_no_connection
+private fun Reach.textRes(): Int = when (this) {
+    Reach.EVERYTHING -> R.string.home_status_everything
+    Reach.LOCAL_SERVER -> R.string.home_status_local_server
+    Reach.NO_CONNECTION -> R.string.home_status_no_connection
+    Reach.OFFLINE_MODE -> R.string.home_status_offline_mode
 }
 
 @Composable
-private fun OfflineReason.dotColor() = when (this) {
-    OfflineReason.OFFLINE_MODE -> MaterialTheme.colorScheme.tertiary
-    OfflineReason.NO_CONNECTION -> MaterialTheme.colorScheme.error
+private fun Reach.dotColor(): Color = when (this) {
+    Reach.EVERYTHING -> MaterialTheme.colorScheme.primary
+    Reach.LOCAL_SERVER, Reach.OFFLINE_MODE -> MaterialTheme.colorScheme.tertiary
+    Reach.NO_CONNECTION -> MaterialTheme.colorScheme.error
 }
+
+private const val LINE_HEIGHT = 32

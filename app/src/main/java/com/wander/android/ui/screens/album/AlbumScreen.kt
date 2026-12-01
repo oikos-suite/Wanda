@@ -99,7 +99,8 @@ fun AlbumScreen(
     DetailRefreshBox(
         isRefreshing = isRefreshing,
         onRefresh = viewModel::pullToRefresh,
-        topInset = contentPadding.calculateTopPadding()
+        topInset = contentPadding.calculateTopPadding(),
+        artworkUrl = album?.coverArtUrl ?: tracks.firstNotNullOfOrNull { it.artworkUrl }
     ) {
         when {
             isLoading && album == null && tracks.isEmpty() -> {
