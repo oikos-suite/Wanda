@@ -47,6 +47,8 @@
     <string name="track_info_status_liked">Aimé</string>
     <string name="track_info_status_downloaded">Téléchargé</string>
     <string name="track_info_status_cached">Disponible hors ligne</string>
+    <string name="track_details_on_phone">Sur le téléphone</string>
+    <string name="track_details_streamed">En streaming</string>
     <string name="track_info_disc_track">Disque %1$d, piste %2$d</string>
     <string name="track_info_track_number">Piste %1$d</string>
     <string name="action_speed_and_pitch">Vitesse &amp; hauteur</string>

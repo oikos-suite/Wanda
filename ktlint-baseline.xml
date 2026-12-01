@@ -1343,7 +1343,7 @@
         <error line="43" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/components/selection/TrackSwipeBox.kt">
-        <error line="71" column="121" source="standard:max-line-length" />
+        <error line="75" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/navigation/DeepLinkRouter.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -1652,8 +1652,8 @@
         <error line="52" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/library/HistoryScreen.kt">
-        <error line="96" column="121" source="standard:max-line-length" />
-        <error line="98" column="121" source="standard:max-line-length" />
+        <error line="97" column="121" source="standard:max-line-length" />
+        <error line="99" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/library/HistoryViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -1936,7 +1936,7 @@
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/playlist/PlaylistScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="166" column="121" source="standard:max-line-length" />
+        <error line="168" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/playlist/PlaylistShareHost.kt">
         <error line="1" column="1" source="standard:filename" />
