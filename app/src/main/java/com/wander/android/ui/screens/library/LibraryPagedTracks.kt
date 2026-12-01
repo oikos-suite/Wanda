@@ -102,6 +102,14 @@ internal fun PagedTrackList(
                     return@items
                 }
                 val entranceScale = rememberShelfEntranceScale(index)
+                val motion = MaterialTheme.motionScheme
+                // When the source pill moves, the rows that stay slide to their new places on the
+                // slow spring while the rest fade out, so the list is seen being filtered.
+                val reflow = Modifier.animateItem(
+                    fadeInSpec = motion.defaultEffectsSpec(),
+                    placementSpec = motion.slowSpatialSpec(),
+                    fadeOutSpec = motion.fastEffectsSpec()
+                )
                 val item = SelectedTrack(track.id, track)
                 LibraryTrackRow(
                     track = track,
@@ -112,7 +120,7 @@ internal fun PagedTrackList(
                     onLongPress = selection.onLongPress(item) { onLongPress(track) },
                     onMore = { onLongPress(track) },
                     selected = selection.stateOf(item.key),
-                    modifier = Modifier.scale(entranceScale).then(position)
+                    modifier = reflow.scale(entranceScale).then(position)
                 )
             }
         }

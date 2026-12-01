@@ -51,6 +51,7 @@ import com.wander.android.ui.components.ScrollToTopOnReselect
 import com.wander.android.ui.components.SessionSheet
 import com.wander.android.ui.components.SourceFilterChips
 import com.wander.android.ui.components.TrackActionsSheet
+import com.wander.android.ui.components.topWash
 import com.wander.android.ui.screens.home.customize.HomeEditBar
 import com.wander.android.ui.screens.home.customize.HomeEditorAddSheet
 import com.wander.android.ui.screens.home.customize.HomeEditorSettingsSheet
@@ -148,7 +149,7 @@ fun HomeScreen(
         )
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize().topWash(MaterialTheme.colorScheme.primary)) {
         when {
             state.isLoading -> LoadingIndicator(modifier = Modifier.align(Alignment.Center))
 
