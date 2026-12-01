@@ -23,11 +23,13 @@ internal fun HomeHeader(
     greeting: String,
     hasSession: Boolean,
     onOpenSessions: () -> Unit,
-    onOpenSettings: () -> Unit
+    onOpenSettings: () -> Unit,
+    onOpenArtist: (String, String?) -> Unit
 ) {
     Column {
         HomeGreetingRow(greeting, hasSession, onOpenSessions, onOpenSettings)
         SourceStatusLine()
+        FollowedRail(onOpenArtist)
     }
 }
 

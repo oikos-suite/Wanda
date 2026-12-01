@@ -215,7 +215,8 @@ fun HomeScreen(
                                         greeting = state.greeting,
                                         hasSession = session != null,
                                         onOpenSessions = { showSessionSheet = true },
-                                        onOpenSettings = onOpenSettings
+                                        onOpenSettings = onOpenSettings,
+                                        onOpenArtist = onOpenArtist
                                     )
                                 }
                             }
