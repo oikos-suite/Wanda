@@ -22,6 +22,7 @@ import com.wander.android.R
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.ElasticSwipeBox
 import com.wander.android.ui.components.SwipeSide
+import com.wander.android.ui.components.TrackDetailsSlide
 import com.wander.android.ui.components.isPlayableNow
 
 /**
@@ -33,6 +34,9 @@ import com.wander.android.ui.components.isPlayableNow
  * whose tap already means something else — and for a track that would not play right now.
  * Not for the queue, whose own swipe removes the row, nor for a list inside a horizontal pager,
  * where a sideways drag already means "next page".
+ *
+ * Inside a [com.wander.android.ui.components.TrackDetailsHost] the row also slides left with its
+ * list, under two fingers, to show its format, source and whether it is on the phone.
  */
 @Composable
 fun TrackSwipeBox(
@@ -51,7 +55,7 @@ fun TrackSwipeBox(
         enabled = active,
         modifier = modifier,
         background = { side, progress -> SwipeHint(side, progress) },
-        content = content
+        content = { TrackDetailsSlide(track, content) }
     )
 }
 

@@ -48,6 +48,8 @@
     <string name="track_info_status_liked">Liked</string>
     <string name="track_info_status_downloaded">Downloaded</string>
     <string name="track_info_status_cached">Cached offline</string>
+    <string name="track_details_on_phone">On this phone</string>
+    <string name="track_details_streamed">Streamed</string>
     <string name="track_info_disc_track">Disc %1$d, track %2$d</string>
     <string name="track_info_track_number">Track %1$d</string>
     <string name="action_speed_and_pitch">Speed &amp; Pitch</string>
