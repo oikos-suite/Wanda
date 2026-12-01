@@ -36,6 +36,7 @@ import com.wander.android.data.model.HistoryTrack
 import com.wander.android.ui.components.AddToPlaylistHost
 import com.wander.android.ui.components.EmptyState
 import com.wander.android.ui.components.SkeletonRow
+import com.wander.android.ui.components.TrackDetailsHost
 import com.wander.android.ui.components.headerInset
 import com.wander.android.ui.components.nestedListInset
 import com.wander.android.ui.components.rememberShelfEntranceScale
@@ -109,14 +110,16 @@ internal fun HistoryScreen(
         if (plays.itemCount == 0) {
             HistoryPlaceholder(plays, contentPadding)
         } else {
-            LazyColumn(
-                contentPadding = contentPadding.nestedListInset(),
-                modifier = Modifier.fillMaxSize()
-            ) {
-                historyItems(plays, zone, viewModel, selection) { actionsFor = it }
-                if (plays.loadState.append is LoadState.Loading) {
-                    items(count = 3, key = { "history_skeleton_$it" }, contentType = { "skeleton" }) {
-                        SkeletonRow(leadingSize = 48.dp, leadingShape = MaterialTheme.shapes.extraSmall)
+            TrackDetailsHost {
+                LazyColumn(
+                    contentPadding = contentPadding.nestedListInset(),
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    historyItems(plays, zone, viewModel, selection) { actionsFor = it }
+                    if (plays.loadState.append is LoadState.Loading) {
+                        items(count = 3, key = { "history_skeleton_$it" }, contentType = { "skeleton" }) {
+                            SkeletonRow(leadingSize = 48.dp, leadingShape = MaterialTheme.shapes.extraSmall)
+                        }
                     }
                 }
             }

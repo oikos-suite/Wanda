@@ -57,6 +57,7 @@ internal fun LazyListScope.appearanceTab(
 
     lookSection(key = "colours", title = R.string.settings_section_colours, index = 3) {
         listOf(
+            { AppearancePreview() },
             {
                 SettingsChoiceRow(
                     title = stringResource(R.string.settings_theme_mode),

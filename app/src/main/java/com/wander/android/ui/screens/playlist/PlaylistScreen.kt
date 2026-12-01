@@ -25,6 +25,7 @@ import com.wander.android.R
 import com.wander.android.data.model.SourceType
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.data.repository.sharedplaylist.SharedSyncState
+import com.wander.android.ui.components.TrackDetailsHost
 import com.wander.android.ui.components.AddToPlaylistHost
 import com.wander.android.ui.components.CompactHeroTopBar
 import com.wander.android.ui.components.EmptyState
@@ -130,79 +131,82 @@ fun PlaylistScreen(
             }
 
             else -> {
-                LazyColumn(
-                    state = listState,
-                    contentPadding = contentPadding.listInset(),
-                    modifier = Modifier.fillMaxSize()
-                        // The list carries the side insets; the hero inside it must not add them again.
-                        .consumeWindowInsets(contentPadding.listInset())
-                ) {
-                    item(key = "header", contentType = "header") {
-                        PlaylistHeader(
-                            playlist = playlist,
-                            tracks = tracks,
-                            shareActions = shareActions,
-                            titleState = titleState,
-                            onPlay = viewModel::playAll,
-                            onShuffle = viewModel::shuffle,
-                            sharedKey = playlistArtKey(viewModel.playlistId)
-                        )
-                    }
-
-                    loadError?.let { error ->
-                        item(key = "load-error", contentType = "load-error") {
-                            EmptyState(
-                                title = stringResource(R.string.collection_tracks_load_failed),
-                                message = stringResource(error),
-                                actionLabel = stringResource(R.string.error_retry),
-                                onAction = viewModel::refresh,
-                                modifier = Modifier.padding(vertical = 24.dp)
+                TrackDetailsHost {
+                    LazyColumn(
+                        state = listState,
+                        contentPadding = contentPadding.listInset(),
+                        modifier = Modifier.fillMaxSize()
+                            // The list carries the side insets; the hero inside it must not add them again.
+                            .consumeWindowInsets(contentPadding.listInset())
+                    ) {
+                        item(key = "header", contentType = "header") {
+                            PlaylistHeader(
+                                playlist = playlist,
+                                tracks = tracks,
+                                shareActions = shareActions,
+                                titleState = titleState,
+                                onPlay = viewModel::playAll,
+                                onShuffle = viewModel::shuffle,
+                                sharedKey = playlistArtKey(viewModel.playlistId)
                             )
                         }
-                    }
 
-                    shared?.takeIf { it.isBlend }?.let { state ->
-                        item(key = "blend", contentType = "blend") {
-                            com.wander.android.ui.screens.playlist.blend.BlendBanner(agroId = state.agroId, onLeft = onBack)
+                        loadError?.let { error ->
+                            item(key = "load-error", contentType = "load-error") {
+                                EmptyState(
+                                    title = stringResource(R.string.collection_tracks_load_failed),
+                                    message = stringResource(error),
+                                    actionLabel = stringResource(R.string.error_retry),
+                                    onAction = viewModel::refresh,
+                                    modifier = Modifier.padding(vertical = 24.dp)
+                                )
+                            }
                         }
-                    }
 
-                    // A blend's own banner says who is in it; this one is still needed when its copy
-                    // is behind, so an old version is never mistaken for the current one.
-                    shared?.takeIf { !it.isBlend || it.syncState != SharedSyncState.SYNCED }?.let { state ->
-                        item(key = "shared-status", contentType = "shared-status") {
-                            SharedPlaylistBanner(
-                                state = state,
-                                onRetry = sharedViewModel::retry,
-                                onUnfollow = sharedViewModel::unfollow.takeIf {
-                                    state.localPlaylistId == null && !state.isBlend
-                                }
+                        shared?.takeIf { it.isBlend }?.let { state ->
+                            item(key = "blend", contentType = "blend") {
+                                com.wander.android.ui.screens.playlist.blend.BlendBanner(agroId = state.agroId, onLeft = onBack)
+                            }
+                        }
+
+                        // A blend's own banner says who is in it; this one is still needed when its copy
+                        // is behind, so an old version is never mistaken for the current one.
+                        shared?.takeIf { !it.isBlend || it.syncState != SharedSyncState.SYNCED }?.let { state ->
+                            item(key = "shared-status", contentType = "shared-status") {
+                                SharedPlaylistBanner(
+                                    state = state,
+                                    onRetry = sharedViewModel::retry,
+                                    onUnfollow = sharedViewModel::unfollow.takeIf {
+                                        state.localPlaylistId == null && !state.isBlend
+                                    }
+                                )
+                            }
+                        }
+
+                        item(key = "import-status", contentType = "import-status") {
+                            PlaylistImportBanner(
+                                work = importWork,
+                                notFoundCount = tracks.count { it.source == SourceType.UNRESOLVED },
+                                onRetry = viewModel::retryImport
                             )
                         }
-                    }
 
-                    item(key = "import-status", contentType = "import-status") {
-                        PlaylistImportBanner(
-                            work = importWork,
-                            notFoundCount = tracks.count { it.source == SourceType.UNRESOLVED },
-                            onRetry = viewModel::retryImport
-                        )
-                    }
-
-                    val rows = reorder.shown.filteredBy(filter)
-                    if (tracks.size >= PlaylistFilterMinTracks || filter.isNotEmpty()) {
-                        item(key = "filter", contentType = "filter") {
-                            PlaylistFilterField(
-                                query = filter,
-                                onQueryChange = { filter = it },
-                                noMatches = rows.isEmpty() && filter.isNotBlank()
-                            )
+                        val rows = reorder.shown.filteredBy(filter)
+                        if (tracks.size >= PlaylistFilterMinTracks || filter.isNotEmpty()) {
+                            item(key = "filter", contentType = "filter") {
+                                PlaylistFilterField(
+                                    query = filter,
+                                    onQueryChange = { filter = it },
+                                    noMatches = rows.isEmpty() && filter.isNotBlank()
+                                )
+                            }
                         }
-                    }
 
-                    playlistTrackRows(
-                        rows, playlist, reorder, canMove, importWork.isRunning, viewModel, sharedViewModel, selection
-                    ) { actionsFor = it }
+                        playlistTrackRows(
+                            rows, playlist, reorder, canMove, importWork.isRunning,
+                            viewModel, sharedViewModel, selection
+                        ) { actionsFor = it }
+                    }
                 }
             }
         }
