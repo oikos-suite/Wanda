@@ -5,18 +5,23 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.wander.android.R
 import com.wander.android.data.model.SourceType
 import com.wander.android.data.model.nameRes
 
 /**
- * "All" plus one button per connected backend, as a connected toggle group that scrolls sideways
- * when the backends do not all fit. Choosing the chosen backend again goes back to "All".
+ * "All" plus one option per connected backend, on one track with a single pill that slides and
+ * stretches from the old choice to the new one. The track scrolls sideways when the backends do
+ * not all fit. Choosing the chosen backend again goes back to "All".
  */
 @Composable
 fun SourceFilterChips(
@@ -37,22 +42,27 @@ fun SourceFilterChips(
             .horizontalScroll(rememberScrollState())
             .padding(horizontal = 20.dp)
     ) {
-        ConnectedToggleGroup(
+        SlidingPillTrack(
             options = options,
             selected = selected,
-            label = { stringResource(it?.let(label) ?: R.string.common_all) },
             onSelect = { onSelect(if (it == selected) null else it) },
-            equalWidth = false,
-            enabled = enabled,
-            leadingIcon = { source, checked -> SourceChipMark(source, checked) }
-        )
+            enabled = enabled
+        ) { source, chosen ->
+            SourceChipMark(source, chosen)
+            Text(
+                text = stringResource(source?.let(label) ?: R.string.common_all),
+                style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
+                maxLines = 1,
+                softWrap = false
+            )
+        }
     }
 }
 
 /**
  * What a source chip leads with: the source's own badge, always — so the row reads by shape and
  * colour before its labels are read — and the check only on "All", which has no badge of its own.
- * Shared by this row and Search's [SourceToggleChips], so the two never drift apart again.
+ * Shared by this track and Search's [SourceToggleChips], so the two never drift apart again.
  */
 @Composable
 internal fun SourceChipMark(source: SourceType?, checked: Boolean) {
