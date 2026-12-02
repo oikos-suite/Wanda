@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Manual offline downloads -->
-    <string name="track_action_download">Download</string>
-    <string name="track_action_remove_download">Remove download</string>
+    <string name="track_action_download">Télécharger</string>
+    <string name="track_action_remove_download">Supprimer le téléchargement</string>
     <string name="track_download_state_downloaded">Downloaded</string>
     <string name="track_download_state_queued">Waiting to download</string>
     <string name="album_download_all">Download album</string>
     <string name="playlist_download_all">Download playlist</string>
     <!-- Selecting several tracks -->
-    <string name="selection_select">Select</string>
-    <string name="selection_exit">Cancel selection</string>
-    <string name="selection_selected">Selected</string>
+    <string name="selection_select">Sélectionner</string>
+    <string name="selection_exit">Annuler la sélection</string>
+    <string name="selection_selected">Sélectionné</string>
     <string name="common_more_options">More options</string>
     <plurals name="selection_count">
         <item quantity="one">%d selected</item>
