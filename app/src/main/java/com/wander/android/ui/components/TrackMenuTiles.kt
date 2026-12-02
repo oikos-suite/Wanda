@@ -1,6 +1,8 @@
 package com.wander.android.ui.components
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -10,20 +12,15 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,38 +28,24 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.wander.android.data.model.UnifiedTrack
+import com.wander.android.R
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** The sheet's whole body, top to bottom; scrolls when a long "More" outgrows the screen. */
-@Composable
-internal fun TrackMenuSheetBody(menu: TrackMenu, track: UnifiedTrack, liked: Boolean, onToggleLike: (() -> Unit)?) {
-    Column(
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-            .navigationBarsPadding()
-            .padding(bottom = 16.dp)
-    ) {
-        TrackMenuHeader(track = track, links = menu.links, liked = liked, onToggleLike = onToggleLike)
-        if (menu.tiles.isNotEmpty()) TrackMenuTiles(menu.tiles)
-        if (menu.place.isNotEmpty()) TrackMenuPlace(menu.place)
-        TrackMenuMore(menu.more, track)
-    }
-}
-
 /**
- * The track menu's one row of actions, the first filled with the theme's primary colour as the
- * reason the menu was opened. The tiles pop in one after another as the sheet arrives, a beat
- * apart, so the eye lands on the first.
+ * A menu's one row of actions, the first filled with the theme's primary colour as the reason the
+ * menu was opened. The tiles pop in one after another as the sheet arrives, a beat apart, so the
+ * eye lands on the first. A tile that is a setting rather than an errand ([TrackMenuItem.on] set)
+ * fills and tightens its corners while it is on, the way the heart does.
  */
 @Composable
 internal fun TrackMenuTiles(tiles: List<TrackMenuItem>, modifier: Modifier = Modifier) {
@@ -91,17 +74,18 @@ private fun RowScope.Tile(item: TrackMenuItem, index: Int) {
     }
     val interaction = remember { MutableInteractionSource() }
     val press by rememberPressScale(interaction, pressedScale = TILE_PRESSED_SCALE, label = "tilePress")
-    val colors = MaterialTheme.colorScheme
-    val accent = index == 0
+    val look = tileLook(accent = index == 0, on = item.on == true)
+    val stateLabel = item.on?.let { stringResource(if (it) R.string.track_menu_on else R.string.track_menu_off) }
     Surface(
         onClick = item.onClick,
-        shape = RoundedCornerShape(TileCorner),
-        color = if (accent) colors.primary else colors.surfaceContainerHighest,
-        contentColor = if (accent) colors.onPrimary else colors.onSurface,
+        shape = RoundedCornerShape(look.corner),
+        color = look.container,
+        contentColor = look.content,
         interactionSource = interaction,
         modifier = Modifier
             .weight(1f)
             .fillMaxHeight()
+            .semantics { stateLabel?.let { stateDescription = it } }
             .graphicsLayer {
                 val scale = pop.value * press
                 scaleX = scale
@@ -130,84 +114,45 @@ private fun RowScope.Tile(item: TrackMenuItem, index: Int) {
     }
 }
 
-/**
- * Moving the track in its list and taking it out, as one connected group of buttons: the outer
- * corners round, the inner ones tight, removing in the error colour.
- */
-@Composable
-internal fun TrackMenuPlace(items: List<TrackMenuItem>, modifier: Modifier = Modifier) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(PlaceGap),
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-            .height(PlaceHeight)
-    ) {
-        items.forEachIndexed { index, item -> PlaceButton(item, placeShape(index, items.size)) }
-    }
-}
+private class TileLook(val container: Color, val content: Color, val corner: Dp)
 
 @Composable
-private fun RowScope.PlaceButton(item: TrackMenuItem, shape: Shape) {
-    val interaction = remember { MutableInteractionSource() }
-    val press by rememberPressScale(interaction, pressedScale = PLACE_PRESSED_SCALE, label = "placePress")
+private fun tileLook(accent: Boolean, on: Boolean): TileLook {
     val colors = MaterialTheme.colorScheme
-    val width = if (item.iconOnly) Modifier.width(PlaceIconWidth) else Modifier.weight(1f)
-    Surface(
-        onClick = item.onClick,
-        shape = shape,
-        color = colors.surfaceContainerHighest,
-        contentColor = if (item.danger) colors.error else colors.onSurface,
-        interactionSource = interaction,
-        modifier = width
-            .fillMaxHeight()
-            .graphicsLayer {
-                scaleX = press
-                scaleY = press
-            }
-            .instantPress(interaction)
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-            modifier = Modifier.padding(horizontal = 10.dp)
-        ) {
-            Icon(
-                imageVector = item.icon,
-                contentDescription = item.label.takeIf { item.iconOnly },
-                modifier = Modifier.size(18.dp)
-            )
-            if (!item.iconOnly) {
-                Text(
-                    text = item.label,
-                    style = MaterialTheme.typography.labelLarge,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
-    }
-}
-
-private fun placeShape(index: Int, count: Int): Shape {
-    val start = if (index == 0) PlaceOuterCorner else PlaceInnerCorner
-    val end = if (index == count - 1) PlaceOuterCorner else PlaceInnerCorner
-    return RoundedCornerShape(topStart = start, bottomStart = start, topEnd = end, bottomEnd = end)
+    val container by animateColorAsState(
+        targetValue = when {
+            accent -> colors.primary
+            on -> colors.tertiary
+            else -> colors.surfaceContainerHighest
+        },
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+        label = "tileContainer"
+    )
+    val content by animateColorAsState(
+        targetValue = when {
+            accent -> colors.onPrimary
+            on -> colors.onTertiary
+            else -> colors.onSurface
+        },
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+        label = "tileContent"
+    )
+    val corner by animateDpAsState(
+        targetValue = if (on) TileCornerOn else TileCorner,
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+        label = "tileCorner"
+    )
+    return TileLook(container, content, corner)
 }
 
 private val TileHeight = 74.dp
 private val TileCorner = 22.dp
+private val TileCornerOn = 14.dp
 private val TileGap = 6.dp
 private val MinLabelSize = 9.sp
-private val PlaceHeight = 44.dp
-private val PlaceGap = 3.dp
-private val PlaceIconWidth = 56.dp
-private val PlaceOuterCorner = 18.dp
-private val PlaceInnerCorner = 6.dp
 
 /** Where a tile starts from as the sheet arrives; it springs out to full size. */
 private const val TILE_START_SCALE = 0.5f
 private const val TILE_DELAY_MS = 60L
 private const val TILE_STAGGER_MS = 45L
 private const val TILE_PRESSED_SCALE = 0.88f
-private const val PLACE_PRESSED_SCALE = 0.92f

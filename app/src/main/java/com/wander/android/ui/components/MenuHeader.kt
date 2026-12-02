@@ -39,18 +39,25 @@ import androidx.compose.ui.unit.dp
 import com.wander.android.data.model.UnifiedTrack
 
 /**
- * The top of the track menu: cover, title, the ways to the artist and the album as chips, and the
- * heart on the right. Those three used to be a button each in the grid below; up here they read as
- * part of the track they belong to, and the grid is left with what you *do* to it.
+ * The top of a long-press menu: cover, title, the ways to the artist and the album as chips, and
+ * the heart on the right. Those used to be a button each in the grid below; up here they read as
+ * part of what they belong to, and the grid is left with what you *do* to it.
+ *
+ * [lead] is plain text read ahead of the chips — an artist with no chip to stand for them, what a
+ * playlist holds — and [trail] after them, like an album's year; an album chip shows [artworkUrl],
+ * the cover it leads to.
  */
 @Composable
-internal fun TrackMenuHeader(
-    track: UnifiedTrack,
+internal fun MenuHeader(
+    artworkUrl: String?,
+    title: String,
     links: List<TrackMenuLink>,
-    liked: Boolean,
-    /** Null when the track's source keeps no favourites; the heart is then absent. */
-    onToggleLike: (() -> Unit)?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    lead: String? = null,
+    trail: String? = null,
+    liked: Boolean = false,
+    /** Null where nothing can be liked; the heart is then absent. */
+    onToggleLike: (() -> Unit)? = null
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -60,7 +67,7 @@ internal fun TrackMenuHeader(
             .padding(start = 18.dp, end = 16.dp, top = 2.dp, bottom = 4.dp)
     ) {
         Artwork(
-            url = track.artworkUrl,
+            url = artworkUrl,
             contentDescription = null,
             sizeDp = CoverSize,
             shape = RoundedCornerShape(14.dp),
@@ -68,13 +75,13 @@ internal fun TrackMenuHeader(
         )
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = track.title,
+                text = title,
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                 maxLines = 1,
                 overflow = TextOverflow.Clip,
                 modifier = Modifier.scrollingTitle()
             )
-            TrackMenuLinks(track, links)
+            MenuLinks(artworkUrl, lead, links, trail)
         }
         if (onToggleLike != null) {
             TrackMenuLike(liked = liked, onToggle = onToggleLike, modifier = Modifier.size(LikeSize))
@@ -82,11 +89,30 @@ internal fun TrackMenuHeader(
     }
 }
 
+/**
+ * A track's header: with no artist chip (offline, or opened from somewhere with nowhere to go) the
+ * name is still worth reading, so it stays as plain text ahead of the album.
+ */
 @Composable
-private fun TrackMenuLinks(track: UnifiedTrack, links: List<TrackMenuLink>) {
-    // With no artist chip (offline, or opened from somewhere with nowhere to go) the name is still
-    // worth reading, so it stays as plain text ahead of the album.
-    val plainArtist = track.artist.takeIf { it.isNotBlank() && links.none { link -> !link.album } }
+internal fun TrackMenuHeader(
+    track: UnifiedTrack,
+    links: List<TrackMenuLink>,
+    liked: Boolean,
+    /** Null when the track's source keeps no favourites; the heart is then absent. */
+    onToggleLike: (() -> Unit)?
+) {
+    MenuHeader(
+        artworkUrl = track.artworkUrl,
+        title = track.title,
+        links = links,
+        lead = track.artist.takeIf { it.isNotBlank() && links.all { link -> link.album } },
+        liked = liked,
+        onToggleLike = onToggleLike
+    )
+}
+
+@Composable
+private fun MenuLinks(artworkUrl: String?, lead: String?, links: List<TrackMenuLink>, trail: String?) {
     val scroll = rememberScrollState()
     Row(
         horizontalArrangement = Arrangement.spacedBy(5.dp),
@@ -96,21 +122,25 @@ private fun TrackMenuLinks(track: UnifiedTrack, links: List<TrackMenuLink>) {
             .fadeTrailingEdge(scroll)
             .horizontalScroll(scroll)
     ) {
-        plainArtist?.let {
-            Text(
-                text = it,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                modifier = Modifier.padding(end = 4.dp)
-            )
-        }
-        links.forEach { LinkChip(track, it) }
+        lead?.let { PlainLine(it, Modifier.padding(end = 4.dp)) }
+        links.forEach { LinkChip(artworkUrl, it) }
+        trail?.let { PlainLine(it, Modifier.padding(start = 4.dp)) }
     }
 }
 
 @Composable
-private fun LinkChip(track: UnifiedTrack, link: TrackMenuLink) {
+private fun PlainLine(text: String, modifier: Modifier) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        modifier = modifier
+    )
+}
+
+@Composable
+private fun LinkChip(artworkUrl: String?, link: TrackMenuLink) {
     val interaction = remember { MutableInteractionSource() }
     val press by rememberPressScale(interaction, pressedScale = LINK_PRESSED_SCALE, label = "linkPress")
     Surface(
@@ -132,7 +162,7 @@ private fun LinkChip(track: UnifiedTrack, link: TrackMenuLink) {
         ) {
             if (link.album) {
                 Artwork(
-                    url = track.artworkUrl,
+                    url = artworkUrl,
                     contentDescription = null,
                     sizeDp = LinkAvatarSize,
                     shape = RoundedCornerShape(7.dp),

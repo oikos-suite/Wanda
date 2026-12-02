@@ -46,14 +46,26 @@ import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.data.model.nameRes
 
 /**
- * Everything the track menu does less often, folded under "More" and opened in place: the sheet
- * grows on a spring instead of swapping to another page. The track's details come last, and open
- * in place too.
+ * What a menu holds about its subject beyond what it does with it: a line saying what is there at
+ * a glance, and the [content] that opens under it.
+ */
+internal class MenuInfo(val summary: String, val content: @Composable () -> Unit)
+
+/** A track's details: "3:42 · FLAC · Navidrome", opening on the full page of them. */
+@Composable
+internal fun trackInfo(track: UnifiedTrack): MenuInfo = MenuInfo(infoSummary(track)) {
+    TrackInfoPage(track, modifier = Modifier.padding(top = 4.dp))
+}
+
+/**
+ * Everything a menu does less often, folded under "More" and opened in place: the sheet grows on a
+ * spring instead of swapping to another page. The subject's details, when there are any, come
+ * last, and open in place too.
  */
 @Composable
-internal fun TrackMenuMore(items: List<TrackMenuItem>, track: UnifiedTrack, modifier: Modifier = Modifier) {
-    var open by remember(track.id) { mutableStateOf(false) }
-    var showingInfo by remember(track.id) { mutableStateOf(false) }
+internal fun TrackMenuMore(items: List<TrackMenuItem>, info: MenuInfo?, modifier: Modifier = Modifier) {
+    var open by remember { mutableStateOf(false) }
+    var showingInfo by remember { mutableStateOf(false) }
     Column(modifier = modifier.fillMaxWidth()) {
         Expander(
             icon = Icons.Rounded.MoreHoriz,
@@ -65,17 +77,17 @@ internal fun TrackMenuMore(items: List<TrackMenuItem>, track: UnifiedTrack, modi
         AnimatedVisibility(visible = open, enter = unfold(), exit = fold()) {
             Column {
                 items.forEach { MoreRow(it) }
-                MoreRow(
-                    item = TrackMenuItem(
-                        icon = Icons.Rounded.Info,
-                        label = stringResource(R.string.track_menu_info),
-                        detail = infoSummary(track),
-                        onClick = { showingInfo = !showingInfo }
-                    ),
-                    expanded = showingInfo
-                )
-                AnimatedVisibility(visible = showingInfo, enter = unfold(), exit = fold()) {
-                    TrackInfoPage(track, modifier = Modifier.padding(top = 4.dp))
+                info?.let {
+                    MoreRow(
+                        item = TrackMenuItem(
+                            icon = Icons.Rounded.Info,
+                            label = stringResource(R.string.track_menu_info),
+                            detail = it.summary,
+                            onClick = { showingInfo = !showingInfo }
+                        ),
+                        expanded = showingInfo
+                    )
+                    AnimatedVisibility(visible = showingInfo, enter = unfold(), exit = fold()) { it.content() }
                 }
             }
         }

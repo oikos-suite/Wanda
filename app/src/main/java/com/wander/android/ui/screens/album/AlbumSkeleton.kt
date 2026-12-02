@@ -11,9 +11,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.wander.android.ui.components.HERO_PLAY_WEIGHT
 import com.wander.android.ui.components.HeroActionRow
 import com.wander.android.ui.components.HeroActionSkeleton
-import com.wander.android.ui.components.HeroPlayWeight
 import com.wander.android.ui.components.HeroSecondaryRowHeight
 import com.wander.android.ui.components.HeroTransportRowHeight
 import com.wander.android.ui.components.ImmersiveHeroSkeleton
@@ -50,7 +50,7 @@ private fun HeaderSkeleton() {
         ImmersiveHeroSkeleton(aspect = CoverAspect)
         HeroActionRow(height = HeroTransportRowHeight, modifier = Modifier.padding(top = 18.dp)) {
             HeroActionSkeleton(weight = 1f)
-            HeroActionSkeleton(weight = HeroPlayWeight)
+            HeroActionSkeleton(weight = HERO_PLAY_WEIGHT)
         }
         HeroActionRow(
             height = HeroSecondaryRowHeight,

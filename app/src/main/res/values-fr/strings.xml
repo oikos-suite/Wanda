@@ -99,7 +99,6 @@
     <!-- Shared across screens -->
     <string name="common_accept">Accepter</string>
     <string name="common_activity">Activité</string>
-    <string name="common_add_queue">Ajouter à la file</string>
     <string name="common_all">Tout</string>
     <string name="common_another_app_may_using_microphone">Une autre application utilise peut-être le micro.</string>
     <string name="common_next">Prochain</string>

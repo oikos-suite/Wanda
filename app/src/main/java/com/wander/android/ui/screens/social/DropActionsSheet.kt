@@ -1,10 +1,5 @@
 package com.wander.android.ui.screens.social
 
-import com.wander.android.ui.components.ConfirmDialog
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.getValue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -21,16 +16,20 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.wander.android.ui.components.WandaSheet
 import com.wander.android.R
-import com.wander.android.ui.components.ActionButtonGroup
-import com.wander.android.ui.components.ActionEmphasis
-import com.wander.android.ui.components.MenuAction
+import com.wander.android.ui.components.ConfirmDialog
+import com.wander.android.ui.components.TrackMenuItem
+import com.wander.android.ui.components.TrackMenuPlace
+import com.wander.android.ui.components.WandaSheet
 
 /**
  * The six reactions on offer.
@@ -121,8 +120,13 @@ internal fun DropActionsSheet(
             }
 
             val removeLabel = stringResource(R.string.social_remove_me)
-            ActionButtonGroup(
-                actions = listOf(MenuAction(Icons.Rounded.Delete, removeLabel, ActionEmphasis.DANGER, onClick = { confirmingRemove = true })),
+            // The same connected button the track menu takes a track out of its list with.
+            TrackMenuPlace(
+                items = listOf(
+                    TrackMenuItem(Icons.Rounded.Delete, removeLabel, danger = true) {
+                        confirmingRemove = true
+                    }
+                ),
                 modifier = Modifier.padding(top = 8.dp)
             )
         }

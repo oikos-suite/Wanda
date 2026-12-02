@@ -109,7 +109,6 @@
     <!-- Shared across screens -->
     <string name="common_accept">Accept</string>
     <string name="common_activity">Activity</string>
-    <string name="common_add_queue">Add to queue</string>
     <string name="common_all">All</string>
     <string name="common_another_app_may_using_microphone">Another app may be using the microphone.</string>
     <string name="common_next">Next</string>
