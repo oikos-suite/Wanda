@@ -29,7 +29,7 @@ internal fun HomeHeader(
     Column {
         HomeGreetingRow(greeting, hasSession, onOpenSessions, onOpenSettings)
         SourceStatusLine()
-        FollowedRail(onOpenArtist)
+        ArtistRail(onOpenArtist)
     }
 }
 

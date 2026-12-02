@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.ButtonGroup
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -28,25 +26,6 @@ import com.wander.android.ui.components.groupedListItem
 
 /** Which playlists the tab is showing. */
 internal enum class PlaylistScope { YOURS, SHARED }
-
-/** "Yours" and "Shared with me", over the list. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-internal fun PlaylistScopeToggle(scope: PlaylistScope, onSelect: (PlaylistScope) -> Unit, modifier: Modifier = Modifier) {
-    val labels = mapOf(
-        PlaylistScope.YOURS to stringResource(R.string.library_playlists_yours),
-        PlaylistScope.SHARED to stringResource(R.string.library_playlists_shared)
-    )
-    ButtonGroup(overflowIndicator = {}, modifier = modifier.fillMaxWidth()) {
-        PlaylistScope.entries.forEach { option ->
-            toggleableItem(
-                checked = scope == option,
-                label = labels.getValue(option),
-                onCheckedChange = { onSelect(option) }
-            )
-        }
-    }
-}
 
 /**
  * Friends' playlists this account can open, each saying whose it is and what this account may do
@@ -72,9 +51,15 @@ internal fun LazyListScope.sharedWithMeItems(
         }
 
         is SharedWithMe.Loaded -> if (state.items.isEmpty()) {
-            item(key = "shared_empty") { SharedMessage(stringResource(R.string.shared_with_me_empty), Modifier.animateItem()) }
+            item(key = "shared_empty") {
+                SharedMessage(stringResource(R.string.shared_with_me_empty), Modifier.animateItem())
+            }
         } else {
-            itemsIndexed(state.items, key = { _, it -> "shared_${it.id}" }, contentType = { _, _ -> "playlist" }) { index, listing ->
+            itemsIndexed(
+                items = state.items,
+                key = { _, listing -> "shared_${listing.id}" },
+                contentType = { _, _ -> "playlist" }
+            ) { index, listing ->
                 PlaylistRow(
                     playlist = listing.asPlaylist(),
                     index = index,
@@ -104,13 +89,17 @@ private fun SharedMessage(text: String, modifier: Modifier = Modifier, action: @
 @Composable
 private fun subtitleOf(listing: AgroSharedListing): String = listOfNotNull(
     stringResource(R.string.shared_with_me_by, listing.owner),
-    if (listing.isBlend) stringResource(R.string.shared_with_me_blend) else stringResource(
-        when (listing.role) {
-            PlaylistRole.OWNER, PlaylistRole.EDITOR -> R.string.shared_playlist_access_editor
-            PlaylistRole.CONTRIBUTOR -> R.string.shared_playlist_access_contributor
-            PlaylistRole.VIEWER, PlaylistRole.NONE -> R.string.shared_playlist_access_viewer
-        }
-    ),
+    if (listing.isBlend) {
+        stringResource(R.string.shared_with_me_blend)
+    } else {
+        stringResource(
+            when (listing.role) {
+                PlaylistRole.OWNER, PlaylistRole.EDITOR -> R.string.shared_playlist_access_editor
+                PlaylistRole.CONTRIBUTOR -> R.string.shared_playlist_access_contributor
+                PlaylistRole.VIEWER, PlaylistRole.NONE -> R.string.shared_playlist_access_viewer
+            }
+        )
+    },
     listing.itemCount.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.shared_with_me_tracks, it, it) },
     stringResource(R.string.shared_with_me_in_library).takeIf { listing.isFollowing }
 ).joinToString(" · ")
