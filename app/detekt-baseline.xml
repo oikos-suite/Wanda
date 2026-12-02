@@ -62,7 +62,6 @@
     <ID>CyclomaticComplexMethod:SocialScreen.kt:@Composable internal fun SocialScreen</ID>
     <ID>CyclomaticComplexMethod:SyncOfferSheet.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun SyncOfferSheet</ID>
     <ID>CyclomaticComplexMethod:SyncedLyricsView.kt:@Composable fun SyncedLyricsView</ID>
-    <ID>CyclomaticComplexMethod:TrackActionsBuilder.kt:internal fun buildTrackActionsList: List&lt;MenuAction&gt;</ID>
     <ID>CyclomaticComplexMethod:TrackMatcher.kt:internal fun findBestMatch: UnifiedTrack?</ID>
     <ID>CyclomaticComplexMethod:TrackRow.kt:@OptIn(ExperimentalFoundationApi::class) @Composable fun TrackRow</ID>
     <ID>CyclomaticComplexMethod:TrackSwipe.kt:@Composable internal fun Modifier.swipeToChangeTrack: Modifier</ID>
@@ -2108,8 +2107,6 @@
     <ID>TopLevelPropertyNaming:TrackPagerShelf.kt:/** How many rows one page of a [HomeSectionStyle.TRACK_PAGER] shelf holds. */ const val RowsPerPage = 4</ID>
     <ID>TopLevelPropertyNaming:TrackRow.kt:/** Material's disabled-content opacity. */ private const val DisabledAlpha = 0.38f</ID>
     <ID>TopLevelPropertyNaming:TrackSelectionBar.kt:/** How many actions sit in the bar itself; the rest are behind its overflow. */ private const val InlineActions = 3</ID>
-    <ID>TopLevelPropertyNaming:TrackSheetPageIndicator.kt:/** * One page of buttons, one page of [TrackInfoPage] — swipe right from the buttons to reach it. * Shared between [TrackActionsSheet] and `NowPlayingMenuDrawer`. */ internal const val MenuSheetPageCount = 2</ID>
-    <ID>TopLevelPropertyNaming:TrackSheetPageIndicator.kt:internal const val MenuSheetInfoPageIndex = 1</ID>
     <ID>TopLevelPropertyNaming:TrackSwipe.kt:/** Drags track at 70% of the finger so the gesture feels weighted rather than loose. */ private const val DragResistance = 0.7f</ID>
     <ID>TopLevelPropertyNaming:TrackSwipe.kt:/** Far enough that the full player's cover is clear of any realistic screen width. */ internal const val FullExitDistance = 1200f</ID>
     <ID>TopLevelPropertyNaming:TrackSwipe.kt:/** Past this many pixels, or this fling velocity, the drag counts as a skip. */ internal const val DistanceThreshold = 120f</ID>
