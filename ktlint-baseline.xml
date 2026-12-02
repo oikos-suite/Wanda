@@ -1011,8 +1011,7 @@
         <error line="148" column="17" source="standard:backing-property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/WanderApp.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-        <error line="279" column="121" source="standard:max-line-length" />
+        <error line="283" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/WanderAppDock.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -1208,9 +1207,8 @@
         <error line="87" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/components/TrackRow.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-        <error line="214" column="121" source="standard:max-line-length" />
-        <error line="222" column="19" source="standard:property-naming" />
+        <error line="222" column="121" source="standard:max-line-length" />
+        <error line="230" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/components/UpdateAvailableDialog.kt">
         <error line="25" column="24" source="standard:wrapping" />
