@@ -10,6 +10,7 @@ import com.wander.android.ui.navigation.ShellRequest
 import com.wander.android.ui.navigation.ShellRequests
 import com.wander.android.ui.navigation.TopLevelDestination
 import com.wander.android.ui.screens.library.LibraryBrowsePrefs
+import com.wander.android.ui.screens.library.LibraryFilter
 import com.wander.android.ui.screens.library.LibraryTab
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -53,9 +54,10 @@ internal class LauncherShortcutHandler @Inject constructor(
             }
             SHUFFLE_LIKED -> scope.launch { shuffleLiked() }
             DOWNLOADS -> {
-                // Read by the Library as the section to open when it has no saved one of its own,
-                // which a shortcut's fresh task never does.
-                browsePrefs.setLastTab(LibraryTab.DOWNLOADS)
+                // Read by the Library as the section to open, and the chips it opens with, when it
+                // has no saved state of its own, which a shortcut's fresh task never does.
+                browsePrefs.setLastTab(LibraryTab.TRACKS)
+                browsePrefs.setFilters(LibraryTab.TRACKS, setOf(LibraryFilter.OFFLINE))
                 deepLinkRouter.request(TopLevelDestination.LIBRARY.route)
             }
             RECOGNIZE -> shellRequests.request(ShellRequest.LISTEN)
@@ -63,7 +65,7 @@ internal class LauncherShortcutHandler @Inject constructor(
         return true
     }
 
-    /** Every liked song from every source, in a fresh random order — what the Liked tab's shuffle plays. */
+    /** Every liked song from every source, in a fresh random order — Tracks' shuffle with Liked on. */
     private suspend fun shuffleLiked() {
         val liked = libraryBrowse.likedTracks(LibrarySort.TITLE, emptySet()).first()
         if (liked.isEmpty()) {

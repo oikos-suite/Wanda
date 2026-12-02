@@ -63,7 +63,7 @@ internal fun PlaylistList(
     addToPlaylist: AddToPlaylistController,
     onOpenPlaylist: (String) -> Unit,
     onOpenImport: () -> Unit,
-    /** Whose playlists to list, chosen on the Library's filter track. */
+    /** Whose playlists to list: friends' while the Shared chip is on. */
     scope: PlaylistScope,
     onNewPlaylist: () -> Unit,
     onShowShared: () -> Unit

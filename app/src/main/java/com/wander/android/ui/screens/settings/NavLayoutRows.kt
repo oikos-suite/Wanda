@@ -4,18 +4,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Category
-import androidx.compose.material.icons.rounded.DownloadForOffline
-import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Podcasts
 import androidx.compose.material.icons.rounded.QueueMusic
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -84,13 +80,10 @@ internal fun LibrarySectionsRow() {
 }
 
 private fun LibraryTab.icon(): ImageVector = when (this) {
-    LibraryTab.LIKED -> Icons.Rounded.Favorite
     LibraryTab.TRACKS -> Icons.Rounded.MusicNote
     LibraryTab.ALBUMS -> Icons.Rounded.Album
     LibraryTab.ARTISTS -> Icons.Rounded.Mic
     LibraryTab.GENRES -> Icons.Rounded.Category
     LibraryTab.PLAYLISTS -> Icons.Rounded.QueueMusic
     LibraryTab.PODCASTS -> Icons.Rounded.Podcasts
-    LibraryTab.DOWNLOADS -> Icons.Rounded.DownloadForOffline
-    LibraryTab.FOLLOWED -> Icons.Rounded.Person
 }

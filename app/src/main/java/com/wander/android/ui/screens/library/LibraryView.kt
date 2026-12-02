@@ -13,10 +13,3 @@ internal val LibraryTab.offersGrid: Boolean
 /** Where a tab starts before anyone switches it: covers for albums and artists, rows otherwise. */
 internal val LibraryTab.defaultView: LibraryView
     get() = if (offersGrid) LibraryView.GRID else LibraryView.LIST
-
-/**
- * Whether [this] tab's list can be narrowed to what is downloaded. Only track lists know: an
- * album or a playlist has no downloaded state of its own. Offline already is that list.
- */
-internal val LibraryTab.offersDownloadedFilter: Boolean
-    get() = this == LibraryTab.TRACKS || this == LibraryTab.LIKED

@@ -42,18 +42,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
-import com.wander.android.data.model.UnifiedTrack
-import com.wander.android.data.model.nameRes
 
 /**
- * Everything the track menu does less often, folded under "More" and opened in place: the sheet
- * grows on a spring instead of swapping to another page. The track's details come last, and open
- * in place too.
+ * Everything a menu does less often, folded under "More" and opened in place: the sheet grows on a
+ * spring instead of swapping to another page. The subject's details, when there are any, come
+ * last, and open in place too.
  */
 @Composable
-internal fun TrackMenuMore(items: List<TrackMenuItem>, track: UnifiedTrack, modifier: Modifier = Modifier) {
-    var open by remember(track.id) { mutableStateOf(false) }
-    var showingInfo by remember(track.id) { mutableStateOf(false) }
+internal fun TrackMenuMore(items: List<TrackMenuItem>, info: MenuInfo?, modifier: Modifier = Modifier) {
+    var open by remember { mutableStateOf(false) }
+    var showingInfo by remember { mutableStateOf(false) }
     Column(modifier = modifier.fillMaxWidth()) {
         Expander(
             icon = Icons.Rounded.MoreHoriz,
@@ -65,17 +63,17 @@ internal fun TrackMenuMore(items: List<TrackMenuItem>, track: UnifiedTrack, modi
         AnimatedVisibility(visible = open, enter = unfold(), exit = fold()) {
             Column {
                 items.forEach { MoreRow(it) }
-                MoreRow(
-                    item = TrackMenuItem(
-                        icon = Icons.Rounded.Info,
-                        label = stringResource(R.string.track_menu_info),
-                        detail = infoSummary(track),
-                        onClick = { showingInfo = !showingInfo }
-                    ),
-                    expanded = showingInfo
-                )
-                AnimatedVisibility(visible = showingInfo, enter = unfold(), exit = fold()) {
-                    TrackInfoPage(track, modifier = Modifier.padding(top = 4.dp))
+                info?.let {
+                    MoreRow(
+                        item = TrackMenuItem(
+                            icon = Icons.Rounded.Info,
+                            label = stringResource(R.string.track_menu_info),
+                            detail = it.summary,
+                            onClick = { showingInfo = !showingInfo }
+                        ),
+                        expanded = showingInfo
+                    )
+                    AnimatedVisibility(visible = showingInfo, enter = unfold(), exit = fold()) { it.content() }
                 }
             }
         }
@@ -177,14 +175,6 @@ private fun Chevron(open: Boolean, tint: Color) {
             .graphicsLayer { rotationZ = turn }
     )
 }
-
-/** "3:42 · FLAC · Navidrome": what the details hold, at a glance, before they are opened. */
-@Composable
-private fun infoSummary(track: UnifiedTrack): String = listOfNotNull(
-    track.durationFormatted.takeIf { track.durationMs > 0 },
-    track.audioQualityLabel,
-    stringResource(track.source.nameRes)
-).joinToString(" · ")
 
 @Composable
 private fun unfold(): EnterTransition =

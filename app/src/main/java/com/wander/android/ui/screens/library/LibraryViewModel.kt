@@ -17,11 +17,11 @@ import com.wander.android.data.sources.ShareKind
 import com.wander.android.data.sources.ShareTarget
 import com.wander.android.data.sources.local.LocalMusicSource
 import com.wander.android.ui.components.AddToPlaylistController
-import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
 import com.wander.android.ui.navigation.NavLayoutStore
 import com.wander.android.ui.navigation.ShellRequest
 import com.wander.android.ui.navigation.ShellRequests
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -64,11 +64,11 @@ class LibraryViewModel @Inject constructor(
 
     /**
      * The open section: the saved state first (process death), then the last one chosen (a cold
-     * start), then Liked. The pager drives this on every settle, so it is written back from there.
+     * start), then Tracks. The pager drives this on every settle, so it is written back from there.
      */
     val tab: StateFlow<LibraryTab> = savedState.getStateFlow(
         KEY_TAB,
-        browsePrefs.lastTab() ?: LibraryTab.LIKED
+        browsePrefs.lastTab() ?: LibraryTab.TRACKS
     )
 
     val playlists: StateFlow<List<UnifiedPlaylist>> = playlistsLoader.playlists

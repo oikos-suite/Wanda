@@ -69,9 +69,9 @@ interface LibraryBrowseDao {
     @Query("SELECT * FROM tracks WHERE $LIBRARY_TRACKS ORDER BY RANDOM() LIMIT :limit")
     suspend fun randomLibraryTracks(sources: List<SourceType>, limit: Int): List<TrackEntity>
 
-    /** Whether the Tracks tab has anything to play, without reading any of it. */
-    @Query("SELECT EXISTS(SELECT 1 FROM tracks WHERE $LIBRARY_TRACKS)")
-    fun observeHasLibraryTracks(sources: List<SourceType>): Flow<Boolean>
+    /** How many tracks the Tracks tab holds, for its header, without reading any of them. */
+    @Query("SELECT COUNT(*) FROM tracks WHERE $LIBRARY_TRACKS")
+    fun observeLibraryTrackCount(sources: List<SourceType>): Flow<Int>
 
     @Transaction
     @Query(
@@ -131,26 +131,51 @@ interface LibraryBrowseDao {
     fun observeLibraryAlbumsByActivity(sort: String, sources: List<SourceType>): Flow<List<AlbumEntity>>
 
     /**
-     * The library's artists, A to Z, from its tracks and its albums together: a Navidrome album
-     * is often known before any of its songs are.
+     * Library albums with at least one track downloaded, in any of the album orders. Downloaded
+     * means what the Offline filter means for a track: kept on the device, local files aside.
+     */
+    @Query(
+        """
+        SELECT a.* FROM albums a
+        WHERE a.isLibrary = 1 AND a.source IN (:sources)
+            AND EXISTS (
+                SELECT 1 FROM tracks t WHERE t.albumId = a.id AND t.isDownloaded = 1 AND t.source != 'LOCAL'
+            )
+        ORDER BY
+            CASE WHEN :sort = 'ARTIST' THEN a.artist END COLLATE NOCASE ASC,
+            CASE WHEN :sort = 'YEAR' THEN a.year END DESC,
+            CASE WHEN :sort = 'DATE_ADDED'
+                THEN (SELECT MAX(t.addedTimestamp) FROM tracks t WHERE t.albumId = a.id) END DESC,
+            CASE WHEN :sort = 'MOST_PLAYED'
+                THEN (SELECT SUM(t.playCount) FROM tracks t WHERE t.albumId = a.id) END DESC,
+            CASE WHEN :sort = 'RECENTLY_PLAYED'
+                THEN (SELECT MAX(t.lastPlayedTimestamp) FROM tracks t WHERE t.albumId = a.id) END DESC,
+            a.title COLLATE NOCASE ASC, a.id ASC
+        """
+    )
+    fun observeOfflineAlbums(sort: String, sources: List<SourceType>): Flow<List<AlbumEntity>>
+
+    /**
+     * The library's artists, A to Z or most played first, from its tracks and its albums together:
+     * a Navidrome album is often known before any of its songs are. Plays are their tracks' plays.
      *
      * Grouped on the credit as printed, case-insensitively. A track credited to "A, B" is filed
      * under that whole credit — splitting it would need `ArtistIdentity`, which is Kotlin, not SQL.
      */
     @Query(
         """
-        SELECT name, MAX(artistId) AS artistId, SUM(isTrack) AS trackCount FROM (
-            SELECT artist AS name, artistId, 1 AS isTrack FROM tracks WHERE $LIBRARY_TRACKS
+        SELECT name, MAX(artistId) AS artistId, SUM(isTrack) AS trackCount, SUM(plays) AS plays FROM (
+            SELECT artist AS name, artistId, 1 AS isTrack, playCount AS plays FROM tracks WHERE $LIBRARY_TRACKS
             UNION ALL
-            SELECT artist AS name, artistId, 0 AS isTrack FROM albums
+            SELECT artist AS name, artistId, 0 AS isTrack, 0 AS plays FROM albums
             WHERE isLibrary = 1 AND source IN (:sources)
         )
         WHERE TRIM(name) != ''
         GROUP BY name COLLATE NOCASE
-        ORDER BY name COLLATE NOCASE ASC
+        ORDER BY CASE WHEN :sort = 'MOST_PLAYED' THEN SUM(plays) END DESC, name COLLATE NOCASE ASC
         """
     )
-    fun observeLibraryArtists(sources: List<SourceType>): Flow<List<LibraryArtistRow>>
+    fun observeLibraryArtists(sort: String, sources: List<SourceType>): Flow<List<LibraryArtistRow>>
 
     /** The genre tags on the library's tracks, A to Z, with how many tracks carry each. */
     @Query(

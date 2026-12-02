@@ -18,4 +18,12 @@
     <string name="track_menu_select_detail">To act on them all at once</string>
     <string name="track_menu_reset_detail">The episode starts over</string>
     <string name="track_menu_remove_download_detail">Frees space on this phone</string>
+    <!-- A tile that is a setting (radio, sleep timer) says whether it is on, for screen readers. -->
+    <string name="track_menu_on">On</string>
+    <string name="track_menu_off">Off</string>
+    <!-- Long-press album and playlist menus: the second line under an action folded under "More". -->
+    <string name="album_menu_download_detail">Every track, to listen without a connection</string>
+    <string name="album_menu_share_detail">A link to the album</string>
+    <string name="playlist_menu_share_detail">A link to the playlist</string>
+    <string name="playlist_menu_delete_detail">Asks first; this cannot be undone</string>
 </resources>

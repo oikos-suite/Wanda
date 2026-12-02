@@ -1,5 +1,6 @@
 package com.wander.android.ui.screens.library
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -8,12 +9,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.paging.compose.collectAsLazyPagingItems
+import com.wander.android.R
 import com.wander.android.data.model.UnifiedAlbum
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.AddToPlaylistController
+import com.wander.android.ui.components.EmptyState
 import com.wander.android.ui.components.newplaylist.NewPlaylistSheet
 import com.wander.android.ui.components.selection.TrackSelectionState
 
@@ -30,10 +34,11 @@ internal class LibraryPageActions(
     val selection: TrackSelectionState
 )
 
-/** One page of the Library pager: the content of [tab]. */
+/** One page of the Library pager: the content of [tab], through the chips on in it ([filters]). */
 @Composable
 internal fun LibraryPage(
     tab: LibraryTab,
+    filters: Set<LibraryFilter>,
     contentPadding: PaddingValues,
     viewModel: LibraryViewModel,
     browse: LibraryBrowseViewModel,
@@ -42,50 +47,75 @@ internal fun LibraryPage(
 ) {
     val isSyncing by viewModel.isSyncing.collectAsStateWithLifecycle()
     when (tab) {
-        LibraryTab.ALBUMS -> SortablePage(tab, browse) {
-            AlbumsContent(tab, contentPadding, viewModel, browse, actions)
-        }
-        LibraryTab.PLAYLISTS -> PlaylistsContent(contentPadding, viewModel, browse, addToPlaylist, actions)
-        LibraryTab.LIKED -> SortablePage(tab, browse) {
-            LikedContent(tab, isSyncing, contentPadding, viewModel, browse, actions)
-        }
-        LibraryTab.DOWNLOADS -> SortablePage(tab, browse) {
-            DownloadsContent(tab, isSyncing, contentPadding, viewModel, browse, actions)
-        }
+        LibraryTab.ALBUMS -> AlbumsContent(LibraryFilter.OFFLINE in filters, contentPadding, viewModel, browse, actions)
+        LibraryTab.PLAYLISTS ->
+            PlaylistsContent(LibraryFilter.SHARED in filters, contentPadding, viewModel, browse, addToPlaylist, actions)
         LibraryTab.PODCASTS ->
             LibraryPodcastsPage(
                 contentPadding,
+                filters,
                 viewModel::toggleLike,
                 onLongPress = actions.onTrackLongPress,
                 onOpenSubscriptions = actions.onOpenSubscriptions
             )
-        LibraryTab.TRACKS -> {
-            val tracks = browse.tracks.collectAsLazyPagingItems()
+        LibraryTab.TRACKS ->
             AllTracksPage(
-                tracks, isSyncing, contentPadding, viewModel, browse, actions.onTrackLongPress, actions.selection
+                filters, isSyncing, contentPadding, viewModel, browse, actions.onTrackLongPress, actions.selection
             )
+        LibraryTab.ARTISTS -> if (LibraryFilter.FOLLOWED in filters) {
+            FollowedArtistsPage(contentPadding, actions.onOpenArtist) { count ->
+                LibraryListHeader(tab, count, browse, sortable = false)
+            }
+        } else {
+            LibraryArtistsPage(contentPadding, browse, actions.onOpenArtist)
         }
-        LibraryTab.ARTISTS -> LibraryArtistsPage(contentPadding, browse, actions.onOpenArtist)
         LibraryTab.GENRES ->
             LibraryGenresPage(contentPadding, viewModel, browse, isSyncing, actions.onTrackLongPress, actions.selection)
-        LibraryTab.FOLLOWED -> FollowedArtistsPage(contentPadding, actions.onOpenArtist)
     }
 }
 
-/** The Albums tab, as a list or a grid per the tab's chosen view. */
+/** The Albums section under its count and order, as a list or a grid per its chosen view. */
 @Composable
 private fun AlbumsContent(
-    tab: LibraryTab,
+    offline: Boolean,
     contentPadding: PaddingValues,
     viewModel: LibraryViewModel,
     browse: LibraryBrowseViewModel,
     actions: LibraryPageActions
 ) {
     val albums by browse.albums.collectAsStateWithLifecycle()
+    Column(modifier = Modifier.fillMaxSize()) {
+        LibraryListHeader(
+            tab = LibraryTab.ALBUMS,
+            count = pluralStringResource(R.plurals.library_count_albums, albums.size, albums.size),
+            browse = browse
+        )
+        if (offline && albums.isEmpty()) {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                EmptyState(
+                    title = R.string.library_albums_offline_empty_title,
+                    message = R.string.library_albums_offline_empty_message
+                )
+            }
+        } else {
+            Albums(albums, contentPadding, viewModel, browse, actions)
+        }
+    }
+}
+
+@Composable
+private fun Albums(
+    albums: List<UnifiedAlbum>,
+    contentPadding: PaddingValues,
+    viewModel: LibraryViewModel,
+    browse: LibraryBrowseViewModel,
+    actions: LibraryPageActions
+) {
     val recentAlbums by browse.recentAlbums.collectAsStateWithLifecycle()
     val albumsError by viewModel.albumsError.collectAsStateWithLifecycle()
     val sorts by browse.sorts.collectAsStateWithLifecycle()
     val views by browse.views.collectAsStateWithLifecycle()
+    val tab = LibraryTab.ALBUMS
     val sort = sorts[tab]
     // The grid owns the empty state, list or not: "no albums yet" reads the same either way.
     if (albums.isNotEmpty() && (views[tab] ?: tab.defaultView) == LibraryView.LIST) {
@@ -113,11 +143,12 @@ private fun AlbumsContent(
 }
 
 /**
- * The Playlists tab: its Add button over the playlists from the sources picked on the filter
- * track, or the ones friends shared when Shared is picked there.
+ * The Playlists section: its count and Add button over the playlists from the source picked on
+ * the filter row, or the ones friends shared while [shared] is on.
  */
 @Composable
 private fun PlaylistsContent(
+    shared: Boolean,
     contentPadding: PaddingValues,
     viewModel: LibraryViewModel,
     browse: LibraryBrowseViewModel,
@@ -126,7 +157,7 @@ private fun PlaylistsContent(
 ) {
     val all by viewModel.playlists.collectAsStateWithLifecycle()
     val chosen by browse.sourceFilter.collectAsStateWithLifecycle()
-    val scope by browse.playlistScope.collectAsStateWithLifecycle()
+    val scope = if (shared) PlaylistScope.SHARED else PlaylistScope.YOURS
     val playlists = remember(all, chosen) {
         if (chosen.isEmpty()) all else all.filter { it.source in chosen }
     }
@@ -143,6 +174,8 @@ private fun PlaylistsContent(
     }
     Column(modifier = Modifier.fillMaxSize()) {
         PlaylistToolbar(
+            count = pluralStringResource(R.plurals.library_count_playlists, playlists.size, playlists.size)
+                .takeIf { !shared },
             canCreate = viewModel.canCreatePlaylists,
             onNewPlaylist = { naming = true },
             onOpenImport = actions.onOpenImport
@@ -151,67 +184,11 @@ private fun PlaylistsContent(
             playlists, contentPadding, viewModel, addToPlaylist, actions.onOpenPlaylist, actions.onOpenImport,
             scope = scope,
             onNewPlaylist = { naming = true },
-            onShowShared = { browse.setPlaylistScope(PlaylistScope.SHARED) }
+            onShowShared = { browse.toggleFilter(LibraryTab.PLAYLISTS, LibraryFilter.SHARED) }
         )
     }
 }
 
-/** The Liked tab, optionally narrowed to what is on the device. */
-@Composable
-private fun LikedContent(
-    tab: LibraryTab,
-    isSyncing: Boolean,
-    contentPadding: PaddingValues,
-    viewModel: LibraryViewModel,
-    browse: LibraryBrowseViewModel,
-    actions: LibraryPageActions
-) {
-    val likedTracks by browse.shownLikedTracks.collectAsStateWithLifecycle()
-    val downloadedOnly by browse.downloadedOnly.collectAsStateWithLifecycle()
-    val sorts by browse.sorts.collectAsStateWithLifecycle()
-    // Narrowed to the device and empty, it is the Offline list that is empty, and says so.
-    TrackList(
-        likedTracks, if (downloadedOnly) LibraryTab.DOWNLOADS else tab, isSyncing, contentPadding,
-        viewModel, actions.onTrackLongPress, actions.selection,
-        letterFor = trackLetter(sorts[tab]),
-        order = sorts[tab]
-    )
-}
-
-/** The Downloads tab: every track kept on the device. */
-@Composable
-private fun DownloadsContent(
-    tab: LibraryTab,
-    isSyncing: Boolean,
-    contentPadding: PaddingValues,
-    viewModel: LibraryViewModel,
-    browse: LibraryBrowseViewModel,
-    actions: LibraryPageActions
-) {
-    val downloadedTracks by browse.downloadedTracks.collectAsStateWithLifecycle()
-    val sorts by browse.sorts.collectAsStateWithLifecycle()
-    TrackList(
-        downloadedTracks, tab, isSyncing, contentPadding, viewModel,
-        actions.onTrackLongPress, actions.selection,
-        letterFor = trackLetter(sorts[tab]),
-        order = sorts[tab]
-    )
-}
-
 /** The tabs whose rows can be selected; the sheet offers Select only there. */
 internal val LibraryTab.selectsTracks: Boolean
-    get() = this == LibraryTab.TRACKS || this == LibraryTab.LIKED ||
-        this == LibraryTab.DOWNLOADS || this == LibraryTab.GENRES
-
-/** A list under its [LibraryListToolbar], which stays put even when the list below is empty. */
-@Composable
-private fun SortablePage(
-    tab: LibraryTab,
-    browse: LibraryBrowseViewModel,
-    content: @Composable () -> Unit
-) {
-    Column(modifier = Modifier.fillMaxSize()) {
-        LibraryListToolbar(tab, browse)
-        content()
-    }
-}
+    get() = this == LibraryTab.TRACKS || this == LibraryTab.GENRES

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -30,16 +31,18 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wander.android.R
 import com.wander.android.core.database.dao.LibraryArtistRow
+import com.wander.android.data.model.LibrarySort
 import com.wander.android.ui.components.EmptyState
 import com.wander.android.ui.components.ScrollToTopOnReselect
 import com.wander.android.ui.components.fastScrollLetter
 import com.wander.android.ui.components.groupedListItem
 import com.wander.android.ui.components.monogramOf
 import com.wander.android.ui.components.nestedListInset
+import com.wander.android.ui.components.reasonedLine
 
 /**
- * The library by artist, A to Z, each opening the artist's page — as rows or as a grid of
- * monograms, whichever the toolbar's switch last chose.
+ * The library by artist, A to Z or most played first, each opening the artist's page — as rows or
+ * as a grid of monograms, whichever the header's switch last chose.
  *
  * Read from what Room already holds rather than asked of a source: a library that is local files,
  * a Navidrome server and a few YouTube likes has one list of artists, not three.
@@ -52,8 +55,14 @@ internal fun LibraryArtistsPage(
 ) {
     val artists by browse.artists.collectAsStateWithLifecycle()
     val views by browse.views.collectAsStateWithLifecycle()
+    val sorts by browse.sorts.collectAsStateWithLifecycle()
+    val sort = sorts[LibraryTab.ARTISTS]
     Column(modifier = Modifier.fillMaxSize()) {
-        LibraryListToolbar(LibraryTab.ARTISTS, browse)
+        LibraryListHeader(
+            tab = LibraryTab.ARTISTS,
+            count = pluralStringResource(R.plurals.library_count_artists, artists.size, artists.size),
+            browse = browse
+        )
         if (artists.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 EmptyState(
@@ -64,8 +73,9 @@ internal fun LibraryArtistsPage(
             }
             return@Column
         }
-        // Always by name, so always lettered: the rail needs no order of its own to key on.
-        val starts = rememberLetterStarts<LibraryArtistRow>(artists, Unit, ArtistLetter)
+        // Lettered only by name: most played first, the letters would be in no order at all.
+        val letter = ArtistLetter.takeIf { sort == LibrarySort.TITLE }
+        val starts = rememberLetterStarts<LibraryArtistRow>(artists, sort, letter)
         val gutter = Modifier.padding(end = if (starts != null) LetterRailGutter else 0.dp)
         val edge = Modifier.padding(contentPadding.nestedListInset()).padding(vertical = 8.dp)
         Box(modifier = Modifier.fillMaxSize()) {
@@ -84,19 +94,7 @@ internal fun LibraryArtistsPage(
             } else {
                 val listState = rememberLazyListState()
                 ScrollToTopOnReselect(listState)
-                LazyColumn(
-                    state = listState,
-                    contentPadding = contentPadding.nestedListInset(),
-                    modifier = Modifier.fillMaxSize().then(gutter)
-                ) {
-                    itemsIndexed(artists, key = { _, artist -> artist.name }) { index, artist ->
-                        ArtistRow(
-                            artist = artist,
-                            onClick = { onOpenArtist(artist.name, artist.artistId) },
-                            modifier = Modifier.groupedListItem(index, artists.size)
-                        )
-                    }
-                }
+                ArtistList(artists, sort, contentPadding, listState, onOpenArtist, gutter)
                 starts?.let {
                     LetterRail(
                         starts = it,
@@ -110,11 +108,37 @@ internal fun LibraryArtistsPage(
     }
 }
 
+/** The artists as rows, each saying how often it was played while that is the order. */
+@Composable
+private fun ArtistList(
+    artists: List<LibraryArtistRow>,
+    sort: LibrarySort?,
+    contentPadding: PaddingValues,
+    listState: LazyListState,
+    onOpenArtist: (String, String?) -> Unit,
+    modifier: Modifier
+) {
+    LazyColumn(
+        state = listState,
+        contentPadding = contentPadding.nestedListInset(),
+        modifier = Modifier.fillMaxSize().then(modifier)
+    ) {
+        itemsIndexed(artists, key = { _, artist -> artist.name }) { index, artist ->
+            ArtistRow(
+                artist = artist,
+                reason = playsReason(artist.plays).takeIf { sort == LibrarySort.MOST_PLAYED },
+                onClick = { onOpenArtist(artist.name, artist.artistId) },
+                modifier = Modifier.groupedListItem(index, artists.size)
+            )
+        }
+    }
+}
+
 /** The letter an artist is filed under: the first of their name. */
 private val ArtistLetter: (LibraryArtistRow?) -> String? = { artist -> fastScrollLetter(artist?.name) }
 
 @Composable
-private fun ArtistRow(artist: LibraryArtistRow, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun ArtistRow(artist: LibraryArtistRow, reason: String?, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -145,10 +169,9 @@ private fun ArtistRow(artist: LibraryArtistRow, onClick: () -> Unit, modifier: M
             )
             if (artist.trackCount > 0) {
                 Text(
-                    text = pluralStringResource(
-                        R.plurals.library_track_count,
-                        artist.trackCount,
-                        artist.trackCount
+                    text = reasonedLine(
+                        reason,
+                        pluralStringResource(R.plurals.library_track_count, artist.trackCount, artist.trackCount)
                     ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant

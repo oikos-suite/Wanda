@@ -32,7 +32,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 
 /**
- * The Library's lists — what each tab shows, in which order, from which sources.
+ * The Library's lists — what each tab shows, in which order, from which sources, through which
+ * filters.
  *
  * Apart from [LibraryViewModel], which keeps the sections, the refresh and what a long-press does:
  * both resolve to one instance per Library destination, so the pages and the screen agree.
@@ -47,26 +48,59 @@ class LibraryBrowseViewModel @Inject constructor(
     private val savedState: SavedStateHandle
 ) : ViewModel() {
 
-    private val _sorts = MutableStateFlow(
+    /** The orders last picked on each sort button, an order chip's aside; see [sorts]. */
+    private val pickedSorts = MutableStateFlow(
         LibraryTab.entries
             .filter { it.sortOptions.isNotEmpty() }
             .associateWith { tab ->
-                // A stored order the tab no longer offers falls back rather than sorting by it.
-                prefs.sortFor(tab, tab.defaultSort).takeIf(tab.sortOptions::contains) ?: tab.defaultSort
+                // A stored order the tab no longer offers falls back rather than sorting by it, and
+                // one that is now a chip's leaves the button at the default with that chip on.
+                prefs.sortFor(tab, tab.defaultSort)
+                    .takeIf { it in tab.sortOptions && tab.chipFor(it) == null }
+                    ?: tab.defaultSort
             }
     )
 
-    /** The order each sortable tab is in. A tab missing here has no order to choose. */
-    val sorts: StateFlow<Map<LibraryTab, LibrarySort>> = _sorts.asStateFlow()
+    private val _filters = MutableStateFlow(
+        LibraryTab.entries.associateWith { tab ->
+            val kept = prefs.filtersFor(tab)
+            val stored = prefs.sortFor(tab, tab.defaultSort)
+            if (tab.chipFor(stored) != null) kept.afterSorting(tab, stored) else kept
+        }
+    )
 
+    /** The chips on in each section, remembered section by section. */
+    val filters: StateFlow<Map<LibraryTab, Set<LibraryFilter>>> = _filters.asStateFlow()
+
+    fun toggleFilter(tab: LibraryTab, filter: LibraryFilter) =
+        setFilters(tab, _filters.value[tab].orEmpty().toggled(filter))
+
+    private fun setFilters(tab: LibraryTab, filters: Set<LibraryFilter>) {
+        _filters.update { it + (tab to filters) }
+        prefs.setFilters(tab, filters)
+    }
+
+    /**
+     * The order each sortable tab is in: an order chip's while one is on, else the one last picked.
+     * A tab missing here has no order to choose.
+     */
+    val sorts: StateFlow<Map<LibraryTab, LibrarySort>> = combine(pickedSorts, _filters, ::sortsOf)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, sortsOf(pickedSorts.value, _filters.value))
+
+    /** Picks [sort] on [tab]'s sort button; an order a chip stands for turns that chip on instead. */
     fun setSort(tab: LibraryTab, sort: LibrarySort) {
         if (sort !in tab.sortOptions) return
-        _sorts.update { it + (tab to sort) }
+        setFilters(tab, _filters.value[tab].orEmpty().afterSorting(tab, sort))
+        if (tab.chipFor(sort) != null) return
+        pickedSorts.update { it + (tab to sort) }
         prefs.setSort(tab, sort)
     }
 
     private fun sortOf(tab: LibraryTab): Flow<LibrarySort> =
-        _sorts.map { it[tab] ?: tab.defaultSort }.distinctUntilChanged()
+        sorts.map { it[tab] ?: tab.defaultSort }.distinctUntilChanged()
+
+    private fun filtersOf(tab: LibraryTab): Flow<Set<LibraryFilter>> =
+        _filters.map { it[tab].orEmpty() }.distinctUntilChanged()
 
     private val _views = MutableStateFlow(
         LibraryTab.entries.filter { it.offersGrid }.associateWith { prefs.viewFor(it, it.defaultView) }
@@ -79,17 +113,6 @@ class LibraryBrowseViewModel @Inject constructor(
         if (!tab.offersGrid) return
         _views.update { it + (tab to view) }
         prefs.setView(tab, view)
-    }
-
-    /**
-     * Whether the track lists that [offersDownloadedFilter] show only what is on the device. One
-     * choice for every such tab, as the source filter is.
-     */
-    private val _downloadedOnly = MutableStateFlow(false)
-    val downloadedOnly: StateFlow<Boolean> = _downloadedOnly.asStateFlow()
-
-    fun setDownloadedOnly(on: Boolean) {
-        _downloadedOnly.value = on
     }
 
     // Configured sources only — not every registered backend, the same accessor Home's own source
@@ -120,52 +143,46 @@ class LibraryBrowseViewModel @Inject constructor(
      */
     val sourceFilter: StateFlow<Set<SourceType>> = sources.asStateFlow()
 
-    private val _playlistScope = MutableStateFlow(PlaylistScope.YOURS)
-
-    /** Whether Playlists shows this account's own playlists or the ones friends shared with it. */
-    internal val playlistScope: StateFlow<PlaylistScope> = _playlistScope.asStateFlow()
-
-    internal fun setPlaylistScope(scope: PlaylistScope) {
-        _playlistScope.value = scope
-    }
-
     val tracks: Flow<PagingData<UnifiedTrack>> = combine(sortOf(LibraryTab.TRACKS), sources, ::Pair)
         .flatMapLatest { (sort, filter) -> browse.pagedTracks(sort, filter) }
         .cachedIn(viewModelScope)
 
-    val likedTracks: StateFlow<List<UnifiedTrack>> = combine(sortOf(LibraryTab.LIKED), sources, ::Pair)
-        .flatMapLatest { (sort, filter) -> browse.likedTracks(sort, filter) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-
-    val downloadedTracks: StateFlow<List<UnifiedTrack>> = combine(sortOf(LibraryTab.DOWNLOADS), sources, ::Pair)
-        .flatMapLatest { (sort, filter) -> browse.downloadedTracks(sort, filter) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-
     /**
-     * Liked as its page lists it: every liked track, or with [downloadedOnly] the ones the Offline
-     * list would hold too — the same rule as `observeDownloadedTracks`. [likedTracks] stays whole
-     * for the shelf's count.
+     * Tracks with Liked or Offline on, read whole rather than paged — the liked and the downloaded
+     * are a slice of the library, not all of it. Both on, the liked tracks on the device. Empty
+     * while neither is on, when [tracks] is the list.
      */
-    val shownLikedTracks: StateFlow<List<UnifiedTrack>> = combine(likedTracks, _downloadedOnly) { tracks, only ->
-        if (only) tracks.filter { it.isDownloaded && it.source != SourceType.LOCAL && !it.isEpisode } else tracks
-    }
-        .flowOn(Dispatchers.Default)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-
-    /**
-     * The Tracks tab with [downloadedOnly]: the Offline list in the Tracks tab's own order. Read
-     * as a whole list rather than paged — it is what is on the device, not the whole library.
-     */
-    val downloadedLibraryTracks: StateFlow<List<UnifiedTrack>> =
-        combine(_downloadedOnly, sortOf(LibraryTab.TRACKS), sources, ::Triple)
-            .flatMapLatest { (only, sort, filter) ->
-                if (only) browse.downloadedTracks(sort, filter) else flowOf(emptyList())
+    val filteredTracks: StateFlow<List<UnifiedTrack>> =
+        combine(filtersOf(LibraryTab.TRACKS), sortOf(LibraryTab.TRACKS), sources, ::Triple)
+            .flatMapLatest { (filters, sort, filter) ->
+                val liked = LibraryFilter.LIKED in filters
+                when {
+                    liked && LibraryFilter.OFFLINE in filters ->
+                        browse.likedTracks(sort, filter).map { tracks -> tracks.filter(UnifiedTrack::isKeptOffline) }
+                    liked -> browse.likedTracks(sort, filter)
+                    LibraryFilter.OFFLINE in filters -> browse.downloadedTracks(sort, filter)
+                    else -> flowOf(emptyList())
+                }
             }
+            .flowOn(Dispatchers.Default)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    val albums: StateFlow<List<UnifiedAlbum>> = combine(sortOf(LibraryTab.ALBUMS), sources, ::Pair)
-        .flatMapLatest { (sort, filter) -> browse.albums(sort, filter) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    /** How many tracks the Tracks section holds unfiltered, for its header and its Play button. */
+    val trackCount: StateFlow<Int> = sources
+        .flatMapLatest { filter -> browse.trackCount(filter) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+
+    /** Every album, or with Offline on the ones with something downloaded. */
+    val albums: StateFlow<List<UnifiedAlbum>> =
+        combine(sortOf(LibraryTab.ALBUMS), filtersOf(LibraryTab.ALBUMS), sources, ::Triple)
+            .flatMapLatest { (sort, filters, filter) ->
+                if (LibraryFilter.OFFLINE in filters) {
+                    browse.offlineAlbums(sort, filter)
+                } else {
+                    browse.albums(sort, filter)
+                }
+            }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** The Recent row, drawn from [albums] so it honours the same source filter. */
     val recentAlbums: StateFlow<List<UnifiedAlbum>> = combine(
@@ -179,8 +196,8 @@ class LibraryBrowseViewModel @Inject constructor(
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    val artists: StateFlow<List<LibraryArtistRow>> = sources
-        .flatMapLatest { filter -> browse.artists(filter) }
+    val artists: StateFlow<List<LibraryArtistRow>> = combine(sortOf(LibraryTab.ARTISTS), sources, ::Pair)
+        .flatMapLatest { (sort, filter) -> browse.artists(sort, filter) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val genres: StateFlow<List<LibraryGenreRow>> = sources
@@ -196,13 +213,8 @@ class LibraryBrowseViewModel @Inject constructor(
         .flatMapLatest { (genre, filter) -> genre?.let { browse.genreTracks(it, filter) } ?: flowOf(emptyList()) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    /** Whether the Tracks tab has anything for Play all to play. */
-    val hasTracks: StateFlow<Boolean> = sources
-        .flatMapLatest { filter -> browse.hasTracks(filter) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
-
     private val tracksSort: LibrarySort
-        get() = _sorts.value[LibraryTab.TRACKS] ?: LibraryTab.TRACKS.defaultSort
+        get() = sorts.value[LibraryTab.TRACKS] ?: LibraryTab.TRACKS.defaultSort
 
     /** Plays [track] with the rest of the Tracks tab, in the order and filter it is shown in. */
     fun playFromLibrary(track: UnifiedTrack) =
@@ -216,3 +228,13 @@ class LibraryBrowseViewModel @Inject constructor(
         const val KEY_GENRE = "library_open_genre"
     }
 }
+
+/** The order each tab is in: an order chip's that is on, else the one [picked] on its button. */
+private fun sortsOf(
+    picked: Map<LibraryTab, LibrarySort>,
+    filters: Map<LibraryTab, Set<LibraryFilter>>
+): Map<LibraryTab, LibrarySort> = picked.mapValues { (tab, sort) -> filters[tab].orEmpty().order ?: sort }
+
+/** What the Offline filter keeps of a track list: downloaded, local files and episodes aside. */
+internal val UnifiedTrack.isKeptOffline: Boolean
+    get() = isDownloaded && source != SourceType.LOCAL && !isEpisode
