@@ -5,12 +5,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.CloudDone
 import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.LibraryAdd
 import androidx.compose.material.icons.rounded.FileUpload
+import androidx.compose.material.icons.rounded.LibraryAdd
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -21,13 +21,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
+import com.wander.android.ui.components.HERO_PLAY_WEIGHT
 import com.wander.android.ui.components.HeroActionButton
 import com.wander.android.ui.components.HeroActionIconSize
 import com.wander.android.ui.components.HeroActionRow
 import com.wander.android.ui.components.HeroActionTint
 import com.wander.android.ui.components.HeroOverline
 import com.wander.android.ui.components.HeroPlayIconSize
-import com.wander.android.ui.components.HeroPlayWeight
 import com.wander.android.ui.components.HeroSecondaryRowHeight
 import com.wander.android.ui.components.HeroTransportRowHeight
 import com.wander.android.ui.components.ImmersiveHero
@@ -118,7 +118,7 @@ internal fun AlbumHero(
                 onClick = onPlay,
                 contentDescription = stringResource(R.string.action_play),
                 icon = Icons.Rounded.PlayArrow,
-                baseWeight = HeroPlayWeight,
+                baseWeight = HERO_PLAY_WEIGHT,
                 iconSize = HeroPlayIconSize,
                 rowHeight = HeroTransportRowHeight,
                 tint = HeroActionTint.PRIMARY_SOLID

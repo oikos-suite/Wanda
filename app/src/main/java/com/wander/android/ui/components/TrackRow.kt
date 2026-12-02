@@ -125,7 +125,7 @@ fun TrackRow(
                 onLongClickLabel = stringResource(R.string.common_more_options),
                 onLongClick = onLongPress?.let { open ->
                     {
-                        lift.report(pressScale)
+                        lift.report(pressScale) { LiftedRow(track) }
                         open()
                     }
                 }

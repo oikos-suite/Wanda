@@ -3,6 +3,7 @@ package com.wander.android.ui.screens.artist
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -11,15 +12,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.wander.android.ui.components.HERO_PLAY_WEIGHT
 import com.wander.android.ui.components.HeroActionRow
 import com.wander.android.ui.components.HeroActionSkeleton
-import com.wander.android.ui.components.HeroPlayWeight
 import com.wander.android.ui.components.HeroSecondaryRowHeight
 import com.wander.android.ui.components.HeroTransportRowHeight
 import com.wander.android.ui.components.ImmersiveHeroSkeleton
@@ -94,7 +94,7 @@ private fun HeroSkeleton() {
         ImmersiveHeroSkeleton(aspect = PortraitAspect)
         HeroActionRow(height = HeroTransportRowHeight, modifier = Modifier.padding(top = 18.dp)) {
             HeroActionSkeleton(weight = 1f)
-            HeroActionSkeleton(weight = HeroPlayWeight)
+            HeroActionSkeleton(weight = HERO_PLAY_WEIGHT)
             HeroActionSkeleton(weight = 1f)
         }
         HeroActionRow(

@@ -195,7 +195,6 @@ fun TrackActionsSheet(
     if (opening.bubble && pressed != null) {
         TrackMenuBubble(
             row = pressed,
-            lifted = { fill -> LiftedRow(track, fill) },
             liked = liked,
             onToggleLike = toggleLike,
             menu = menuFor,

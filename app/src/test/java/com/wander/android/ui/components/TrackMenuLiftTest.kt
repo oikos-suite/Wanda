@@ -87,7 +87,7 @@ class TrackMenuLiftTest {
 
     private fun pressed(key: String, at: Long): PressedRow {
         val bounds = Rect(0f, 0f, 100f, 60f)
-        return PressedRow(Any(), key, bounds, bounds, at)
+        return PressedRow(Any(), key, bounds, bounds, at) {}
     }
 
     private companion object {

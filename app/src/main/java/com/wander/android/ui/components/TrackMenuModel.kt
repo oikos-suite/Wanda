@@ -41,7 +41,7 @@ internal class TrackActionSheetFlow(
     val animatedDismiss: () -> Unit
 )
 
-/** One thing the track menu offers, wherever it is drawn. */
+/** One thing a long-press menu offers, wherever it is drawn. */
 @Immutable
 internal class TrackMenuItem(
     val icon: ImageVector,
@@ -52,6 +52,8 @@ internal class TrackMenuItem(
     val danger: Boolean = false,
     /** Drawn as its icon alone, with [label] read out by a screen reader instead of shown. */
     val iconOnly: Boolean = false,
+    /** For a setting rather than an errand, whether it is on; null for an errand. */
+    val on: Boolean? = null,
     val onClick: () -> Unit
 )
 
@@ -65,7 +67,8 @@ internal class TrackMenuLink(
 )
 
 /**
- * The track menu, already split into the places it is drawn: [tiles] in the sheet's one row, the
+ * A long-press menu — a track's, an album's, a playlist's, the player's — already split into the
+ * places it is drawn: [tiles] in the sheet's one row, the
  * first of them the reason the menu was opened; [quick], the same in short for the bubble that
  * opens over a lifted row; [place] for moving or removing the track in the list it sits in;
  * [more] folded away until asked for; [links] under the title.

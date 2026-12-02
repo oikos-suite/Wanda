@@ -51,8 +51,6 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun TrackMenuBubble(
     row: PressedRow,
-    /** The copy of the row, given how far its lifted surface has faded in. */
-    lifted: @Composable (fill: () -> Float) -> Unit,
     liked: Boolean,
     /** Null when the track's source keeps no favourites; the heart is then absent. */
     onToggleLike: (() -> Unit)?,
@@ -103,7 +101,7 @@ internal fun TrackMenuBubble(
         // Back down to where the row rests rather than where it was pressed: the press has let go.
         val from = if (closing) row.rest else row.bounds
         LiftStage(from, row.rest, shown = { shown.value }, onTapOutside = { close {} }) {
-            lifted { shown.value }
+            LiftedSurface(fill = { shown.value }, content = row.copy)
             Bubble(
                 menu = menu { close {} },
                 liked = liked,
@@ -127,6 +125,16 @@ private fun BareWindow() {
         window?.setDimAmount(0f)
         window?.setWindowAnimations(0)
     }
+}
+
+/** The lifted copy's own surface, fading in with [fill] as the copy leaves the list. */
+@Composable
+private fun LiftedSurface(fill: () -> Float, content: @Composable () -> Unit) {
+    val surface = MaterialTheme.colorScheme.surfaceContainerHigh
+    Box(
+        propagateMinConstraints = true,
+        modifier = Modifier.drawBehind { drawRect(surface, alpha = fill().coerceIn(0f, 1f)) }
+    ) { content() }
 }
 
 /**

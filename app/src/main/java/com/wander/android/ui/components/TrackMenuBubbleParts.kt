@@ -26,7 +26,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
@@ -39,16 +38,12 @@ import com.wander.android.data.model.UnifiedTrack
 /**
  * The copy of a long-pressed [TrackRow] that the bubble lifts: the same cover, title and line,
  * badges included, at the same padding, so it covers the original exactly as it rises and lands.
- * Its surface fades in with [fill] as it leaves the list.
  */
 @Composable
-internal fun LiftedRow(track: UnifiedTrack, fill: () -> Float) {
-    val surface = MaterialTheme.colorScheme.surfaceContainerHigh
+internal fun LiftedRow(track: UnifiedTrack) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .drawBehind { drawRect(surface, alpha = fill().coerceIn(0f, 1f)) }
-            .padding(horizontal = 8.dp, vertical = 6.dp)
+        modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
     ) {
         Artwork(
             url = track.artworkUrl,

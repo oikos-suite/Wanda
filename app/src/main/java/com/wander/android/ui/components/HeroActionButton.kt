@@ -56,15 +56,12 @@ private fun HeroActionTint.colors(): Pair<Color, Color> {
 /**
  * One button in a detail page's hero rows — the artist, album and playlist pages all use it.
  *
- * Each button is `Modifier.weight(...)` rather than a fixed size, the identical mechanism
- * `ActionButtonGroup` already uses for every context menu in the app: a button's *own* press state
+ * Each button is `Modifier.weight(...)` rather than a fixed size: a button's *own* press state
  * animates *its own* weight up, and the Row's normal weighted layout does the "neighbours give way"
  * part on its own — nothing here tracks sibling buttons.
  *
- * The shape mechanism is `ActionButtonGroup`'s own, not a polygon morph: a full stadium
- * ([rowHeight] / 2) at rest that tightens to [ActionPressedCorner] under a finger, exactly the
- * corner-radius animation every context menu in the app already uses — the user asked for these
- * two to read as the same control, not two different ones that happen to share a press gesture.
+ * The shape is a corner-radius animation, not a polygon morph: a full stadium ([rowHeight] / 2)
+ * at rest that tightens to [ActionPressedCorner] under a finger.
  *
  * [tint] picks the button's colour from the app's own primary/secondary/tertiary palette rather
  * than leaving every non-hero button on one uniform neutral tone — the row otherwise reads as one
@@ -86,8 +83,7 @@ internal fun RowScope.HeroActionButton(
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     // The fast spatial spec, not the default: this sits directly under a finger, and anything
-    // leisurely reads as the tap not having registered — same reasoning `ActionButtonGroup`
-    // documents for its own press-corner animation.
+    // leisurely reads as the tap not having registered.
     val spatial = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
     val corner by animateDpAsState(
         targetValue = if (pressed) ActionPressedCorner else rowHeight / 2,
@@ -95,7 +91,7 @@ internal fun RowScope.HeroActionButton(
         label = "heroActionCorner"
     )
     val weight by animateFloatAsState(
-        targetValue = if (pressed) baseWeight * PressedGrowth else baseWeight,
+        targetValue = if (pressed) baseWeight * PRESSED_GROWTH else baseWeight,
         animationSpec = spatial,
         label = "heroActionWeight"
     )
@@ -136,10 +132,10 @@ private val LabelPadding = 12.dp
 private val IconLabelGap = 8.dp
 private val LabelSize = 16.sp
 
-/** How much a pressed button takes from its row neighbours — the same figure `ActionButtonGroup` uses. */
-private const val PressedGrowth = 1.35f
+/** How much a pressed button takes from its row neighbours. */
+private const val PRESSED_GROWTH = 1.35f
 
-/** The pressed corner radius — the same figure `ActionButtonGroup`'s own `PressedCorner` uses. */
+/** The pressed corner radius. */
 private val ActionPressedCorner = 14.dp
 
 /**
@@ -180,6 +176,6 @@ internal val HeroActionIconSize = 26.dp
 /**
  * The play button's share of the transport row before any press. Wider than its neighbours, not
  * just present among them: the one control the page exists for still reads as the biggest thing in
- * the row, the same way `WideWeight` gives a context menu's primary action more room.
+ * the row.
  */
-internal const val HeroPlayWeight = 1.6f
+internal const val HERO_PLAY_WEIGHT = 1.6f

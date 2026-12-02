@@ -67,13 +67,22 @@ internal class TrackMenuAnchor {
 }
 
 /**
- * One long press: which row, under which key, where it was on screen in pixels and when.
+ * One long press: which row, under which key, where it was on screen in pixels and when, and how
+ * to draw a copy of it for the menu to lift.
  *
  * [bounds] is the row as it looked under the finger, pressed down a little; [rest] is where it
- * settles once let go, which is where its copy has to land when the menu closes.
+ * settles once let go, which is where its copy has to land when the menu closes. [copy] draws the
+ * row's content as it looks at rest, to be measured at [rest]'s width.
  */
 @Immutable
-internal class PressedRow(val token: Any, val key: String, val bounds: Rect, val rest: Rect, val at: Long)
+internal class PressedRow(
+    val token: Any,
+    val key: String,
+    val bounds: Rect,
+    val rest: Rect,
+    val at: Long,
+    val copy: @Composable () -> Unit
+)
 
 internal val LocalTrackMenuAnchor = staticCompositionLocalOf<TrackMenuAnchor?> { null }
 
@@ -89,14 +98,15 @@ internal class RowLift(
 
     /**
      * Called on long press, before the menu is asked for, with the scale the press has shrunk the
-     * row to: the row springs back to full size as the finger lifts, and its copy must too.
+     * row to — the row springs back to full size as the finger lifts, and its copy must too — and
+     * the [copy] the menu lifts in its place.
      */
-    fun report(pressScale: Float = 1f) {
+    fun report(pressScale: Float, copy: @Composable () -> Unit) {
         val anchor = anchor ?: return
         val placed = coordinates?.takeIf { it.isAttached } ?: return
         val window = IntArray(2).also { view.rootView.getLocationOnScreen(it) }
         val bounds = placed.boundsInWindow().translate(window[0].toFloat(), window[1].toFloat())
-        anchor.press(PressedRow(token, key, bounds, bounds.unscaled(pressScale), SystemClock.uptimeMillis()))
+        anchor.press(PressedRow(token, key, bounds, bounds.unscaled(pressScale), SystemClock.uptimeMillis(), copy))
     }
 
     internal fun alpha(): Float = 1f - (anchor?.hidden(token) ?: 0f)
