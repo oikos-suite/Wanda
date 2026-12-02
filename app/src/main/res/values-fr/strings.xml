@@ -18,7 +18,7 @@
     <string name="action_unlike">Retirer des favoris</string>
     <string name="action_share">Partager</string>
     <string name="action_share_track">Partager un lien vers ce son</string>
-    <string name="action_queue">Queue</string>
+    <string name="action_queue">File d\'attente</string>
     <string name="action_clear_queue">Vider la file</string>
     <string name="action_play_next">Jouer après</string>
     <string name="action_add_to_queue">Ajouter à la file</string>
@@ -281,7 +281,6 @@
         <item quantity="other">%1$d plays</item>
     </plurals>
     <string name="home_sessions_other_devices">Sessions sur d\'autres appareils</string>
-    <string name="home_status_everything">Toutes les sources sont joignables</string>
     <string name="home_status_local_server">Pas d\'internet · Navidrome répond sur ce réseau</string>
     <string name="home_status_no_connection">Pas d\'internet</string>
     <string name="home_status_offline_mode">Mode hors ligne</string>
@@ -366,8 +365,8 @@
     <string name="shared_playlist_access_editor">Vous pouvez modifier</string>
     <string name="shared_playlist_access_contributor">Vous pouvez ajouter des pistes</string>
     <string name="shared_playlist_access_viewer">Affichage seul</string>
-    <string name="library_playlists_yours">Cordialement</string>
-    <string name="library_playlists_shared">On me l\'a fait parvenir</string>
+    <string name="library_playlists_add">Ajouter</string>
+    <string name="library_playlists_shared">Partagées avec moi</string>
     <string name="shared_with_me_by">par \@%1$s</string>
     <string name="shared_with_me_in_library">Dans votre bibliothèque</string>
     <string name="shared_with_me_blend">Mélange</string>
@@ -642,10 +641,6 @@
     <string name="settings_section_device_library_sync">Synchronisation de la bibliothèque « &amp; » sur l\'appareil</string>
     <string name="settings_section_language">Langue</string>
     <string name="settings_section_colours">Couleurs</string>
-    <string name="settings_appearance_preview_description">Aperçu du lecteur avec ces couleurs</string>
-    <string name="settings_appearance_preview_idle">Lancez un titre pour le voir ici</string>
-    <string name="settings_appearance_preview_lyric_sung">On garde la mer pour nous</string>
-    <string name="settings_appearance_preview_lyric_next">et le sel sur les mains</string>
     <string name="settings_section_motion_effects">Motion &amp; effets</string>
     <string name="settings_section_now_playing">En cours de lecture</string>
     <string name="settings_reduce_motion_already_off">Déjà parti</string>

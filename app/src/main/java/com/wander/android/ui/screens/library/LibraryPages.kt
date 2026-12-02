@@ -5,13 +5,16 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.wander.android.data.model.UnifiedAlbum
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.AddToPlaylistController
+import com.wander.android.ui.components.newplaylist.NewPlaylistSheet
 import com.wander.android.ui.components.selection.TrackSelectionState
 
 /** What the long-press callbacks and navigation of every Library page lead to. */
@@ -42,9 +45,7 @@ internal fun LibraryPage(
         LibraryTab.ALBUMS -> SortablePage(tab, browse) {
             AlbumsContent(tab, contentPadding, viewModel, browse, actions)
         }
-        LibraryTab.PLAYLISTS -> SortablePage(tab, browse) {
-            PlaylistsContent(contentPadding, viewModel, browse, addToPlaylist, actions)
-        }
+        LibraryTab.PLAYLISTS -> PlaylistsContent(contentPadding, viewModel, browse, addToPlaylist, actions)
         LibraryTab.LIKED -> SortablePage(tab, browse) {
             LikedContent(tab, isSyncing, contentPadding, viewModel, browse, actions)
         }
@@ -111,7 +112,10 @@ private fun AlbumsContent(
     }
 }
 
-/** The Playlists tab, narrowed to the sources picked in its filter. */
+/**
+ * The Playlists tab: its Add button over the playlists from the sources picked on the filter
+ * track, or the ones friends shared when Shared is picked there.
+ */
 @Composable
 private fun PlaylistsContent(
     contentPadding: PaddingValues,
@@ -122,12 +126,34 @@ private fun PlaylistsContent(
 ) {
     val all by viewModel.playlists.collectAsStateWithLifecycle()
     val chosen by browse.sourceFilter.collectAsStateWithLifecycle()
+    val scope by browse.playlistScope.collectAsStateWithLifecycle()
     val playlists = remember(all, chosen) {
         if (chosen.isEmpty()) all else all.filter { it.source in chosen }
     }
-    PlaylistList(
-        playlists, contentPadding, viewModel, addToPlaylist, actions.onOpenPlaylist, actions.onOpenImport
-    )
+    var naming by remember { mutableStateOf(false) }
+    if (naming) {
+        NewPlaylistSheet(
+            onCreated = { id ->
+                viewModel.refreshPlaylists()
+                actions.onOpenPlaylist(id)
+            },
+            onDismiss = { naming = false },
+            plainSource = viewModel.newPlaylistSource
+        )
+    }
+    Column(modifier = Modifier.fillMaxSize()) {
+        PlaylistToolbar(
+            canCreate = viewModel.canCreatePlaylists,
+            onNewPlaylist = { naming = true },
+            onOpenImport = actions.onOpenImport
+        )
+        PlaylistList(
+            playlists, contentPadding, viewModel, addToPlaylist, actions.onOpenPlaylist, actions.onOpenImport,
+            scope = scope,
+            onNewPlaylist = { naming = true },
+            onShowShared = { browse.setPlaylistScope(PlaylistScope.SHARED) }
+        )
+    }
 }
 
 /** The Liked tab, optionally narrowed to what is on the device. */

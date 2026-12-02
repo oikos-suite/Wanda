@@ -16,10 +16,11 @@ import androidx.compose.ui.unit.dp
 
 /**
  * One page of buttons, one page of [TrackInfoPage] — swipe right from the buttons to reach it.
- * Shared between [TrackActionsSheet] and `NowPlayingMenuDrawer`.
+ * The player's menu, `NowPlayingMenuDrawer`, is paged so; the long-press menu opens the details
+ * in place instead, under "More".
  */
-internal const val MenuSheetPageCount = 2
-internal const val MenuSheetInfoPageIndex = 1
+internal const val MENU_SHEET_PAGE_COUNT = 2
+internal const val MENU_SHEET_INFO_PAGE_INDEX = 1
 
 /**
  * Animated page dots indicator for track sheets with multiple pages.

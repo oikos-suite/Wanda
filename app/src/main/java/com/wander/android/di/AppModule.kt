@@ -7,9 +7,10 @@ import com.wander.android.core.database.WANDER_MIGRATIONS
 import com.wander.android.core.database.WanderDatabase
 import com.wander.android.core.database.dao.AlbumDao
 import com.wander.android.core.database.dao.ArtistDao
-import com.wander.android.core.database.dao.HistoryDao
 import com.wander.android.core.database.dao.DropDao
 import com.wander.android.core.database.dao.FriendDao
+import com.wander.android.core.database.dao.HistoryDao
+import com.wander.android.core.database.dao.ListenedArtistDao
 import com.wander.android.core.database.dao.ShelfDao
 import com.wander.android.core.database.dao.TrackDao
 import com.wander.android.core.security.SecureStorage
@@ -43,21 +44,31 @@ object AppModule {
 
     @Provides fun provideEpisodeProgressDao(db: WanderDatabase): com.wander.android.core.database.dao.EpisodeProgressDao =
         db.episodeProgressDao()
+
     @Provides fun providePodcastDao(db: WanderDatabase): com.wander.android.core.database.dao.PodcastDao =
         db.podcastDao()
+
     @Provides fun provideEpisodeExtrasDao(db: WanderDatabase): com.wander.android.core.database.dao.EpisodeExtrasDao =
         db.episodeExtrasDao()
+
     @Provides fun provideSharedPlaylistDao(db: WanderDatabase): com.wander.android.core.database.dao.SharedPlaylistDao =
         db.sharedPlaylistDao()
+
     @Provides fun provideJamRecapDao(db: WanderDatabase): com.wander.android.core.database.dao.JamRecapDao =
         db.jamRecapDao()
+
     @Provides fun provideTrackDao(db: WanderDatabase): TrackDao = db.trackDao()
+
     @Provides fun provideAlbumDao(db: WanderDatabase): AlbumDao = db.albumDao()
+
     @Provides fun provideLibraryBrowseDao(db: WanderDatabase): com.wander.android.core.database.dao.LibraryBrowseDao =
         db.libraryBrowseDao()
+
     @Provides fun provideArtistDao(db: WanderDatabase): ArtistDao = db.artistDao()
 
     @Provides fun provideHistoryDao(db: WanderDatabase): HistoryDao = db.historyDao()
+
+    @Provides fun provideListenedArtistDao(db: WanderDatabase): ListenedArtistDao = db.listenedArtistDao()
 
     @Provides fun provideReplayRecapDao(db: WanderDatabase): com.wander.android.core.database.dao.ReplayRecapDao =
         db.replayRecapDao()

@@ -16,8 +16,9 @@ import androidx.compose.ui.unit.dp
 import com.wander.android.data.model.UnifiedTrack
 
 /**
- * Common track header used at the top of bottom action sheets ([TrackActionsSheet] and
- * [com.wander.android.ui.screens.player.NowPlayingMenuDrawer]).
+ * The track header at the top of the player's menu,
+ * [com.wander.android.ui.screens.player.NowPlayingMenuDrawer]. The long-press menu has its own,
+ * which also holds the heart and the ways to the artist and album: [TrackMenuHeader].
  */
 @Composable
 internal fun TrackSheetHeader(

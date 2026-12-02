@@ -6,23 +6,14 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.BarChart
-import androidx.compose.material.icons.rounded.Devices
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
@@ -51,6 +42,7 @@ import com.wander.android.ui.components.ScrollToTopOnReselect
 import com.wander.android.ui.components.SessionSheet
 import com.wander.android.ui.components.SourceFilterChips
 import com.wander.android.ui.components.TrackActionsSheet
+import com.wander.android.ui.components.rememberScrollFromTop
 import com.wander.android.ui.components.topWash
 import com.wander.android.ui.screens.home.customize.HomeEditBar
 import com.wander.android.ui.screens.home.customize.HomeEditorAddSheet
@@ -149,7 +141,8 @@ fun HomeScreen(
         )
     }
 
-    Box(modifier = Modifier.fillMaxSize().topWash(MaterialTheme.colorScheme.primary)) {
+    val washScroll = rememberScrollFromTop(listState)
+    Box(modifier = Modifier.fillMaxSize().topWash(MaterialTheme.colorScheme.primary, washScroll)) {
         when {
             state.isLoading -> LoadingIndicator(modifier = Modifier.align(Alignment.Center))
 
@@ -171,39 +164,39 @@ fun HomeScreen(
                 val fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
                 val fadeOutSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
                 PullToRefreshBox(
-                isRefreshing = state.isRefreshing,
-                onRefresh = viewModel::pullToRefresh,
-                state = refreshState,
-                indicator = {
-                    ExpressiveRefreshIndicator(
-                        isRefreshing = state.isRefreshing,
-                        state = refreshState,
-                        modifier = Modifier.align(Alignment.TopCenter)
-                    )
-                },
-                modifier = Modifier.fillMaxSize()
-            ) {
-                LazyColumn(
-                    state = listState,
-                    contentPadding = contentPadding,
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                    modifier = Modifier.fillMaxSize().then(
-                        if (state.editing) Modifier.secondFingerScroll(listState) else Modifier
-                    )
+                    isRefreshing = state.isRefreshing,
+                    onRefresh = viewModel::pullToRefresh,
+                    state = refreshState,
+                    indicator = {
+                        ExpressiveRefreshIndicator(
+                            isRefreshing = state.isRefreshing,
+                            state = refreshState,
+                            modifier = Modifier.align(Alignment.TopCenter)
+                        )
+                    },
+                    modifier = Modifier.fillMaxSize()
                 ) {
-                    item(key = "header", contentType = "header") {
-                        AnimatedContent(
-                            targetState = state.editing,
-                            transitionSpec = { fadeIn(fadeInSpec) togetherWith fadeOut(fadeOutSpec) },
-                            label = "homeHeader"
-                        ) { editing ->
-                            if (editing) {
-                                HomeEditBar(
-                                    onReset = viewModel.layoutActions::reset,
-                                    onDone = viewModel.layoutActions::stop,
-                                    onAddShelf = { editor.setAddingShelf(true) },
-                                    suggestion = editor.rarelyUsed.takeIf { it.isNotEmpty() }?.let { ids ->
-                                        val titles = ids.mapNotNull { id ->
+                    LazyColumn(
+                        state = listState,
+                        contentPadding = contentPadding,
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                        modifier = Modifier.fillMaxSize().then(
+                            if (state.editing) Modifier.secondFingerScroll(listState) else Modifier
+                        )
+                    ) {
+                        item(key = "header", contentType = "header") {
+                            AnimatedContent(
+                                targetState = state.editing,
+                                transitionSpec = { fadeIn(fadeInSpec) togetherWith fadeOut(fadeOutSpec) },
+                                label = "homeHeader"
+                            ) { editing ->
+                                if (editing) {
+                                    HomeEditBar(
+                                        onReset = viewModel.layoutActions::reset,
+                                        onDone = viewModel.layoutActions::stop,
+                                        onAddShelf = { editor.setAddingShelf(true) },
+                                        suggestion = editor.rarelyUsed.takeIf { it.isNotEmpty() }?.let { ids ->
+                                            val titles = ids.mapNotNull { id ->
                                                 editor.order.firstOrNull {
                                                     it.id == id
                                                 }?.title?.takeIf(String::isNotEmpty)

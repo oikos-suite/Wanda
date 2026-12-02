@@ -30,11 +30,6 @@ internal fun LazyListScope.appearanceTab(
     state: SettingsUiState,
     actions: SettingsActions
 ) {
-    // Pinned, so the player stays in view while the colours below it are changed.
-    stickyHeader(key = "look_preview", contentType = "preview") {
-        AppearancePreview(letterSweep = state.letterByLetterLyrics)
-    }
-
     lookSection(key = "home", title = R.string.settings_section_home, index = 0) {
         listOf {
             SettingsRow(

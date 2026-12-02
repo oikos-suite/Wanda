@@ -1,22 +1,19 @@
 package com.wander.android.ui.components
 
-import androidx.compose.foundation.LocalOverscrollFactory
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -38,6 +35,10 @@ import com.wander.android.ui.screens.social.JamViewModel
  *
  * The same absence rule covers offline: when the track cannot be played without a network, the
  * actions that would queue it are gone rather than present and doomed.
+ *
+ * Laid out light: a header holding the heart and the ways to the artist and the album, one row of
+ * tiles, a row for the track's place in its list, and everything less frequent folded under
+ * "More" — see [buildTrackMenu] for what goes where.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -89,12 +90,7 @@ fun TrackActionsSheet(
     // Held here and flipped optimistically: callers pass the track as it was when the menu opened,
     // so their `isLiked` would never reflect a toggle made from inside it.
     var liked by remember(track.id) { mutableStateOf(isLiked) }
-    val likeLabel = stringResource(R.string.menu_like)
-    val removeFromQueue = removeLabel ?: stringResource(R.string.action_remove_from_queue)
-    val moveUp = stringResource(R.string.action_move_up)
-    val moveDown = stringResource(R.string.action_move_down)
     val resetProgress = stringResource(R.string.podcasts_reset_progress)
-    val openAlbum = stringResource(R.string.track_action_go_to_album)
 
     // Resolved here rather than passed in by each caller. This sheet is opened from a dozen
     // screens, and threading a jam callback through all of them would mean the action quietly
@@ -162,89 +158,61 @@ fun TrackActionsSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ) { animatedDismiss ->
-        val pagerState = rememberPagerState(pageCount = { MenuSheetPageCount })
+        val menu = buildTrackMenu(
+            track = track,
+            state = TrackActionState(
+                playable = playable,
+                hasDropFriends = dropFriends.isNotEmpty(),
+                jamState = jamState
+            ),
+            text = trackMenuText(removeLabel),
+            callbacks = TrackActionCallbacks(
+                onPlayNext = onPlayNext,
+                onAddToQueue = onAddToQueue,
+                onShare = onShare,
+                onAddToPlaylist = onAddToPlaylist,
+                onStartRadio = onStartRadio,
+                onOpenArtist = onOpenArtist,
+                onOpenAlbum = onOpenAlbum,
+                onRemove = onRemove,
+                onDownload = downloads.download,
+                onRemoveDownload = downloads.remove,
+                confirmsRemoveDownload = downloads.removeAsks,
+                onResetProgress = askResetProgress,
+                onMoveUp = onMoveUp,
+                onMoveDown = onMoveDown,
+                onSelect = onSelect
+            ),
+            suggestToJam = { jamViewModel.suggest(track) },
+            sheet = TrackActionSheetFlow(
+                onPickFriend = { pickingFriend = true },
+                onChooseShare = { choosingShare = true },
+                animatedDismiss = animatedDismiss
+            )
+        )
 
-        // No overscroll on this outer scroll: it wraps `MenuSheetPager`'s `HorizontalPager`, and
-        // the default stretch/glow overscroll effect fires on this vertical scroll's own edge
-        // whenever that pager's height animates between pages — a bounce on the *wrong* axis, on
-        // an ordinary page swipe rather than a real overscroll. See `LibraryAlbumGrid`'s own
-        // `LocalOverscrollFactory` use for the same nested-scroll class of bug.
-        CompositionLocalProvider(LocalOverscrollFactory provides null) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .navigationBarsPadding()
-                    .padding(bottom = 32.dp)
-            ) {
-                TrackSheetHeader(track)
-
-                val actions = buildTrackActionsList(
-                    track = track,
-                    state = TrackActionState(
-                        playable = playable,
-                        liked = liked,
-                        hasDropFriends = dropFriends.isNotEmpty(),
-                        jamState = jamState
-                    ),
-                    labels = TrackActionLabels(
-                        like = likeLabel,
-                        removeFromQueue = removeFromQueue,
-                        download = stringResource(R.string.track_action_download),
-                        removeDownload = stringResource(R.string.track_action_remove_download),
-                        resetProgress = resetProgress,
-                        moveUp = moveUp,
-                        moveDown = moveDown,
-                        openAlbum = openAlbum,
-                        select = stringResource(R.string.selection_select),
-                        names = trackActionNames()
-                    ),
-                    callbacks = TrackActionCallbacks(
-                        onPlayNext = onPlayNext,
-                        onAddToQueue = onAddToQueue,
-                        onToggleLike = onToggleLike,
-                        onShare = onShare,
-                        onAddToPlaylist = onAddToPlaylist,
-                        onStartRadio = onStartRadio,
-                        onOpenArtist = onOpenArtist,
-                        onOpenAlbum = onOpenAlbum,
-                        onRemove = onRemove,
-                        onDownload = downloads.download,
-                        onRemoveDownload = downloads.remove,
-                        confirmsRemoveDownload = downloads.removeAsks,
-                        onResetProgress = askResetProgress,
-                        onMoveUp = onMoveUp,
-                        onMoveDown = onMoveDown,
-                        onSelect = onSelect
-                    ),
-                    jamViewModel = jamViewModel,
-                    sheet = TrackActionSheetFlow(
-                        onToggleLikedState = { liked = !liked },
-                        onPickFriend = { pickingFriend = true },
-                        onChooseShare = { choosingShare = true },
-                        animatedDismiss = animatedDismiss
-                    )
-                )
-
-                MenuSheetPager(
-                    state = pagerState,
-                    modifier = Modifier.padding(top = 8.dp)
-                ) { page ->
-                    if (page == MenuSheetInfoPageIndex) {
-                        TrackInfoPage(track)
-                    } else {
-                        ActionButtonGroup(actions)
+        Column(
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .navigationBarsPadding()
+                .padding(bottom = 16.dp)
+        ) {
+            TrackMenuHeader(
+                track = track,
+                links = menu.links,
+                liked = liked,
+                onToggleLike = onToggleLike?.let { toggle ->
+                    {
+                        liked = !liked
+                        toggle()
                     }
                 }
-
-                MenuSheetPageIndicator(
-                    pageCount = MenuSheetPageCount,
-                    currentPage = pagerState.currentPage,
-                    modifier = Modifier
-                        .align(Alignment.CenterHorizontally)
-                        .padding(top = 4.dp)
-                )
-            }
+            )
+            if (menu.tiles.isNotEmpty()) TrackMenuTiles(menu.tiles)
+            if (menu.place.isNotEmpty()) TrackMenuPlace(menu.place)
+            TrackMenuMore(menu.more, track)
         }
     }
 }
