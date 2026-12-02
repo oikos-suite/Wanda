@@ -1,9 +1,5 @@
 package com.wander.android.ui.screens.library
 
-import com.wander.android.ui.components.ScrollToTopOnReselect
-import com.wander.android.ui.components.rememberShelfEntranceScale
-import androidx.compose.ui.draw.scale
-import com.wander.android.ui.components.groupedListItem
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,6 +20,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,26 +30,27 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.wander.android.R
-import com.wander.android.ui.components.ConfirmDialog
-import com.wander.android.data.sources.agro.AgroSharedListing
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.wander.android.R
 import com.wander.android.data.model.SourceType
 import com.wander.android.data.model.UnifiedPlaylist
+import com.wander.android.data.sources.agro.AgroSharedListing
 import com.wander.android.ui.components.AddToPlaylistController
+import com.wander.android.ui.components.ConfirmDialog
 import com.wander.android.ui.components.EmptyState
-import com.wander.android.ui.components.newplaylist.NewPlaylistSheet
-import com.wander.android.ui.screens.library.blend.BlendInvites
 import com.wander.android.ui.components.PlaylistActionsSheet
+import com.wander.android.ui.components.ScrollToTopOnReselect
 import com.wander.android.ui.components.SkeletonRow
+import com.wander.android.ui.components.groupedListItem
 import com.wander.android.ui.components.nestedListInset
 import com.wander.android.ui.components.playlistArtKey
+import com.wander.android.ui.components.rememberShelfEntranceScale
+import com.wander.android.ui.screens.library.blend.BlendInvites
 
 private const val PLAYLISTS_PAGE_SIZE = 30
 private const val PAGE_PREFETCH_DISTANCE = 4
@@ -64,19 +62,19 @@ internal fun PlaylistList(
     viewModel: LibraryViewModel,
     addToPlaylist: AddToPlaylistController,
     onOpenPlaylist: (String) -> Unit,
-    onOpenImport: () -> Unit
+    onOpenImport: () -> Unit,
+    /** Whose playlists to list, chosen on the Library's filter track. */
+    scope: PlaylistScope,
+    onNewPlaylist: () -> Unit,
+    onShowShared: () -> Unit
 ) {
-    var naming by remember { mutableStateOf(false) }
-    var scope by rememberSaveable { mutableStateOf(PlaylistScope.YOURS) }
     val sharedViewModel: SharedWithMeViewModel = hiltViewModel()
     val shared by sharedViewModel.state.collectAsStateWithLifecycle()
     val sharedError by sharedViewModel.error.collectAsStateWithLifecycle()
     val loadError by viewModel.playlistsError.collectAsStateWithLifecycle()
     var removing by remember { mutableStateOf<AgroSharedListing?>(null) }
-    val selectScope = { picked: PlaylistScope ->
-        scope = picked
-        if (picked == PlaylistScope.SHARED) sharedViewModel.load()
-    }
+    // Friends' playlists are asked of Agro only once they are asked for.
+    LaunchedEffect(scope) { if (scope == PlaylistScope.SHARED) sharedViewModel.load() }
     removing?.let { listing ->
         ConfirmDialog(
             request = removalRequest(listing) { sharedViewModel.remove(listing) },
@@ -84,17 +82,6 @@ internal fun PlaylistList(
         )
     }
     var actionsForPlaylist by remember { mutableStateOf<UnifiedPlaylist?>(null) }
-
-    if (naming) {
-        NewPlaylistSheet(
-            onCreated = { id ->
-                viewModel.refreshPlaylists()
-                onOpenPlaylist(id)
-            },
-            onDismiss = { naming = false },
-            plainSource = viewModel.newPlaylistSource
-        )
-    }
 
     actionsForPlaylist?.let { playlist ->
         PlaylistActionsSheet(
@@ -134,7 +121,7 @@ internal fun PlaylistList(
                 ) {
                     if (viewModel.canCreatePlaylists) {
                         Button(
-                            onClick = { naming = true },
+                            onClick = onNewPlaylist,
                             shapes = ButtonDefaults.shapes()
                         ) {
                             Icon(Icons.Rounded.Add, contentDescription = null)
@@ -153,7 +140,7 @@ internal fun PlaylistList(
                     }
                 }
                 if (sharedViewModel.isAvailable) {
-                    TextButton(onClick = { selectScope(PlaylistScope.SHARED) }) {
+                    TextButton(onClick = onShowShared) {
                         Text(stringResource(R.string.library_playlists_shared))
                     }
                 }
@@ -186,15 +173,12 @@ internal fun PlaylistList(
         contentPadding = contentPadding.nestedListInset(),
         modifier = Modifier.fillMaxSize()
     ) {
+        // Invitations ride in one leading item rather than rows of their own: the paging above
+        // counts exactly one item before the playlists.
         item(key = "playlist_actions", contentType = "action") {
-            PlaylistListActions(
-                showsScope = sharedViewModel.isAvailable,
-                scope = scope,
-                onSelectScope = selectScope,
-                canCreate = viewModel.canCreatePlaylists,
-                onNewPlaylist = { naming = true },
-                onOpenImport = onOpenImport,
-                onOpenPlaylist = onOpenPlaylist
+            BlendInvites(
+                onJoined = onOpenPlaylist,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp)
             )
         }
         if (scope == PlaylistScope.SHARED) {

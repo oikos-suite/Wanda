@@ -1,11 +1,5 @@
 package com.wander.android.ui.screens.album
 
-import com.wander.android.ui.theme.heroTitle
-import com.wander.android.ui.components.TrackDetailsHost
-import com.wander.android.ui.components.albumArtKey
-import com.wander.android.ui.components.rememberShelfEntranceScale
-import androidx.compose.ui.draw.scale
-import com.wander.android.ui.components.groupedListItem
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -22,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -34,15 +29,21 @@ import com.wander.android.ui.components.AddToPlaylistHost
 import com.wander.android.ui.components.CompactHeroTopBar
 import com.wander.android.ui.components.EmptyState
 import com.wander.android.ui.components.TrackActionsSheet
+import com.wander.android.ui.components.TrackDetailsHost
 import com.wander.android.ui.components.TrackRow
-import com.wander.android.ui.components.listInset
+import com.wander.android.ui.components.albumArtKey
 import com.wander.android.ui.components.collapsingTitleSource
+import com.wander.android.ui.components.groupedListItem
+import com.wander.android.ui.components.listInset
 import com.wander.android.ui.components.rememberCollapsingTitleState
 import com.wander.android.ui.components.rememberDownloadAll
+import com.wander.android.ui.components.rememberScrollFromTop
+import com.wander.android.ui.components.rememberShelfEntranceScale
 import com.wander.android.ui.components.selection.SelectedTrack
 import com.wander.android.ui.components.selection.TrackSelectionBar
 import com.wander.android.ui.components.selection.TrackSwipeBox
 import com.wander.android.ui.components.selection.rememberTrackSelectionState
+import com.wander.android.ui.theme.heroTitle
 
 /**
  * One record, with its actual tracklist — reached by tapping the album name in the player, which
@@ -100,7 +101,8 @@ fun AlbumScreen(
         isRefreshing = isRefreshing,
         onRefresh = viewModel::pullToRefresh,
         topInset = contentPadding.calculateTopPadding(),
-        artworkUrl = album?.coverArtUrl ?: tracks.firstNotNullOfOrNull { it.artworkUrl }
+        artworkUrl = album?.coverArtUrl ?: tracks.firstNotNullOfOrNull { it.artworkUrl },
+        scrolled = rememberScrollFromTop(listState)
     ) {
         when {
             isLoading && album == null && tracks.isEmpty() -> {

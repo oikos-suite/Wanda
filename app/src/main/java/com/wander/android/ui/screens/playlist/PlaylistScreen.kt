@@ -25,16 +25,17 @@ import com.wander.android.R
 import com.wander.android.data.model.SourceType
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.data.repository.sharedplaylist.SharedSyncState
-import com.wander.android.ui.components.TrackDetailsHost
 import com.wander.android.ui.components.AddToPlaylistHost
 import com.wander.android.ui.components.CompactHeroTopBar
 import com.wander.android.ui.components.EmptyState
+import com.wander.android.ui.components.TrackDetailsHost
 import com.wander.android.ui.components.listInset
+import com.wander.android.ui.components.playlistArtKey
 import com.wander.android.ui.components.rememberCollapsingTitleState
+import com.wander.android.ui.components.rememberScrollFromTop
 import com.wander.android.ui.components.selection.TrackSelectionBar
 import com.wander.android.ui.components.selection.rememberTrackSelectionState
 import com.wander.android.ui.screens.album.AlbumSkeleton
-import com.wander.android.ui.components.playlistArtKey
 import com.wander.android.ui.screens.album.DetailRefreshBox
 import com.wander.android.ui.screens.album.HeroTitleMaxLines
 import com.wander.android.ui.theme.heroTitle
@@ -108,7 +109,8 @@ fun PlaylistScreen(
         isRefreshing = isRefreshing,
         onRefresh = viewModel::pullToRefresh,
         topInset = contentPadding.calculateTopPadding(),
-        artworkUrl = playlist?.coverArtUrl ?: tracks.firstNotNullOfOrNull { it.artworkUrl }
+        artworkUrl = playlist?.coverArtUrl ?: tracks.firstNotNullOfOrNull { it.artworkUrl },
+        scrolled = rememberScrollFromTop(listState)
     ) {
         when {
             isLoading && playlist == null && tracks.isEmpty() -> {

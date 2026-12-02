@@ -39,23 +39,28 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
 /**
- * One followed artist: a cookie-shaped portrait inside a cookie-shaped halo.
+ * One artist on the rail: a cookie-shaped portrait inside a cookie-shaped halo.
  *
  * The halo turns once on the slow spring while the portrait squashes and springs back, as if the
  * turn had wound it up; pressing the face shrinks the portrait under the finger.
  */
 @Composable
-internal fun RailFace(artist: RailArtist, onTurned: () -> Unit, onClick: () -> Unit) {
+internal fun RailFace(
+    artist: RailArtist,
+    onTurned: () -> Unit,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     val colours = MaterialTheme.colorScheme
     val halo = if (artist.fresh) {
         Brush.sweepGradient(listOf(colours.primary, colours.tertiary, colours.secondary, colours.primary))
     } else {
         SolidColor(colours.surfaceContainerHighest)
     }
-    val rotation = remember(artist.artistId) { Animatable(0f) }
-    val squash = remember(artist.artistId) { Animatable(1f) }
+    val rotation = remember(artist.key) { Animatable(0f) }
+    val squash = remember(artist.key) { Animatable(1f) }
     val spin = MaterialTheme.motionScheme.slowSpatialSpec<Float>()
-    LaunchedEffect(artist.artistId, artist.turn) {
+    LaunchedEffect(artist.key, artist.turn) {
         if (!artist.turn) return@LaunchedEffect
         coroutineScope {
             launch { rotation.animateTo(FULL_TURN, spin) }
@@ -74,7 +79,7 @@ internal fun RailFace(artist: RailArtist, onTurned: () -> Unit, onClick: () -> U
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
+        modifier = modifier
             .width(FACE_SIZE.dp)
             .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
             .semantics(mergeDescendants = true) { contentDescription = description }

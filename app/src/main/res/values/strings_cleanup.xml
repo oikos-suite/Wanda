@@ -32,7 +32,9 @@
     <string name="home_filter_has_no_tracks">This source has no tracks. Tap the filter again to see everything.</string>
 
     <!-- Track action sheet: suggesting a track to a Jam that votes on what plays next -->
-    <string name="jam_action_suggest">Suggest</string>
+    <string name="jam_action_suggest">Suggest to the jam</string>
+    <!-- Track action sheet: adding a track straight to an open Jam -->
+    <string name="jam_action_add">Add to the jam</string>
     <!-- Social feed: a friend sent the user a track; %1$s is their username -->
     <string name="drop_sent_you_a_song">\@%1$s sent you a song</string>
     <!-- Title of Android's share sheet for a link -->

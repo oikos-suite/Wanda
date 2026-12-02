@@ -88,7 +88,8 @@ fun LibraryScreen(
     val shownLikedTracks by browse.shownLikedTracks.collectAsStateWithLifecycle()
     val downloadedOnly by browse.downloadedOnly.collectAsStateWithLifecycle()
     val downloadedLibraryTracks by browse.downloadedLibraryTracks.collectAsStateWithLifecycle()
-    val shortcutTracks by shortcutsViewModel.tracks.collectAsStateWithLifecycle()
+    val shortcuts by shortcutsViewModel.shortcuts.collectAsStateWithLifecycle()
+    val sharedPlaylists: SharedWithMeViewModel = hiltViewModel()
 
     val pagerState = rememberPagerState(
         initialPage = tabs.indexOf(tab).coerceAtLeast(0),
@@ -126,12 +127,13 @@ fun LibraryScreen(
                 current = shownTab,
                 likedCount = likedTracks.size,
                 downloadedCount = downloadedTracks.size,
-                shortcuts = LibraryShortcut.entries.filter { it in shortcutTracks },
+                shortcuts = shortcuts,
                 onSelect = viewModel::selectTab,
                 onPlayShortcut = shortcutsViewModel::play,
                 modifier = Modifier.padding(bottom = 12.dp)
             )
             LibrarySectionChips(tabs, shownTab, viewModel::selectTab)
+            LibraryFilterTrack(shownTab, browse, sharedAvailable = sharedPlaylists.isAvailable)
 
             HorizontalPager(
                 state = pagerState,

@@ -2,11 +2,15 @@ package com.wander.android.ui.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
@@ -27,86 +31,109 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import com.wander.android.data.model.SourceType
+import kotlin.math.max
+import kotlin.math.min
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
 /**
- * The source filter's single-choice row, drawn as one track with one pill under the chosen option.
+ * A single-choice row drawn as one track with one pill under the chosen option.
  *
- * On a new choice the pill's leading edge runs ahead on the fast spring while its trailing edge
- * follows on the slow one, so the pill stretches over the options in between and then settles on
- * the new one. One object moves across one track: the eye reads it as the same list being
- * filtered, not as a jump to another page. The springs come from the theme's motion scheme, so
- * reduced motion settles at once.
+ * On a new choice the pill first stretches, on the fast effects spring, until it covers both the
+ * old option and the new one, then lets go of the old one and settles on the new one on the
+ * default spatial spring. One object moves across one track, so the eye reads it as the same list
+ * being narrowed rather than as a jump. The pill's two edges only ever move apart and then
+ * together, so it never folds over itself however fast the choices change. The springs come from
+ * the theme's motion scheme, so reduced motion settles at once.
  *
- * [content] draws one option inside its padded slot, already tinted with the colour that suits
- * whether it is chosen.
+ * Options are addressed by position. [selected] is -1 when none is chosen: the pill fades out where
+ * it was and fades back in on the next choice. A chosen option scrolled out of view is brought
+ * back into it.
  */
 @Composable
 internal fun SlidingPillTrack(
-    options: List<SourceType?>,
-    selected: SourceType?,
-    onSelect: (SourceType?) -> Unit,
+    count: Int,
+    selected: Int,
+    onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    content: @Composable RowScope.(option: SourceType?, chosen: Boolean) -> Unit
+    content: @Composable RowScope.(index: Int, chosen: Boolean) -> Unit
 ) {
     // Each option's left and right edge, in the track's content coordinates.
     val edges = remember { mutableStateMapOf<Int, Pair<Float, Float>>() }
-    val start = remember { Animatable(0f) }
-    val end = remember { Animatable(0f) }
-    var placed by remember { mutableStateOf(false) }
-    val lead = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
-    val trail = MaterialTheme.motionScheme.slowSpatialSpec<Float>()
-    val target = edges[options.indexOf(selected)]
-
+    val pill = remember { SlidingPill() }
+    val stretch = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+    val settle = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+    val target = edges[selected]
+    val shown by animateFloatAsState(
+        targetValue = if (target != null) 1f else 0f,
+        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+        label = "pillShown"
+    )
     LaunchedEffect(target) {
-        val (left, right) = target ?: return@LaunchedEffect
-        if (!placed) {
-            start.snapTo(left)
-            end.snapTo(right)
-            placed = true
-            return@LaunchedEffect
-        }
-        val forward = right > end.value
-        coroutineScope {
-            launch { start.animateTo(left, if (forward) trail else lead) }
-            launch { end.animateTo(right, if (forward) lead else trail) }
-        }
+        target?.let { (left, right) -> pill.moveTo(left, right, stretch, settle) }
     }
 
-    val pill = MaterialTheme.colorScheme.primary
+    val colour = MaterialTheme.colorScheme.primary
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .clip(CircleShape)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .padding(TRACK_INSET.dp)
-            .drawBehind {
-                if (placed && target != null) {
-                    drawRoundRect(
-                        color = pill,
-                        topLeft = Offset(start.value, 0f),
-                        size = Size(end.value - start.value, size.height),
-                        cornerRadius = CornerRadius(size.height / 2)
-                    )
-                }
-            }
+            .drawBehind { with(pill) { drawPill(colour.copy(alpha = colour.alpha * shown)) } }
             .selectableGroup()
     ) {
-        options.forEachIndexed { index, option ->
+        repeat(count) { index ->
             PillOption(
-                chosen = option == selected,
+                chosen = index == selected,
                 enabled = enabled,
-                onClick = { onSelect(option) },
+                onClick = { onSelect(index) },
                 onEdges = { bounds -> if (edges[index] != bounds) edges[index] = bounds }
-            ) { content(option, it) }
+            ) { content(index, it) }
         }
+    }
+}
+
+/** The pill's two edges, which only ever move apart and then together; see [SlidingPillTrack]. */
+private class SlidingPill {
+    private val start = Animatable(0f)
+    private val end = Animatable(0f)
+    private var placed by mutableStateOf(false)
+
+    /** Stretches over [left]..[right] as well as where it is, then lets go of the old option. */
+    suspend fun moveTo(left: Float, right: Float, stretch: AnimationSpec<Float>, settle: AnimationSpec<Float>) {
+        if (!placed) {
+            // The first choice is where the pill starts, not somewhere it travels to.
+            start.snapTo(left)
+            end.snapTo(right)
+            placed = true
+            return
+        }
+        coroutineScope {
+            launch { start.animateTo(min(start.value, left), stretch) }
+            launch { end.animateTo(max(end.value, right), stretch) }
+        }
+        coroutineScope {
+            launch { start.animateTo(left, settle) }
+            launch { end.animateTo(right, settle) }
+        }
+    }
+
+    fun DrawScope.drawPill(color: Color) {
+        if (!placed || color.alpha == 0f) return
+        drawRoundRect(
+            color = color,
+            topLeft = Offset(start.value, 0f),
+            size = Size(max(0f, end.value - start.value), size.height),
+            cornerRadius = CornerRadius(size.height / 2)
+        )
     }
 }
 
@@ -124,10 +151,13 @@ private fun PillOption(
         animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
         label = "pillOptionTint"
     )
+    val inView = remember { BringIntoViewRequester() }
+    LaunchedEffect(chosen) { if (chosen) inView.bringIntoView() }
     CompositionLocalProvider(LocalContentColor provides tint) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
+                .bringIntoViewRequester(inView)
                 .onPlaced { coordinates ->
                     val left = coordinates.positionInParent().x
                     onEdges(left to left + coordinates.size.width)

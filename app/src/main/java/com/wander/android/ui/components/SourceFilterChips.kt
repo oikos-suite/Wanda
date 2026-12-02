@@ -43,11 +43,12 @@ fun SourceFilterChips(
             .padding(horizontal = 20.dp)
     ) {
         SlidingPillTrack(
-            options = options,
-            selected = selected,
-            onSelect = { onSelect(if (it == selected) null else it) },
+            count = options.size,
+            selected = options.indexOf(selected),
+            onSelect = { index -> options[index].let { onSelect(if (it == selected) null else it) } },
             enabled = enabled
-        ) { source, chosen ->
+        ) { index, chosen ->
+            val source = options[index]
             SourceChipMark(source, chosen)
             Text(
                 text = stringResource(source?.let(label) ?: R.string.common_all),
