@@ -6,12 +6,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.MoreHoriz
@@ -35,9 +37,9 @@ import com.wander.android.R
 import com.wander.android.data.model.UnifiedTrack
 
 /**
- * The copy of the long-pressed row that the bubble lifts: the same cover, title and line as
- * [TrackRow] at the same padding, so it covers the original exactly as it rises. Its surface fades
- * in with [fill] as it leaves the list.
+ * The copy of a long-pressed [TrackRow] that the bubble lifts: the same cover, title and line,
+ * badges included, at the same padding, so it covers the original exactly as it rises and lands.
+ * Its surface fades in with [fill] as it leaves the list.
  */
 @Composable
 internal fun LiftedRow(track: UnifiedTrack, fill: () -> Float) {
@@ -64,16 +66,27 @@ internal fun LiftedRow(track: UnifiedTrack, fill: () -> Float) {
                 text = track.title,
                 style = MaterialTheme.typography.titleMedium,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Clip,
+                modifier = Modifier.scrollingTitle()
             )
-            Text(
-                text = track.rowSubtitle(),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(top = 2.dp)
-            )
+            ) {
+                if (track.isLive) {
+                    LiveChip(pulsing = false)
+                    Spacer(Modifier.width(6.dp))
+                }
+                TrackDownloadBadge(track)
+                Text(
+                    text = track.rowSubtitle(),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Clip,
+                    modifier = Modifier.scrollingTitle()
+                )
+            }
         }
     }
 }
