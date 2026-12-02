@@ -1,12 +1,5 @@
 package com.wander.android.ui.components
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -14,9 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wander.android.R
@@ -38,7 +29,8 @@ import com.wander.android.ui.screens.social.JamViewModel
  *
  * Laid out light: a header holding the heart and the ways to the artist and the album, one row of
  * tiles, a row for the track's place in its list, and everything less frequent folded under
- * "More" — see [buildTrackMenu] for what goes where.
+ * "More" — see [buildTrackMenu] for what goes where. A long press on a row first lifts the row and
+ * opens a bubble of icons under it ([TrackMenuBubble]); its "More" brings up this sheet.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -90,6 +82,12 @@ fun TrackActionsSheet(
     // Held here and flipped optimistically: callers pass the track as it was when the menu opened,
     // so their `isLiked` would never reflect a toggle made from inside it.
     var liked by remember(track.id) { mutableStateOf(isLiked) }
+    // Opened by a long press on a row, the menu starts as a bubble over that row, lifted out of
+    // its list; "More" then brings up the sheet. Opened from anywhere else, it is the sheet at once.
+    val anchor = LocalTrackMenuAnchor.current
+    val pressedRow = remember(track.id, anchor) { anchor?.claim(track.id) }
+    var bubbleOpen by remember(track.id) { mutableStateOf(pressedRow != null) }
+    var sheetOpen by remember(track.id) { mutableStateOf(pressedRow == null) }
     val resetProgress = stringResource(R.string.podcasts_reset_progress)
 
     // Resolved here rather than passed in by each caller. This sheet is opened from a dozen
@@ -154,18 +152,22 @@ fun TrackActionsSheet(
         return
     }
 
-    WandaSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ) { animatedDismiss ->
-        val menu = buildTrackMenu(
+    val text = trackMenuText(removeLabel)
+    val toggleLike = onToggleLike?.let { toggle ->
+        {
+            liked = !liked
+            toggle()
+        }
+    }
+    val menuFor: (dismiss: () -> Unit) -> TrackMenu = { dismiss ->
+        buildTrackMenu(
             track = track,
             state = TrackActionState(
                 playable = playable,
                 hasDropFriends = dropFriends.isNotEmpty(),
                 jamState = jamState
             ),
-            text = trackMenuText(removeLabel),
+            text = text,
             callbacks = TrackActionCallbacks(
                 onPlayNext = onPlayNext,
                 onAddToQueue = onAddToQueue,
@@ -187,32 +189,31 @@ fun TrackActionsSheet(
             sheet = TrackActionSheetFlow(
                 onPickFriend = { pickingFriend = true },
                 onChooseShare = { choosingShare = true },
-                animatedDismiss = animatedDismiss
+                animatedDismiss = dismiss
             )
         )
+    }
 
-        Column(
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .navigationBarsPadding()
-                .padding(bottom = 16.dp)
-        ) {
-            TrackMenuHeader(
-                track = track,
-                links = menu.links,
-                liked = liked,
-                onToggleLike = onToggleLike?.let { toggle ->
-                    {
-                        liked = !liked
-                        toggle()
-                    }
-                }
-            )
-            if (menu.tiles.isNotEmpty()) TrackMenuTiles(menu.tiles)
-            if (menu.place.isNotEmpty()) TrackMenuPlace(menu.place)
-            TrackMenuMore(menu.more, track)
-        }
+    if (bubbleOpen && pressedRow != null) {
+        TrackMenuBubble(
+            track = track,
+            row = pressedRow,
+            liked = liked,
+            onToggleLike = toggleLike,
+            menu = menuFor,
+            onMore = { sheetOpen = true },
+            onClosed = {
+                bubbleOpen = false
+                if (!sheetOpen) onDismiss()
+            }
+        )
+    }
+    if (!sheetOpen) return
+
+    WandaSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ) { animatedDismiss ->
+        TrackMenuSheetBody(menu = menuFor(animatedDismiss), track = track, liked = liked, onToggleLike = toggleLike)
     }
 }
