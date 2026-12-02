@@ -18,7 +18,10 @@ internal fun reasonedLine(reason: String?, line: String): AnnotatedString {
     val accent = MaterialTheme.colorScheme.primary
     return buildAnnotatedString {
         withStyle(SpanStyle(color = accent, fontWeight = FontWeight.Bold)) { append(reason) }
-        if (line.isNotEmpty()) append(REASON_SEPARATOR).append(line)
+        if (line.isNotEmpty()) {
+            append(REASON_SEPARATOR)
+            append(line)
+        }
     }
 }
 
