@@ -25,34 +25,36 @@ import androidx.navigation.compose.rememberNavController
 import com.wander.android.core.playback.PlayerConnection
 import com.wander.android.ui.agro.AgroSessionViewModel
 import com.wander.android.ui.components.BackdropBlurController
-import com.wander.android.ui.components.attachedBarOf
-import com.wander.android.ui.components.height
 import com.wander.android.ui.components.LocalBackBlurEnabled
 import com.wander.android.ui.components.LocalBackdropBlur
 import com.wander.android.ui.components.LocalDownloadMarks
 import com.wander.android.ui.components.LocalOfflinePlayback
+import com.wander.android.ui.components.LocalTrackMenuAnchor
 import com.wander.android.ui.components.SharedArtworkLayout
-import com.wander.android.ui.navigation.clearsTouchOrigin
 import com.wander.android.ui.components.TrackDownloadViewModel
+import com.wander.android.ui.components.TrackMenuAnchor
+import com.wander.android.ui.components.attachedBarOf
 import com.wander.android.ui.components.backdropBlur
 import com.wander.android.ui.components.dockSpec
+import com.wander.android.ui.components.height
 import com.wander.android.ui.components.player.MiniPlayerShadowInset
 import com.wander.android.ui.components.player.PlayerSheet
-import com.wander.android.ui.components.player.SheetDock
 import com.wander.android.ui.components.player.PlayerSheetContent
+import com.wander.android.ui.components.player.SheetDock
 import com.wander.android.ui.components.player.rememberPlayerSheetState
 import com.wander.android.ui.navigation.LocalTabReselection
 import com.wander.android.ui.navigation.Routes
 import com.wander.android.ui.navigation.TabReselection
 import com.wander.android.ui.navigation.TopLevelDestination
+import com.wander.android.ui.navigation.clearsTouchOrigin
 import com.wander.android.ui.navigation.wanderNavGraph
 import com.wander.android.ui.screens.social.JamViewModel
 import com.wander.android.ui.screens.social.ListenersViewModel
 import com.wander.android.ui.screens.social.SocialViewModel
 import com.wander.android.ui.theme.CoverTintedTheme
+import com.wander.android.ui.theme.LocalDarkTheme
 import com.wander.android.ui.theme.rememberCoverSeedColor
 import kotlinx.coroutines.launch
-import com.wander.android.ui.theme.LocalDarkTheme
 
 /**
  * The app shell: a bottom bar, the nav graph, and a player sheet overlaying both.
@@ -137,6 +139,7 @@ fun WanderApp(
     val isBackBlurEnabled by viewModel.isBackBlurEnabled.collectAsStateWithLifecycle()
     val backdropBlur = remember { BackdropBlurController() }
     val tabReselection = remember { TabReselection() }
+    val trackMenuAnchor = remember { TrackMenuAnchor() }
     TrackTabOwner(navController, tabReselection)
     val shellCoverSeed = if (isCoverArtThemeEnabled) {
         rememberCoverSeedColor(playback.shownTrack?.artworkUrl)
@@ -155,7 +158,8 @@ fun WanderApp(
             LocalDownloadMarks provides downloadMarks,
             LocalBackBlurEnabled provides isBackBlurEnabled,
             LocalBackdropBlur provides backdropBlur,
-            LocalTabReselection provides tabReselection
+            LocalTabReselection provides tabReselection,
+            LocalTrackMenuAnchor provides trackMenuAnchor
         ) {
             Box(
                 modifier = Modifier
