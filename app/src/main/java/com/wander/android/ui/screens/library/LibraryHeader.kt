@@ -50,9 +50,8 @@ internal fun LibraryTitleRow(onOpenSearch: () -> Unit, onOpenHistory: () -> Unit
 }
 
 /**
- * Every section that is not a shelf, as one sliding-pill track: Tracks, Albums, Artists and the
- * rest. The pill slides and stretches to the new section; while a shelf is open no section is
- * chosen and the pill fades out. Scrollable so each label stays whole however many are shown.
+ * Every section as one sliding-pill track: Tracks, Albums, Artists and the rest. The pill slides
+ * and stretches to the new section. Scrollable so each label stays whole however many are shown.
  */
 @Composable
 internal fun LibrarySectionChips(
@@ -61,8 +60,7 @@ internal fun LibrarySectionChips(
     onSelect: (LibraryTab) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val sections = tabs.filterNot { it in ShelfTabs }
-    if (sections.isEmpty()) return
+    if (tabs.isEmpty()) return
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -70,12 +68,12 @@ internal fun LibrarySectionChips(
             .padding(horizontal = 16.dp)
     ) {
         SlidingPillTrack(
-            count = sections.size,
-            selected = sections.indexOf(current),
-            onSelect = { onSelect(sections[it]) }
+            count = tabs.size,
+            selected = tabs.indexOf(current),
+            onSelect = { onSelect(tabs[it]) }
         ) { index, _ ->
             Text(
-                text = stringResource(sections[index].label),
+                text = stringResource(tabs[index].label),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,

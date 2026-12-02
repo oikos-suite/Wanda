@@ -17,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -27,7 +28,10 @@ import com.wander.android.data.model.nameRes
 import com.wander.android.ui.components.Artwork
 import com.wander.android.ui.components.CARD_ARTWORK_CORNER
 import com.wander.android.ui.components.HERO_ARTWORK_CORNER
+import com.wander.android.ui.components.liftable
+import com.wander.android.ui.components.menuKey
 import com.wander.android.ui.components.rememberPressScale
+import com.wander.android.ui.components.rememberRowLift
 import com.wander.android.ui.components.rememberShelfArtworkShape
 import com.wander.android.ui.components.rememberShelfEntranceScale
 import com.wander.android.ui.components.scrollingTitle
@@ -53,21 +57,55 @@ fun PlaylistRow(
     val isPressed by interactionSource.collectIsPressedAsState()
     val pressScale by rememberPressScale(interactionSource, label = "playlistRowPress")
     val entranceScale = rememberShelfEntranceScale(index)
-    val artworkShape = rememberShelfArtworkShape(isPressed)
+    // The long-press menu lifts this very row out of the list; see `TrackMenuAnchor`.
+    val lift = rememberRowLift(playlist.menuKey)
+    val line = subtitle ?: playlist.subtitle()
 
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
+    PlaylistRowFace(
+        playlist = playlist,
+        line = line,
+        artworkShape = rememberShelfArtworkShape(isPressed),
+        sharedKey = sharedKey,
+        more = if (onMore != null) { { LibraryMoreButton(onMore) } } else null,
         modifier = modifier
             .fillMaxWidth()
             .scale(pressScale * entranceScale)
+            .liftable(lift)
             .combinedClickable(
                 interactionSource = interactionSource,
                 indication = null,
                 onClick = onClick,
                 onLongClickLabel = stringResource(R.string.common_more_options),
-                onLongClick = onLongPress
+                onLongClick = onLongPress?.let { open ->
+                    {
+                        lift.report(pressScale * entranceScale) {
+                            PlaylistRowFace(
+                                playlist = playlist,
+                                line = line,
+                                artworkShape = rememberShelfArtworkShape(isPressed = false),
+                                more = if (onMore != null) { { LibraryMoreGlyph() } } else null
+                            )
+                        }
+                        open()
+                    }
+                }
             )
-            .padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = if (onMore != null) 4.dp else 16.dp)
+    )
+}
+
+/** What a [PlaylistRow] shows, and the copy of it a long press lifts; [more] is its ⋮, if any. */
+@Composable
+private fun PlaylistRowFace(
+    playlist: UnifiedPlaylist,
+    line: String,
+    artworkShape: Shape,
+    more: (@Composable () -> Unit)?,
+    modifier: Modifier = Modifier,
+    sharedKey: String? = null
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = if (more != null) 4.dp else 16.dp)
     ) {
         Artwork(
             url = playlist.coverArtUrl,
@@ -89,7 +127,7 @@ fun PlaylistRow(
                 modifier = Modifier.scrollingTitle()
             )
             Text(
-                text = subtitle ?: playlist.subtitle(),
+                text = line,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -97,7 +135,7 @@ fun PlaylistRow(
                 modifier = Modifier.scrollingTitle()
             )
         }
-        onMore?.let { LibraryMoreButton(it) }
+        more?.invoke()
     }
 }
 

@@ -59,8 +59,8 @@ class LibraryBrowseRepository @Inject constructor(private val dao: LibraryBrowse
             dao.randomLibraryTracks(sources.orEvery(), limit).map(TrackEntity::toUnifiedTrack)
         }
 
-    fun hasTracks(sources: Set<SourceType>): Flow<Boolean> =
-        dao.observeHasLibraryTracks(sources.orEvery()).distinctUntilChanged()
+    fun trackCount(sources: Set<SourceType>): Flow<Int> =
+        dao.observeLibraryTrackCount(sources.orEvery()).distinctUntilChanged()
 
     fun likedTracks(sort: LibrarySort, sources: Set<SourceType>): Flow<List<UnifiedTrack>> =
         dao.observeLikedTracks(sort.name, sources.orEvery()).toTracks()
@@ -75,17 +75,24 @@ class LibraryBrowseRepository @Inject constructor(private val dao: LibraryBrowse
         } else {
             dao.observeLibraryAlbums(sort.name, sources.orEvery())
         }
-        return rows.map { list -> list.map(AlbumEntity::toUnifiedAlbum) }.flowOn(Dispatchers.Default)
+        return rows.toAlbums()
     }
 
-    fun artists(sources: Set<SourceType>): Flow<List<LibraryArtistRow>> =
-        dao.observeLibraryArtists(sources.orEvery()).distinctUntilChanged()
+    /** The albums with something downloaded; it reads `tracks`, so it re-runs on every play. */
+    fun offlineAlbums(sort: LibrarySort, sources: Set<SourceType>): Flow<List<UnifiedAlbum>> =
+        dao.observeOfflineAlbums(sort.name, sources.orEvery()).distinctUntilChanged().toAlbums()
+
+    fun artists(sort: LibrarySort, sources: Set<SourceType>): Flow<List<LibraryArtistRow>> =
+        dao.observeLibraryArtists(sort.name, sources.orEvery()).distinctUntilChanged()
 
     fun genres(sources: Set<SourceType>): Flow<List<LibraryGenreRow>> =
         dao.observeLibraryGenres(sources.orEvery()).distinctUntilChanged()
 
     fun genreTracks(genre: String, sources: Set<SourceType>): Flow<List<UnifiedTrack>> =
         dao.observeGenreTracks(genre, sources.orEvery()).toTracks()
+
+    private fun Flow<List<AlbumEntity>>.toAlbums(): Flow<List<UnifiedAlbum>> =
+        map { list -> list.map(AlbumEntity::toUnifiedAlbum) }.flowOn(Dispatchers.Default)
 
     private fun Flow<List<TrackEntity>>.toTracks(): Flow<List<UnifiedTrack>> =
         map { list -> list.map(TrackEntity::toUnifiedTrack) }.flowOn(Dispatchers.Default)

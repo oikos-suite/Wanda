@@ -23,16 +23,16 @@ import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.ui.components.ArtistMonogram
 import com.wander.android.ui.components.Artwork
+import com.wander.android.ui.components.HERO_PLAY_WEIGHT
 import com.wander.android.ui.components.HeroActionButton
 import com.wander.android.ui.components.HeroActionIconSize
 import com.wander.android.ui.components.HeroActionRow
 import com.wander.android.ui.components.HeroActionTint
 import com.wander.android.ui.components.HeroOverline
-import com.wander.android.ui.components.ImmersiveHero
 import com.wander.android.ui.components.HeroPlayIconSize
-import com.wander.android.ui.components.HeroPlayWeight
 import com.wander.android.ui.components.HeroSecondaryRowHeight
 import com.wander.android.ui.components.HeroTransportRowHeight
+import com.wander.android.ui.components.ImmersiveHero
 import com.wander.android.ui.theme.heroTitle
 
 /**
@@ -128,7 +128,7 @@ internal fun ArtistHero(
                 onClick = onPlay,
                 contentDescription = stringResource(R.string.action_play),
                 icon = Icons.Rounded.PlayArrow,
-                baseWeight = HeroPlayWeight,
+                baseWeight = HERO_PLAY_WEIGHT,
                 iconSize = HeroPlayIconSize,
                 rowHeight = HeroTransportRowHeight,
                 tint = HeroActionTint.PRIMARY_SOLID

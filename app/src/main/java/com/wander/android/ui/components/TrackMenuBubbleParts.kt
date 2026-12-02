@@ -6,12 +6,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.MoreHoriz
@@ -24,7 +26,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
@@ -35,18 +36,14 @@ import com.wander.android.R
 import com.wander.android.data.model.UnifiedTrack
 
 /**
- * The copy of the long-pressed row that the bubble lifts: the same cover, title and line as
- * [TrackRow] at the same padding, so it covers the original exactly as it rises. Its surface fades
- * in with [fill] as it leaves the list.
+ * The copy of a long-pressed [TrackRow] that the bubble lifts: the same cover, title and line,
+ * badges included, at the same padding, so it covers the original exactly as it rises and lands.
  */
 @Composable
-internal fun LiftedRow(track: UnifiedTrack, fill: () -> Float) {
-    val surface = MaterialTheme.colorScheme.surfaceContainerHigh
+internal fun LiftedRow(track: UnifiedTrack, reason: String? = null) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .drawBehind { drawRect(surface, alpha = fill().coerceIn(0f, 1f)) }
-            .padding(horizontal = 8.dp, vertical = 6.dp)
+        modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
     ) {
         Artwork(
             url = track.artworkUrl,
@@ -64,16 +61,27 @@ internal fun LiftedRow(track: UnifiedTrack, fill: () -> Float) {
                 text = track.title,
                 style = MaterialTheme.typography.titleMedium,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Clip,
+                modifier = Modifier.scrollingTitle()
             )
-            Text(
-                text = track.rowSubtitle(),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(top = 2.dp)
-            )
+            ) {
+                if (track.isLive) {
+                    LiveChip(pulsing = false)
+                    Spacer(Modifier.width(6.dp))
+                }
+                TrackDownloadBadge(track)
+                Text(
+                    text = reasonedLine(reason, track.rowSubtitle()),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Clip,
+                    modifier = Modifier.scrollingTitle()
+                )
+            }
         }
     }
 }

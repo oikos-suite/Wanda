@@ -1,41 +1,24 @@
 package com.wander.android.ui.components
 
-import com.wander.android.data.model.SourceType
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
-import androidx.compose.material.icons.automirrored.rounded.QueueMusic
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.LibraryAdd
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import com.wander.android.R
-import com.wander.android.data.model.nameRes
+import com.wander.android.data.model.SourceType
 import com.wander.android.data.model.UnifiedPlaylist
+import com.wander.android.data.model.nameRes
 
+/**
+ * What you can do with a playlist, on a long press: the same menu as a track's and an album's. A
+ * long press on a playlist's row lifts it into the bubble first ([TrackMenuBubble]); "More" there,
+ * or opening it from anywhere else, brings up the sheet, where deleting waits under "More".
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlaylistActionsSheet(
@@ -48,6 +31,7 @@ fun PlaylistActionsSheet(
     onShare: (() -> Unit)? = null,
     onDelete: (() -> Unit)? = null
 ) {
+    val opening = rememberMenuOpening(playlist.menuKey)
     var confirmingDelete by remember { mutableStateOf(false) }
     if (confirmingDelete && onDelete != null) {
         // A Wanda playlist exists only here; a backend's is deleted on the server too. Either way
@@ -69,90 +53,40 @@ fun PlaylistActionsSheet(
         return
     }
 
+    val text = playlistMenuText()
+    val actions = CollectionActions(
+        onPlay = onPlay,
+        onPlayNext = onPlayNext,
+        onAddToQueue = onAddToQueue,
+        onAddToPlaylist = onAddToPlaylist,
+        onShare = onShare,
+        onDelete = onDelete?.let { { confirmingDelete = true } }
+    )
+    val menuFor = { dismiss: () -> Unit -> buildCollectionMenu(actions, text, artist = null, dismiss = dismiss) }
+    val pressed = opening.pressed
+    if (opening.bubble && pressed != null) {
+        TrackMenuBubble(
+            row = pressed,
+            liked = false,
+            onToggleLike = null,
+            menu = menuFor,
+            onMore = opening::more,
+            onClosed = { opening.bubbleClosed(onDismiss) }
+        )
+    }
+    if (!opening.sheet) return
+
+    val lead = listOfNotNull(
+        stringResource(playlist.source.nameRes),
+        playlist.songCount.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.collection_track_count, it, it) }
+    ).joinToString(" · ")
     WandaSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ) { animatedDismiss ->
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(bottom = 32.dp)
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
-            ) {
-                Artwork(
-                    url = playlist.coverArtUrl,
-                    contentDescription = null,
-                    sizeDp = 52.dp,
-                    shape = MaterialTheme.shapes.small,
-                    modifier = Modifier.size(52.dp)
-                )
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = playlist.name,
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Clip,
-                        modifier = Modifier.scrollingTitle()
-                    )
-                    Text(
-                        text = listOfNotNull(
-                            stringResource(playlist.source.nameRes),
-                            playlist.songCount.takeIf { it > 0 }
-                                ?.let { pluralStringResource(R.plurals.collection_track_count, it, it) }
-                        ).joinToString(" • "),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Clip
-                    )
-                }
-            }
-
-            val play = stringResource(R.string.action_play)
-            val playNext = stringResource(R.string.action_play_next)
-            val addQueue = stringResource(R.string.common_add_queue)
-            val addToPlaylist = stringResource(R.string.action_add_to_playlist)
-            val share = stringResource(R.string.action_share)
-            val delete = stringResource(R.string.common_delete_playlist)
-            ActionButtonGroup(
-                modifier = Modifier.padding(top = 8.dp),
-                actions = buildList {
-                    add(
-                        MenuAction(Icons.Rounded.PlayArrow, play, ActionEmphasis.PRIMARY) {
-                            onPlay(); animatedDismiss()
-                        }
-                    )
-                    add(
-                        MenuAction(Icons.AutoMirrored.Rounded.PlaylistAdd, playNext, ActionEmphasis.SECONDARY) {
-                            onPlayNext(); animatedDismiss()
-                        }
-                    )
-                    onShare?.let {
-                        add(MenuAction(Icons.Rounded.Share, share, ActionEmphasis.ICON) { it(); animatedDismiss() })
-                    }
-                    onAddToPlaylist?.let {
-                        add(
-                            MenuAction(Icons.Rounded.LibraryAdd, addToPlaylist, ActionEmphasis.ICON) {
-                                it(); animatedDismiss()
-                            }
-                        )
-                    }
-                    add(
-                        MenuAction(Icons.AutoMirrored.Rounded.QueueMusic, addQueue) {
-                            onAddToQueue(); animatedDismiss()
-                        }
-                    )
-                    onDelete?.let {
-                        add(MenuAction(Icons.Rounded.Delete, delete, ActionEmphasis.DANGER) { confirmingDelete = true })
-                    }
-                }
-            )
+        val menu = menuFor(animatedDismiss)
+        MenuSheetBody(menu, info = null) {
+            MenuHeader(artworkUrl = playlist.coverArtUrl, title = playlist.name, links = menu.links, lead = lead)
         }
     }
 }

@@ -12,7 +12,6 @@ import com.wander.android.data.repository.PodcastRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -28,11 +27,26 @@ data class PodcastShow(val name: String, val episodes: List<EpisodeItem>)
 @Immutable
 data class PodcastsUiState(
     val continueListening: List<EpisodeItem> = emptyList(),
-    val shows: List<PodcastShow> = emptyList(),
-    val filter: EpisodeState? = null,
-    /** No episodes at all, as opposed to none matching [filter]. */
-    val hasNoEpisodes: Boolean = false
+    /** Every saved and heard episode; the Library's chips narrow them, see [podcastShows]. */
+    val episodes: List<EpisodeItem> = emptyList()
 )
+
+/**
+ * [episodes] narrowed by the Podcasts chips that are on, grouped by show. In progress and Unplayed
+ * are listening states, of which an episode has one; Offline keeps the downloaded.
+ */
+internal fun podcastShows(episodes: List<EpisodeItem>, filters: Set<LibraryFilter>): List<PodcastShow> {
+    val state = when {
+        LibraryFilter.IN_PROGRESS in filters -> EpisodeState.IN_PROGRESS
+        LibraryFilter.UNPLAYED in filters -> EpisodeState.UNPLAYED
+        else -> null
+    }
+    val offline = LibraryFilter.OFFLINE in filters
+    return episodes
+        .filter { (state == null || it.state == state) && (!offline || it.track.isDownloaded) }
+        .groupBy { it.track.artist }
+        .map { (name, items) -> PodcastShow(name, items) }
+}
 
 /**
  * The Library's Podcasts tab.
@@ -47,23 +61,15 @@ class PodcastsViewModel @Inject constructor(
     private val playerConnection: PlayerConnection
 ) : ViewModel() {
 
-    private val filter = MutableStateFlow<EpisodeState?>(null)
-
     val uiState: StateFlow<PodcastsUiState> = combine(
         episodeProgress.episodes,
-        episodeProgress.inProgress,
-        filter
-    ) { episodes, inProgress, selected ->
+        episodeProgress.inProgress
+    ) { episodes, inProgress ->
         val byId = episodes.associateBy { it.track.id }
         PodcastsUiState(
             // Ordered by when each was last heard, which `inProgress` carries and `episodes` does not.
             continueListening = inProgress.mapNotNull { byId[it.id] },
-            shows = episodes
-                .filter { selected == null || it.state == selected }
-                .groupBy { it.track.artist }
-                .map { (name, items) -> PodcastShow(name, items) },
-            filter = selected,
-            hasNoEpisodes = episodes.isEmpty()
+            episodes = episodes
         )
     }
         .flowOn(Dispatchers.Default)
@@ -81,11 +87,6 @@ class PodcastsViewModel @Inject constructor(
     val hasSubscriptions: StateFlow<Boolean> = podcasts.subscriptions
         .map { it.isNotEmpty() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
-
-    /** Tapping the selected chip again clears it, back to every episode. */
-    fun selectFilter(state: EpisodeState?) {
-        filter.value = if (filter.value == state) null else state
-    }
 
     /**
      * Plays one episode on its own. Queueing the rest of a show after it would roll straight into

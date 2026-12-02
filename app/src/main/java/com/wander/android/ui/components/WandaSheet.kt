@@ -19,8 +19,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.util.lerp
-import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.launch
 
 /** How small a sheet gets at the far end of a back swipe, before it commits and slides away. */
 private const val BackMinScale = 0.9f
@@ -35,7 +35,7 @@ private const val BackMinScale = 0.9f
  *
  * [content] receives `animatedDismiss`, an alternative to [onDismissRequest] that a menu action
  * should call instead: it runs the sheet's own hide animation first and only invokes
- * [onDismissRequest] once that settles. A `MenuAction.onClick` that calls [onDismissRequest]
+ * [onDismissRequest] once that settles. A menu item's `onClick` that calls [onDismissRequest]
  * directly rips the whole composable out of composition the instant the tap lands — the caller's
  * `onDismiss` is usually just a piece of state going `null` — which skips the sheet's collapse
  * animation entirely and reads as the menu cutting rather than closing. Swiping down or tapping the

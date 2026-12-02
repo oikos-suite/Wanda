@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -42,8 +43,7 @@ fun LibraryScreen(
     onOpenImport: () -> Unit = {},
     onOpenSubscriptions: () -> Unit = {},
     viewModel: LibraryViewModel = hiltViewModel(),
-    browse: LibraryBrowseViewModel = hiltViewModel(),
-    shortcutsViewModel: LibraryShortcutsViewModel = hiltViewModel()
+    browse: LibraryBrowseViewModel = hiltViewModel()
 ) {
     val tab by viewModel.tab.collectAsStateWithLifecycle()
     val tabs by viewModel.tabs.collectAsStateWithLifecycle()
@@ -82,14 +82,15 @@ fun LibraryScreen(
                 selection = selection
             )
         }
-    val likedTracks by browse.likedTracks.collectAsStateWithLifecycle()
-    val downloadedTracks by browse.downloadedTracks.collectAsStateWithLifecycle()
-    val hasLibraryTracks by browse.hasTracks.collectAsStateWithLifecycle()
-    val shownLikedTracks by browse.shownLikedTracks.collectAsStateWithLifecycle()
-    val downloadedOnly by browse.downloadedOnly.collectAsStateWithLifecycle()
-    val downloadedLibraryTracks by browse.downloadedLibraryTracks.collectAsStateWithLifecycle()
-    val shortcuts by shortcutsViewModel.shortcuts.collectAsStateWithLifecycle()
+    val filters by browse.filters.collectAsStateWithLifecycle()
+    val source by browse.selectedSource.collectAsStateWithLifecycle()
     val sharedPlaylists: SharedWithMeViewModel = hiltViewModel()
+    val followed: FollowedArtistsViewModel = hiltViewModel()
+    // A chip that needs a server nobody paired is neither offered nor applied, even if left on.
+    val offered = { shown: LibraryTab -> shown.offeredFilters(sharedPlaylists.isAvailable, followed.isAvailable) }
+    val filtersIn = { shown: LibraryTab ->
+        filters[shown].orEmpty().let { on -> offered(shown).filterTo(mutableSetOf()) { it in on } }
+    }
 
     val pagerState = rememberPagerState(
         initialPage = tabs.indexOf(tab).coerceAtLeast(0),
@@ -122,18 +123,14 @@ fun LibraryScreen(
         ) {
             LibraryTitleRow(onOpenSearch = viewModel::openSearch, onOpenHistory = onOpenHistory)
             val shownTab = tabs.getOrNull(selectedPage)
-            LibraryShelves(
-                tabs = tabs,
-                current = shownTab,
-                likedCount = likedTracks.size,
-                downloadedCount = downloadedTracks.size,
-                shortcuts = shortcuts,
-                onSelect = viewModel::selectTab,
-                onPlayShortcut = shortcutsViewModel::play,
-                modifier = Modifier.padding(bottom = 12.dp)
-            )
             LibrarySectionChips(tabs, shownTab, viewModel::selectTab)
-            LibraryFilterTrack(shownTab, browse, sharedAvailable = sharedPlaylists.isAvailable)
+            LibraryFilterRow(
+                state = shownTab?.let { shown ->
+                    LibraryFilterRowState(shown, offered(shown), filtersIn(shown), browse.availableSources, source)
+                },
+                onToggle = browse::toggleFilter,
+                onSource = browse::selectSource
+            )
 
             HorizontalPager(
                 state = pagerState,
@@ -161,7 +158,10 @@ fun LibraryScreen(
                     // Every page the pager keeps composed hears the tap; only the one on screen
                     // passes it on, so a reselect scrolls the list you are looking at.
                     InterceptReselect(consume = { pagerState.currentPage != page }) {
-                        LibraryPage(tabs[page], contentPadding, viewModel, browse, addToPlaylist, pageActions)
+                        val shown = tabs[page]
+                        LibraryPage(
+                            shown, filtersIn(shown), contentPadding, viewModel, browse, addToPlaylist, pageActions
+                        )
                     }
                 }
             }
@@ -170,23 +170,11 @@ fun LibraryScreen(
         // Outside the Column, inside the Box: the pill floats over the list rather than taking a
         // row at the bottom of it, which is the reason the Box was wrapped around this at all.
         val currentTab = tabs.getOrElse(selectedPage) { tabs.first() }
-        // What the page shows, so Play all plays that: with the Downloaded filter on, Liked and
-        // Tracks are narrowed to the device and the pill plays the narrowed list.
-        val activeTracks = when (currentTab) {
-            LibraryTab.LIKED -> shownLikedTracks
-            LibraryTab.DOWNLOADS -> downloadedTracks
-            LibraryTab.TRACKS -> downloadedLibraryTracks
-            else -> emptyList()
-        }
-        // The Tracks tab is paged and may be far larger than memory should hold, so it plays from
-        // the database rather than from a list on screen — see `LibraryPlaybackCoordinator`.
-        val playsLibrary = currentTab == LibraryTab.TRACKS && !downloadedOnly
-        LibraryPlayShufflePill(
-            visible = if (playsLibrary) hasLibraryTracks else activeTracks.isNotEmpty(),
-            onPlayAll = { if (playsLibrary) browse.playAllTracks() else viewModel.play(activeTracks, 0) },
-            onShuffle = {
-                if (playsLibrary) browse.shuffleAllTracks() else viewModel.play(activeTracks.shuffled(), 0)
-            },
+        TracksPlayPill(
+            visible = currentTab == LibraryTab.TRACKS,
+            filters = filtersIn(LibraryTab.TRACKS),
+            viewModel = viewModel,
+            browse = browse,
             bottomInset = contentPadding.calculateBottomPadding()
         )
 
@@ -198,4 +186,28 @@ fun LibraryScreen(
             modifier = Modifier.align(Alignment.TopStart)
         )
     }
+}
+
+/**
+ * Play and Shuffle over Tracks, playing what the list shows: the liked or offline slice with those
+ * chips on, in its order, else the whole library — which is paged and may be far larger than
+ * memory should hold, so it plays from the database; see `LibraryPlaybackCoordinator`.
+ */
+@Composable
+private fun TracksPlayPill(
+    visible: Boolean,
+    filters: Set<LibraryFilter>,
+    viewModel: LibraryViewModel,
+    browse: LibraryBrowseViewModel,
+    bottomInset: Dp
+) {
+    val filtered by browse.filteredTracks.collectAsStateWithLifecycle()
+    val count by browse.trackCount.collectAsStateWithLifecycle()
+    val whole = LibraryFilter.LIKED !in filters && LibraryFilter.OFFLINE !in filters
+    LibraryPlayShufflePill(
+        visible = visible && (if (whole) count > 0 else filtered.isNotEmpty()),
+        onPlayAll = { if (whole) browse.playAllTracks() else viewModel.play(filtered, 0) },
+        onShuffle = { if (whole) browse.shuffleAllTracks() else viewModel.play(filtered.shuffled(), 0) },
+        bottomInset = bottomInset
+    )
 }

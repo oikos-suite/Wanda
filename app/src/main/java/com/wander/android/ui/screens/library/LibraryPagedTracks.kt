@@ -13,12 +13,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
+import com.wander.android.R
 import com.wander.android.data.model.LibrarySort
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.EmptyState
@@ -38,10 +41,10 @@ private const val LOADING_ROWS = 8
  * The library tab, paged from the database.
  *
  * Separate from [TrackList] rather than replacing it, because the two lists have different
- * problems. Liked and Downloads are tens of rows held in memory anyway and their in-composition
- * windowing is fine. The library is a thousand rows that were re-read and re-mapped in full on
- * every write to `tracks` — a like, a play count, a sync — and no amount of windowing the *display*
- * fixed that, because the cost was upstream of the display.
+ * problems. The liked and offline slices are tens of rows held in memory anyway and their
+ * in-composition windowing is fine. The library is a thousand rows that were re-read and re-mapped
+ * in full on every write to `tracks` — a like, a play count, a sync — and no amount of windowing
+ * the *display* fixed that, because the cost was upstream of the display.
  *
  * Paged with placeholders, so the list is its full length from the first page and the
  * [FastScroller] can jump anywhere in it; a row whose page has not loaded yet is a skeleton.
@@ -49,13 +52,14 @@ private const val LOADING_ROWS = 8
 @Composable
 internal fun PagedTrackList(
     tracks: LazyPagingItems<UnifiedTrack>,
-    tab: LibraryTab,
     isSyncing: Boolean,
     contentPadding: PaddingValues,
     onPlay: (UnifiedTrack) -> Unit,
     onLongPress: (UnifiedTrack) -> Unit,
     selection: TrackSelectionState,
-    letterFor: ((UnifiedTrack) -> String?)? = null
+    letterFor: ((UnifiedTrack) -> String?)? = null,
+    /** The order whose reason leads each row's second line; see [trackReason]. */
+    reasonFor: LibrarySort? = null
 ) {
     if (tracks.itemCount == 0) {
         // `refresh is Loading` as well as the caller's flag: a paged list is empty for a moment on
@@ -72,7 +76,7 @@ internal fun PagedTrackList(
             return
         }
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            EmptyState(title = emptyTitleFor(tab), message = emptyMessageFor(tab))
+            EmptyState(title = EmptyText.Library.title, message = EmptyText.Library.message)
         }
         return
     }
@@ -120,6 +124,7 @@ internal fun PagedTrackList(
                     onLongPress = selection.onLongPress(item) { onLongPress(track) },
                     onMore = { onLongPress(track) },
                     selected = selection.stateOf(item.key),
+                    reason = trackReason(track, reasonFor),
                     modifier = reflow.scale(entranceScale).then(position)
                 )
             }
@@ -148,13 +153,12 @@ internal fun trackLetter(sort: LibrarySort?): ((UnifiedTrack) -> String?)? = whe
 }
 
 /**
- * The Tracks tab: [PagedTrackList] under its [LibraryListToolbar] — or, with the Downloaded filter
- * on, what is on the device as a [TrackList] in the same order. The empty state then speaks as
- * Offline's does, since that is the list it is showing.
+ * The Tracks section: the whole library paged from the database — or, with Liked or Offline on,
+ * that slice of it read whole into a [TrackList] in the same order. Under its count and order.
  */
 @Composable
 internal fun AllTracksPage(
-    tracks: LazyPagingItems<UnifiedTrack>,
+    filters: Set<LibraryFilter>,
     isSyncing: Boolean,
     contentPadding: PaddingValues,
     viewModel: LibraryViewModel,
@@ -163,25 +167,32 @@ internal fun AllTracksPage(
     selection: TrackSelectionState
 ) {
     val sorts by browse.sorts.collectAsStateWithLifecycle()
-    val downloadedOnly by browse.downloadedOnly.collectAsStateWithLifecycle()
     val sort = sorts[LibraryTab.TRACKS]
     Column(modifier = Modifier.fillMaxSize()) {
-        LibraryListToolbar(LibraryTab.TRACKS, browse)
-        if (downloadedOnly) {
-            val downloaded by browse.downloadedLibraryTracks.collectAsStateWithLifecycle()
+        if (LibraryFilter.LIKED in filters || LibraryFilter.OFFLINE in filters) {
+            val filtered by browse.filteredTracks.collectAsStateWithLifecycle()
+            LibraryListHeader(LibraryTab.TRACKS, trackCount(filtered.size), browse)
             TrackList(
-                downloaded, LibraryTab.DOWNLOADS, isSyncing, contentPadding, viewModel, onLongPress, selection,
+                filtered, EmptyText.filtered(filters), isSyncing, contentPadding, viewModel, onLongPress, selection,
                 letterFor = trackLetter(sort),
-                order = sort
+                order = sort,
+                reasonFor = sort
             )
         } else {
+            val tracks = browse.tracks.collectAsLazyPagingItems()
+            val count by browse.trackCount.collectAsStateWithLifecycle()
+            LibraryListHeader(LibraryTab.TRACKS, trackCount(count), browse)
             PagedTrackList(
-                tracks, LibraryTab.TRACKS, isSyncing, contentPadding,
+                tracks, isSyncing, contentPadding,
                 onPlay = browse::playFromLibrary,
                 onLongPress = onLongPress,
                 selection = selection,
-                letterFor = trackLetter(sort)
+                letterFor = trackLetter(sort),
+                reasonFor = sort
             )
         }
     }
 }
+
+@Composable
+private fun trackCount(count: Int): String = pluralStringResource(R.plurals.library_track_count, count, count)

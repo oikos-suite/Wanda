@@ -3,58 +3,21 @@ package com.wander.android.ui.screens.player
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.LocalOverscrollFactory
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Notes
-import androidx.compose.material.icons.automirrored.rounded.QueueMusic
-import androidx.compose.material.icons.rounded.Album
-import androidx.compose.material.icons.rounded.Bedtime
-import androidx.compose.material.icons.rounded.Bookmark
-import androidx.compose.material.icons.rounded.Equalizer
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.FavoriteBorder
-import androidx.compose.material.icons.rounded.Groups
-import androidx.compose.material.icons.rounded.LibraryAdd
-import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.Radio
-import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material.icons.rounded.Speed
-import androidx.compose.material.icons.rounded.SwapHoriz
-import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.data.model.UnifiedTrack
-import com.wander.android.data.repository.ArtistCredits
-import com.wander.android.ui.components.ActionButtonGroup
-import com.wander.android.ui.components.ActionEmphasis
-import com.wander.android.ui.components.MAX_ARTIST_ACTIONS
-import com.wander.android.ui.components.MENU_SHEET_INFO_PAGE_INDEX
-import com.wander.android.ui.components.MENU_SHEET_PAGE_COUNT
-import com.wander.android.ui.components.MenuAction
-import com.wander.android.ui.components.MenuSheetPageIndicator
-import com.wander.android.ui.components.MenuSheetPager
-import com.wander.android.ui.components.TrackInfoPage
-import com.wander.android.ui.components.TrackSheetHeader
+import com.wander.android.ui.components.MenuSheetBody
+import com.wander.android.ui.components.TrackMenuHeader
 import com.wander.android.ui.components.WandaSheet
+import com.wander.android.ui.components.trackInfo
 
 /**
- * Contextual menu drawer for the Now Playing screen, replacing the former top-right queue button.
- * Unifies access to the queue, playlist actions, radio mode, speed/pitch adjustments, and track actions.
+ * The Now Playing screen's ⋮ menu: the same menu as a track's long press — the heart, the artist
+ * and the album in the header, one row of tiles, the rest under "More", the track's details last —
+ * with the player's own settings in it. See [buildPlayerMenu] for what goes where.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -88,186 +51,52 @@ internal fun NowPlayingMenuDrawer(
 ) {
     // The panel is documented as started for a result; nothing in that result is needed here.
     val equalizerLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {}
+    val actions = PlayerMenuActions(
+        onOpenQueue = onOpenQueue,
+        onToggleRadio = onToggleRadio,
+        onOpenSleepTimer = onOpenSleepTimer,
+        onOpenSpeedPitch = onOpenSpeedPitch,
+        onAddToQueue = onAddToQueue,
+        onAddToPlaylist = onAddToPlaylist.takeIf { canAddToPlaylist },
+        onShare = onShare?.takeIf { canShare },
+        // Only when an equalizer is installed to open: no entry beats one that does nothing.
+        onOpenEqualizer = equalizerIntent?.let { intent -> { equalizerLauncher.launch(intent) } },
+        onOpenChapters = onOpenChapters,
+        onOpenTranscript = onOpenTranscript,
+        onOpenSourcePicker = onOpenSourcePicker?.takeIf { canSwitchSource },
+        onOpenAudioTrackPicker = onOpenAudioTrackPicker?.takeIf { hasMultipleAudioTracks },
+        onJamAction = onJamAction,
+        onOpenArtist = onOpenArtist,
+        onOpenAlbum = onOpenAlbum
+    )
+    val text = playerMenuText(queueSize)
     WandaSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ) { animatedDismiss ->
-        val pagerState = rememberPagerState(pageCount = { MENU_SHEET_PAGE_COUNT })
-
-        // No overscroll on this outer scroll: it wraps `MenuSheetPager`'s `HorizontalPager`, and
-        // the default stretch/glow overscroll effect fires on this vertical scroll's own edge
-        // whenever that pager's height animates between pages — a bounce on the *wrong* axis, on
-        // an ordinary page swipe rather than a real overscroll. See `LibraryAlbumGrid`'s own
-        // `LocalOverscrollFactory` use for the same nested-scroll class of bug.
-        CompositionLocalProvider(LocalOverscrollFactory provides null) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .navigationBarsPadding()
-                    .padding(bottom = 32.dp)
-            ) {
-                TrackSheetHeader(track)
-
-                val queueLabel = if (queueSize > 0) {
-                    "${stringResource(R.string.action_queue)} ($queueSize)"
-                } else {
-                    stringResource(R.string.action_queue)
-                }
-                val radioLabel = stringResource(R.string.menu_radio)
-                val strings = MenuStrings(
-                    addToQueue = stringResource(R.string.action_add_to_queue),
-                    addToPlaylist = stringResource(R.string.action_add_to_playlist),
-                    speed = stringResource(R.string.action_speed_and_pitch),
-                    source = stringResource(R.string.action_switch_source),
-                    audioLanguage = stringResource(R.string.action_audio_language),
-                    jam = stringResource(R.string.action_add_to_jam),
-                    share = stringResource(R.string.action_share),
-                    like = stringResource(R.string.menu_like),
-                    sleepTimer = stringResource(R.string.sleep_timer),
-                    equalizer = stringResource(R.string.player_equalizer),
-                    chapters = stringResource(R.string.chapters_title),
-                    transcript = stringResource(R.string.transcript_title)
-                )
-                val actions = buildList {
-                    add(
-                        MenuAction(Icons.AutoMirrored.Rounded.QueueMusic, queueLabel, ActionEmphasis.PRIMARY) {
-                            onOpenQueue(); animatedDismiss()
-                        }
-                    )
-                    // Settings, not errands: toggling one keeps the menu open, and the button's own colour
-                    // and shape say whether it is on.
-                    add(
-                        MenuAction(Icons.Rounded.Radio, radioLabel, ActionEmphasis.SECONDARY, selected = isRadioMode) {
-                            onToggleRadio()
-                        }
-                    )
-                    add(
-                        MenuAction(
-                            if (isLiked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                            strings.like,
-                            ActionEmphasis.ICON,
-                            selected = isLiked
-                        ) { onToggleLike() }
-                    )
-                    if (canShare && onShare != null) {
-                        add(
-                            MenuAction(Icons.Rounded.Share, strings.share, ActionEmphasis.ICON) {
-                                onShare(); animatedDismiss()
-                            }
-                        )
-                    }
-                    if (canAddToPlaylist) {
-                        add(
-                            MenuAction(Icons.Rounded.LibraryAdd, strings.addToPlaylist, ActionEmphasis.ICON) {
-                                onAddToPlaylist(); animatedDismiss()
-                            }
-                        )
-                    }
-                    add(
-                        MenuAction(Icons.Rounded.Speed, strings.speed, ActionEmphasis.ICON) {
-                            onOpenSpeedPitch(); animatedDismiss()
-                        }
-                    )
-                    add(
-                        MenuAction(Icons.Rounded.Bedtime, strings.sleepTimer, ActionEmphasis.ICON, selected = isSleepTimerOn) {
-                            onOpenSleepTimer(); animatedDismiss()
-                        }
-                    )
-                    // Only when an equalizer is installed to open: no entry beats one that does nothing.
-                    equalizerIntent?.let { intent ->
-                        add(
-                            MenuAction(Icons.Rounded.Equalizer, strings.equalizer, ActionEmphasis.ICON) {
-                                equalizerLauncher.launch(intent); animatedDismiss()
-                            }
-                        )
-                    }
-                    onOpenChapters?.let { open ->
-                        add(
-                            MenuAction(Icons.Rounded.Bookmark, strings.chapters, ActionEmphasis.ICON) {
-                                open(); animatedDismiss()
-                            }
-                        )
-                    }
-                    onOpenTranscript?.let { open ->
-                        add(
-                            MenuAction(Icons.AutoMirrored.Rounded.Notes, strings.transcript, ActionEmphasis.ICON) {
-                                open(); animatedDismiss()
-                            }
-                        )
-                    }
-                    // No "Play next": this track is the one playing, so it would only queue a copy
-                    // of itself straight behind itself.
-                    add(
-                        MenuAction(Icons.AutoMirrored.Rounded.QueueMusic, strings.addToQueue) {
-                            onAddToQueue(); animatedDismiss()
-                        }
-                    )
-                    // One entry per credited artist: "A, B & C" is nobody's page.
-                    onOpenArtist?.let { open ->
-                        ArtistCredits.choices(track.artist).take(MAX_ARTIST_ACTIONS).forEach { name ->
-                            add(MenuAction(Icons.Rounded.Person, name) { open(name); animatedDismiss() })
-                        }
-                    }
-                    onOpenAlbum?.let { open ->
-                        track.album?.takeIf { it.isNotBlank() }?.let { album ->
-                            add(MenuAction(Icons.Rounded.Album, album) { open(); animatedDismiss() })
-                        }
-                    }
-                    if (canSwitchSource && onOpenSourcePicker != null) {
-                        add(
-                            MenuAction(Icons.Rounded.SwapHoriz, strings.source) {
-                                onOpenSourcePicker(); animatedDismiss()
-                            }
-                        )
-                    }
-                    if (hasMultipleAudioTracks && onOpenAudioTrackPicker != null) {
-                        add(
-                            MenuAction(Icons.Rounded.Translate, strings.audioLanguage) {
-                                onOpenAudioTrackPicker(); animatedDismiss()
-                            }
-                        )
-                    }
-                    onJamAction?.let { add(MenuAction(Icons.Rounded.Groups, strings.jam) { it(); animatedDismiss() }) }
-                }
-
-                // Swipe right off the buttons for the same "Info" page `TrackActionsSheet` opens with —
-                // this is the current track's own equivalent of that same long-press menu.
-                MenuSheetPager(
-                    state = pagerState,
-                    modifier = Modifier.padding(top = 8.dp)
-                ) { page ->
-                    if (page == MENU_SHEET_INFO_PAGE_INDEX) {
-                        TrackInfoPage(track)
-                    } else {
-                        ActionButtonGroup(actions)
-                    }
-                }
-
-                MenuSheetPageIndicator(
-                    pageCount = MENU_SHEET_PAGE_COUNT,
-                    currentPage = pagerState.currentPage,
-                    modifier = Modifier
-                        .align(Alignment.CenterHorizontally)
-                        .padding(top = 4.dp)
-                )
-            }
+        val menu = buildPlayerMenu(track, PlayerMenuState(isRadioMode, isSleepTimerOn), text, actions, animatedDismiss)
+        MenuSheetBody(menu, trackInfo(track)) {
+            TrackMenuHeader(track = track, links = menu.links, liked = isLiked, onToggleLike = onToggleLike)
         }
     }
 }
 
-/** Resolved once in composition, since the action list is built in a plain lambda. */
-private class MenuStrings(
-    val addToQueue: String,
-    val addToPlaylist: String,
-    val speed: String,
-    val source: String,
-    val audioLanguage: String,
-    val jam: String,
-    val share: String,
-    val like: String,
-    val sleepTimer: String,
-    val equalizer: String,
-    val chapters: String,
-    val transcript: String
-)
+@Composable
+private fun playerMenuText(queueSize: Int): PlayerMenuText {
+    val queue = stringResource(R.string.action_queue)
+    return PlayerMenuText(
+        queue = if (queueSize > 0) "$queue ($queueSize)" else queue,
+        radio = stringResource(R.string.menu_radio),
+        sleepTimer = stringResource(R.string.sleep_timer),
+        speed = stringResource(R.string.action_speed_and_pitch),
+        addToQueue = stringResource(R.string.action_add_to_queue),
+        addToPlaylist = stringResource(R.string.action_add_to_playlist),
+        share = stringResource(R.string.action_share),
+        equalizer = stringResource(R.string.player_equalizer),
+        chapters = stringResource(R.string.chapters_title),
+        transcript = stringResource(R.string.transcript_title),
+        source = stringResource(R.string.action_switch_source),
+        audioLanguage = stringResource(R.string.action_audio_language),
+        jam = stringResource(R.string.action_add_to_jam)
+    )
+}

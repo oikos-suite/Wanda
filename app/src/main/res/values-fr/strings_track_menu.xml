@@ -18,4 +18,10 @@
     <string name="track_menu_select_detail">Pour tout faire d\'un coup</string>
     <string name="track_menu_reset_detail">L\'épisode reprend au début</string>
     <string name="track_menu_remove_download_detail">Libère de la place sur ce téléphone</string>
+    <string name="track_menu_on">Activé</string>
+    <string name="track_menu_off">Désactivé</string>
+    <string name="album_menu_download_detail">Tous les titres, pour écouter sans connexion</string>
+    <string name="album_menu_share_detail">Un lien vers l\'album</string>
+    <string name="playlist_menu_share_detail">Un lien vers la playlist</string>
+    <string name="playlist_menu_delete_detail">Demande d\'abord, sans retour possible</string>
 </resources>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_filter_liked">Aimés</string>
+    <string name="library_filter_offline">Hors ligne</string>
+    <string name="library_filter_most_played">Plus écoutés</string>
+    <string name="library_filter_recent">Récents</string>
+    <string name="library_filter_followed">Suivis</string>
+    <string name="library_filter_in_progress">En cours</string>
+    <string name="library_filter_unplayed">Non écoutés</string>
+
+    <string name="library_source_chip_all">Toutes</string>
+    <string name="library_source_all">Toutes les sources</string>
+
+    <string name="library_sort_name">Nom</string>
+
+    <plurals name="library_count_albums">
+        <item quantity="one">%d album</item>
+        <item quantity="other">%d albums</item>
+    </plurals>
+    <plurals name="library_count_artists">
+        <item quantity="one">%d artiste</item>
+        <item quantity="other">%d artistes</item>
+    </plurals>
+    <plurals name="library_count_genres">
+        <item quantity="one">%d genre</item>
+        <item quantity="other">%d genres</item>
+    </plurals>
+    <plurals name="library_count_playlists">
+        <item quantity="one">%d playlist</item>
+        <item quantity="other">%d playlists</item>
+    </plurals>
+
+    <plurals name="library_reason_plays">
+        <item quantity="one">%d écoute</item>
+        <item quantity="other">%d écoutes</item>
+    </plurals>
+
+    <string name="library_albums_offline_empty_title">Aucun album hors ligne</string>
+    <string name="library_albums_offline_empty_message">Téléchargez un album depuis son menu pour le garder sur cet appareil.</string>
+</resources>

@@ -24,7 +24,8 @@ internal fun LibraryTrackRow(
     onLongPress: (() -> Unit)?,
     onMore: () -> Unit,
     selected: Boolean?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    reason: String? = null
 ) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier.fillMaxWidth()) {
         TrackRow(
@@ -32,6 +33,7 @@ internal fun LibraryTrackRow(
             onPlay = onPlay,
             onLongPress = onLongPress,
             selected = selected,
+            reason = reason,
             modifier = Modifier.weight(1f)
         )
         // Mid-selection a second target on the row would do something other than select it.

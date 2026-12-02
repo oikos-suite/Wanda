@@ -81,7 +81,9 @@ fun TrackRow(
      * Null outside selection mode. Inside it, whether this row is one of the selected — and a tap
      * reaches [onPlay] even on a row that would not play, since the caller toggles it instead.
      */
-    selected: Boolean? = null
+    selected: Boolean? = null,
+    /** Why the row stands where it does in its list's order, leading its second line; see [reasonedLine]. */
+    reason: String? = null
 ) {
     // Dimming the whole row rather than each piece: the row is one object, and fading the parts
     // separately made the artwork and the text disagree about how unavailable the track was.
@@ -93,7 +95,7 @@ fun TrackRow(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     // The long-press menu lifts this very row out of the list; see `TrackMenuAnchor`.
-    val lift = rememberRowLift(track.id)
+    val lift = rememberRowLift(track.menuKey)
     val pressScale by rememberPressScale(interactionSource, label = "trackRowPress")
     val artworkShape = rememberShelfArtworkShape(isPressed)
     val rowBackground by animateColorAsState(
@@ -125,7 +127,7 @@ fun TrackRow(
                 onLongClickLabel = stringResource(R.string.common_more_options),
                 onLongClick = onLongPress?.let { open ->
                     {
-                        lift.report()
+                        lift.report(pressScale) { LiftedRow(track, reason) }
                         open()
                     }
                 }
@@ -188,7 +190,7 @@ fun TrackRow(
                 }
                 TrackDownloadBadge(track)
                 Text(
-                    text = track.rowSubtitle(),
+                    text = reasonedLine(reason, track.rowSubtitle()),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,

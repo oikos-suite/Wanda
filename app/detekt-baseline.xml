@@ -82,9 +82,6 @@
     <ID>ExplicitItLambdaMultipleParameters:SharedWithMeList.kt:{ _, it -&gt; "shared_${it.id}" }</ID>
     <ID>FunctionNaming:AccessStep.kt:@Composable internal fun AccessStep</ID>
     <ID>FunctionNaming:AccessStep.kt:@Composable private fun OwnAccountSignInPrompt</ID>
-    <ID>FunctionNaming:ActionButtonGroup.kt:@Composable fun ActionButtonGroup</ID>
-    <ID>FunctionNaming:ActionButtonGroup.kt:@Composable private fun ActionRow</ID>
-    <ID>FunctionNaming:ActionButtonGroup.kt:@Composable private fun RowScope.ActionButton</ID>
     <ID>FunctionNaming:ActivityCards.kt:@Composable internal fun ActivityEmptyState</ID>
     <ID>FunctionNaming:ActivityCards.kt:@Composable internal fun ActivityHero</ID>
     <ID>FunctionNaming:ActivityCards.kt:@Composable internal fun NewReleaseCard</ID>
@@ -364,7 +361,6 @@
     <ID>FunctionNaming:MediaTypeToggle.kt:@Composable internal fun AnimatedMediaToggle</ID>
     <ID>FunctionNaming:MediaTypeToggle.kt:@Composable internal fun MediaTypeToggle</ID>
     <ID>FunctionNaming:MediaTypeToggle.kt:@Composable private fun Option</ID>
-    <ID>FunctionNaming:MenuSheetPager.kt:@Composable internal fun MenuSheetPager</ID>
     <ID>FunctionNaming:MergePreviewRows.kt:@Composable internal fun KeptApartRow</ID>
     <ID>FunctionNaming:MergePreviewRows.kt:@Composable internal fun MergeGroupRow</ID>
     <ID>FunctionNaming:MergePreviewScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun MergePreviewScreen</ID>
@@ -662,8 +658,6 @@
     <ID>FunctionNaming:TrackRow.kt:@OptIn(ExperimentalFoundationApi::class) @Composable fun TrackRow</ID>
     <ID>FunctionNaming:TrackSelectionBar.kt:@Composable fun TrackSelectionBar</ID>
     <ID>FunctionNaming:TrackSelectionBar.kt:@Composable private fun SelectionOverflow</ID>
-    <ID>FunctionNaming:TrackSheetHeader.kt:@Composable internal fun TrackSheetHeader</ID>
-    <ID>FunctionNaming:TrackSheetPageIndicator.kt:@Composable internal fun MenuSheetPageIndicator</ID>
     <ID>FunctionNaming:TrackSwipeBox.kt:@Composable fun TrackSwipeBox</ID>
     <ID>FunctionNaming:TrackSwipeBox.kt:@Composable private fun SwipeHint</ID>
     <ID>FunctionNaming:TrackTextTransition.kt:@Composable internal fun TrackTextTransition</ID>
@@ -693,7 +687,6 @@
     <ID>FunctionNaming:YouTubeLoginScreen.kt:@SuppressLint("SetJavaScriptEnabled") @Composable fun YouTubeLoginScreen</ID>
     <ID>LongMethod:AboutTab.kt:internal fun LazyListScope.aboutTab</ID>
     <ID>LongMethod:AccessStep.kt:@Composable internal fun AccessStep</ID>
-    <ID>LongMethod:ActionButtonGroup.kt:@Composable private fun RowScope.ActionButton</ID>
     <ID>LongMethod:ActivityScreen.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable internal fun ActivityScreen</ID>
     <ID>LongMethod:AgroLiveMessageParser.kt:AgroLiveMessageParser$fun parse: AgroLiveMessage?</ID>
     <ID>LongMethod:AgroPairingDialog.kt:@Composable internal fun AgroPairingDialog</ID>
@@ -839,7 +832,6 @@
     <ID>MagicNumber:AboutTab.kt:3</ID>
     <ID>MagicNumber:AboutTab.kt:4</ID>
     <ID>MagicNumber:AboutTab.kt:5</ID>
-    <ID>MagicNumber:ActionButtonGroup.kt:4</ID>
     <ID>MagicNumber:ActualAudioFormat.kt:ActualAudioFormat.Companion$1000</ID>
     <ID>MagicNumber:ActualAudioFormat.kt:ActualAudioFormat.Companion$16</ID>
     <ID>MagicNumber:ActualAudioFormat.kt:ActualAudioFormat.Companion$24</ID>
@@ -1945,8 +1937,6 @@
     <ID>TooManyFunctions:WanderDatabase.kt:WanderDatabase : RoomDatabase</ID>
     <ID>TooManyFunctions:YTMusicCatalogLoader.kt:YTMusicCatalogLoader</ID>
     <ID>TooManyFunctions:YTMusicSource.kt:YTMusicSource : IMusicSource</ID>
-    <ID>TopLevelPropertyNaming:ActionButtonGroup.kt:/** How much a pressed button takes from its neighbours. */ private const val PressedGrowth = 1.35f</ID>
-    <ID>TopLevelPropertyNaming:ActionButtonGroup.kt:/** The wider of an uneven pair. */ private const val WideWeight = 1.5f</ID>
     <ID>TopLevelPropertyNaming:ActivityCards.kt:/** A band, not a page opener — there is a list under this and it is the point of the screen. */ private const val ActivityAspect = 2.4f</ID>
     <ID>TopLevelPropertyNaming:AgroBadge.kt:private const val BadgeAlpha = 0.16f</ID>
     <ID>TopLevelPropertyNaming:AlbumHero.kt:/** Shared with the page's collapsing bar, which must wrap the title exactly as the hero does. */ internal const val HeroTitleMaxLines = 3</ID>
@@ -1991,8 +1981,6 @@
     <ID>TopLevelPropertyNaming:GesturePreview.kt:private const val TravelSpan = 0.52f</ID>
     <ID>TopLevelPropertyNaming:GesturesStep.kt:/** Long enough to watch the loop twice before it moves on. */ private const val DwellMillis = 5_200L</ID>
     <ID>TopLevelPropertyNaming:GesturesStep.kt:private const val CaptionFadeMillis = 220</ID>
-    <ID>TopLevelPropertyNaming:HeroActionButton.kt:/** * The play button's share of the transport row before any press. Wider than its neighbours, not * just present among them: the one control the page exists for still reads as the biggest thing in * the row, the same way `WideWeight` gives a context menu's primary action more room. */ internal const val HeroPlayWeight = 1.6f</ID>
-    <ID>TopLevelPropertyNaming:HeroActionButton.kt:/** How much a pressed button takes from its row neighbours — the same figure `ActionButtonGroup` uses. */ private const val PressedGrowth = 1.35f</ID>
     <ID>TopLevelPropertyNaming:HomeSectionIds.kt:/** A genre shelf the user added. Its categories live in its `ShelfConfig`; the rest of the id only tells shelves apart. */ internal const val GenreShelfPrefix = "genres:"</ID>
     <ID>TopLevelPropertyNaming:HomeSectionIds.kt:/** The curated Christian music category of a genre shelf, as opposed to a genre tag from the library. */ internal const val ChristianCategory = "@christian"</ID>
     <ID>TopLevelPropertyNaming:HomeSectionIds.kt:/** The shelves offered under "More shelves"; see `ExtraShelf`. */ internal const val ExtraShelfPrefix = "extra:"</ID>
