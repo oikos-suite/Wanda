@@ -1,10 +1,6 @@
 package com.wander.android.ui.components
 
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,27 +32,22 @@ fun SourceFilterChips(
 ) {
     val options = remember(sources) { listOf<SourceType?>(null) + sources }
 
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp)
-    ) {
-        SlidingPillTrack(
-            count = options.size,
-            selected = options.indexOf(selected),
-            onSelect = { index -> options[index].let { onSelect(if (it == selected) null else it) } },
-            enabled = enabled
-        ) { index, chosen ->
-            val source = options[index]
-            SourceChipMark(source, chosen)
-            Text(
-                text = stringResource(source?.let(label) ?: R.string.common_all),
-                style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
-                maxLines = 1,
-                softWrap = false
-            )
-        }
+    SlidingPillTrack(
+        count = options.size,
+        selected = options.indexOf(selected),
+        onSelect = { index -> options[index].let { onSelect(if (it == selected) null else it) } },
+        modifier = modifier,
+        sideInset = 20.dp,
+        enabled = enabled
+    ) { index, chosen ->
+        val source = options[index]
+        SourceChipMark(source, chosen)
+        Text(
+            text = stringResource(source?.let(label) ?: R.string.common_all),
+            style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
+            maxLines = 1,
+            softWrap = false
+        )
     }
 }
 

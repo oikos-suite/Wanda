@@ -4,13 +4,16 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
@@ -20,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,11 +38,15 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
@@ -55,8 +63,12 @@ import kotlinx.coroutines.launch
  * the theme's motion scheme, so reduced motion settles at once.
  *
  * Options are addressed by position. [selected] is -1 when none is chosen: the pill fades out where
- * it was and fades back in on the next choice. A chosen option scrolled out of view is brought
- * back into it.
+ * it was and fades back in on the next choice.
+ *
+ * The track scrolls sideways when its options do not all fit, with [sideInset] of room before the
+ * first and after the last, and turns to keep the chosen option in sight. It turns only itself:
+ * asking the screen to bring the option into view also scrolled any list the track sat in, so
+ * Home jumped to show the whole row each time it came back in at the top of the screen.
  */
 @Composable
 internal fun SlidingPillTrack(
@@ -64,6 +76,7 @@ internal fun SlidingPillTrack(
     selected: Int,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    sideInset: Dp = 0.dp,
     enabled: Boolean = true,
     content: @Composable RowScope.(index: Int, chosen: Boolean) -> Unit
 ) {
@@ -78,29 +91,57 @@ internal fun SlidingPillTrack(
         animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
         label = "pillShown"
     )
+    val scroll = rememberScrollState()
+    var viewport by remember { mutableIntStateOf(0) }
+    // Where the track's options start in the scrolling row, and the room kept at either end.
+    val lead = with(LocalDensity.current) { (sideInset + TRACK_INSET.dp).toPx() }
     LaunchedEffect(target) {
-        target?.let { (left, right) -> pill.moveTo(left, right, stretch, settle) }
+        val (left, right) = target ?: return@LaunchedEffect
+        launch { scroll.reveal(lead + left, lead + right, margin = lead, viewport = viewport) }
+        pill.moveTo(left, right, stretch, settle)
     }
 
     val colour = MaterialTheme.colorScheme.primary
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
+    Box(
         modifier = modifier
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .padding(TRACK_INSET.dp)
-            .drawBehind { with(pill) { drawPill(colour.copy(alpha = colour.alpha * shown)) } }
-            .selectableGroup()
+            .fillMaxWidth()
+            .onSizeChanged { viewport = it.width }
+            .horizontalScroll(scroll)
+            .padding(horizontal = sideInset)
     ) {
-        repeat(count) { index ->
-            PillOption(
-                chosen = index == selected,
-                enabled = enabled,
-                onClick = { onSelect(index) },
-                onEdges = { bounds -> if (edges[index] != bounds) edges[index] = bounds }
-            ) { content(index, it) }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                .padding(TRACK_INSET.dp)
+                .drawBehind { with(pill) { drawPill(colour.copy(alpha = colour.alpha * shown)) } }
+                .selectableGroup()
+        ) {
+            repeat(count) { index ->
+                PillOption(
+                    chosen = index == selected,
+                    enabled = enabled,
+                    onClick = { onSelect(index) },
+                    onEdges = { bounds -> if (edges[index] != bounds) edges[index] = bounds }
+                ) { content(index, it) }
+            }
         }
     }
+}
+
+/**
+ * Scrolls just far enough that [start]..[end], with [margin] either side, is inside the [viewport];
+ * nothing when it already is, as when a row comes back on screen where it was left.
+ */
+private suspend fun ScrollState.reveal(start: Float, end: Float, margin: Float, viewport: Int) {
+    if (viewport == 0) return
+    val to = when {
+        start - margin < value -> start - margin
+        end + margin > value + viewport -> end + margin - viewport
+        else -> return
+    }
+    animateScrollTo(to.roundToInt().coerceIn(0, maxValue))
 }
 
 /** The pill's two edges, which only ever move apart and then together; see [SlidingPillTrack]. */
@@ -153,13 +194,10 @@ private fun PillOption(
         animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
         label = "pillOptionTint"
     )
-    val inView = remember { BringIntoViewRequester() }
-    LaunchedEffect(chosen) { if (chosen) inView.bringIntoView() }
     CompositionLocalProvider(LocalContentColor provides tint) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
-                .bringIntoViewRequester(inView)
                 .onPlaced { coordinates ->
                     val left = coordinates.positionInParent().x
                     onEdges(left to left + coordinates.size.width)
