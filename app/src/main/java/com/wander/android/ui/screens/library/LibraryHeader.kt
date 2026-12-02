@@ -1,11 +1,8 @@
 package com.wander.android.ui.screens.library
 
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Search
@@ -61,24 +58,19 @@ internal fun LibrarySectionChips(
     modifier: Modifier = Modifier
 ) {
     if (tabs.isEmpty()) return
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp)
-    ) {
-        SlidingPillTrack(
-            count = tabs.size,
-            selected = tabs.indexOf(current),
-            onSelect = { onSelect(tabs[it]) }
-        ) { index, _ ->
-            Text(
-                text = stringResource(tabs[index].label),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                softWrap = false
-            )
-        }
+    SlidingPillTrack(
+        count = tabs.size,
+        selected = tabs.indexOf(current),
+        onSelect = { onSelect(tabs[it]) },
+        modifier = modifier,
+        sideInset = 16.dp
+    ) { index, _ ->
+        Text(
+            text = stringResource(tabs[index].label),
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            softWrap = false
+        )
     }
 }
