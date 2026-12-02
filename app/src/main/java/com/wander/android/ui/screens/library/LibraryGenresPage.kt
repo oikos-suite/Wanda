@@ -64,27 +64,24 @@ internal fun LibraryGenresPage(
         if (open) browse.openGenre(null)
         open
     }) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            LibraryListToolbar(LibraryTab.GENRES, browse)
-            // The genre opens over the list, which stays underneath with its scroll kept, so a back
-            // swipe shows the list coming forward as the genre shrinks away.
-            BackLayers(
-                page = openGenre,
-                onBack = { browse.openGenre(null) },
-                base = { GenreList(contentPadding, browse) }
-            ) { genre ->
-                val live by browse.genreTracks.collectAsStateWithLifecycle()
-                val tracks = rememberLastLive(live, live = openGenre == genre)
-                Column(modifier = Modifier.fillMaxSize()) {
-                    GenreHeader(
-                        genre = genre,
-                        canPlay = tracks.isNotEmpty(),
-                        onBack = { browse.openGenre(null) },
-                        onPlay = { viewModel.play(tracks, 0) },
-                        onShuffle = { viewModel.play(tracks.shuffled(), 0) }
-                    )
-                    TrackList(tracks, LibraryTab.GENRES, isSyncing, contentPadding, viewModel, onLongPress, selection)
-                }
+        // The genre opens over the list, which stays underneath with its scroll kept, so a back
+        // swipe shows the list coming forward as the genre shrinks away.
+        BackLayers(
+            page = openGenre,
+            onBack = { browse.openGenre(null) },
+            base = { GenreList(contentPadding, browse) }
+        ) { genre ->
+            val live by browse.genreTracks.collectAsStateWithLifecycle()
+            val tracks = rememberLastLive(live, live = openGenre == genre)
+            Column(modifier = Modifier.fillMaxSize()) {
+                GenreHeader(
+                    genre = genre,
+                    canPlay = tracks.isNotEmpty(),
+                    onBack = { browse.openGenre(null) },
+                    onPlay = { viewModel.play(tracks, 0) },
+                    onShuffle = { viewModel.play(tracks.shuffled(), 0) }
+                )
+                TrackList(tracks, EmptyText.Genre, isSyncing, contentPadding, viewModel, onLongPress, selection)
             }
         }
     }
@@ -105,30 +102,37 @@ private fun GenreList(contentPadding: PaddingValues, browse: LibraryBrowseViewMo
     }
     val listState = rememberLazyListState()
     ScrollToTopOnReselect(listState)
-    LazyColumn(
-        state = listState,
-        contentPadding = contentPadding.nestedListInset(),
-        modifier = Modifier.fillMaxSize()
-    ) {
-        itemsIndexed(genres, key = { _, genre -> genre.name }) { index, genre ->
-            Column(
-                modifier = Modifier
-                    .groupedListItem(index, genres.size)
-                    .fillMaxWidth()
-                    .clickable { browse.openGenre(genre.name) }
-                    .padding(horizontal = 20.dp, vertical = 14.dp)
-            ) {
-                Text(
-                    text = genre.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = pluralStringResource(R.plurals.library_track_count, genre.trackCount, genre.trackCount),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+    Column(modifier = Modifier.fillMaxSize()) {
+        LibraryListHeader(
+            tab = LibraryTab.GENRES,
+            count = pluralStringResource(R.plurals.library_count_genres, genres.size, genres.size),
+            browse = browse
+        )
+        LazyColumn(
+            state = listState,
+            contentPadding = contentPadding.nestedListInset(),
+            modifier = Modifier.fillMaxSize()
+        ) {
+            itemsIndexed(genres, key = { _, genre -> genre.name }) { index, genre ->
+                Column(
+                    modifier = Modifier
+                        .groupedListItem(index, genres.size)
+                        .fillMaxWidth()
+                        .clickable { browse.openGenre(genre.name) }
+                        .padding(horizontal = 20.dp, vertical = 14.dp)
+                ) {
+                    Text(
+                        text = genre.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = pluralStringResource(R.plurals.library_track_count, genre.trackCount, genre.trackCount),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
     }

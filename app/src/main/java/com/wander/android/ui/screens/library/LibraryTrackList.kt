@@ -1,10 +1,6 @@
 package com.wander.android.ui.screens.library
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.lazy.rememberLazyListState
-import com.wander.android.R
-import com.wander.android.ui.components.ScrollToTopOnReselect
-import com.wander.android.ui.components.groupedListItem
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -13,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -25,9 +22,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.unit.dp
+import com.wander.android.R
+import com.wander.android.data.model.LibrarySort
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.EmptyState
+import com.wander.android.ui.components.ScrollToTopOnReselect
 import com.wander.android.ui.components.SkeletonRow
+import com.wander.android.ui.components.groupedListItem
 import com.wander.android.ui.components.nestedListInset
 import com.wander.android.ui.components.rememberShelfEntranceScale
 import com.wander.android.ui.components.selection.SelectedTrack
@@ -42,7 +43,7 @@ private const val WINDOW_WAIT_MS = 500L
 @Composable
 internal fun TrackList(
     tracks: List<UnifiedTrack>,
-    tab: LibraryTab,
+    empty: EmptyText,
     isSyncing: Boolean,
     contentPadding: PaddingValues,
     viewModel: LibraryViewModel,
@@ -51,10 +52,12 @@ internal fun TrackList(
     /** The letter a track is filed under in an alphabetical order, for the [LetterRail]. */
     letterFor: ((UnifiedTrack) -> String?)? = null,
     /** What [letterFor] was made from, so the rail re-reads the list when the order changes. */
-    order: Any? = null
+    order: Any? = null,
+    /** The order whose reason leads each row's second line; see [trackReason]. */
+    reasonFor: LibrarySort? = null
 ) {
     if (tracks.isEmpty()) {
-        TrackListEmpty(tab, isSyncing, contentPadding)
+        TrackListEmpty(empty, isSyncing, contentPadding)
         return
     }
 
@@ -81,7 +84,8 @@ internal fun TrackList(
                 onNearEnd = { pageSize = (pageSize + TRACKS_PAGE_SIZE).coerceAtMost(tracks.size) },
                 viewModel = viewModel,
                 selection = selection,
-                onLongPress = onLongPress
+                onLongPress = onLongPress,
+                reasonFor = reasonFor
             )
         }
         if (starts != null) {
@@ -111,9 +115,9 @@ internal fun TrackList(
     }
 }
 
-/** Skeleton rows while the first sync is still running, the tab's empty state once it is not. */
+/** Skeleton rows while the first sync is still running, the list's empty state once it is not. */
 @Composable
-private fun TrackListEmpty(tab: LibraryTab, isSyncing: Boolean, contentPadding: PaddingValues) {
+private fun TrackListEmpty(empty: EmptyText, isSyncing: Boolean, contentPadding: PaddingValues) {
     if (isSyncing) {
         Column(
             modifier = Modifier
@@ -127,7 +131,7 @@ private fun TrackListEmpty(tab: LibraryTab, isSyncing: Boolean, contentPadding: 
         return
     }
     Centered {
-        EmptyState(title = emptyTitleFor(tab), message = emptyMessageFor(tab))
+        EmptyState(title = empty.title, message = empty.message)
     }
 }
 
@@ -143,7 +147,8 @@ private fun LazyListScope.trackItems(
     onNearEnd: () -> Unit,
     viewModel: LibraryViewModel,
     selection: TrackSelectionState,
-    onLongPress: (UnifiedTrack) -> Unit
+    onLongPress: (UnifiedTrack) -> Unit,
+    reasonFor: LibrarySort?
 ) {
     itemsIndexed(
         items = visibleTracks,
@@ -161,6 +166,7 @@ private fun LazyListScope.trackItems(
             onLongPress = selection.onLongPress(item) { onLongPress(track) },
             onMore = { onLongPress(track) },
             selected = selection.stateOf(item.key),
+            reason = trackReason(track, reasonFor),
             modifier = Modifier
                 .animateItem()
                 .scale(entranceScale)
@@ -174,20 +180,18 @@ private fun LazyListScope.trackItems(
     }
 }
 
-@StringRes
-internal fun emptyTitleFor(tab: LibraryTab): Int = when (tab) {
-    LibraryTab.LIKED -> R.string.library_liked_empty_title
-    LibraryTab.DOWNLOADS -> R.string.library_downloads_empty_title
-    LibraryTab.GENRES -> R.string.library_genre_empty_title
-    else -> R.string.library_tracks_empty_title
-}
+/** What an empty track list says: why it is empty, and what would fill it. */
+internal class EmptyText(@StringRes val title: Int, @StringRes val message: Int) {
+    companion object {
+        val Library = EmptyText(R.string.library_tracks_empty_title, R.string.library_tracks_empty_message)
+        val Genre = EmptyText(R.string.library_genre_empty_title, R.string.library_genre_empty_message)
+        private val Liked = EmptyText(R.string.library_liked_empty_title, R.string.library_liked_empty_message)
+        private val Offline =
+            EmptyText(R.string.library_downloads_empty_title, R.string.library_downloads_empty_message)
 
-@StringRes
-internal fun emptyMessageFor(tab: LibraryTab): Int = when (tab) {
-    LibraryTab.LIKED -> R.string.library_liked_empty_message
-    LibraryTab.DOWNLOADS -> R.string.library_downloads_empty_message
-    LibraryTab.GENRES -> R.string.library_genre_empty_message
-    else -> R.string.library_tracks_empty_message
+        /** Offline speaks for Liked and Offline together: what is missing is what is on the device. */
+        fun filtered(filters: Set<LibraryFilter>): EmptyText = if (LibraryFilter.OFFLINE in filters) Offline else Liked
+    }
 }
 
 @Composable

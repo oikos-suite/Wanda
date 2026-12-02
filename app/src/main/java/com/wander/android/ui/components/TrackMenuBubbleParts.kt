@@ -40,7 +40,7 @@ import com.wander.android.data.model.UnifiedTrack
  * badges included, at the same padding, so it covers the original exactly as it rises and lands.
  */
 @Composable
-internal fun LiftedRow(track: UnifiedTrack) {
+internal fun LiftedRow(track: UnifiedTrack, reason: String? = null) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
@@ -74,7 +74,7 @@ internal fun LiftedRow(track: UnifiedTrack) {
                 }
                 TrackDownloadBadge(track)
                 Text(
-                    text = track.rowSubtitle(),
+                    text = reasonedLine(reason, track.rowSubtitle()),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,

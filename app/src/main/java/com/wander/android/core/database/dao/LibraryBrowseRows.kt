@@ -5,12 +5,13 @@ package com.wander.android.core.database.dao
  *
  * [artistId] is one of the ids those rows carry, or null when none does (a local file, a YouTube
  * row). [trackCount] counts tracks only: an album known without its songs adds the artist, not a
- * song.
+ * song. [plays] adds up the plays of those tracks.
  */
 data class LibraryArtistRow(
     val name: String,
     val artistId: String?,
-    val trackCount: Int
+    val trackCount: Int,
+    val plays: Int
 )
 
 /** A genre tag in the user's library and how many of its tracks carry it. */

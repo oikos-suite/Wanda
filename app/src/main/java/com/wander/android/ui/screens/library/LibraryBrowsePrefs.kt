@@ -9,7 +9,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * How the Library was last left: which section was open, and how each list was sorted and laid out.
+ * How the Library was last left: which section was open, and how each list was sorted, filtered
+ * and laid out.
  *
  * Plain preferences rather than `SecureStorage`: none of this is a secret, and it is a device's
  * own habit rather than a setting worth carrying in a backup.
@@ -44,10 +45,22 @@ class LibraryBrowsePrefs @Inject constructor(@ApplicationContext context: Contex
     fun setView(tab: LibraryTab, view: LibraryView) =
         prefs.edit { putString(KEY_VIEW_PREFIX + tab.name, view.name) }
 
+    /** The chips left on in [tab], each section its own; a chip [tab] no longer offers is dropped. */
+    fun filtersFor(tab: LibraryTab): Set<LibraryFilter> =
+        prefs.getString(KEY_FILTERS_PREFIX + tab.name, null)
+            ?.split(FILTER_SEPARATOR)
+            ?.mapNotNullTo(mutableSetOf()) { name -> tab.filters.firstOrNull { it.name == name } }
+            .orEmpty()
+
+    fun setFilters(tab: LibraryTab, filters: Set<LibraryFilter>) =
+        prefs.edit { putString(KEY_FILTERS_PREFIX + tab.name, filters.joinToString(FILTER_SEPARATOR) { it.name }) }
+
     private companion object {
         const val PREFS_NAME = "wander_library_browse"
         const val KEY_TAB = "last_tab"
         const val KEY_SORT_PREFIX = "sort_"
         const val KEY_VIEW_PREFIX = "view_"
+        const val KEY_FILTERS_PREFIX = "filters_"
+        const val FILTER_SEPARATOR = ","
     }
 }

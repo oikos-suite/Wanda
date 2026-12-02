@@ -101,11 +101,51 @@ class LibraryBrowseDaoRoomTest {
         db.albumDao().insertAlbums(
             listOf(album("local:X", "X", artist = "ABBA"), album("local:Y", "Y", artist = "Only Album"))
         )
-        val artists = db.libraryBrowseDao().observeLibraryArtists(SourceType.entries).first()
+        val artists = db.libraryBrowseDao()
+            .observeLibraryArtists(LibrarySort.TITLE.name, SourceType.entries)
+            .first()
 
         // "abba" and "ABBA" are one artist; an album-only artist is listed with no tracks.
         assertEquals(listOf(1, 1, 0, 1), artists.map { it.trackCount })
         assertEquals("Only Album", artists[2].name)
+    }
+
+    @Test
+    fun mostPlayedArtistsComeFirstWithTheirPlays() = runBlocking {
+        val artists = db.libraryBrowseDao()
+            .observeLibraryArtists(LibrarySort.MOST_PLAYED.name, SourceType.entries)
+            .first()
+
+        assertEquals(listOf("Mid", "Zed", "abba"), artists.map { it.name })
+        assertEquals(listOf(9, 5, 1), artists.map { it.plays })
+    }
+
+    @Test
+    fun theTrackCountFollowsTheSourceFilter() = runBlocking {
+        val dao = db.libraryBrowseDao()
+        assertEquals(3, dao.observeLibraryTrackCount(SourceType.entries).first())
+        assertEquals(2, dao.observeLibraryTrackCount(listOf(SourceType.LOCAL)).first())
+    }
+
+    /** Offline is what was downloaded: an album whose only local copies are local files is not. */
+    @Test
+    fun offlineAlbumsAreTheOnesWithADownloadedTrack() = runBlocking {
+        db.albumDao().insertAlbums(
+            listOf(album("local:B", "B"), album("local:C", "C"), album("navidrome:A", "A"), album("navidrome:E", "E"))
+        )
+        db.trackDao().insertNewTracks(
+            listOf(
+                track("navidrome:6", "zeta", artist = "Mid", album = "E", added = 6, plays = 0, played = null)
+                    .copy(isDownloaded = true),
+                track("local:7", "eta", artist = "Zed", album = "B", added = 7, plays = 0, played = null)
+                    .copy(isDownloaded = true)
+            )
+        )
+        val offline = db.libraryBrowseDao()
+            .observeOfflineAlbums(LibrarySort.TITLE.name, SourceType.entries)
+            .first()
+            .map { it.id }
+        assertEquals(listOf("navidrome:E"), offline)
     }
 
     @Test
