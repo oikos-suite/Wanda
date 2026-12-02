@@ -17,9 +17,10 @@ import org.robolectric.annotation.Config
 /** Who has been listened to lately, as Home's artist rail reads it from the history. */
 @RunWith(KeystoreRobolectricRunner::class)
 @Config(sdk = [35])
-class ListenedArtistQueriesRoomTest {
+class ListenedArtistDaoRoomTest {
     private lateinit var db: WanderDatabase
     private val history get() = db.historyDao()
+    private val listening get() = db.listenedArtistDao()
 
     @Before
     fun open() {
@@ -80,7 +81,7 @@ class ListenedArtistQueriesRoomTest {
         assertEquals(listOf("Heard"), credits().map { it.artist })
     }
 
-    private fun credits() = runBlocking { history.listenedCredits(SINCE, NOW, HALF_LIFE, limit = 10) }
+    private fun credits() = runBlocking { listening.listenedCredits(SINCE, NOW, HALF_LIFE, limit = 10) }
 
     private fun play(id: String, at: Long) = runBlocking {
         history.recordHistory(HistoryEntity(trackId = "navidrome:$id", playedAt = at))

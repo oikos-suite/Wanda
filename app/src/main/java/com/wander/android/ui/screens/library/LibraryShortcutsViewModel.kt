@@ -10,6 +10,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
 /** The slices of your own library the Library screen offers to play in one tap. */
@@ -29,14 +30,22 @@ class LibraryShortcutsViewModel @Inject constructor(
 ) : ViewModel() {
 
     /** What each shortcut plays, once read; null until then. */
-    val tracks: StateFlow<Map<LibraryShortcut, List<UnifiedTrack>>?> = flow {
+    private val tracks: StateFlow<Map<LibraryShortcut, List<UnifiedTrack>>?> = flow {
         emit(
             mapOf(
                 LibraryShortcut.RECENTLY_ADDED to shelves.getRecentlyAdded(QUEUE_LIMIT),
                 LibraryShortcut.MOST_PLAYED to shelves.getTopTracks(QUEUE_LIMIT)
             ).filterValues { it.isNotEmpty() }
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+
+    /**
+     * The tiles to show. Both from the first frame, so the group does not grow tile by tile while
+     * the queries run; one found empty once read is taken away.
+     */
+    val shortcuts: StateFlow<List<LibraryShortcut>> = tracks
+        .map { read -> LibraryShortcut.entries.filter { read == null || it in read } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), LibraryShortcut.entries)
 
     fun play(shortcut: LibraryShortcut) {
         tracks.value?.get(shortcut)?.let { playerConnection.play(it) }
@@ -44,5 +53,6 @@ class LibraryShortcutsViewModel @Inject constructor(
 
     private companion object {
         const val QUEUE_LIMIT = 50
+        const val STOP_TIMEOUT_MS = 5_000L
     }
 }

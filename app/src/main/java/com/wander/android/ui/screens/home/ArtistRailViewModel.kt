@@ -3,7 +3,7 @@ package com.wander.android.ui.screens.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.wander.android.core.database.dao.ArtistDao
-import com.wander.android.core.database.dao.HistoryDao
+import com.wander.android.core.database.dao.ListenedArtistDao
 import com.wander.android.core.security.SecureStorage
 import com.wander.android.data.repository.ArtistSubscriptionRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -29,7 +29,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 @HiltViewModel
 internal class ArtistRailViewModel @Inject constructor(
     private val subscriptions: ArtistSubscriptionRepository,
-    private val historyDao: HistoryDao,
+    private val listening: ListenedArtistDao,
     private val artistDao: ArtistDao,
     private val secureStorage: SecureStorage,
     private val prefs: FollowedRailPrefs
@@ -59,7 +59,7 @@ internal class ArtistRailViewModel @Inject constructor(
             val followed = async { followedArtists() }
             val now = System.currentTimeMillis()
             val listened = listenedArtists(
-                historyDao.listenedCredits(now - LISTEN_WINDOW_MS, now, HALF_LIFE_MS, CREDIT_LIMIT)
+                listening.listenedCredits(now - LISTEN_WINDOW_MS, now, HALF_LIFE_MS, CREDIT_LIMIT)
             )
             // A server nearby answers within a breath, and the rail then appears once, whole. A slow
             // one must not hold back the faces this phone already knows: they show, and the follows

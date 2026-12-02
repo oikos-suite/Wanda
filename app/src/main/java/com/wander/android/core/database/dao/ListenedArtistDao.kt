@@ -1,12 +1,11 @@
 package com.wander.android.core.database.dao
 
+import androidx.room.Dao
 import androidx.room.Query
 
-/**
- * Who has been listened to lately, for Home's rail of artists. Apart from [HistoryDao], which is
- * at the file-size cap.
- */
-interface ListenedArtistQueries {
+/** Who has been listened to lately, read from the play history for Home's rail of artists. */
+@Dao
+interface ListenedArtistDao {
 
     /**
      * Each artist credit played since [since], with how much it has been listened to, heaviest
@@ -37,7 +36,7 @@ interface ListenedArtistQueries {
     suspend fun listenedCredits(since: Long, now: Long, halfLife: Long, limit: Int): List<ListenedCredit>
 }
 
-/** One artist credit as heard lately: see [ListenedArtistQueries.listenedCredits]. */
+/** One artist credit as heard lately: see [ListenedArtistDao.listenedCredits]. */
 data class ListenedCredit(
     val artist: String,
     val artistId: String?,
