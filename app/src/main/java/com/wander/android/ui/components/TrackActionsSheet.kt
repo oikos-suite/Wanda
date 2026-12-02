@@ -84,10 +84,7 @@ fun TrackActionsSheet(
     var liked by remember(track.id) { mutableStateOf(isLiked) }
     // Opened by a long press on a row, the menu starts as a bubble over that row, lifted out of
     // its list; "More" then brings up the sheet. Opened from anywhere else, it is the sheet at once.
-    val anchor = LocalTrackMenuAnchor.current
-    val pressedRow = remember(track.id, anchor) { anchor?.claim(track.id) }
-    var bubbleOpen by remember(track.id) { mutableStateOf(pressedRow != null) }
-    var sheetOpen by remember(track.id) { mutableStateOf(pressedRow == null) }
+    val opening = rememberMenuOpening(track.menuKey)
     val resetProgress = stringResource(R.string.podcasts_reset_progress)
 
     // Resolved here rather than passed in by each caller. This sheet is opened from a dozen
@@ -194,21 +191,19 @@ fun TrackActionsSheet(
         )
     }
 
-    if (bubbleOpen && pressedRow != null) {
+    val pressed = opening.pressed
+    if (opening.bubble && pressed != null) {
         TrackMenuBubble(
-            track = track,
-            row = pressedRow,
+            row = pressed,
+            lifted = { fill -> LiftedRow(track, fill) },
             liked = liked,
             onToggleLike = toggleLike,
             menu = menuFor,
-            onMore = { sheetOpen = true },
-            onClosed = {
-                bubbleOpen = false
-                if (!sheetOpen) onDismiss()
-            }
+            onMore = opening::more,
+            onClosed = { opening.bubbleClosed(onDismiss) }
         )
     }
-    if (!sheetOpen) return
+    if (!opening.sheet) return
 
     WandaSheet(
         onDismissRequest = onDismiss,

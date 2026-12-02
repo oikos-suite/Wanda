@@ -34,12 +34,40 @@ class TrackMenuLiftTest {
     fun onlyTheLiftedRowStepsAside() {
         val anchor = TrackMenuAnchor()
         val token = Any()
-        anchor.lift(token)
+        anchor.lift(token) { 1f }
         anchor.drop(Any())
-        assertSame(token, anchor.lifted)
+        assertEquals(1f, anchor.hidden(token))
+        assertEquals(0f, anchor.hidden(Any()))
 
         anchor.drop(token)
-        assertNull(anchor.lifted)
+        assertEquals(0f, anchor.hidden(token))
+    }
+
+    @Test
+    fun theRowFadesBackInAsItsCopyLands() {
+        val anchor = TrackMenuAnchor()
+        val token = Any()
+        var veil = 3f
+        anchor.lift(token) { veil }
+        // Held fully aside however far past the end the copy's spring reads...
+        assertEquals(1f, anchor.hidden(token))
+        // ...and drawn again, partly then wholly, as the copy comes down over it.
+        veil = 0.4f
+        assertEquals(0.4f, anchor.hidden(token))
+        veil = -0.1f
+        assertEquals(0f, anchor.hidden(token))
+    }
+
+    @Test
+    fun aPressedRowLandsBackAtItsFullSize() {
+        // Pressed down to 0.9 about its centre: 90 x 54 around (50, 30).
+        val pressed = Rect(5f, 3f, 95f, 57f)
+        val rest = pressed.unscaled(0.9f)
+        assertEquals(0f, rest.left, DELTA)
+        assertEquals(0f, rest.top, DELTA)
+        assertEquals(100f, rest.right, DELTA)
+        assertEquals(60f, rest.bottom, DELTA)
+        assertSame(pressed, pressed.unscaled(1f))
     }
 
     @Test
@@ -57,5 +85,12 @@ class TrackMenuLiftTest {
         assertEquals(40f, liftedTop(rowTop = 10f, rowHeight = 70f, below = 140f, ceiling = 40f, floor = 1_000f))
     }
 
-    private fun pressed(trackId: String, at: Long) = PressedRow(Any(), trackId, Rect(0f, 0f, 100f, 60f), at)
+    private fun pressed(key: String, at: Long): PressedRow {
+        val bounds = Rect(0f, 0f, 100f, 60f)
+        return PressedRow(Any(), key, bounds, bounds, at)
+    }
+
+    private companion object {
+        const val DELTA = 0.001f
+    }
 }

@@ -93,7 +93,7 @@ fun TrackRow(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     // The long-press menu lifts this very row out of the list; see `TrackMenuAnchor`.
-    val lift = rememberRowLift(track.id)
+    val lift = rememberRowLift(track.menuKey)
     val pressScale by rememberPressScale(interactionSource, label = "trackRowPress")
     val artworkShape = rememberShelfArtworkShape(isPressed)
     val rowBackground by animateColorAsState(
@@ -125,7 +125,7 @@ fun TrackRow(
                 onLongClickLabel = stringResource(R.string.common_more_options),
                 onLongClick = onLongPress?.let { open ->
                     {
-                        lift.report()
+                        lift.report(pressScale)
                         open()
                     }
                 }
