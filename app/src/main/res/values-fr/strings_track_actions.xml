@@ -8,7 +8,7 @@
     <string name="album_download_all">Download album</string>
     <string name="playlist_download_all">Download playlist</string>
     <!-- Selecting several tracks -->
-    <string name="selection_select">Sélectionner</string>
+    <string name="selection_select">Sélectionner plusieurs titres</string>
     <string name="selection_exit">Annuler la sélection</string>
     <string name="selection_selected">Sélectionné</string>
     <string name="common_more_options">More options</string>

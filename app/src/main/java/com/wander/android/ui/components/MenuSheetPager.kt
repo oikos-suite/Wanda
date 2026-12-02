@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.Constraints
  * a fixed height sized for the tallest possible page (wasted space on the shorter one) or clipped
  * to the shortest (content cut off on the taller one, with an internal scroll standing in for
  * "auto size" and reading as broken — see `TrackInfoPage` and the buttons page it shares a pager
- * with in `TrackActionsSheet` / `NowPlayingMenuDrawer`).
+ * with in `NowPlayingMenuDrawer`).
  *
  * [HorizontalPager] needs a bounded height to lay its pages out, so simply reading a page's size
  * off `onSizeChanged` doesn't work: once the pager is given that measured height, the page is

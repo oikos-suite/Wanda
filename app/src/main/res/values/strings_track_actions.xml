@@ -9,7 +9,7 @@
     <string name="playlist_download_all">Download playlist</string>
 
     <!-- Selecting several tracks -->
-    <string name="selection_select">Select</string>
+    <string name="selection_select">Select several tracks</string>
     <string name="selection_exit">Cancel selection</string>
     <string name="selection_selected">Selected</string>
     <string name="common_more_options">More options</string>

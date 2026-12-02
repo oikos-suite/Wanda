@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Long-press track menu. The short tile for adding the track to a playlist. -->
+    <string name="track_menu_playlist">Playlist</string>
+    <!-- Long-press track menu: the fold that holds the less frequent actions. -->
+    <string name="track_menu_more">Plus</string>
+    <!-- Read out by a screen reader for a fold in the track menu. -->
+    <string name="track_menu_expanded">Déplié</string>
+    <string name="track_menu_collapsed">Replié</string>
+    <!-- Long-press track menu: opens the track's details in place. -->
+    <string name="track_menu_info">Infos du titre</string>
+    <!-- Second lines under the folded actions, saying what each will do. -->
+    <string name="track_menu_download_detail">Pour l\'écouter sans connexion</string>
+    <string name="track_menu_radio_detail">À partir de ce titre</string>
+    <string name="track_menu_share_link_or_friend">Un lien, ou à un ami</string>
+    <string name="track_menu_share_link">Sous forme de lien</string>
+    <string name="track_menu_share_friend">À un ami</string>
+    <string name="track_menu_select_detail">Pour tout faire d\'un coup</string>
+    <string name="track_menu_reset_detail">L\'épisode reprend au début</string>
+    <string name="track_menu_remove_download_detail">Libère de la place sur ce téléphone</string>
+</resources>

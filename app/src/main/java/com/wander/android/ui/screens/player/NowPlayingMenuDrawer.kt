@@ -37,20 +37,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.wander.android.ui.components.WandaSheet
 import com.wander.android.R
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.data.repository.ArtistCredits
 import com.wander.android.ui.components.ActionButtonGroup
 import com.wander.android.ui.components.ActionEmphasis
 import com.wander.android.ui.components.MAX_ARTIST_ACTIONS
+import com.wander.android.ui.components.MENU_SHEET_INFO_PAGE_INDEX
+import com.wander.android.ui.components.MENU_SHEET_PAGE_COUNT
 import com.wander.android.ui.components.MenuAction
-import com.wander.android.ui.components.MenuSheetInfoPageIndex
-import com.wander.android.ui.components.MenuSheetPageCount
 import com.wander.android.ui.components.MenuSheetPageIndicator
 import com.wander.android.ui.components.MenuSheetPager
 import com.wander.android.ui.components.TrackInfoPage
 import com.wander.android.ui.components.TrackSheetHeader
+import com.wander.android.ui.components.WandaSheet
 
 /**
  * Contextual menu drawer for the Now Playing screen, replacing the former top-right queue button.
@@ -92,7 +92,7 @@ internal fun NowPlayingMenuDrawer(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ) { animatedDismiss ->
-        val pagerState = rememberPagerState(pageCount = { MenuSheetPageCount })
+        val pagerState = rememberPagerState(pageCount = { MENU_SHEET_PAGE_COUNT })
 
         // No overscroll on this outer scroll: it wraps `MenuSheetPager`'s `HorizontalPager`, and
         // the default stretch/glow overscroll effect fires on this vertical scroll's own edge
@@ -237,7 +237,7 @@ internal fun NowPlayingMenuDrawer(
                     state = pagerState,
                     modifier = Modifier.padding(top = 8.dp)
                 ) { page ->
-                    if (page == MenuSheetInfoPageIndex) {
+                    if (page == MENU_SHEET_INFO_PAGE_INDEX) {
                         TrackInfoPage(track)
                     } else {
                         ActionButtonGroup(actions)
@@ -245,7 +245,7 @@ internal fun NowPlayingMenuDrawer(
                 }
 
                 MenuSheetPageIndicator(
-                    pageCount = MenuSheetPageCount,
+                    pageCount = MENU_SHEET_PAGE_COUNT,
                     currentPage = pagerState.currentPage,
                     modifier = Modifier
                         .align(Alignment.CenterHorizontally)
