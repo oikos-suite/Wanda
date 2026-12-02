@@ -20,6 +20,7 @@ class TrackMenuBuilderTest {
         assertEquals(listOf("playNext", "queue", "playlist", "radio"), menu.tiles.labels())
         assertEquals("download", menu.more.first().label)
         assertFalse("radio" in menu.more.labels())
+        assertEquals(listOf("playNext", "queue", "playlist"), menu.quick.labels())
     }
 
     @Test
@@ -28,6 +29,8 @@ class TrackMenuBuilderTest {
 
         assertEquals(listOf("jamSuggest", "playNext", "queue", "playlist"), menu.tiles.labels())
         assertEquals(listOf("download", "radio"), menu.more.labels().take(2))
+        // The bubble keeps room for the heart: the queue gives way to the jam.
+        assertEquals(listOf("jamSuggest", "playNext", "playlist"), menu.quick.labels())
     }
 
     @Test
@@ -40,6 +43,7 @@ class TrackMenuBuilderTest {
         val menu = menu(playable = false)
 
         assertEquals(listOf("playlist", "download"), menu.tiles.labels())
+        assertEquals(listOf("playlist", "download"), menu.quick.labels())
         assertFalse("download" in menu.more.labels())
         // The artist's page needs the source; the album's does not.
         assertEquals(listOf(true), menu.links.map { it.album })

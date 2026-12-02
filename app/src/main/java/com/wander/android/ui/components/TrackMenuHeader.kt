@@ -76,7 +76,9 @@ internal fun TrackMenuHeader(
             )
             TrackMenuLinks(track, links)
         }
-        if (onToggleLike != null) TrackMenuLike(liked = liked, onToggle = onToggleLike)
+        if (onToggleLike != null) {
+            TrackMenuLike(liked = liked, onToggle = onToggleLike, modifier = Modifier.size(LikeSize))
+        }
     }
 }
 

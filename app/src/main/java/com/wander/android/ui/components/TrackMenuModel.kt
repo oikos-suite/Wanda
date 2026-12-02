@@ -65,12 +65,14 @@ internal class TrackMenuLink(
 )
 
 /**
- * The track menu, already split into the places the sheet draws it: [tiles] in one row, the first
- * of them the reason the menu was opened; [place] for moving or removing the track in the list it
- * sits in; [more] folded away until asked for; [links] under the title.
+ * The track menu, already split into the places it is drawn: [tiles] in the sheet's one row, the
+ * first of them the reason the menu was opened; [quick], the same in short for the bubble that
+ * opens over a lifted row; [place] for moving or removing the track in the list it sits in;
+ * [more] folded away until asked for; [links] under the title.
  */
 internal class TrackMenu(
     val tiles: List<TrackMenuItem>,
+    val quick: List<TrackMenuItem>,
     val place: List<TrackMenuItem>,
     val more: List<TrackMenuItem>,
     val links: List<TrackMenuLink>

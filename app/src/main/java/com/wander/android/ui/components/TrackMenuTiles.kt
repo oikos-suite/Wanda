@@ -10,12 +10,15 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -34,8 +37,27 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.wander.android.data.model.UnifiedTrack
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+
+/** The sheet's whole body, top to bottom; scrolls when a long "More" outgrows the screen. */
+@Composable
+internal fun TrackMenuSheetBody(menu: TrackMenu, track: UnifiedTrack, liked: Boolean, onToggleLike: (() -> Unit)?) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .navigationBarsPadding()
+            .padding(bottom = 16.dp)
+    ) {
+        TrackMenuHeader(track = track, links = menu.links, liked = liked, onToggleLike = onToggleLike)
+        if (menu.tiles.isNotEmpty()) TrackMenuTiles(menu.tiles)
+        if (menu.place.isNotEmpty()) TrackMenuPlace(menu.place)
+        TrackMenuMore(menu.more, track)
+    }
+}
 
 /**
  * The track menu's one row of actions, the first filled with the theme's primary colour as the

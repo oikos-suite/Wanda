@@ -37,14 +37,34 @@ internal fun buildTrackMenu(
 ): TrackMenu {
     val dismiss = sheet.animatedDismiss
     val inJam = state.jamState.jam != null
+    val jam = jamTile(state, text, suggestToJam, dismiss)
+    val leading = leading(jam, state.playable, text, callbacks, dismiss)
     return TrackMenu(
-        tiles = listOfNotNull(jamTile(state, text, suggestToJam, dismiss)) +
-            tiles(state.playable, inJam, text, callbacks, dismiss),
+        tiles = leading.tiles,
+        quick = leading.quick,
         place = placeActions(text, callbacks, dismiss),
         more = displacedActions(state.playable, inJam, text, callbacks, dismiss) +
             otherActions(state, text, callbacks, sheet),
         links = trackLinks(track, state.playable, text, callbacks, dismiss)
     )
+}
+
+/** What a long press is most often for, each null where it is not offered. */
+private class Leading(
+    val jam: TrackMenuItem?,
+    val next: TrackMenuItem?,
+    val queue: TrackMenuItem?,
+    val playlist: TrackMenuItem?,
+    /** As a tile only offline, which is exactly when a missing download is noticed. */
+    val download: TrackMenuItem?,
+    /** As a tile only outside a jam: starting a radio mid-jam is rarely the point. */
+    val radio: TrackMenuItem?
+) {
+    /** The sheet's row: four at most, since radio joins it only when no jam does. */
+    val tiles get() = listOfNotNull(jam, next, queue, playlist, download, radio)
+
+    /** The bubble's icons before the heart and "More": in a jam, the queue makes way for it. */
+    val quick get() = listOfNotNull(jam, next, queue.takeIf { jam == null }, playlist, download)
 }
 
 private fun jamTile(
@@ -58,31 +78,32 @@ private fun jamTile(
     return TrackMenuItem(Icons.Rounded.Groups, label) { suggestToJam(); dismiss() }
 }
 
-private fun tiles(
+private fun leading(
+    jam: TrackMenuItem?,
     playable: Boolean,
-    inJam: Boolean,
     text: TrackMenuText,
     callbacks: TrackActionCallbacks,
     dismiss: () -> Unit
-): List<TrackMenuItem> = buildList {
-    if (playable) {
-        add(TrackMenuItem(Icons.AutoMirrored.Rounded.PlaylistAdd, text.playNext) { callbacks.onPlayNext(); dismiss() })
-        add(TrackMenuItem(Icons.AutoMirrored.Rounded.QueueMusic, text.queue) { callbacks.onAddToQueue(); dismiss() })
-    }
+) = Leading(
+    jam = jam,
+    next = TrackMenuItem(Icons.AutoMirrored.Rounded.PlaylistAdd, text.playNext) {
+        callbacks.onPlayNext(); dismiss()
+    }.takeIf { playable },
+    queue = TrackMenuItem(Icons.AutoMirrored.Rounded.QueueMusic, text.queue) {
+        callbacks.onAddToQueue(); dismiss()
+    }.takeIf { playable },
     // Not gated on playability: the write is worth attempting whether or not the track would play.
-    callbacks.onAddToPlaylist?.let { add(TrackMenuItem(Icons.Rounded.LibraryAdd, text.playlist) { it(); dismiss() }) }
+    playlist = callbacks.onAddToPlaylist?.let {
+        TrackMenuItem(Icons.Rounded.LibraryAdd, text.playlist) { it(); dismiss() }
+    },
     // The request waits for the network rather than failing for want of it.
-    if (!playable) {
-        callbacks.onDownload?.let {
-            add(TrackMenuItem(Icons.Rounded.Download, text.download) { it(); dismiss() })
-        }
+    download = callbacks.onDownload?.takeIf { !playable }?.let {
+        TrackMenuItem(Icons.Rounded.Download, text.download) { it(); dismiss() }
+    },
+    radio = callbacks.onStartRadio?.takeIf { playable && jam == null }?.let {
+        TrackMenuItem(Icons.Rounded.Radio, text.radio) { it(); dismiss() }
     }
-    if (playable && !inJam) {
-        callbacks.onStartRadio?.let {
-            add(TrackMenuItem(Icons.Rounded.Radio, text.radio) { it(); dismiss() })
-        }
-    }
-}
+)
 
 /** What has no tile only because the row gave its place to something else. */
 private fun displacedActions(
