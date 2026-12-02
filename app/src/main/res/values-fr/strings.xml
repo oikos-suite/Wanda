@@ -18,7 +18,7 @@
     <string name="action_unlike">Retirer des favoris</string>
     <string name="action_share">Partager</string>
     <string name="action_share_track">Partager un lien vers ce son</string>
-    <string name="action_queue">Queue</string>
+    <string name="action_queue">File d\'attente</string>
     <string name="action_clear_queue">Vider la file</string>
     <string name="action_play_next">Jouer après</string>
     <string name="action_add_to_queue">Ajouter à la file</string>
