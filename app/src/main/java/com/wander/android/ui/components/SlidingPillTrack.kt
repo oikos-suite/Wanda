@@ -46,8 +46,10 @@ import kotlinx.coroutines.launch
  * A single-choice row drawn as one track with one pill under the chosen option.
  *
  * On a new choice the pill first stretches, on the fast effects spring, until it covers both the
- * old option and the new one, then lets go of the old one and settles on the new one on the
- * default spatial spring. One object moves across one track, so the eye reads it as the same list
+ * old option and the new one, then lets go of the old one and snaps onto the new one on the fast
+ * spatial spring, overshooting a little so the letting go reads as a squeeze. Each step ends as
+ * soon as it is within half a pixel, rather than on the spring's long invisible tail, so the
+ * whole move takes about a third of a second. One object moves across one track, so the eye reads it as the same list
  * being narrowed rather than as a jump. The pill's two edges only ever move apart and then
  * together, so it never folds over itself however fast the choices change. The springs come from
  * the theme's motion scheme, so reduced motion settles at once.
@@ -69,7 +71,7 @@ internal fun SlidingPillTrack(
     val edges = remember { mutableStateMapOf<Int, Pair<Float, Float>>() }
     val pill = remember { SlidingPill() }
     val stretch = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
-    val settle = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+    val settle = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
     val target = edges[selected]
     val shown by animateFloatAsState(
         targetValue = if (target != null) 1f else 0f,
@@ -103,8 +105,8 @@ internal fun SlidingPillTrack(
 
 /** The pill's two edges, which only ever move apart and then together; see [SlidingPillTrack]. */
 private class SlidingPill {
-    private val start = Animatable(0f)
-    private val end = Animatable(0f)
+    private val start = Animatable(0f, EDGE_THRESHOLD_PX)
+    private val end = Animatable(0f, EDGE_THRESHOLD_PX)
     private var placed by mutableStateOf(false)
 
     /** Stretches over [left]..[right] as well as where it is, then lets go of the old option. */
@@ -171,6 +173,9 @@ private fun PillOption(
         }
     }
 }
+
+/** Close enough, in pixels, for an edge to count as arrived and the next step to start. */
+private const val EDGE_THRESHOLD_PX = 0.5f
 
 // The same 48 dp overall height as the connected toggle rows it stands beside.
 private const val TRACK_INSET = 4
