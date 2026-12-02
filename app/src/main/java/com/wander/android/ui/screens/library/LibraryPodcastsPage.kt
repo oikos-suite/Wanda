@@ -21,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
@@ -45,11 +46,12 @@ import com.wander.android.ui.screens.home.SectionTitle
  * Saved and heard episodes, grouped by show, with what is half-heard pulled up front.
  *
  * Continue listening leads because it is the one thing a podcast listener opens the app for; the
- * chips below it only narrow the show list, never that row.
+ * Library's chips ([filters]) only narrow the show list, never that row.
  */
 @Composable
 internal fun LibraryPodcastsPage(
     contentPadding: PaddingValues,
+    filters: Set<LibraryFilter>,
     onToggleLike: (UnifiedTrack) -> Unit,
     onLongPress: (UnifiedTrack) -> Unit,
     onOpenSubscriptions: () -> Unit,
@@ -58,8 +60,9 @@ internal fun LibraryPodcastsPage(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val inbox by viewModel.inbox.collectAsStateWithLifecycle()
     val hasSubscriptions by viewModel.hasSubscriptions.collectAsStateWithLifecycle()
+    val shows = remember(state.episodes, filters) { podcastShows(state.episodes, filters) }
 
-    if (state.hasNoEpisodes && inbox.isEmpty() && !hasSubscriptions) {
+    if (state.episodes.isEmpty() && inbox.isEmpty() && !hasSubscriptions) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             EmptyState(
                 title = R.string.podcasts_empty_title,
@@ -83,14 +86,7 @@ internal fun LibraryPodcastsPage(
         if (state.continueListening.isNotEmpty()) {
             continueListening(state.continueListening, viewModel::play, onLongPress)
         }
-        item(key = "episode-filters", contentType = "chips") {
-            EpisodeFilterChips(
-                selected = state.filter,
-                onSelect = viewModel::selectFilter,
-                modifier = Modifier.padding(vertical = 8.dp)
-            )
-        }
-        if (state.shows.isEmpty()) {
+        if (shows.isEmpty()) {
             item(key = "episode-filter-empty", contentType = "empty") {
                 Text(
                     text = stringResource(R.string.podcasts_filter_empty),
@@ -100,7 +96,7 @@ internal fun LibraryPodcastsPage(
                 )
             }
         }
-        state.shows.forEach { show ->
+        shows.forEach { show ->
             item(key = "show-${show.name}", contentType = "show-title") {
                 SectionTitle(show.name)
             }

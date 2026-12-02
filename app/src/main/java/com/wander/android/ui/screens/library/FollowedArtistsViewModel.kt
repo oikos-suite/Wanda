@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-/** What the Followed tab can say, one answer at a time. */
+/** What the artists followed can say, one answer at a time. */
 @Immutable
 internal sealed interface FollowedArtistsState {
     data object Loading : FollowedArtistsState
@@ -28,7 +28,7 @@ internal sealed interface FollowedArtistsState {
 }
 
 /**
- * The artists this account follows, for the Library's Followed tab.
+ * The artists this account follows, for Artists with the Followed chip on.
  *
  * Asked of the server each time the tab is shown rather than cached: a follow is made on an artist
  * page one tap away, and a tab that lagged behind it would read as the follow not having worked.
@@ -42,6 +42,9 @@ internal class FollowedArtistsViewModel @Inject constructor(
 
     private val _state = MutableStateFlow<FollowedArtistsState>(FollowedArtistsState.Loading)
     val state: StateFlow<FollowedArtistsState> = _state.asStateFlow()
+
+    /** Whether there is a server to ask: without a paired Agro, Artists offers no Followed chip. */
+    val isAvailable: Boolean get() = secureStorage.agroConfigured.value
 
     fun refresh() {
         if (!secureStorage.agroConfigured.value) {

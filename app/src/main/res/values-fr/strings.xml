@@ -1299,12 +1299,9 @@
     <string name="settings_sovereignty_dialog_body">Wanda est conçu et fabriqué en France, avec pour principes fondamentaux la confidentialité, l’efficacité de la batterie et l’autonomie de l’utilisateur.\n\nLa souveraineté numérique signifie un contrôle total sur vos données, votre bibliothèque musicale et vos habitudes d’écoute, sans télémétrie, sans suivi ni dépendance vis-à-vis d’un fournisseur.\n\nLe code source de Wanda est soumis à la Licence publique de l’Union européenne (EUPL-1.2), une licence copyleft conçue pour le droit civil européen. Elle couvre aussi bien les services réseau que la distribution, ce qui élimine toute faille liée au cloud et garantit ainsi la souveraineté, la transparence et l’appartenance communautaire de Wanda.</string>
     <!-- Library tabs -->
     <string name="library_tab_tracks">Titres</string>
-    <string name="library_tab_liked">J\'ai aimé</string>
     <string name="library_tab_albums">Albums</string>
     <string name="library_tab_playlists">Listes de lecture</string>
     <string name="library_tab_podcasts">Podcasts</string>
-    <string name="library_tab_offline">Hors ligne</string>
-    <string name="library_tab_followed">Followed</string>
     <string name="library_followed_empty_title">No followed artists yet</string>
     <string name="library_followed_empty_message">Tap Follow on an artist\'s page to see them here and hear about their new releases.</string>
     <string name="library_followed_not_paired_title">Follows need an Agro server</string>
@@ -1314,9 +1311,6 @@
     <!-- Podcasts -->
     <string name="continue_listening">Continuer à écouter</string>
     <string name="home_your_episodes">Vos épisodes</string>
-    <string name="podcasts_filter_in_progress">En cours</string>
-    <string name="podcasts_filter_unplayed">Non joué</string>
-    <string name="podcasts_filter_finished">Terminé</string>
     <string name="podcasts_empty_title">Pas encore de podcasts</string>
     <string name="podcasts_empty_message">Effectuez une recherche à l\'aide du filtre « Podcasts » et lancez la lecture d\'un épisode pour le conserver ici.</string>
     <string name="podcasts_filter_empty">Aucun épisode ne correspond à ce filtre.</string>
