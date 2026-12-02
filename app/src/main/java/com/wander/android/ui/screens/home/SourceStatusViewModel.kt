@@ -25,17 +25,17 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.withIndex
 import kotlinx.coroutines.launch
 
-/** How much of the library the app can reach right now, from all of it down to this phone. */
-internal enum class Reach { EVERYTHING, LOCAL_SERVER, NO_CONNECTION, OFFLINE_MODE }
+/** How the app is cut off from part of the library: down to the home server, or to this phone. */
+internal enum class Reach { LOCAL_SERVER, NO_CONNECTION, OFFLINE_MODE }
 
-/** What Home says under its greeting, and how many songs play without the internet. */
+/** What Home says under its greeting while cut off, and how many songs play without the internet. */
 @Immutable
 internal data class SourceStatus(val reach: Reach, val playable: Int)
 
 /**
- * The line under Home's greeting that says, in words, what the app can reach, and when it is cut
- * off how many songs still play. Rows already dim one by one; this says why, once, where the eye
- * lands first.
+ * The line under Home's greeting that says, in words, what the app cannot reach right now and how
+ * many songs still play. Rows already dim one by one; this says why, once, where the eye lands
+ * first. While everything can be reached there is nothing to say, and [status] is null.
  *
  * Nothing is probed: the state comes from the network callback, the offline switch and the same
  * reachability rule playback and search use. The count is only observed while cut off, so a
@@ -56,7 +56,7 @@ class SourceStatusViewModel @Inject constructor(
         combine(connectivity.isOnline, secureStorage.isOfflineMode) { online, offlineMode ->
             when {
                 offlineMode -> Reach.OFFLINE_MODE
-                online -> Reach.EVERYTHING
+                online -> null
                 reachability.isReachable(SourceType.NAVIDROME) -> Reach.LOCAL_SERVER
                 else -> Reach.NO_CONNECTION
             }
@@ -68,8 +68,8 @@ class SourceStatusViewModel @Inject constructor(
             .debounce { if (it.index == 0) 0L else STATUS_SETTLE_MS }
             .map { it.value }
             .flatMapLatest { reach ->
-                if (reach == Reach.EVERYTHING) {
-                    flowOf(SourceStatus(reach, 0))
+                if (reach == null) {
+                    flowOf(null)
                 } else {
                     musicRepository.offlineTrackCount().map { SourceStatus(reach, it) }
                 }

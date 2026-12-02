@@ -28,17 +28,18 @@ class LibraryShortcutsViewModel @Inject constructor(
     private val playerConnection: PlayerConnection
 ) : ViewModel() {
 
-    val tracks: StateFlow<Map<LibraryShortcut, List<UnifiedTrack>>> = flow {
+    /** What each shortcut plays, once read; null until then. */
+    val tracks: StateFlow<Map<LibraryShortcut, List<UnifiedTrack>>?> = flow {
         emit(
             mapOf(
                 LibraryShortcut.RECENTLY_ADDED to shelves.getRecentlyAdded(QUEUE_LIMIT),
                 LibraryShortcut.MOST_PLAYED to shelves.getTopTracks(QUEUE_LIMIT)
             ).filterValues { it.isNotEmpty() }
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun play(shortcut: LibraryShortcut) {
-        tracks.value[shortcut]?.let { playerConnection.play(it) }
+        tracks.value?.get(shortcut)?.let { playerConnection.play(it) }
     }
 
     private companion object {

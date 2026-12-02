@@ -120,6 +120,15 @@ class LibraryBrowseViewModel @Inject constructor(
      */
     val sourceFilter: StateFlow<Set<SourceType>> = sources.asStateFlow()
 
+    private val _playlistScope = MutableStateFlow(PlaylistScope.YOURS)
+
+    /** Whether Playlists shows this account's own playlists or the ones friends shared with it. */
+    internal val playlistScope: StateFlow<PlaylistScope> = _playlistScope.asStateFlow()
+
+    internal fun setPlaylistScope(scope: PlaylistScope) {
+        _playlistScope.value = scope
+    }
+
     val tracks: Flow<PagingData<UnifiedTrack>> = combine(sortOf(LibraryTab.TRACKS), sources, ::Pair)
         .flatMapLatest { (sort, filter) -> browse.pagedTracks(sort, filter) }
         .cachedIn(viewModelScope)

@@ -89,6 +89,7 @@ fun LibraryScreen(
     val downloadedOnly by browse.downloadedOnly.collectAsStateWithLifecycle()
     val downloadedLibraryTracks by browse.downloadedLibraryTracks.collectAsStateWithLifecycle()
     val shortcutTracks by shortcutsViewModel.tracks.collectAsStateWithLifecycle()
+    val sharedPlaylists: SharedWithMeViewModel = hiltViewModel()
 
     val pagerState = rememberPagerState(
         initialPage = tabs.indexOf(tab).coerceAtLeast(0),
@@ -126,12 +127,17 @@ fun LibraryScreen(
                 current = shownTab,
                 likedCount = likedTracks.size,
                 downloadedCount = downloadedTracks.size,
-                shortcuts = LibraryShortcut.entries.filter { it in shortcutTracks },
+                // Both tiles from the first frame: only one found empty once loaded is taken away,
+                // so the group does not grow tile by tile while the queries run.
+                shortcuts = LibraryShortcut.entries.filter { shortcut ->
+                    shortcutTracks?.let { shortcut in it } ?: true
+                },
                 onSelect = viewModel::selectTab,
                 onPlayShortcut = shortcutsViewModel::play,
                 modifier = Modifier.padding(bottom = 12.dp)
             )
             LibrarySectionChips(tabs, shownTab, viewModel::selectTab)
+            LibraryFilterTrack(shownTab, browse, sharedAvailable = sharedPlaylists.isAvailable)
 
             HorizontalPager(
                 state = pagerState,

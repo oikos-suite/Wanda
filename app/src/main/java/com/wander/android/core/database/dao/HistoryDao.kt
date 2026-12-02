@@ -9,7 +9,7 @@ import com.wander.android.core.database.entity.TrackEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-interface HistoryDao : HistoryEditQueries {
+interface HistoryDao : HistoryEditQueries, ListenedArtistQueries {
 
     /**
      * What was played, most recent first, as tracks rather than as ids.

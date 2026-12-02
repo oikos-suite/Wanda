@@ -1,7 +1,6 @@
 package com.wander.android.ui.screens.library
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,68 +23,45 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wander.android.R
-import com.wander.android.data.model.SourceType
-import com.wander.android.data.model.shortNameRes
-import com.wander.android.ui.components.SourceFilterChips
 
 /**
- * The rows above a Library list: the source filter where there is more than one source to pick
- * from, then the list's own controls — its order, the Downloaded filter for a track list, and the
- * list/grid switch for a tab that has both.
- *
- * The source filter is Home's row — "All" or one source, with the same short names — and one choice
- * for every tab: picking "Subsonic" on Albums and finding Liked still showing YouTube would read as
- * the filter failing. It keeps a row of its own: beside the sort and the switch it would scroll
- * away under them.
+ * The row above a Library list with the list's own controls: its order, the Downloaded filter for
+ * a track list, and the list/grid switch for a tab that has both. Where the list comes from is
+ * chosen once for every section, on the [LibraryFilterTrack] above the pages.
  */
 @Composable
 internal fun LibraryListToolbar(tab: LibraryTab, browse: LibraryBrowseViewModel) {
     val sorts by browse.sorts.collectAsStateWithLifecycle()
     val views by browse.views.collectAsStateWithLifecycle()
-    val selectedSource by browse.selectedSource.collectAsStateWithLifecycle()
     val downloadedOnly by browse.downloadedOnly.collectAsStateWithLifecycle()
     val sort = sorts[tab]
     val view = views[tab]
-    val showsFilter = browse.availableSources.size > 1
-    val showsControls = sort != null || view != null || tab.offersDownloadedFilter
-    if (!showsFilter && !showsControls) return
-    Column(modifier = Modifier.fillMaxWidth()) {
-        if (showsFilter) {
-            SourceFilterChips(
-                sources = browse.availableSources,
-                selected = selectedSource,
-                onSelect = browse::selectSource,
-                label = SourceType::shortNameRes,
-                modifier = Modifier.padding(vertical = 4.dp)
+    if (sort == null && view == null && !tab.offersDownloadedFilter) return
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(48.dp)
+            .padding(start = 8.dp, end = 12.dp)
+    ) {
+        if (sort != null) {
+            LibrarySortMenu(
+                options = tab.sortOptions,
+                selected = sort,
+                onSelect = { browse.setSort(tab, it) }
             )
         }
-        if (!showsControls) return@Column
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp)
-                .padding(start = 8.dp, end = 12.dp)
-        ) {
-            if (sort != null) {
-                LibrarySortMenu(
-                    options = tab.sortOptions,
-                    selected = sort,
-                    onSelect = { browse.setSort(tab, it) }
-                )
-            }
-            Spacer(Modifier.weight(1f))
-            if (tab.offersDownloadedFilter) {
-                DownloadedFilterChip(downloadedOnly, browse::setDownloadedOnly)
-            }
-            if (view != null) {
-                LibraryViewToggle(
-                    selected = view,
-                    onSelect = { browse.setView(tab, it) },
-                    modifier = Modifier.padding(start = 6.dp)
-                )
-            }
+        Spacer(Modifier.weight(1f))
+        if (tab.offersDownloadedFilter) {
+            DownloadedFilterChip(downloadedOnly, browse::setDownloadedOnly)
+        }
+        if (view != null) {
+            LibraryViewToggle(
+                selected = view,
+                onSelect = { browse.setView(tab, it) },
+                modifier = Modifier.padding(start = 6.dp)
+            )
         }
     }
 }
