@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_time_pull_refresh">Tirez pour actualiser</string>
+    <string name="home_time_release_refresh">Lâchez pour actualiser</string>
+    <string name="home_time_yesterday">Hier</string>
+    <string name="home_time_week">Il y a une semaine</string>
+    <string name="home_time_month">Il y a un mois</string>
+    <string name="home_time_year">Il y a un an</string>
+    <string name="home_time_nothing">Rien d’écouté à cette heure-là</string>
+    <string name="home_time_back_to_now">Revenir à maintenant</string>
+    <string name="home_time_listening_then">À cette heure-là, vous écoutiez</string>
+    <plurals name="home_time_on_repeat">
+        <item quantity="one">En boucle · %1$d écoute</item>
+        <item quantity="other">En boucle · %1$d écoutes</item>
+    </plurals>
+    <string name="home_time_nothing_message">Aucune écoute enregistrée sur ce téléphone dans l’heure et demie autour de ce moment.</string>
+    <string name="home_time_play_all">Rejouer ce moment</string>
+    <string name="home_time_open_a11y">Remonter le temps : %1$s</string>
+</resources>

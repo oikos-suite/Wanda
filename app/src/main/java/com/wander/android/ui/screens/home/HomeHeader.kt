@@ -15,6 +15,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
 
@@ -24,10 +27,11 @@ internal fun HomeHeader(
     hasSession: Boolean,
     onOpenSessions: () -> Unit,
     onOpenSettings: () -> Unit,
-    onOpenArtist: (String, String?) -> Unit
+    onOpenArtist: (String, String?) -> Unit,
+    pastActions: List<CustomAccessibilityAction>
 ) {
     Column {
-        HomeGreetingRow(greeting, hasSession, onOpenSessions, onOpenSettings)
+        HomeGreetingRow(greeting, hasSession, onOpenSessions, onOpenSettings, pastActions)
         SourceStatusLine()
         ArtistRail(onOpenArtist)
     }
@@ -38,7 +42,8 @@ private fun HomeGreetingRow(
     greeting: String,
     hasSession: Boolean,
     onOpenSessions: () -> Unit,
-    onOpenSettings: () -> Unit
+    onOpenSettings: () -> Unit,
+    pastActions: List<CustomAccessibilityAction>
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -47,11 +52,12 @@ private fun HomeGreetingRow(
             .padding(start = 20.dp, end = 8.dp, top = 12.dp)
     ) {
         // The greeting is the header. The app's own name told the user nothing they didn't
-        // already know from having opened it.
+        // already know from having opened it. It is also where a screen reader starts, so it
+        // carries the steps back in time that sighted users reach by pulling Home down.
         Text(
             text = greeting,
             style = MaterialTheme.typography.headlineLarge,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f).semantics { customActions = pastActions }
         )
         // Only present when there is somewhere to hand off from, so the header stays quiet the
         // rest of the time. No live badge: the icon's presence already says a session exists, and
