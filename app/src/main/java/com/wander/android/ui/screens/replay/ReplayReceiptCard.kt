@@ -29,11 +29,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.data.replay.ReplayEntry
@@ -41,7 +44,7 @@ import com.wander.android.ui.theme.LocalReducedMotion
 
 /**
  * The year's top songs printed as a till receipt, like Wrapped's listening receipt: a torn slip
- * of paper that feeds out of the top of the card, one song per line with its artist under it and
+ * of paper that feeds out of the top of the card, one song per line with its artist beside it and
  * the play count where the price would be, the totals, and a barcode at the foot that scans.
  *
  * Monospace on the theme's lowest surface so it reads as paper. It scrolls if the screen is short;
@@ -97,35 +100,28 @@ internal fun ReplayReceiptCard(card: ReplayCard.Receipt) {
     }
 }
 
-/** Rank, the title in bold with its artist under it, and the plays on the right. */
+/**
+ * Rank, the title in bold caps with its artist after it, and the plays on the right: one printed
+ * line per song, so ten songs, the totals and the barcode fit without scrolling.
+ */
 @Composable
 private fun SongLine(rank: Int, entry: ReplayEntry, mono: TextStyle) {
     val (title, artist) = splitJoinedName(entry.name)
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(LineGap),
-        verticalAlignment = Alignment.Top
-    ) {
-        Text(text = "%02d".format(rank), style = mono.copy(fontWeight = FontWeight.Black))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title.uppercase(),
-                style = mono.copy(fontWeight = FontWeight.Bold),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            if (artist.isNotEmpty()) {
-                Text(
-                    text = artist,
-                    style = MaterialTheme.typography.bodySmall.copy(
-                        fontFamily = FontFamily.Monospace,
-                        color = mono.color.copy(alpha = ARTIST_ALPHA)
-                    ),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+    val line = buildAnnotatedString {
+        withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(title.uppercase()) }
+        if (artist.isNotEmpty()) {
+            withStyle(SpanStyle(color = mono.color.copy(alpha = ARTIST_ALPHA))) { append("  $artist") }
         }
+    }
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(LineGap)) {
+        Text(text = "%02d".format(rank), style = mono.copy(fontWeight = FontWeight.Black))
+        Text(
+            text = line,
+            style = mono,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
         Text(text = "%,d".format(entry.value), style = mono.copy(fontWeight = FontWeight.Black), maxLines = 1)
     }
 }
@@ -185,7 +181,7 @@ private fun rememberPrinted(): () -> Float {
 
 private val SlipPaddingH = 18.dp
 private val SlipPaddingV = 22.dp
-private val LineGap = 8.dp
+private val LineGap = 6.dp
 private val DashHeight = 2.dp
 private val BarcodeHeight = 56.dp
 private const val DASH_ON = 10f

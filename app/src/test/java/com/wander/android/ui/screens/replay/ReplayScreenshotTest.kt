@@ -128,7 +128,7 @@ private fun ReplayShot(card: ReplayCard, index: Int, state: ReplayUiState) {
             )
             ReplayNowPlayingPill(
                 song = song,
-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 80.dp)
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 64.dp)
             )
         }
     }
