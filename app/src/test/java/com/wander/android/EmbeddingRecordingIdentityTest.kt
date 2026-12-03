@@ -95,6 +95,7 @@ class EmbeddingRecordingIdentityTest {
         ) = emptyList<String>()
         override suspend fun prune(model: String, version: Int) {}
         override suspend fun clear() {}
+        override suspend fun musicCentroids(model: String, version: Int) = centroids(model, version)
     }
 
     /**
