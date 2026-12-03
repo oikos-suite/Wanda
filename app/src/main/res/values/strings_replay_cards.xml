@@ -67,4 +67,52 @@
     <string name="replay_receipt_plays">PLAYS</string>
     <string name="replay_receipt_minutes">MINUTES</string>
     <string name="replay_receipt_thanks">THANKS FOR LISTENING</string>
+    <!-- Replay: music under the cards. %1$s is the title, %2$s the artist. -->
+    <string name="replay_now_playing">♪ %1$s · %2$s</string>
+    <string name="replay_sound_off">Turn the music off</string>
+    <string name="replay_sound_on">Turn the music on</string>
+
+    <!-- Replay: the album crate. %1$d is the rank, %2$s the album. -->
+    <string name="replay_crate_kicker">Your record crate</string>
+    <string name="replay_crate_headline">Your top albums</string>
+    <string name="replay_crate_title">#%1$d · %2$s</string>
+
+    <!-- Replay: relationship status with artists. %1$s in each body is the top artist. -->
+    <string name="replay_status_kicker">Your listening status</string>
+    <string name="replay_status_badge">♥</string>
+    <string name="replay_status_married">Married</string>
+    <string name="replay_status_married_body">%1$s had a big share of your year. That is a commitment.</string>
+    <string name="replay_status_triangle">Love triangle</string>
+    <string name="replay_status_triangle_body">%1$s at the top, but only just: your heart was split between two.</string>
+    <string name="replay_status_couple">In a relationship</string>
+    <string name="replay_status_couple_body">%1$s and you, steady all year.</string>
+    <string name="replay_status_old_flames">True to old flames</string>
+    <string name="replay_status_old_flames_body">Nearly every artist this year was already in your life. %1$s included.</string>
+    <string name="replay_status_artichoke">Heart of an artichoke</string>
+    <string name="replay_status_artichoke_body">A leaf for everyone: so many artists, nobody stayed long. Not even %1$s.</string>
+    <string name="replay_status_single">Single</string>
+    <string name="replay_status_single_body">No ties. %1$s led, but you kept your options open.</string>
+
+    <!-- Replay: when the top songs came out. %1$s is a decade start like 1990. -->
+    <string name="replay_era_kicker">Your era</string>
+    <string name="replay_era_headline">The %1$ss</string>
+    <string name="replay_era_decade">%1$ss</string>
+    <string name="replay_era_median">Half of your top plays came out before %1$d</string>
+
+    <!-- Replay: the genres card. %1$s is the genre. -->
+    <string name="replay_genres_play">▶ Listen to %1$s</string>
+
+    <!-- Replay: the year on one poster. -->
+    <string name="replay_poster_kicker">Your year</string>
+    <string name="replay_poster_headline">%1$d, in short</string>
+    <string name="replay_poster_artists">Top artists</string>
+    <string name="replay_poster_songs">Top songs</string>
+    <string name="replay_poster_minutes">Minutes</string>
+    <string name="replay_poster_genre">Top genre</string>
+    <string name="replay_poster_status">Status</string>
+    <string name="replay_poster_line">%1$d %2$s</string>
+
+    <!-- Replay: jump to another year. -->
+    <string name="replay_time_kicker">Time machine</string>
+    <string name="replay_time_headline">Go back in time</string>
 </resources>

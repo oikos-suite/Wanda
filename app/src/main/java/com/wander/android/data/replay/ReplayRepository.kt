@@ -35,6 +35,7 @@ internal class ReplayRepository @Inject constructor(
     private val historyDao: HistoryDao,
     private val recapDao: ReplayRecapDao,
     private val replayHistoryDao: ReplayHistoryDao,
+    private val era: ReplayEra,
     private val secureStorage: SecureStorage
 ) {
     /** Whether the recap can cover more than this device. */
@@ -69,7 +70,7 @@ internal class ReplayRepository @Inject constructor(
                 .mapCatching { wrapped -> fleetReport(year, wrapped, zone) }
         } else {
             runCatching { localReport(year, zone) }
-        }
+        }.mapCatching { era.withEra(it) }
     }
 
     /**
