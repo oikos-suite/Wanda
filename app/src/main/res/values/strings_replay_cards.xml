@@ -115,4 +115,16 @@
     <!-- Replay: jump to another year. -->
     <string name="replay_time_kicker">Time machine</string>
     <string name="replay_time_headline">Go back in time</string>
+
+    <!-- Replay: the number one artist, teased and then revealed. -->
+    <string name="replay_reveal_tease">Out of everyone you played this year, one name kept coming back…</string>
+    <string name="replay_reveal_kicker">Your number one artist</string>
+    <plurals name="replay_reveal_plays">
+        <item quantity="one">%1$d play.</item>
+        <item quantity="other">%1$d plays.</item>
+    </plurals>
+    <plurals name="replay_reveal_hours">
+        <item quantity="one">About %1$d hour together.</item>
+        <item quantity="other">About %1$d hours together.</item>
+    </plurals>
 </resources>

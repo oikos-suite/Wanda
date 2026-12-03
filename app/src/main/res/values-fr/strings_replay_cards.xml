@@ -100,4 +100,15 @@
 
     <string name="replay_time_kicker">Machine à remonter le temps</string>
     <string name="replay_time_headline">Remonte le temps</string>
+
+    <string name="replay_reveal_tease">De tout ce que tu as écouté cette année, un nom revenait sans cesse…</string>
+    <string name="replay_reveal_kicker">Ton artiste n°1</string>
+    <plurals name="replay_reveal_plays">
+        <item quantity="one">%1$d écoute.</item>
+        <item quantity="other">%1$d écoutes.</item>
+    </plurals>
+    <plurals name="replay_reveal_hours">
+        <item quantity="one">Environ %1$d heure ensemble.</item>
+        <item quantity="other">Environ %1$d heures ensemble.</item>
+    </plurals>
 </resources>
