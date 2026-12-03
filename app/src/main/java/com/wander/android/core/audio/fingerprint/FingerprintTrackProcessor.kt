@@ -9,6 +9,7 @@ import com.wander.android.data.repository.EmbeddingRepository
 import com.wander.android.data.repository.MusicRepository
 import com.wander.android.data.repository.RecordingIdentityRepository
 import com.wander.android.data.repository.RecordingLinkRepository
+import com.wander.android.data.repository.TrackReliefRepository
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -25,7 +26,8 @@ class FingerprintTrackProcessor @Inject constructor(
     private val decoder: PcmDecoder,
     private val progress: FingerprintProgress,
     private val musicRepository: MusicRepository,
-    private val trackAttemptDao: TrackAttemptDao
+    private val trackAttemptDao: TrackAttemptDao,
+    private val relief: TrackReliefRepository
 ) {
     /**
      * Decodes and indexes the requested measurements for a single track.
@@ -33,7 +35,8 @@ class FingerprintTrackProcessor @Inject constructor(
     suspend fun processTrack(
         track: TrackEntity,
         needsFeatures: Boolean,
-        needsEmbedding: Boolean
+        needsEmbedding: Boolean,
+        needsRelief: Boolean = false
     ) {
         progress.started(track.id)
         try {
@@ -43,11 +46,11 @@ class FingerprintTrackProcessor @Inject constructor(
                 trackAttemptDao.recordAttempt(track.id, System.currentTimeMillis())
                 return
             }
-            // Only the embedding wants the whole track. Features and contours are measured
-            // over the first minute, so reading twenty for a track that needs one of those
-            // and not an embedding is nineteen minutes of decode, and of memory, for samples
+            // Only the embedding and the shape want the whole track. Features and contours are
+            // measured over the first minute, so reading twenty for a track that needs one of
+            // those and nothing else is nineteen minutes of decode, and of memory, for samples
             // that are then thrown away.
-            val wantsWholeTrack = needsEmbedding
+            val wantsWholeTrack = needsEmbedding || needsRelief
             val samples = decoder.decode(
                 source.first,
                 source.second,
@@ -69,13 +72,17 @@ class FingerprintTrackProcessor @Inject constructor(
             val head = samples.headSeconds(PcmDecoder.DEFAULT_MAX_SECONDS)
             val measured = !needsFeatures || acousticFeatures.measure(track.id, head)
             val embedded = !needsEmbedding || embed(track, samples)
+            // The shape comes free with any whole-track decode, so it is kept whenever there is
+            // one; it only decides whether the track is finished when it is what was asked for.
+            val shaped = wantsWholeTrack && relief.measure(track.id, samples)
+            val reliefDone = shaped || !needsRelief
 
             // Finished only when every measurement asked for was stored *and* will not be asked
             // for again. Anything short of that — a silent intro that measures to nothing, a
             // decode that ended well before the declared duration — leaves the track in the
             // pending queries, and clearing its attempts here used to mean it was decoded again,
             // in full, at the head of every run. Backing off lets the rest of the library through.
-            if (measured && embedded) {
+            if (measured && embedded && reliefDone) {
                 if (track.attempts > 0) trackAttemptDao.clearAttempts(track.id)
             } else {
                 trackAttemptDao.recordAttempt(track.id, System.currentTimeMillis())

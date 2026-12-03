@@ -40,6 +40,10 @@ internal class SecureDisplayPreferences(private val prefs: SharedPreferences) {
     private val _isCoverCarouselEnabled = MutableStateFlow(prefs.getBoolean(KEY_COVER_CAROUSEL, true))
     val isCoverCarouselEnabled: StateFlow<Boolean> = _isCoverCarouselEnabled.asStateFlow()
 
+    /** The seek bar as the track's relief; see `TrackReliefToggle`. Off unless chosen. */
+    private val _isTrackReliefEnabled = MutableStateFlow(prefs.getBoolean(KEY_TRACK_RELIEF, false))
+    val isTrackReliefEnabled: StateFlow<Boolean> = _isTrackReliefEnabled.asStateFlow()
+
     /** The Home shelf layout as JSON; null until the user customises it. Decoded by `ShelfConfigCodec`. */
     private val _homeLayout = MutableStateFlow(prefs.getString(KEY_HOME_LAYOUT, null))
     val homeLayout: StateFlow<String?> = _homeLayout.asStateFlow()
@@ -101,6 +105,11 @@ internal class SecureDisplayPreferences(private val prefs: SharedPreferences) {
         _isCoverCarouselEnabled.value = enabled
     }
 
+    fun setTrackReliefEnabled(enabled: Boolean) {
+        prefs.edit { putBoolean(KEY_TRACK_RELIEF, enabled) }
+        _isTrackReliefEnabled.value = enabled
+    }
+
     fun setShelfUsage(json: String) {
         prefs.edit { putString(KEY_SHELF_USAGE, json) }
         _shelfUsage.value = json
@@ -135,6 +144,7 @@ internal class SecureDisplayPreferences(private val prefs: SharedPreferences) {
         _isReduceMotion.value = prefs.getBoolean(KEY_REDUCE_MOTION, false)
         _isLetterByLetterLyricsEnabled.value = prefs.getBoolean(KEY_LETTER_BY_LETTER_LYRICS, true)
         _isCoverCarouselEnabled.value = prefs.getBoolean(KEY_COVER_CAROUSEL, true)
+        _isTrackReliefEnabled.value = prefs.getBoolean(KEY_TRACK_RELIEF, false)
         _homeLayout.value = prefs.getString(KEY_HOME_LAYOUT, null)
         _shelfUsage.value = prefs.getString(KEY_SHELF_USAGE, null)
         _dockItems.value = prefs.getString(KEY_DOCK_ITEMS, null)
