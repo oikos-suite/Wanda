@@ -1831,9 +1831,9 @@
         <error line="10" column="1" source="standard:kdoc" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/player/SleepTimerSheet.kt">
-        <error line="86" column="121" source="standard:max-line-length" />
-        <error line="102" column="121" source="standard:max-line-length" />
-        <error line="160" column="121" source="standard:max-line-length" />
+        <error line="89" column="121" source="standard:max-line-length" />
+        <error line="105" column="121" source="standard:max-line-length" />
+        <error line="178" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/player/StandardPlayerLayout.kt">
         <error line="46" column="19" source="standard:property-naming" />

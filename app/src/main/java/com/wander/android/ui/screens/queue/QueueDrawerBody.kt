@@ -17,6 +17,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import com.wander.android.core.playback.PlaybackState
 import com.wander.android.core.playback.PlayerConnection
+import com.wander.android.core.playback.SleepTimerState
+import com.wander.android.data.model.UnifiedTrack
 
 /**
  * What the queue drawer holds: the playing track's cover strip, then the Up next and History tabs
@@ -29,6 +31,8 @@ internal fun QueueDrawerBody(
     entries: List<QueueEntry>,
     canReorder: Boolean,
     playerConnection: PlayerConnection,
+    sleepTimer: SleepTimerState,
+    onStopAfter: (UnifiedTrack?) -> Unit,
     surfaceColor: Color,
     coverHeight: Dp,
     onMove: (from: Int, to: Int) -> Unit,
@@ -37,7 +41,6 @@ internal fun QueueDrawerBody(
 ) {
     var tab by rememberSaveable { mutableStateOf(QueueTab.UP_NEXT) }
     val current = entries.firstOrNull { it.role == QueueItemRole.CURRENT }
-    val upcoming = remember(entries) { entries.filter { it.role == QueueItemRole.UP_NEXT } }
     val played = remember(entries) { entries.filter { it.role == QueueItemRole.PREVIOUS } }
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -66,7 +69,7 @@ internal fun QueueDrawerBody(
                 onSelect = { tab = it },
                 meta = {
                     when (tab) {
-                        QueueTab.UP_NEXT -> UpNextMeta(playerConnection, state, upcoming)
+                        QueueTab.UP_NEXT -> UpNextMeta(playerConnection, state, entries, sleepTimer)
                         QueueTab.HISTORY -> HistoryMeta(played.size)
                     }
                 }
@@ -79,7 +82,7 @@ internal fun QueueDrawerBody(
             ) { shown ->
                 QueueTabList(
                     shown = shown,
-                    state = state,
+                    timeline = TimelineInput(state, entries, playerConnection, sleepTimer, onStopAfter),
                     entries = entries,
                     played = played,
                     currentEntry = current,
@@ -98,7 +101,7 @@ internal fun QueueDrawerBody(
 @Composable
 private fun QueueTabList(
     shown: QueueTab,
-    state: PlaybackState,
+    timeline: TimelineInput,
     entries: List<QueueEntry>,
     played: List<QueueEntry>,
     currentEntry: QueueEntry?,
@@ -109,27 +112,30 @@ private fun QueueTabList(
     onRemove: (QueueEntry) -> Unit
 ) {
     val onPlay: (Int) -> Unit = { playerConnection.seekToIndex(it) }
+    val state = timeline.state
     when (shown) {
-        QueueTab.UP_NEXT -> QueueUpNext(
-            entries = entries,
-            canReorder = canReorder,
-            onPlay = onPlay,
-            onMove = onMove,
-            onLongPress = onLongPress,
-            onRemove = onRemove,
-            // Something else decides what follows a jam or a listen-along.
-            footer = if (state.orderLocked) {
-                null
-            } else {
-                {
-                    QueueRadioRow(
-                        isRadioMode = state.isRadioMode,
-                        artist = (currentEntry?.track ?: state.currentTrack)?.artist,
-                        onRadioModeChange = { playerConnection.setRadioMode(it) }
-                    )
+        QueueTab.UP_NEXT -> QueueUpNextPane(timeline) {
+            QueueUpNext(
+                entries = entries,
+                canReorder = canReorder,
+                onPlay = onPlay,
+                onMove = onMove,
+                onLongPress = onLongPress,
+                onRemove = onRemove,
+                // Something else decides what follows a jam or a listen-along.
+                footer = if (state.orderLocked) {
+                    null
+                } else {
+                    {
+                        QueueRadioRow(
+                            isRadioMode = state.isRadioMode,
+                            artist = (currentEntry?.track ?: state.currentTrack)?.artist,
+                            onRadioModeChange = { playerConnection.setRadioMode(it) }
+                        )
+                    }
                 }
-            }
-        )
+            )
+        }
         QueueTab.HISTORY -> QueueHistory(
             played = played,
             onPlay = onPlay,

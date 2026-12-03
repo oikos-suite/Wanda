@@ -18,6 +18,14 @@ class SleepTimerTest {
     }
 
     @Test
+    fun stoppingAfterAGivenTrackRemembersWhichOne() {
+        val timer = SleepTimer()
+        timer.stopAfter("track-7", "Ressac")
+
+        assertEquals(SleepTimerState.AfterTrack("track-7", "Ressac"), timer.state.value)
+    }
+
+    @Test
     fun cancelReturnsToOffFromAnyMode() {
         val timer = SleepTimer()
         timer.stopAtEndOfItem()
