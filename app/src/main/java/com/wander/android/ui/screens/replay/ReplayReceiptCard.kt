@@ -1,24 +1,34 @@
 package com.wander.android.ui.screens.replay
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -27,58 +37,99 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
+import com.wander.android.data.replay.ReplayEntry
+import com.wander.android.ui.theme.LocalReducedMotion
+import java.util.Random
 
 /**
- * The year's top songs printed as a till receipt: one line each, the play count where the price
- * would be, the totals at the bottom.
+ * The year's top songs printed as a till receipt, like Wrapped's listening receipt: a torn slip
+ * of paper that feeds out of the top of the card, one song per line with its artist under it and
+ * the play count where the price would be, the totals, and a barcode at the foot.
  *
- * On a slip of the theme's lowest surface, in monospace, so it reads as paper. It scrolls if the
- * screen is short; a scroll is a drag, so taps still move the story on.
+ * Monospace on the theme's lowest surface so it reads as paper. It scrolls if the screen is short;
+ * a scroll is a drag, so taps still move the story on. Under reduced motion, or while the card is
+ * being shared, the slip is simply there.
  */
 @Composable
 internal fun ReplayReceiptCard(card: ReplayCard.Receipt) {
     val paper = MaterialTheme.colorScheme.surfaceContainerLowest
     val ink = MaterialTheme.colorScheme.onSurface
-    val mono = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace, color = ink)
+    val mono = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace, color = ink)
+    val printed = rememberPrinted()
 
     ReplayCardFrame(
         kicker = stringResource(R.string.replay_receipt_kicker),
         headline = stringResource(R.string.replay_receipt_headline, card.tracks.size)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(SlipShape)
-                .background(paper)
-                .verticalScroll(rememberScrollState())
-                .padding(SlipPadding),
-            verticalArrangement = Arrangement.spacedBy(LineGap)
-        ) {
-            Text(
-                text = stringResource(R.string.replay_receipt_header, card.year),
-                style = mono.copy(fontWeight = FontWeight.Bold),
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
-            )
-            Dashes(ink.copy(alpha = DASH_ALPHA))
-            card.tracks.forEachIndexed { index, entry ->
-                Line(
-                    left = stringResource(R.string.replay_receipt_line, index + 1, entry.name),
-                    right = "%,d".format(entry.value),
-                    style = mono
+        Box(modifier = Modifier.fillMaxWidth().clipToBounds(), contentAlignment = Alignment.TopCenter) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .graphicsLayer { translationY = -(1f - printed()) * size.height }
+                    .clip(TornEdgeShape)
+                    .background(paper)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = SlipPaddingH, vertical = SlipPaddingV),
+                verticalArrangement = Arrangement.spacedBy(LineGap)
+            ) {
+                Text(
+                    text = stringResource(R.string.replay_receipt_header, card.year),
+                    style = mono.copy(fontWeight = FontWeight.Black),
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Dashes(ink.copy(alpha = DASH_ALPHA))
+                card.tracks.forEachIndexed { index, entry -> SongLine(index + 1, entry, mono) }
+                Dashes(ink.copy(alpha = DASH_ALPHA))
+                Line(stringResource(R.string.replay_receipt_plays), "%,d".format(card.totalPlays), mono)
+                Line(stringResource(R.string.replay_receipt_minutes), "%,d".format(card.totalMinutes), mono)
+                Dashes(ink.copy(alpha = DASH_ALPHA))
+                Text(
+                    text = stringResource(R.string.replay_receipt_thanks),
+                    style = mono.copy(fontWeight = FontWeight.Bold),
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Barcode(
+                    seed = card.year * BARCODE_SEED + card.totalPlays.toInt(),
+                    ink = ink,
+                    modifier = Modifier.align(Alignment.CenterHorizontally)
                 )
             }
-            Dashes(ink.copy(alpha = DASH_ALPHA))
-            Line(stringResource(R.string.replay_receipt_plays), "%,d".format(card.totalPlays), mono)
-            Line(stringResource(R.string.replay_receipt_minutes), "%,d".format(card.totalMinutes), mono)
-            Dashes(ink.copy(alpha = DASH_ALPHA))
-            Text(
-                text = stringResource(R.string.replay_receipt_thanks),
-                style = mono.copy(fontWeight = FontWeight.Bold),
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
-            )
         }
+    }
+}
+
+/** Rank, the title in bold with its artist under it, and the plays on the right. */
+@Composable
+private fun SongLine(rank: Int, entry: ReplayEntry, mono: TextStyle) {
+    val (title, artist) = splitJoinedName(entry.name)
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(LineGap),
+        verticalAlignment = Alignment.Top
+    ) {
+        Text(text = "%02d".format(rank), style = mono.copy(fontWeight = FontWeight.Black))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title.uppercase(),
+                style = mono.copy(fontWeight = FontWeight.Bold),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (artist.isNotEmpty()) {
+                Text(
+                    text = artist,
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        fontFamily = FontFamily.Monospace,
+                        color = mono.color.copy(alpha = ARTIST_ALPHA)
+                    ),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+        Text(text = "%,d".format(entry.value), style = mono.copy(fontWeight = FontWeight.Black), maxLines = 1)
     }
 }
 
@@ -92,7 +143,7 @@ private fun Line(left: String, right: String, style: TextStyle) {
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
         )
-        Text(text = right, style = style.copy(fontWeight = FontWeight.Bold), maxLines = 1)
+        Text(text = right, style = style.copy(fontWeight = FontWeight.Black), maxLines = 1)
     }
 }
 
@@ -109,10 +160,43 @@ private fun Dashes(colour: Color) {
     }
 }
 
-private val SlipShape = RoundedCornerShape(6.dp)
-private val SlipPadding = 16.dp
-private val LineGap = 6.dp
+/** Bars of varying width from a seed, so the same year always prints the same code. */
+@Composable
+private fun Barcode(seed: Int, ink: Color, modifier: Modifier) {
+    val widths = remember(seed) {
+        val random = Random(seed.toLong())
+        List(BARS) { 1 + random.nextInt(MAX_BAR_UNITS) }
+    }
+    Canvas(modifier = modifier.width(BarcodeWidth).height(BarcodeHeight)) {
+        val unit = size.width / (widths.sum() * 2)
+        var x = 0f
+        widths.forEach { units ->
+            drawRect(ink, topLeft = Offset(x, 0f), size = Size(units * unit, size.height))
+            x += units * unit * 2
+        }
+    }
+}
+
+/** How far the slip has fed out, 0 to 1, read in the draw phase. */
+@Composable
+private fun rememberPrinted(): () -> Float {
+    if (LocalReducedMotion.current) return { 1f }
+    val fed = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { fed.animateTo(1f, tween(PRINT_MS, easing = FastOutSlowInEasing)) }
+    return { fed.value }
+}
+
+private val SlipPaddingH = 18.dp
+private val SlipPaddingV = 22.dp
+private val LineGap = 8.dp
 private val DashHeight = 2.dp
+private val BarcodeWidth = 200.dp
+private val BarcodeHeight = 40.dp
 private const val DASH_ON = 10f
 private const val DASH_OFF = 8f
 private const val DASH_ALPHA = 0.5f
+private const val ARTIST_ALPHA = 0.66f
+private const val PRINT_MS = 1_400
+private const val BARS = 28
+private const val MAX_BAR_UNITS = 3
+private const val BARCODE_SEED = 31

@@ -40,4 +40,4 @@ internal fun posterCard(report: ReplayReport, status: ReplayStatus) = ReplayCard
 
 private const val CRATE_MIN = 3
 private const val CRATE_MAX = 5
-private const val POSTER_LINES = 3
+private const val POSTER_LINES = 5

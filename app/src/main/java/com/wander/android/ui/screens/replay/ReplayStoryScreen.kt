@@ -1,9 +1,14 @@
 package com.wander.android.ui.screens.replay
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -58,9 +63,11 @@ internal fun ReplayStoryScreen(
         val playing by viewModel.playing.collectAsStateWithLifecycle()
         ReplayNowPlayingPill(
             song = playing,
+            // Above the "Agro Replay" line printed along the card's foot, which is measured from
+            // the bottom edge itself, not from the insets.
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .safeDrawingPadding()
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
                 .padding(bottom = PillBottom)
         )
     }
@@ -118,7 +125,7 @@ private fun ReplayStoryBody(state: ReplayUiState, viewModel: ReplayViewModel, on
  * [ReplayCard] without drawing it will not compile rather than showing a blank page.
  */
 @Composable
-private fun ReplayCardContent(card: ReplayCard, state: ReplayUiState, actions: ReplayCardActions) {
+internal fun ReplayCardContent(card: ReplayCard, state: ReplayUiState, actions: ReplayCardActions) {
     when (card) {
         is ReplayCard.Intro -> ReplayIntroCard(card)
         is ReplayCard.FirstSong -> ReplayFirstSongCard(card, state.artwork)
@@ -130,7 +137,7 @@ private fun ReplayCardContent(card: ReplayCard, state: ReplayUiState, actions: R
         is ReplayCard.AlbumCrate -> ReplayCrateCard(card, state.artwork)
         is ReplayCard.SoundStatus -> ReplayStatusCard(card)
         is ReplayCard.Era -> ReplayEraCard(card)
-        is ReplayCard.Poster -> ReplayPosterCard(card)
+        is ReplayCard.Poster -> ReplayPosterCard(card, state.artwork)
         is ReplayCard.TimeMachine -> ReplayTimeMachineCard(card, actions.onPickYear)
         is ReplayCard.Minutes -> ReplayMinutesCard(card)
         is ReplayCard.Shape -> ReplayShapeCard(card)
@@ -204,7 +211,7 @@ private fun Centred(modifier: Modifier, content: @Composable () -> Unit) {
 }
 
 private val FailureGutter = 32.dp
-private val PillBottom = 12.dp
+private val PillBottom = 80.dp
 private val PickerGutter = 16.dp
 /** Rail's top padding, its height, and a gap. */
 private val PickerTop = 24.dp
