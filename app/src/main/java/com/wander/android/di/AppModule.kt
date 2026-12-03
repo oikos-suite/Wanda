@@ -14,6 +14,7 @@ import com.wander.android.core.database.dao.ListenedArtistDao
 import com.wander.android.core.database.dao.PastListeningDao
 import com.wander.android.core.database.dao.ShelfDao
 import com.wander.android.core.database.dao.TrackDao
+import com.wander.android.core.database.dao.TrackReliefDao
 import com.wander.android.core.security.SecureStorage
 import dagger.Module
 import dagger.Provides
@@ -72,6 +73,8 @@ object AppModule {
     @Provides fun provideListenedArtistDao(db: WanderDatabase): ListenedArtistDao = db.listenedArtistDao()
 
     @Provides fun providePastListeningDao(db: WanderDatabase): PastListeningDao = db.pastListeningDao()
+
+    @Provides fun provideTrackReliefDao(db: WanderDatabase): TrackReliefDao = db.trackReliefDao()
 
     @Provides fun provideReplayRecapDao(db: WanderDatabase): com.wander.android.core.database.dao.ReplayRecapDao =
         db.replayRecapDao()
