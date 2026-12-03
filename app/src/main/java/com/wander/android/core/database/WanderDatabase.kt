@@ -85,6 +85,7 @@ abstract class WanderDatabase : RoomDatabase() {
     abstract fun pastListeningDao(): PastListeningDao
     abstract fun trackReliefDao(): com.wander.android.core.database.dao.TrackReliefDao
     abstract fun replayRecapDao(): ReplayRecapDao
+    abstract fun replayHistoryDao(): com.wander.android.core.database.dao.ReplayHistoryDao
     abstract fun shelfDao(): ShelfDao
     abstract fun friendDao(): FriendDao
     abstract fun dropDao(): DropDao
