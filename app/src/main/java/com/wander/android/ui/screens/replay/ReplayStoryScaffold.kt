@@ -111,7 +111,7 @@ internal fun ReplayStoryScaffold(
         // Held or paused: the effect restarts on release and resumes from where the fill stopped,
         // with only the remaining time left to run.
         if (isHeld || isPaused) return@LaunchedEffect
-        val remaining = ((1f - clock.value) * CardDurationMs).toInt()
+        val remaining = ((1f - clock.value) * deck[index].durationMs).toInt()
         clock.animateTo(1f, tween(durationMillis = remaining, easing = LinearEasing))
         goTo(index + 1)
     }
@@ -220,11 +220,6 @@ internal fun ReplayStoryScaffold(
     }
 }
 
-/**
- * Long enough to read a headline, a number and the list under it without holding the screen.
- * 5s proved too quick for the list cards.
- */
-private const val CardDurationMs = 8_000
 private val RailGutter = 16.dp
 private val RailTopPadding = 12.dp
 private val ControlsGutter = 8.dp

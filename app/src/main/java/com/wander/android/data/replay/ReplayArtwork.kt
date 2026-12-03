@@ -29,8 +29,8 @@ internal class ReplayArtworkResolver @Inject constructor(
     /** Local lookups only — the story never waits on the network for a picture. */
     suspend fun resolve(report: ReplayReport): ReplayArtwork {
         val artists = report.topArtists.take(ARTISTS_SHOWN).map { it.name }
-        val tracks = listOfNotNull(
-            report.topTracks.firstOrNull()?.name,
+        val tracks = report.topTracks.take(TRACKS_SHOWN).map { it.name } + listOfNotNull(
+            report.highlights?.firstPlay?.let { "${it.title}$NAME_SEPARATOR${it.artist}" },
             report.circle?.let { circle ->
                 val title = circle.anthemTitle ?: return@let null
                 val artist = circle.anthemArtist ?: return@let null
@@ -61,3 +61,6 @@ private const val NAME_SEPARATOR = " — "
 
 /** The top-artists card shows five; discovery names three of the same. */
 private const val ARTISTS_SHOWN = 5
+
+/** The number one's story shows the top five songs. */
+private const val TRACKS_SHOWN = 5

@@ -237,7 +237,7 @@ private fun GrowingBar(
     )
 }
 
-private val MonthNames = listOf(
+internal val MonthNames = listOf(
     R.string.replay_month_january, R.string.replay_month_february, R.string.replay_month_march,
     R.string.replay_month_april, R.string.replay_month_may, R.string.replay_month_june,
     R.string.replay_month_july, R.string.replay_month_august, R.string.replay_month_september,

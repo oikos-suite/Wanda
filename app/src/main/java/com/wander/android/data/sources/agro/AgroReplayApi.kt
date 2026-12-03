@@ -31,6 +31,9 @@ internal class AgroReplayApi @Inject constructor(
      */
     val serverAdvertisesReplay: Boolean get() = graphQl.serverSupports(CAPABILITY)
 
+    /** Whether the server can also answer the richer cards; see [REPLAY_HIGHLIGHTS_FIELDS]. */
+    private val serverHasHighlights: Boolean get() = graphQl.serverSupports(HIGHLIGHTS_CAPABILITY)
+
     /**
      * The recap for [year].
      *
@@ -42,11 +45,22 @@ internal class AgroReplayApi @Inject constructor(
         year: Int,
         utcOffsetMinutes: Int,
         username: String? = null
+    ): Result<AgroWrapped> = wrapped(year, utcOffsetMinutes, username, highlights = serverHasHighlights)
+
+    private suspend fun wrapped(
+        year: Int,
+        utcOffsetMinutes: Int,
+        username: String?,
+        highlights: Boolean
     ): Result<AgroWrapped> = graphQl.execute(
         """
-        query Wrapped(${'$'}userId: String!, ${'$'}year: Int!, ${'$'}utcOffsetMinutes: Int) {
+        query Wrapped(
+            ${'$'}userId: String!, ${'$'}year: Int!, ${'$'}utcOffsetMinutes: Int
+            ${if (highlights) ", ${'$'}topN: Int" else ""}
+        ) {
             agroWrapped(
                 userId: ${'$'}userId, year: ${'$'}year, utcOffsetMinutes: ${'$'}utcOffsetMinutes
+                ${if (highlights) ", topN: ${'$'}topN" else ""}
             ) {
                 year totalMinutes totalPlays
                 topArtists { name value }
@@ -58,6 +72,7 @@ internal class AgroReplayApi @Inject constructor(
                 byMonth byHour
                 byDevice { name value }
                 firstPlay lastPlay
+                ${if (highlights) REPLAY_HIGHLIGHTS_FIELDS else ""}
             }
         }
         """.trimIndent(),
@@ -65,6 +80,7 @@ internal class AgroReplayApi @Inject constructor(
             put("userId", username?.takeIf { it.isNotBlank() } ?: graphQl.userId)
             put("year", year)
             put("utcOffsetMinutes", utcOffsetMinutes)
+            if (highlights) put("topN", REPLAY_TOP_N)
         }
     ).mapCatching { data ->
         val wrapped = data["agroWrapped"]?.jsonObject ?: error("Agro returned no recap")
@@ -85,7 +101,8 @@ internal class AgroReplayApi @Inject constructor(
             byHour = wrapped.longs("byHour"),
             byDevice = wrapped.entries("byDevice"),
             firstPlay = wrapped.str("firstPlay"),
-            lastPlay = wrapped.str("lastPlay")
+            lastPlay = wrapped.str("lastPlay"),
+            highlights = if (highlights) wrapped.replayHighlights() else null
         )
     }
 
@@ -123,5 +140,8 @@ internal class AgroReplayApi @Inject constructor(
     companion object {
         /** What an Agro with Replay advertises; see `server_capabilities` on the server. */
         const val CAPABILITY = "replay.wrapped"
+
+        /** An Agro that also answers `topN` and the highlight fields. */
+        const val HIGHLIGHTS_CAPABILITY = "replay.highlights"
     }
 }

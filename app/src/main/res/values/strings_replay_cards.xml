@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Replay: the year's first play. %1$s is the date, %2$s the time. -->
+    <string name="replay_first_song_kicker">Your very first song</string>
+    <string name="replay_first_song_when">%1$s at %2$s</string>
+
+    <!-- Replay: the year's counts. The number is drawn above each label. -->
+    <string name="replay_teasers_kicker">Your year in numbers</string>
+    <string name="replay_teasers_headline">You listened to</string>
+    <plurals name="replay_teasers_artists">
+        <item quantity="one">artist</item>
+        <item quantity="other">artists</item>
+    </plurals>
+    <plurals name="replay_teasers_tracks">
+        <item quantity="one">song</item>
+        <item quantity="other">songs</item>
+    </plurals>
+    <plurals name="replay_teasers_albums">
+        <item quantity="one">album</item>
+        <item quantity="other">albums</item>
+    </plurals>
+
+    <!-- Replay: the top artists as trading cards. -->
+    <string name="replay_pack_kicker">Your artist cards</string>
+    <plurals name="replay_pack_headline">
+        <item quantity="one">Your top artist</item>
+        <item quantity="other">Your top %1$d artists</item>
+    </plurals>
+    <string name="replay_pack_rank">#%1$d</string>
+    <string name="replay_pack_plays">Plays</string>
+    <string name="replay_pack_minutes">Time together</string>
+    <plurals name="replay_pack_minutes_value">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <string name="replay_pack_top_track">Your song of theirs</string>
+    <string name="replay_pack_peak_month">Their month</string>
+    <string name="replay_pack_since">With you since</string>
+    <string name="replay_pack_turn">Turn the card over</string>
+    <string name="replay_pack_hint">Tap a card to turn it over, then again for the next</string>
+    <string name="replay_pack_done">That is your number one</string>
+
+    <!-- Replay: the quiz before the number one song. %1$s is the song title. -->
+    <string name="replay_quiz_kicker">Quick quiz</string>
+    <string name="replay_quiz_headline">How many times did you play “%1$s”?</string>
+    <string name="replay_quiz_right">Spot on.</string>
+    <plurals name="replay_quiz_wrong">
+        <item quantity="one">Not quite: it was %1$d play.</item>
+        <item quantity="other">Not quite: it was %1$d plays.</item>
+    </plurals>
+
+    <!-- Replay: the number one song's story. -->
+    <string name="replay_story_discovered">Found on %1$s</string>
+    <plurals name="replay_story_streak">
+        <item quantity="one">%1$d day in a row</item>
+        <item quantity="other">%1$d days in a row</item>
+    </plurals>
+    <!-- %1$s is the artist, %2$s the play count. -->
+    <string name="replay_story_runner_detail">%1$s · %2$s</string>
+
+    <!-- Replay: the top songs as a till receipt. -->
+    <string name="replay_receipt_kicker">Your receipt</string>
+    <string name="replay_receipt_headline">Top %1$d</string>
+    <string name="replay_receipt_header">AGRO REPLAY %1$d</string>
+    <!-- %1$d is the rank, %2$s the song as "Title — Artist". -->
+    <string name="replay_receipt_line">%1$02d %2$s</string>
+    <string name="replay_receipt_plays">PLAYS</string>
+    <string name="replay_receipt_minutes">MINUTES</string>
+    <string name="replay_receipt_thanks">THANKS FOR LISTENING</string>
+</resources>

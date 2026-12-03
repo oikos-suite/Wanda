@@ -130,7 +130,12 @@ internal object ReplayComputer {
 
     private const val MONTHS = 12
     private const val HOURS = 24
-    private const val TOP_N = 10
+
+    /**
+     * The length of the top lists: what Wanda asks a paired Agro for (`topN`), so the receipt card
+     * holds as many songs either way.
+     */
+    private const val TOP_N = 20
     private const val MILLIS_PER_MINUTE = 60_000L
     private const val UNKNOWN_ALBUM = "Unknown Album"
 
