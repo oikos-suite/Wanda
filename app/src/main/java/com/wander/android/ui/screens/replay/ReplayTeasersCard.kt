@@ -85,8 +85,7 @@ private fun rememberBeat(index: Int): () -> Float {
         delay(index * BEAT_MS)
         progress.animateTo(1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy))
     }
-    val still = LocalReplayStill.current
-    return { still.or(1f, progress.value) }
+    return { progress.value }
 }
 
 private val TeaserGap = 24.dp
