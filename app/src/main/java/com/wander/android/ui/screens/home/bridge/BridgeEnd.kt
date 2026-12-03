@@ -9,7 +9,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
@@ -24,7 +23,7 @@ import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
-import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -48,9 +47,13 @@ import com.wander.android.data.model.UnifiedTrack
 internal fun Modifier.bridgeEnd(track: UnifiedTrack, shape: Shape): Modifier {
     val drag = LocalBridgeDrag.current ?: return this
     val key = remember { Any() }
-    val current by rememberUpdatedState(track)
     val where = remember { Where() }
-    DisposableEffect(drag, key) { onDispose { drag.forget(key) } }
+    // Registered once per track, not on every frame the cover moves: where it is on screen is
+    // worked out from [where] only when a carry asks.
+    DisposableEffect(drag, key, track) {
+        drag.place(key, track, where::bounds)
+        onDispose { drag.forget(key) }
+    }
 
     val targeted by remember(drag, key) { derivedStateOf { drag.targetKey === key } }
     val lifted by remember(drag, key) { derivedStateOf { drag.sourceKey === key } }
@@ -70,10 +73,9 @@ internal fun Modifier.bridgeEnd(track: UnifiedTrack, shape: Shape): Modifier {
     val actions = bridgeActions(drag, track)
 
     return this
-        .onGloballyPositioned {
-            where.coordinates = it
-            drag.place(key, current, Rect(it.positionInRoot(), it.size.toSize()))
-        }
+        // `onPlaced`, not `onGloballyPositioned`: the latter ran for every cover on Home on every
+        // frame of a scroll, and made a new rectangle each time, for a carry that rarely comes.
+        .onPlaced { where.coordinates = it }
         .pointerInput(drag, key) {
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
@@ -165,6 +167,9 @@ private class Where {
     var coordinates: LayoutCoordinates? = null
 
     fun toRoot(local: Offset): Offset = checkNotNull(coordinates) { "touched before placed" }.localToRoot(local)
+
+    /** Where this sits in root coordinates now, or null while it is not on screen. */
+    fun bounds(): Rect? = coordinates?.takeIf { it.isAttached }?.let { Rect(it.positionInRoot(), it.size.toSize()) }
 }
 
 /** How much a target grows on each side, and the most a small cover may grow by. */

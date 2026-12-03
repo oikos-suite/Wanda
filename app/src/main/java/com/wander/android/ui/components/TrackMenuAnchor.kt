@@ -15,7 +15,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInWindow
-import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalView
 import com.wander.android.data.model.UnifiedAlbum
 import com.wander.android.data.model.UnifiedPlaylist
@@ -133,7 +133,10 @@ internal fun rememberRowLift(key: String): RowLift {
  * the row's own shrink on press is what [RowLift.report] undoes.
  */
 internal fun Modifier.liftable(lift: RowLift): Modifier = this
-    .onGloballyPositioned { lift.coordinates = it }
+    // `onPlaced` keeps the row's coordinates, which stay live; where they are on screen is read
+    // only on a long press. `onGloballyPositioned` here ran for every row of every list on every
+    // frame of a scroll.
+    .onPlaced { lift.coordinates = it }
     .graphicsLayer { alpha = lift.alpha() }
 
 /**

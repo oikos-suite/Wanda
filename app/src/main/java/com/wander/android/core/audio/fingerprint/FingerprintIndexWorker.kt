@@ -2,6 +2,7 @@ package com.wander.android.core.audio.fingerprint
 
 import com.wander.android.R
 import android.content.Context
+import android.os.BatteryManager
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
@@ -84,8 +85,10 @@ class FingerprintIndexWorker @AssistedInject constructor(
         val needsEmbedding = embeddingSearch.needingIndex(NO_LIMIT)
         // A shape is kept from any whole-track decode, but a track is decoded for its shape alone
         // only while the player's relief is on: nobody else pays for a second pass over a library.
-        val reliefOn = secureStorage.displayPrefs.isTrackReliefEnabled.value
-        val needsRelief = if (reliefOn) trackRelief.unshaped() else emptySet()
+        // And for the whole library only on the charger (or when asked from Settings): every track
+        // change queues a sweep, so without that the phone decoded one whole song after another,
+        // downloading each in full, for as long as the app was open on Wi-Fi.
+        val needsRelief = if (measuresShapes(requestedId)) trackRelief.unshaped() else emptySet()
 
         val ordered = FingerprintBatchPlanner.eligible(
             candidates = trackAttemptDao.indexCandidates(),
@@ -151,6 +154,16 @@ class FingerprintIndexWorker @AssistedInject constructor(
         android.util.Log.w(TAG, "Not promoted to foreground: ${e.javaClass.simpleName}")
         false
     }
+
+    /** Whether this run decodes tracks for their shape alone; see `doWork`. */
+    private fun measuresShapes(requestedId: String?): Boolean {
+        if (!secureStorage.displayPrefs.isTrackReliefEnabled.value) return false
+        val explicit = inputData.getBoolean(FingerprintIndexing.KEY_EXPLICIT, false)
+        return requestedId != null || explicit || isCharging()
+    }
+
+    private fun isCharging(): Boolean =
+        applicationContext.getSystemService(BatteryManager::class.java)?.isCharging == true
 
     private fun notifying(
         eta: WorkEta,

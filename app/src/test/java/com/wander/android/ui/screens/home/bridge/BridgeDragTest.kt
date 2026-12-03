@@ -20,9 +20,9 @@ class BridgeDragTest {
     private val sameTrackElsewhere = Any()
 
     init {
-        drag.place(first, track("a"), Rect(0f, 0f, 100f, 100f))
-        drag.place(second, track("b"), Rect(0f, 200f, 100f, 300f))
-        drag.place(sameTrackElsewhere, track("a"), Rect(0f, 400f, 100f, 500f))
+        drag.place(first, track("a")) { Rect(0f, 0f, 100f, 100f) }
+        drag.place(second, track("b")) { Rect(0f, 200f, 100f, 300f) }
+        drag.place(sameTrackElsewhere, track("a")) { Rect(0f, 400f, 100f, 500f) }
     }
 
     @Test
