@@ -59,10 +59,14 @@ class ReplayScreenshotTest {
         val out = File("build/replay-shots").apply { mkdirs() }
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
 
-        deck.forEachIndexed { index, card ->
+        // Cards only an older server's year shows, such as the polaroid wall, drawn after the rest.
+        val shown = deck.map { it::class }.toSet()
+        val older = buildReplayDeck(report.copy(highlights = null), ReplayShotFixture.years)
+            .filter { it::class !in shown }
+        (deck + older).forEachIndexed { index, card ->
             activity.setContent {
                 WanderTheme(dynamicColor = false, darkTheme = false, reduceMotion = true) {
-                    ReplayShot(card, index, state)
+                    ReplayShot(card, index.coerceAtMost(deck.lastIndex), state)
                 }
             }
             ShadowLooper.idleMainLooper(SETTLE_MS, TimeUnit.MILLISECONDS)

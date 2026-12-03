@@ -143,6 +143,7 @@ internal fun ReplayCardContent(card: ReplayCard, state: ReplayUiState, actions: 
         is ReplayCard.Shape -> ReplayShapeCard(card)
         is ReplayCard.Hours -> ReplayHoursCard(card)
         is ReplayCard.TopArtists -> ReplayTopArtistsCard(card, state.artwork)
+        is ReplayCard.TopArtistReveal -> ReplayRevealCard(card, state.artwork)
         is ReplayCard.TopSong -> ReplayTopSongCard(card, state.artwork)
         is ReplayCard.Genres -> ReplayGenresCard(card, actions.onPlayGenre)
         is ReplayCard.Discovery -> ReplayDiscoveryCard(card, state.artwork)

@@ -1242,6 +1242,14 @@
         <item quantity="one">across %1$d play</item>
         <item quantity="other">across %1$d plays</item>
     </plurals>
+    <plurals name="replay_minutes_days">
+        <item quantity="one">That\'s %1$d day of music played back to back.</item>
+        <item quantity="other">That\'s %1$d days of music played back to back.</item>
+    </plurals>
+    <plurals name="replay_minutes_weeks">
+        <item quantity="one">That\'s %1$d week of music played back to back.</item>
+        <item quantity="other">That\'s %1$d weeks of music played back to back.</item>
+    </plurals>
 
     <string name="replay_shape_kicker">The shape of your year</string>
     <string name="replay_shape_headline">Month by month</string>
@@ -1252,10 +1260,6 @@
 
     <string name="replay_artists_kicker">On repeat all year</string>
     <string name="replay_artists_headline">Your top artists</string>
-    <plurals name="replay_artists_detail">
-        <item quantity="one">out of %1$d artist you played</item>
-        <item quantity="other">out of %1$d artists you played</item>
-    </plurals>
 
     <string name="replay_song_kicker">Your song of the year</string>
     <plurals name="replay_song_detail">

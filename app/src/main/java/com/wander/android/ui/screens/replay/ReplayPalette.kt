@@ -58,6 +58,7 @@ internal fun replayPaletteFor(card: ReplayCard): ReplayPalette {
         is ReplayCard.Hours ->
             ReplayPalette(c.primaryContainer, c.onPrimaryContainer, MaterialShapes.SoftBurst)
         is ReplayCard.TopArtists -> ReplayPalette(c.tertiary, c.onTertiary, MaterialShapes.Flower)
+        is ReplayCard.TopArtistReveal -> ReplayPalette(c.inverseSurface, c.inverseOnSurface, MaterialShapes.Circle)
         is ReplayCard.TopSong ->
             ReplayPalette(c.secondaryContainer, c.onSecondaryContainer, MaterialShapes.Sunny)
         is ReplayCard.Genres -> ReplayPalette(c.primary, c.onPrimary, MaterialShapes.Puffy)
