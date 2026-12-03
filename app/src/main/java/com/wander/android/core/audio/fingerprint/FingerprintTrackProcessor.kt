@@ -51,15 +51,17 @@ class FingerprintTrackProcessor @Inject constructor(
             // those and nothing else is nineteen minutes of decode, and of memory, for samples
             // that are then thrown away.
             val wantsWholeTrack = needsEmbedding || needsRelief
-            val samples = decoder.decode(
-                source.first,
-                source.second,
-                maxSeconds = if (wantsWholeTrack) {
-                    AudioEmbedder.MAX_INDEXED_SECONDS
-                } else {
-                    PcmDecoder.DEFAULT_MAX_SECONDS
-                }
-            )
+            val samples = atBackgroundPriority {
+                decoder.decode(
+                    source.first,
+                    source.second,
+                    maxSeconds = if (wantsWholeTrack) {
+                        AudioEmbedder.MAX_INDEXED_SECONDS
+                    } else {
+                        PcmDecoder.DEFAULT_MAX_SECONDS
+                    }
+                )
+            }
             if (samples == null) {
                 progress.couldNotReach(track.id)
                 trackAttemptDao.recordAttempt(track.id, System.currentTimeMillis())
