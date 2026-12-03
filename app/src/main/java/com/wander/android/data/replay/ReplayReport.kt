@@ -56,7 +56,14 @@ data class ReplayReport(
     /** When this report was computed, for a saved recap to date itself by. */
     val generatedAtMillis: Long = 0L,
     /** The richer cards' data. Null from an older server and in recaps saved before them. */
-    val highlights: ReplayHighlights? = null
+    val highlights: ReplayHighlights? = null,
+    /**
+     * Plays of the top songs by the decade they came out in ("1990", "2000"…), as far as the
+     * library knows their release years. Empty when it knows too few to say.
+     */
+    val decades: List<ReplayEntry> = emptyList(),
+    /** The release year half of those plays came before. Null with [decades] empty. */
+    val medianReleaseYear: Int? = null
 ) {
     /** Nothing was played at all. The story opens and closes on a single card. */
     val isEmpty: Boolean get() = totalPlays == 0L

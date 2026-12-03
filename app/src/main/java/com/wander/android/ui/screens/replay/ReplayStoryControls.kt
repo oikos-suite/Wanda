@@ -5,6 +5,8 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.VolumeOff
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -25,7 +27,7 @@ import com.wander.android.R
 import com.wander.android.ui.components.rememberPlayPauseMorphShape
 
 /**
- * Share, pause and close, top right of the story.
+ * Sound, share, pause and close, top right of the story.
  *
  * Pause is a toggle, not a hold: holding a finger down still freezes the card, but somebody who
  * wants to read the list of their top artists properly should not have to keep their thumb on the
@@ -43,6 +45,9 @@ internal fun ReplayStoryControls(
     onClose: () -> Unit,
     canShare: Boolean,
     onShare: () -> Unit,
+    /** Whether the songs under the cards are off. */
+    isMuted: Boolean,
+    onToggleMute: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val content = LocalContentColor.current
@@ -52,6 +57,7 @@ internal fun ReplayStoryControls(
     )
 
     Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(ControlGap)) {
+        SoundButton(isMuted = isMuted, onToggleMute = onToggleMute)
         if (canShare) {
             FilledTonalIconButton(
                 onClick = onShare,
@@ -92,6 +98,26 @@ internal fun ReplayStoryControls(
         ) {
             Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.replay_close))
         }
+    }
+}
+
+@Composable
+private fun SoundButton(isMuted: Boolean, onToggleMute: () -> Unit) {
+    IconButton(
+        onClick = onToggleMute,
+        shapes = IconButtonDefaults.shapes(),
+        colors = IconButtonDefaults.iconButtonColors(contentColor = LocalContentColor.current)
+    ) {
+        Icon(
+            imageVector = if (isMuted) {
+                Icons.AutoMirrored.Rounded.VolumeOff
+            } else {
+                Icons.AutoMirrored.Rounded.VolumeUp
+            },
+            contentDescription = stringResource(
+                if (isMuted) R.string.replay_sound_on else R.string.replay_sound_off
+            )
+        )
     }
 }
 

@@ -1,11 +1,13 @@
 package com.wander.android.ui.screens.replay
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.LocalContentColor
@@ -18,6 +20,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -35,14 +38,30 @@ import com.wander.android.ui.components.rememberShelfEntranceScale
  * app that moved differently from every other.
  */
 
+// Every genre plays one of its library songs when tapped: the card's own taps, not the story's.
 @Composable
-internal fun ReplayGenresCard(card: ReplayCard.Genres) {
+internal fun ReplayGenresCard(card: ReplayCard.Genres, onPlay: (String) -> Unit) {
+    val top = card.genres.first().name
     ReplayCardFrame(
         kicker = stringResource(R.string.replay_genres_kicker),
-        headline = card.genres.first().name
+        headline = top
     ) {
-        // The first genre is the headline, so the list under it picks up at two.
-        EntryList(entries = card.genres.drop(1), startRank = 2)
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(RowGap)
+        ) {
+            Text(
+                text = stringResource(R.string.replay_genres_play, top),
+                style = MaterialTheme.typography.titleMediumEmphasized,
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .background(LocalContentColor.current.copy(alpha = RankChipAlpha))
+                    .clickable(role = Role.Button) { onPlay(top) }
+                    .padding(horizontal = PlayPaddingH, vertical = PlayPaddingV)
+            )
+            // The first genre is the headline, so the list under it picks up at two.
+            EntryList(entries = card.genres.drop(1), startRank = 2, onTap = { onPlay(it.name) })
+        }
     }
 }
 
@@ -84,7 +103,7 @@ internal fun CircleLine(label: String, value: String) {
 }
 
 @Composable
-private fun EntryList(entries: List<ReplayEntry>, startRank: Int) {
+private fun EntryList(entries: List<ReplayEntry>, startRank: Int, onTap: ((ReplayEntry) -> Unit)? = null) {
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(RowGap)
@@ -99,7 +118,8 @@ private fun EntryList(entries: List<ReplayEntry>, startRank: Int) {
                     entry.value
                 ),
                 index = index,
-                emphasised = false
+                emphasised = false,
+                modifier = onTap?.let { tap -> Modifier.clickable(role = Role.Button) { tap(entry) } } ?: Modifier
             )
         }
     }
@@ -116,12 +136,13 @@ internal fun RankedRow(
     detail: String,
     index: Int,
     emphasised: Boolean,
+    modifier: Modifier = Modifier,
     leading: (@Composable () -> Unit)? = null
 ) {
     val scale = rememberShelfEntranceScale(index)
 
     Row(
-        modifier = Modifier.fillMaxWidth().scale(scale),
+        modifier = modifier.fillMaxWidth().scale(scale),
         horizontalArrangement = Arrangement.spacedBy(RankGap),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -164,3 +185,5 @@ internal val RowGap = 12.dp
 private val RankGap = 12.dp
 private val RankChip = 32.dp
 private const val RankChipAlpha = 0.16f
+private val PlayPaddingH = 16.dp
+private val PlayPaddingV = 8.dp

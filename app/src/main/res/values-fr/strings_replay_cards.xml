@@ -59,4 +59,45 @@
     <string name="replay_receipt_plays">ÉCOUTES</string>
     <string name="replay_receipt_minutes">MINUTES</string>
     <string name="replay_receipt_thanks">MERCI D\'AVOIR ÉCOUTÉ</string>
+    <string name="replay_now_playing">♪ %1$s · %2$s</string>
+    <string name="replay_sound_off">Couper la musique</string>
+    <string name="replay_sound_on">Remettre la musique</string>
+
+    <string name="replay_crate_kicker">Ton bac à vinyles</string>
+    <string name="replay_crate_headline">Tes albums préférés</string>
+    <string name="replay_crate_title">N° %1$d · %2$s</string>
+
+    <string name="replay_status_kicker">Ton statut sonore</string>
+    <string name="replay_status_badge">♥</string>
+    <string name="replay_status_married">Marié·e</string>
+    <string name="replay_status_married_body">%1$s a pris une grosse part de ton année. C\'est du sérieux.</string>
+    <string name="replay_status_triangle">Triangle amoureux</string>
+    <string name="replay_status_triangle_body">%1$s en tête, mais de peu : ton cœur a balancé entre deux.</string>
+    <string name="replay_status_couple">En couple</string>
+    <string name="replay_status_couple_body">%1$s et toi, une histoire stable toute l\'année.</string>
+    <string name="replay_status_old_flames">Fidèle aux anciens</string>
+    <string name="replay_status_old_flames_body">Presque tous tes artistes de l\'année étaient déjà dans ta vie. %1$s compris.</string>
+    <string name="replay_status_artichoke">Cœur d\'artichaut</string>
+    <string name="replay_status_artichoke_body">Une feuille pour tout le monde : tant d\'artistes, personne n\'est resté longtemps. Même pas %1$s.</string>
+    <string name="replay_status_single">Célibataire</string>
+    <string name="replay_status_single_body">Pas d\'attache. %1$s est en tête, mais tu restes libre.</string>
+
+    <string name="replay_era_kicker">Ton époque</string>
+    <string name="replay_era_headline">Les années %1$s</string>
+    <string name="replay_era_decade">Années %1$s</string>
+    <string name="replay_era_median">La moitié de tes écoutes du top viennent de titres sortis avant %1$d</string>
+
+    <string name="replay_genres_play">▶ Écouter : %1$s</string>
+
+    <string name="replay_poster_kicker">Ton année</string>
+    <string name="replay_poster_headline">%1$d, en bref</string>
+    <string name="replay_poster_artists">Top artistes</string>
+    <string name="replay_poster_songs">Top titres</string>
+    <string name="replay_poster_minutes">Minutes</string>
+    <string name="replay_poster_genre">Genre n° 1</string>
+    <string name="replay_poster_status">Statut</string>
+    <string name="replay_poster_line">%1$d %2$s</string>
+
+    <string name="replay_time_kicker">Machine à remonter le temps</string>
+    <string name="replay_time_headline">Remonte le temps</string>
 </resources>
