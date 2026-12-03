@@ -211,7 +211,7 @@ private fun Centred(modifier: Modifier, content: @Composable () -> Unit) {
 }
 
 private val FailureGutter = 32.dp
-private val PillBottom = 80.dp
+private val PillBottom = 64.dp
 private val PickerGutter = 16.dp
 /** Rail's top padding, its height, and a gap. */
 private val PickerTop = 24.dp
