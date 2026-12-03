@@ -74,6 +74,9 @@ internal fun SleepTimerSheet(
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
             )
+            if (state is SleepTimerState.AfterTrack) {
+                StopsAfter(state)
+            }
             if (state is SleepTimerState.Countdown) {
                 Remaining(state)
                 TimerOption(
@@ -141,6 +144,21 @@ private fun Remaining(state: SleepTimerState.Countdown) {
     val left = rememberTimeLeft(state)
     ListItem(
         headlineContent = { Text(stringResource(R.string.sleep_timer_remaining, left)) },
+        leadingContent = { Icon(Icons.Rounded.Bedtime, contentDescription = null) },
+        colors = ListItemDefaults.colors(
+            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+            headlineColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            leadingIconColor = MaterialTheme.colorScheme.onSecondaryContainer
+        ),
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+    )
+}
+
+/** The stop line drawn on the queue's timeline, named by the track it falls after. */
+@Composable
+private fun StopsAfter(state: SleepTimerState.AfterTrack) {
+    ListItem(
+        headlineContent = { Text(stringResource(R.string.sleep_timer_after_track, state.title)) },
         leadingContent = { Icon(Icons.Rounded.Bedtime, contentDescription = null) },
         colors = ListItemDefaults.colors(
             containerColor = MaterialTheme.colorScheme.secondaryContainer,

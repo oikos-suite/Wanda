@@ -29,8 +29,8 @@ import kotlinx.coroutines.delay
 
 /**
  * A small badge under the player's top bar while a sleep timer is set: the time left on a
- * countdown, or "until the end" when playback stops at the end of the item. Nothing at all when
- * the timer is off.
+ * countdown, "until the end" when playback stops at the end of the item, or the track it stops
+ * after when the stop line was drawn on the queue's timeline. Nothing at all when the timer is off.
  *
  * Drawn in the same fixed scrim as the other controls floating over the player (see
  * [playerOverlayButtonColors]), so it reads the same over artwork and over a plain surface.
@@ -40,6 +40,7 @@ internal fun SleepTimerChip(state: SleepTimerState, modifier: Modifier = Modifie
     val label = when (state) {
         SleepTimerState.Off -> return
         SleepTimerState.EndOfItem -> stringResource(R.string.sleep_timer_chip_until_end)
+        is SleepTimerState.AfterTrack -> stringResource(R.string.sleep_timer_after_track, state.title)
         is SleepTimerState.Countdown -> rememberTimeLeft(state)
     }
     val colors = playerOverlayButtonColors()

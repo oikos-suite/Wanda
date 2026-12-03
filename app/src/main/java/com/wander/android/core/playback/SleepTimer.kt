@@ -15,6 +15,13 @@ sealed interface SleepTimerState {
 
     /** Stops playback when the current episode or track ends. */
     data object EndOfItem : SleepTimerState
+
+    /**
+     * Stops playback when the queue entry [trackId] ends, however many tracks play before it: the
+     * stop line drawn on the queue's timeline. [title] is kept for the badges that name it, which
+     * would otherwise have to find the track again in a queue that may since have moved on.
+     */
+    data class AfterTrack(val trackId: String, val title: String) : SleepTimerState
 }
 
 /**
@@ -48,6 +55,10 @@ class SleepTimer @Inject constructor() {
 
     fun stopAtEndOfItem() {
         _state.value = SleepTimerState.EndOfItem
+    }
+
+    fun stopAfter(trackId: String, title: String) {
+        _state.value = SleepTimerState.AfterTrack(trackId, title)
     }
 
     fun cancel() {
