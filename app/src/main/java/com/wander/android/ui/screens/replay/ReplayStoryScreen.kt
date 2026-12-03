@@ -1,5 +1,6 @@
 package com.wander.android.ui.screens.replay
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -10,18 +11,21 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wander.android.R
@@ -46,7 +50,25 @@ internal fun ReplayStoryScreen(
     // Leaving the story gives the listener's own queue back, whatever card it was left on.
     DisposableEffect(Unit) { onDispose { viewModel.endSoundtrack() } }
 
-    Box(modifier = modifier.fillMaxSize()) {
+    // The story's own dark colours, so the outro's buttons and the controls match the cards.
+    MaterialExpressiveTheme(
+        colorScheme = ReplayColorScheme,
+        motionScheme = MaterialTheme.motionScheme,
+        shapes = MaterialTheme.shapes,
+        typography = MaterialTheme.typography
+    ) {
+        ReplayStoryLayers(state, viewModel, onDismiss, modifier)
+    }
+}
+
+@Composable
+private fun ReplayStoryLayers(
+    state: ReplayUiState,
+    viewModel: ReplayViewModel,
+    onDismiss: () -> Unit,
+    modifier: Modifier
+) {
+    Box(modifier = modifier.fillMaxSize().background(ReplayInk)) {
         // Keyed on the year so switching years starts the new story from its first card.
         key(state.year) { ReplayStoryBody(state, viewModel, onDismiss) }
 
@@ -101,7 +123,7 @@ private fun ReplayStoryBody(state: ReplayUiState, viewModel: ReplayViewModel, on
             )
         ) { card ->
             Box(modifier = Modifier.fillMaxSize()) {
-                ReplayTopography(shape = replayPaletteFor(card).shape)
+                ReplayAurora(place = replayPaletteFor(card).aurora)
                 ReplayCardContent(
                     card = card,
                     state = state,
@@ -109,8 +131,7 @@ private fun ReplayStoryBody(state: ReplayUiState, viewModel: ReplayViewModel, on
                         onSave = viewModel::save,
                         onSaveAndPurge = viewModel::saveAndPurge,
                         onDone = onDismiss,
-                        onPlayGenre = viewModel::playGenre,
-                        onPickYear = viewModel::load
+                        onPlayGenre = viewModel::playGenre
                     )
                 )
             }
@@ -128,29 +149,16 @@ private fun ReplayStoryBody(state: ReplayUiState, viewModel: ReplayViewModel, on
 internal fun ReplayCardContent(card: ReplayCard, state: ReplayUiState, actions: ReplayCardActions) {
     when (card) {
         is ReplayCard.Intro -> ReplayIntroCard(card)
-        is ReplayCard.FirstSong -> ReplayFirstSongCard(card, state.artwork)
-        is ReplayCard.Teasers -> ReplayTeasersCard(card)
-        is ReplayCard.ArtistPack -> ReplayArtistPackCard(card, state.artwork)
-        is ReplayCard.SongQuiz -> ReplaySongQuizCard(card)
-        is ReplayCard.SongStory -> ReplaySongStoryCard(card, state.artwork)
-        is ReplayCard.Receipt -> ReplayReceiptCard(card)
-        is ReplayCard.AlbumCrate -> ReplayCrateCard(card, state.artwork)
-        is ReplayCard.SoundStatus -> ReplayStatusCard(card)
-        is ReplayCard.Era -> ReplayEraCard(card)
-        is ReplayCard.Poster -> ReplayPosterCard(card, state.artwork)
-        is ReplayCard.TimeMachine -> ReplayTimeMachineCard(card, actions.onPickYear)
         is ReplayCard.Minutes -> ReplayMinutesCard(card)
-        is ReplayCard.Shape -> ReplayShapeCard(card)
-        is ReplayCard.Hours -> ReplayHoursCard(card)
-        is ReplayCard.TopArtists -> ReplayTopArtistsCard(card, state.artwork)
         is ReplayCard.TopArtistReveal -> ReplayRevealCard(card, state.artwork)
+        is ReplayCard.TopArtists -> ReplayTopArtistsCard(card, state.artwork)
+        is ReplayCard.TopSongs -> ReplayTopSongsCard(card, state.artwork)
         is ReplayCard.TopSong -> ReplayTopSongCard(card, state.artwork)
         is ReplayCard.Genres -> ReplayGenresCard(card, actions.onPlayGenre)
-        is ReplayCard.Discovery -> ReplayDiscoveryCard(card, state.artwork)
-        is ReplayCard.Streak -> ReplayStreakCard(card)
-        is ReplayCard.Devices -> ReplayDevicesCard(card)
-        is ReplayCard.Charts -> ReplayChartsCard(card)
+        is ReplayCard.Era -> ReplayEraCard(card)
         is ReplayCard.Circle -> ReplayCircleCard(card, state.artwork)
+        is ReplayCard.Receipt -> ReplayReceiptCard(card)
+        is ReplayCard.Poster -> ReplayPosterCard(card, state.artwork)
         is ReplayCard.Silence -> ReplaySilenceCard(card)
         is ReplayCard.Outro -> ReplayOutroCard(
             card = card,
@@ -164,10 +172,11 @@ internal fun ReplayCardContent(card: ReplayCard, state: ReplayUiState, actions: 
 
 @Composable
 private fun ReplayIntroCard(card: ReplayCard.Intro) {
-    ReplayCardFrame(
-        kicker = stringResource(R.string.replay_intro_kicker),
-        headline = stringResource(R.string.replay_intro_headline, card.year)
-    ) {
+    ReplayCardFrame(headline = stringResource(R.string.replay_intro_kicker), centred = true) {
+        Text(
+            text = card.year.toString(),
+            style = IntroYearStyle.replayGlow(LocalContentColor.current)
+        )
         Text(
             // Said on the first card rather than buried: a recap from one phone and a recap from a
             // whole account are different claims, and the reader should know which this is.
@@ -178,9 +187,8 @@ private fun ReplayIntroCard(card: ReplayCard.Intro) {
                     R.string.replay_intro_scope_device
                 }
             ),
-            style = MaterialTheme.typography.titleMedium,
-            color = replayMuted,
-            textAlign = TextAlign.Center
+            style = ReplayBody,
+            color = replayMuted
         )
     }
 }
@@ -188,15 +196,11 @@ private fun ReplayIntroCard(card: ReplayCard.Intro) {
 /** A year with nothing in it. One honest card instead of eleven empty ones. */
 @Composable
 private fun ReplaySilenceCard(card: ReplayCard.Silence) {
-    ReplayCardFrame(
-        kicker = stringResource(R.string.replay_intro_kicker),
-        headline = stringResource(R.string.replay_silence_headline, card.year)
-    ) {
+    ReplayCardFrame(headline = stringResource(R.string.replay_silence_headline, card.year), centred = true) {
         Text(
             text = stringResource(R.string.replay_silence_body),
-            style = MaterialTheme.typography.titleMedium,
-            color = replayMuted,
-            textAlign = TextAlign.Center
+            style = ReplayBody,
+            color = replayMuted
         )
     }
 }
@@ -214,5 +218,7 @@ private fun Centred(modifier: Modifier, content: @Composable () -> Unit) {
 private val FailureGutter = 32.dp
 private val PillBottom = 64.dp
 private val PickerGutter = 16.dp
+private val IntroYearStyle = ReplayBigNumber.copy(fontSize = 120.sp, lineHeight = 120.sp)
+
 /** Rail's top padding, its height, and a gap. */
 private val PickerTop = 24.dp

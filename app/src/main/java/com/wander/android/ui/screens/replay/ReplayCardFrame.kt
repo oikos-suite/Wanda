@@ -1,12 +1,11 @@
 package com.wander.android.ui.screens.replay
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -14,29 +13,28 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 /**
- * The shared chrome every card sits in: a small letter-spaced monospace kicker, a big left-aligned
- * headline, and the card's own content below, each rising into place a beat after the last.
+ * The shared chrome every card sits in: a centred headline in the card's accent and the card's own
+ * content under it, each rising into place a beat after the last. A card that leads with a picture
+ * passes no headline and sets its own.
  *
- * Transparent on purpose. The flat colour behind it is the scaffold's, so it crossfades between
- * cards instead of sliding with them, and every colour here is [LocalContentColor] — whatever the
- * scaffold says reads on that background.
+ * [centred] cards are a headline and a number, and sit in the middle of the screen as one group;
+ * the others hang from the top so a list has the room.
  *
- * It is also the only place the story's padding is decided, so a card cannot accidentally run under
- * the status bar.
+ * Transparent on purpose: the background is the scaffold's and the aurora's. It is also the only
+ * place the story's padding is decided, so a card cannot accidentally run under the status bar.
  */
 @Composable
 internal fun ReplayCardFrame(
-    kicker: String,
-    headline: String,
+    headline: String?,
     modifier: Modifier = Modifier,
+    centred: Boolean = false,
     content: @Composable () -> Unit
 ) {
     Column(
         modifier = modifier
             .fillMaxSize()
-            // Without this a headline runs under the status bar and the outro's buttons under the
-            // gesture handle. `RailClearance` is on top of the inset so a card never collides with
-            // the rail and controls the story draws in the same space.
+            // `RailClearance` is on top of the inset so a card never collides with the rail and
+            // controls the story draws in the same space; `PillClearance` likewise at the foot.
             .safeDrawingPadding()
             .padding(
                 start = FrameGutter,
@@ -44,22 +42,23 @@ internal fun ReplayCardFrame(
                 top = FramePadding + RailClearance,
                 bottom = FramePadding + PillClearance
             ),
-        verticalArrangement = Arrangement.spacedBy(HeadlineGap),
-        horizontalAlignment = Alignment.Start
+        verticalArrangement = if (centred) {
+            Arrangement.spacedBy(HeadlineGap, Alignment.CenterVertically)
+        } else {
+            Arrangement.spacedBy(HeadlineGap)
+        },
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(
-            text = kicker.uppercase(),
-            style = ReplayKicker,
-            color = LocalContentColor.current.copy(alpha = KICKER_ALPHA),
-            modifier = Modifier.replayRise(0)
-        )
-        Text(text = headline, style = ReplayHeadline, modifier = Modifier.replayRise(1))
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(top = ContentGap)
-                .replayRise(2),
-            contentAlignment = Alignment.Center
+        if (headline != null) {
+            Text(
+                text = headline,
+                style = ReplayHeadline,
+                modifier = Modifier.fillMaxWidth().padding(top = if (centred) 0.dp else HeadlineTop).replayRise(0)
+            )
+        }
+        Column(
+            modifier = Modifier.fillMaxWidth().replayRise(1),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             content()
         }
@@ -75,6 +74,6 @@ private val RailClearance = 56.dp
 /** The "now playing" pill and the "Agro Replay" line under it, at the foot of every card. */
 private val PillClearance = 72.dp
 
-private val HeadlineGap = 12.dp
-private val ContentGap = 16.dp
-private const val KICKER_ALPHA = 0.78f
+/** Lists start a little way down, under the aurora's brightest part. */
+private val HeadlineTop = 40.dp
+private val HeadlineGap = 20.dp

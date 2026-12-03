@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -37,8 +38,8 @@ import org.robolectric.shadows.ShadowLooper
  * which the replay screenshots workflow does.
  *
  * Drawn still, the way a shared card is, since a screenshot of a card mid-animation says little.
- * Robolectric has neither the downloadable Google Sans Flex nor network pictures, so the type is
- * the platform's fallback and faces and covers are their initials.
+ * Robolectric has neither the downloadable fonts nor network pictures, so the type is the
+ * platform's fallback and faces and covers are their initials.
  */
 @RunWith(KeystoreRobolectricRunner::class)
 @Config(sdk = [35], qualifiers = "w411dp-h914dp-420dpi")
@@ -48,7 +49,7 @@ class ReplayScreenshotTest {
     fun everyCard() {
         assumeTrue(System.getenv("REPLAY_SHOTS") != null)
         val report = ReplayShotFixture.report
-        val deck = buildReplayDeck(report, ReplayShotFixture.years)
+        val deck = buildReplayDeck(report)
         val state = ReplayUiState(
             year = report.year,
             years = ReplayShotFixture.years,
@@ -59,14 +60,17 @@ class ReplayScreenshotTest {
         val out = File("build/replay-shots").apply { mkdirs() }
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
 
-        // Cards only an older server's year shows, such as the polaroid wall, drawn after the rest.
-        val shown = deck.map { it::class }.toSet()
-        val older = buildReplayDeck(report.copy(highlights = null), ReplayShotFixture.years)
-            .filter { it::class !in shown }
-        (deck + older).forEachIndexed { index, card ->
+        deck.forEachIndexed { index, card ->
             activity.setContent {
                 WanderTheme(dynamicColor = false, darkTheme = false, reduceMotion = true) {
-                    ReplayShot(card, index.coerceAtMost(deck.lastIndex), state)
+                    MaterialExpressiveTheme(
+                        colorScheme = ReplayColorScheme,
+                        motionScheme = MaterialTheme.motionScheme,
+                        shapes = MaterialTheme.shapes,
+                        typography = MaterialTheme.typography
+                    ) {
+                        ReplayShot(card, index, state)
+                    }
                 }
             }
             ShadowLooper.idleMainLooper(SETTLE_MS, TimeUnit.MILLISECONDS)
@@ -83,27 +87,27 @@ class ReplayScreenshotTest {
 /** The story screen's layers for one card, laid out as `ReplayStoryScaffold` lays them out. */
 @Composable
 private fun ReplayShot(card: ReplayCard, index: Int, state: ReplayUiState) {
-    val palette = replayPaletteFor(card)
+    val accent = replayPaletteFor(card).accent
     val layer = rememberGraphicsLayer()
     val footer = stringResource(R.string.replay_share_footer, state.year, stringResource(R.string.app_name))
     val song = state.report?.let { songFor(card, it, index).song }
 
     CompositionLocalProvider(
-        LocalContentColor provides palette.content,
-        LocalReplayContainer provides palette.container
+        LocalContentColor provides accent,
+        LocalReplayContainer provides ReplayInk
     ) {
-        Box(modifier = Modifier.fillMaxSize().background(palette.container)) {
+        Box(modifier = Modifier.fillMaxSize().background(ReplayInk)) {
             Box(
                 modifier = Modifier.fillMaxSize().replayCapture(
                     layer = layer,
                     footer = footer,
                     measurer = rememberTextMeasurer(),
                     style = MaterialTheme.typography.labelLargeEmphasized,
-                    background = { palette.container },
-                    content = { palette.content }
+                    background = { ReplayInk },
+                    content = { accent }
                 )
             ) {
-                ReplayTopography(shape = palette.shape)
+                ReplayAurora(place = replayPaletteFor(card).aurora)
                 ReplayCardContent(card, state, NoActions)
             }
             ReplayProgressRail(
@@ -120,7 +124,7 @@ private fun ReplayShot(card: ReplayCard, index: Int, state: ReplayUiState) {
             )
             ReplayStoryControls(
                 isPaused = false,
-                container = palette.container,
+                container = ReplayInk,
                 canPause = index != state.deck.lastIndex,
                 onTogglePause = {},
                 onClose = {},
@@ -142,8 +146,7 @@ private val NoActions = ReplayCardActions(
     onSave = {},
     onSaveAndPurge = {},
     onDone = {},
-    onPlayGenre = {},
-    onPickYear = {}
+    onPlayGenre = {}
 )
 
 private const val SETTLE_MS = 2_000L

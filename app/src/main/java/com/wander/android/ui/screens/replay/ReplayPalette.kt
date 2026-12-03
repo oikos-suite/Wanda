@@ -1,91 +1,89 @@
 package com.wander.android.ui.screens.replay
 
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialShapes
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Color
-import androidx.graphics.shapes.RoundedPolygon
 
 /**
- * How a card looks before anything is on it: one flat colour, the colour that reads on it, and the
- * big Material shape tumbling behind the content.
+ * How a card looks before anything is on it: the same near-black for every card, one accent the
+ * whole card is set in, and where the holographic aurora sits.
  *
- * Every colour is a role from the dynamic scheme, so the story is painted in the wallpaper's
- * colours and stays legible in dark theme without a second table. Neighbouring cards alternate
- * between the strong roles and their containers so each swipe is a clear change of colour, never
- * two near-identical tints in a row.
+ * Fixed colours rather than the wallpaper's, on purpose: the recap is a poster in its own colours,
+ * like the ones it answers, and one accent per card on near-black is what makes those read. The
+ * accents alternate so each swipe is a clear change.
  */
 @Immutable
-internal data class ReplayPalette(
-    val container: Color,
-    val content: Color,
-    val shape: RoundedPolygon
-)
+internal data class ReplayPalette(val accent: Color, val aurora: ReplayAuroraPlace)
 
 /**
  * One card to one palette. Exhaustive like the card renderer, so a new card cannot quietly inherit
- * somebody else's colours.
+ * somebody else's look.
  */
-@Composable
-@ReadOnlyComposable
-internal fun replayPaletteFor(card: ReplayCard): ReplayPalette {
-    val c = MaterialTheme.colorScheme
-    return when (card) {
-        is ReplayCard.Intro -> ReplayPalette(c.primary, c.onPrimary, MaterialShapes.VerySunny)
-        is ReplayCard.FirstSong -> ReplayPalette(c.secondary, c.onSecondary, MaterialShapes.Pentagon)
-        is ReplayCard.Teasers -> ReplayPalette(c.primaryFixed, c.onPrimaryFixed, MaterialShapes.Gem)
-        is ReplayCard.ArtistPack -> ReplayPalette(c.tertiary, c.onTertiary, MaterialShapes.Flower)
-        is ReplayCard.SongQuiz ->
-            ReplayPalette(c.inverseSurface, c.inverseOnSurface, MaterialShapes.Diamond)
-        is ReplayCard.SongStory ->
-            ReplayPalette(c.secondaryContainer, c.onSecondaryContainer, MaterialShapes.Sunny)
-        is ReplayCard.Receipt ->
-            ReplayPalette(c.secondaryFixed, c.onSecondaryFixed, MaterialShapes.Cookie4Sided)
-        is ReplayCard.AlbumCrate ->
-            ReplayPalette(c.tertiaryContainer, c.onTertiaryContainer, MaterialShapes.Square)
-        is ReplayCard.SoundStatus -> ReplayPalette(c.error, c.onError, MaterialShapes.Heart)
-        is ReplayCard.Era -> ReplayPalette(c.primaryContainer, c.onPrimaryContainer, MaterialShapes.Arch)
-        is ReplayCard.Poster -> ReplayPalette(c.primary, c.onPrimary, MaterialShapes.Cookie9Sided)
-        is ReplayCard.TimeMachine ->
-            ReplayPalette(c.inverseSurface, c.inverseOnSurface, MaterialShapes.SoftBurst)
-        is ReplayCard.Minutes ->
-            ReplayPalette(c.tertiaryContainer, c.onTertiaryContainer, MaterialShapes.Cookie12Sided)
-        is ReplayCard.Shape -> ReplayPalette(c.secondary, c.onSecondary, MaterialShapes.Arch)
-        is ReplayCard.Hours ->
-            ReplayPalette(c.primaryContainer, c.onPrimaryContainer, MaterialShapes.SoftBurst)
-        is ReplayCard.TopArtists -> ReplayPalette(c.tertiary, c.onTertiary, MaterialShapes.Flower)
-        is ReplayCard.TopArtistReveal -> ReplayPalette(c.inverseSurface, c.inverseOnSurface, MaterialShapes.Circle)
-        is ReplayCard.TopSong ->
-            ReplayPalette(c.secondaryContainer, c.onSecondaryContainer, MaterialShapes.Sunny)
-        is ReplayCard.Genres -> ReplayPalette(c.primary, c.onPrimary, MaterialShapes.Puffy)
-        is ReplayCard.Discovery ->
-            ReplayPalette(c.tertiaryFixed, c.onTertiaryFixed, MaterialShapes.Clover8Leaf)
-        is ReplayCard.Streak -> ReplayPalette(c.error, c.onError, MaterialShapes.Burst)
-        is ReplayCard.Devices ->
-            ReplayPalette(c.secondaryFixed, c.onSecondaryFixed, MaterialShapes.Cookie6Sided)
-        is ReplayCard.Charts -> ReplayPalette(c.inverseSurface, c.inverseOnSurface, MaterialShapes.Boom)
-        is ReplayCard.Circle -> ReplayPalette(c.primaryFixed, c.onPrimaryFixed, MaterialShapes.Clover4Leaf)
-        is ReplayCard.Silence ->
-            ReplayPalette(c.surfaceVariant, c.onSurfaceVariant, MaterialShapes.Ghostish)
-        // The outro carries the only real buttons in the story, so it sits on a surface they were
-        // designed for rather than on a colour that would swallow a filled primary button.
-        is ReplayCard.Outro ->
-            ReplayPalette(c.surfaceContainerHigh, c.onSurface, MaterialShapes.Heart)
-    }
+internal fun replayPaletteFor(card: ReplayCard): ReplayPalette = when (card) {
+    is ReplayCard.Intro -> ReplayPalette(ReplaySalmon, ReplayAuroraPlace.Swell)
+    is ReplayCard.Minutes -> ReplayPalette(ReplaySalmon, ReplayAuroraPlace.Crown)
+    is ReplayCard.Era -> ReplayPalette(ReplayLavender, ReplayAuroraPlace.Halo)
+    is ReplayCard.TopArtistReveal -> ReplayPalette(ReplaySalmon, ReplayAuroraPlace.Halo)
+    is ReplayCard.TopArtists -> ReplayPalette(ReplayLavender, ReplayAuroraPlace.Halo)
+    is ReplayCard.TopSongs -> ReplayPalette(ReplaySalmon, ReplayAuroraPlace.Corner)
+    is ReplayCard.TopSong -> ReplayPalette(ReplaySalmon, ReplayAuroraPlace.Crown)
+    is ReplayCard.Genres -> ReplayPalette(ReplayLavender, ReplayAuroraPlace.Corner)
+    is ReplayCard.Circle -> ReplayPalette(ReplaySalmon, ReplayAuroraPlace.Halo)
+    is ReplayCard.Receipt -> ReplayPalette(ReplayLavender, ReplayAuroraPlace.Crown)
+    is ReplayCard.Poster -> ReplayPalette(ReplaySalmon, ReplayAuroraPlace.Swell)
+    is ReplayCard.Silence -> ReplayPalette(ReplayLavender, ReplayAuroraPlace.Halo)
+    is ReplayCard.Outro -> ReplayPalette(ReplayLavender, ReplayAuroraPlace.Corner)
 }
 
+// Declared before the scheme that reads them: top-level vals initialise in order.
+internal val ReplayInk = Color(0xFF121214)
+internal val ReplayPaper = Color(0xFFF7F4EE)
+internal val ReplaySalmon = Color(0xFFF58C80)
+internal val ReplayLavender = Color(0xFFA99DF8)
+
 /**
- * The flat colour behind the current card, for the few things drawn *inverted* on it — a badge
- * filled in the content colour needs its text cut out in this one.
+ * The story's own dark scheme, so the few Material pieces drawn on it — the outro's buttons, the
+ * year picker, the controls, the snackbar — sit in the same colours as the cards.
+ */
+internal val ReplayColorScheme: ColorScheme = darkColorScheme(
+    primary = ReplaySalmon,
+    onPrimary = ReplayInk,
+    primaryContainer = Color(0xFF4A2622),
+    onPrimaryContainer = ReplaySalmon,
+    secondary = ReplayLavender,
+    onSecondary = ReplayInk,
+    secondaryContainer = Color(0xFF2F2A4D),
+    onSecondaryContainer = ReplayLavender,
+    background = ReplayInk,
+    onBackground = ReplayPaper,
+    surface = ReplayInk,
+    onSurface = ReplayPaper,
+    surfaceVariant = Color(0xFF2A2A2E),
+    onSurfaceVariant = Color(0xFFC9C6CC),
+    surfaceContainerLowest = Color(0xFFF4F1EA),
+    surfaceContainerLow = Color(0xFF1B1B1E),
+    surfaceContainer = Color(0xFF1F1F23),
+    surfaceContainerHigh = Color(0xFF26262A),
+    surfaceContainerHighest = Color(0xFF303035),
+    inverseSurface = ReplayPaper,
+    inverseOnSurface = ReplayInk,
+    outline = Color(0xFF5E5C63)
+)
+
+/**
+ * The colour behind the current card, for the few things drawn *inverted* on it — a badge filled
+ * in the accent needs its text cut out in this one.
  */
 internal val LocalReplayContainer = compositionLocalOf { Color.Unspecified }
 
-/** Secondary text on a card: the card's own content colour, stepped back. */
+/** Secondary text on a card: the accent, stepped back. */
 internal val replayMuted: Color
-    @Composable @ReadOnlyComposable get() = LocalContentColor.current.copy(alpha = MutedAlpha)
+    @Composable @ReadOnlyComposable
+    get() = LocalContentColor.current.copy(alpha = MUTED_ALPHA)
 
-private const val MutedAlpha = 0.74f
+private const val MUTED_ALPHA = 0.74f
