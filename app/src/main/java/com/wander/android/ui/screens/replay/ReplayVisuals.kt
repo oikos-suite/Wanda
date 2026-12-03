@@ -47,7 +47,7 @@ internal fun ReplayShapedArt(
     modifier: Modifier = Modifier,
     spinning: Boolean = false
 ) {
-    val rotation = if (spinning) rememberSpin(ArtTurnMs) else ({ 0f })
+    val rotation = if (spinning) rememberSpin(ART_TURN_MS) else ({ 0f })
     val clip = shape.toShape()
     val art = modifier
         .size(size)
@@ -57,7 +57,7 @@ internal fun ReplayShapedArt(
         Box(
             modifier = art
                 .clip(clip)
-                .background(LocalContentColor.current.copy(alpha = InitialAlpha)),
+                .background(LocalContentColor.current.copy(alpha = INITIAL_ALPHA)),
             contentAlignment = Alignment.Center
         ) {
             Text(
@@ -86,7 +86,7 @@ internal fun ReplayShapedArt(
  */
 @Composable
 internal fun ReplayBadge(text: String, shape: RoundedPolygon, modifier: Modifier = Modifier) {
-    val rotation = rememberSpin(ArtTurnMs)
+    val rotation = rememberSpin(ART_TURN_MS)
     val clip = shape.toShape()
     Box(modifier = modifier.size(BadgeSize), contentAlignment = Alignment.Center) {
         Box(
@@ -108,11 +108,12 @@ internal fun ReplayBadge(text: String, shape: RoundedPolygon, modifier: Modifier
 
 /**
  * A slow, endless turn in degrees, read as a lambda so only the draw phase follows it. Zero under
- * reduced motion.
+ * reduced motion, and while the card is held still for sharing.
  */
 @Composable
 private fun rememberSpin(turnMs: Int): () -> Float {
     if (LocalReducedMotion.current) return { 0f }
+    val still = LocalReplayStill.current
     val transition = rememberInfiniteTransition(label = "replaySpin")
     val degrees by transition.animateFloat(
         initialValue = 0f,
@@ -120,12 +121,13 @@ private fun rememberSpin(turnMs: Int): () -> Float {
         animationSpec = infiniteRepeatable(tween(turnMs, easing = LinearEasing), RepeatMode.Restart),
         label = "replaySpinDegrees"
     )
-    return { degrees }
+    // Upright in a shared picture, however far round it had turned.
+    return { still.or(0f, degrees) }
 }
 
 private const val FullTurn = 360f
-private const val ArtTurnMs = 24_000
-private const val InitialAlpha = 0.22f
+private const val ART_TURN_MS = 24_000
+private const val INITIAL_ALPHA = 0.22f
 
 private val BadgeSize = 176.dp
 internal val ReplayHeroArt = 200.dp

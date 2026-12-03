@@ -182,7 +182,7 @@ internal class ReplayViewModel @Inject constructor(
         val state = _state.value
         val card = state.deck.getOrNull(index) ?: return
         val report = state.report ?: return
-        viewModelScope.launch { soundtrack.cue(songFor(card, report, index)) }
+        viewModelScope.launch { soundtrack.cue(songFor(card, report, index), featured = card.isAboutASong()) }
     }
 
     fun playGenre(genre: String) {
