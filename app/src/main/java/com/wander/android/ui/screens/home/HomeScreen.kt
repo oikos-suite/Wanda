@@ -41,6 +41,7 @@ import com.wander.android.ui.components.SourceFilterChips
 import com.wander.android.ui.components.TrackActionsSheet
 import com.wander.android.ui.components.rememberScrollFromTop
 import com.wander.android.ui.components.topWash
+import com.wander.android.ui.screens.home.bridge.HomeBridge
 import com.wander.android.ui.screens.home.customize.HomeEditBar
 import com.wander.android.ui.screens.home.customize.HomeEditorAddSheet
 import com.wander.android.ui.screens.home.customize.HomeEditorSettingsSheet
@@ -156,7 +157,9 @@ fun HomeScreen(
             // The header and the source chips stay on screen even when the *current filter* comes
             // up empty — otherwise selecting a source with nothing in it strands the user on a
             // dead-end screen with no way back to "All" short of restarting the app.
-            else -> {
+            // Long-pressing a track opens its menu; carrying it on to another track instead makes
+            // a bridge between the two, and the menu gives way to the carried cover.
+            else -> HomeBridge(onLift = { actionsFor = null }) {
                 val fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
                 val fadeOutSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
                 HomeTimePull(
