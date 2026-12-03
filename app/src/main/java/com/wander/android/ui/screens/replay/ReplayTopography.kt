@@ -31,8 +31,10 @@ import kotlin.math.sin
  * Material shape. Rings of the shape nested around a point near the bottom corner, each a little
  * turned from the last, breathing slowly in and out of step so the map seems to shift.
  *
- * Faint and thin, in the card's content colour, so it never competes with the number on the card.
- * Still under reduced motion: the map stays, the breathing and turning do not.
+ * Bold, soft-edged bands in the card's content colour, thickening as they spread out like the
+ * aura behind Wrapped's cards, and breathing visibly. Not blurred: a full-screen blur redrawn
+ * every frame costs more battery than the softness is worth. Still under reduced motion: the map
+ * stays, the breathing and turning do not.
  *
  * Clipped to its own page, for the reason the old tumbling shape was: unclipped, the rings that
  * overhang the edge rode along onto the next card as it slid in.
@@ -45,9 +47,9 @@ internal fun ReplayTopography(shape: RoundedPolygon, modifier: Modifier = Modifi
 
     Canvas(modifier = modifier.fillMaxSize().clipToBounds()) {
         val centre = Offset(size.width * CENTRE_X, size.height * CENTRE_Y)
-        val stroke = Stroke(width = LineWidth.toPx())
         val t = phase()
         for (ring in 0 until RINGS) {
+            val stroke = Stroke(width = (FirstBand + BandStep * ring).toPx())
             val breath = 1f + BREATH * sin(t + ring * RING_PHASE).toFloat()
             val edge = size.minDimension * (FIRST_RING + ring * RING_STEP) * breath
             val outline = outlineShape.createOutline(Size(edge, edge), layoutDirection, this)
@@ -79,18 +81,19 @@ private fun rememberPhase(): () -> Float {
     return { phase }
 }
 
-private val LineWidth = 1.5.dp
-private const val RINGS = 11
+private val FirstBand = 4.dp
+private val BandStep = 2.dp
+private const val RINGS = 10
 private const val CENTRE_X = 0.82f
 private const val CENTRE_Y = 0.86f
 private const val FIRST_RING = 0.18f
 private const val RING_STEP = 0.2f
 private const val RING_TURN = 6f
 private const val RING_PHASE = 0.6f
-private const val BREATH = 0.035f
+private const val BREATH = 0.07f
 private const val TURN_PER_RADIAN = 4f
-private const val FIRST_ALPHA = 0.34f
-private const val ALPHA_STEP = 0.022f
-private const val LAST_ALPHA = 0.1f
+private const val FIRST_ALPHA = 0.3f
+private const val ALPHA_STEP = 0.018f
+private const val LAST_ALPHA = 0.12f
 private const val FULL_CIRCLE = (2 * PI).toFloat()
-private const val CYCLE_MS = 24_000
+private const val CYCLE_MS = 12_000

@@ -4,6 +4,7 @@ import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
@@ -69,10 +70,13 @@ internal fun Modifier.replayCapture(
 }
 
 /**
- * Writes the captured card to a PNG and opens the system share sheet on it. False when the image
- * could not be written, for the caller to tell the user.
+ * Waits for the card to be drawn still, then writes the captured card to a PNG and opens the
+ * system share sheet on it. False when the image could not be written, for the caller to tell
+ * the user.
  */
 internal suspend fun shareReplayCard(context: Context, layer: GraphicsLayer): Boolean {
+    // The card was just told to hold still: let it recompose and draw that into the layer first.
+    repeat(STILL_FRAMES) { withFrameNanos { } }
     // A software copy: the layer's bitmap is hardware-backed, which PNG encoding does not take.
     val bitmap = layer.toImageBitmap().asAndroidBitmap().copy(Bitmap.Config.ARGB_8888, false)
     val file = try {
@@ -108,6 +112,9 @@ private fun writePng(context: Context, bitmap: Bitmap): File {
     }
     return file
 }
+
+/** One to recompose still, one to draw it, one for the layer to hold it. */
+private const val STILL_FRAMES = 3
 
 /** Clear of the gesture bar, which the picture includes but has nothing drawn in. */
 private val FooterBottom = 40.dp

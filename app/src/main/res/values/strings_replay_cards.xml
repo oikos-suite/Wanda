@@ -62,8 +62,6 @@
     <string name="replay_receipt_kicker">Your receipt</string>
     <string name="replay_receipt_headline">Top %1$d</string>
     <string name="replay_receipt_header">AGRO REPLAY %1$d</string>
-    <!-- %1$d is the rank, %2$s the song as "Title — Artist". -->
-    <string name="replay_receipt_line">%1$02d %2$s</string>
     <string name="replay_receipt_plays">PLAYS</string>
     <string name="replay_receipt_minutes">MINUTES</string>
     <string name="replay_receipt_thanks">THANKS FOR LISTENING</string>

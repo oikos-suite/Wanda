@@ -48,7 +48,7 @@ internal fun ReplayCardFrame(
                 start = FrameGutter,
                 end = FrameGutter,
                 top = FramePadding + RailClearance,
-                bottom = FramePadding
+                bottom = FramePadding + PillClearance
             ),
         verticalArrangement = Arrangement.spacedBy(HeadlineGap),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -83,6 +83,10 @@ private val FramePadding = 24.dp
 
 /** The rail and the year picker the story screen draws at the top of the same space. */
 private val RailClearance = 56.dp
+
+/** The "now playing" pill and the "Agro Replay" line under it, at the foot of every card. */
+private val PillClearance = 72.dp
+
 private val HeadlineGap = 12.dp
 private val ContentGap = 16.dp
 private val KickerPaddingH = 14.dp
