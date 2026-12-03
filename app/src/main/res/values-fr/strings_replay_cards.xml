@@ -87,6 +87,7 @@
     <string name="replay_era_median">La moitié de tes écoutes du top viennent de titres sortis avant %1$d</string>
 
     <string name="replay_genres_play">▶ Écouter : %1$s</string>
+    <string name="replay_genre_share">%1$s %2$d %%</string>
 
     <string name="replay_poster_kicker">Ton année</string>
     <string name="replay_poster_headline">%1$d, en bref</string>

@@ -111,7 +111,7 @@ internal fun ReplayBadge(text: String, shape: RoundedPolygon, modifier: Modifier
  * reduced motion.
  */
 @Composable
-private fun rememberSpin(turnMs: Int): () -> Float {
+internal fun rememberSpin(turnMs: Int): () -> Float {
     if (LocalReducedMotion.current) return { 0f }
     val transition = rememberInfiniteTransition(label = "replaySpin")
     val degrees by transition.animateFloat(
@@ -129,4 +129,3 @@ private const val InitialAlpha = 0.22f
 
 private val BadgeSize = 176.dp
 internal val ReplayHeroArt = 200.dp
-internal val ReplayAvatar = 52.dp
