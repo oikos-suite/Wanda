@@ -8,7 +8,6 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -19,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -27,10 +27,8 @@ import androidx.graphics.shapes.RoundedPolygon
 import com.wander.android.ui.components.Artwork
 import com.wander.android.ui.theme.LocalReducedMotion
 
-/**
- * The playful layer inside the cards: covers and faces cut into Material shapes. The layer under
- * them is `ReplayTopography`.
- */
+// The pictures inside the cards: covers and faces, square or cut into a Material shape. The layer
+// under them is `ReplayAurora`.
 
 /**
  * A cover or a face in an expressive shape.
@@ -47,7 +45,7 @@ internal fun ReplayShapedArt(
     modifier: Modifier = Modifier,
     spinning: Boolean = false
 ) {
-    val rotation = if (spinning) rememberSpin(ArtTurnMs) else ({ 0f })
+    val rotation = if (spinning) rememberSpin(ART_TURN_MS) else ({ 0f })
     val clip = shape.toShape()
     val art = modifier
         .size(size)
@@ -57,7 +55,7 @@ internal fun ReplayShapedArt(
         Box(
             modifier = art
                 .clip(clip)
-                .background(LocalContentColor.current.copy(alpha = InitialAlpha)),
+                .background(LocalContentColor.current.copy(alpha = INITIAL_ALPHA)),
             contentAlignment = Alignment.Center
         ) {
             Text(
@@ -81,27 +79,32 @@ internal fun ReplayShapedArt(
 }
 
 /**
- * A number stamped on an expressive shape, inverted: the shape in the card's content colour, the
- * text cut out in its background. The shape turns; the number stays upright.
+ * A square cover or face, the way Wrapped lays them out: no rounding, no frame. With no picture,
+ * the accent at low strength with the name's initial on it.
  */
 @Composable
-internal fun ReplayBadge(text: String, shape: RoundedPolygon, modifier: Modifier = Modifier) {
-    val rotation = rememberSpin(ArtTurnMs)
-    val clip = shape.toShape()
-    Box(modifier = modifier.size(BadgeSize), contentAlignment = Alignment.Center) {
+internal fun ReplaySquareArt(url: String?, name: String, size: Dp, modifier: Modifier = Modifier) {
+    if (url.isNullOrBlank()) {
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .graphicsLayer { rotationZ = rotation() }
-                .clip(clip)
-                .background(LocalContentColor.current)
-        )
-        Text(
-            text = text,
-            style = MaterialTheme.typography.displayMediumEmphasized,
-            fontWeight = FontWeight.Black,
-            color = LocalReplayContainer.current,
-            maxLines = 1
+            modifier = modifier
+                .size(size)
+                .background(LocalContentColor.current.copy(alpha = INITIAL_ALPHA)),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = name.trim().take(1).uppercase(),
+                style = ReplayTitle.copy(fontSize = ReplayTitle.fontSize * (size / SquareInitialScale)),
+                color = LocalContentColor.current
+            )
+        }
+    } else {
+        Artwork(
+            url = url,
+            contentDescription = name,
+            sizeDp = size,
+            shape = RectangleShape,
+            crossfade = true,
+            modifier = modifier.size(size)
         )
     }
 }
@@ -116,16 +119,16 @@ internal fun rememberSpin(turnMs: Int): () -> Float {
     val transition = rememberInfiniteTransition(label = "replaySpin")
     val degrees by transition.animateFloat(
         initialValue = 0f,
-        targetValue = FullTurn,
+        targetValue = FULL_TURN,
         animationSpec = infiniteRepeatable(tween(turnMs, easing = LinearEasing), RepeatMode.Restart),
         label = "replaySpinDegrees"
     )
     return { degrees }
 }
 
-private const val FullTurn = 360f
-private const val ArtTurnMs = 24_000
-private const val InitialAlpha = 0.22f
+private const val FULL_TURN = 360f
+private const val ART_TURN_MS = 24_000
+private const val INITIAL_ALPHA = 0.22f
 
-private val BadgeSize = 176.dp
-internal val ReplayHeroArt = 200.dp
+/** A square of this size carries the initial at the title's own size. */
+private val SquareInitialScale = 96.dp

@@ -1192,64 +1192,17 @@
     <string name="replay_offer_never">Ne plus afficher</string>
     <string name="replay_offer_settings_hint">Tu peux l\'ouvrir à tout moment dans Réglages › À propos.</string>
     <string name="replay_intro_kicker">Agro Replay</string>
-    <string name="replay_intro_headline">Ton %1$d</string>
     <string name="replay_intro_scope_fleet">Tout ce que tu as écouté, sur tous les appareils de ton compte Agro.</string>
     <string name="replay_intro_scope_device">Tout ce que tu as écouté sur cet appareil.</string>
     <string name="replay_silence_headline">Aucune écoute en %1$d</string>
     <string name="replay_silence_body">Rien n\'a été écouté cette année-là. Reviens en décembre prochain.</string>
-    <string name="replay_minutes_kicker">Temps d\'écoute</string>
-    <string name="replay_minutes_headline">Minutes de musique</string>
+    <string name="replay_minutes_headline">Ton temps d\'écoute</string>
     <plurals name="replay_minutes_detail">
         <item quantity="one">sur %1$d écoute</item>
         <item quantity="other">sur %1$d écoutes</item>
     </plurals>
-    <plurals name="replay_minutes_days">
-        <item quantity="one">Ça fait %1$d jour de musique d\'affilée.</item>
-        <item quantity="other">Ça fait %1$d jours de musique d\'affilée.</item>
-    </plurals>
-    <plurals name="replay_minutes_weeks">
-        <item quantity="one">Ça fait %1$d semaine de musique d\'affilée.</item>
-        <item quantity="other">Ça fait %1$d semaines de musique d\'affilée.</item>
-    </plurals>
-    <string name="replay_shape_kicker">La forme de ton année</string>
-    <string name="replay_shape_headline">Mois par mois</string>
-    <string name="replay_shape_peak">%1$s a été ton mois le plus intense</string>
-    <string name="replay_hours_kicker">Ton heure d\'écoute</string>
-    <string name="replay_hours_headline">Surtout vers %1$s</string>
-    <string name="replay_artists_kicker">En boucle toute l\'année</string>
-    <string name="replay_artists_headline">Tes artistes préférés</string>
-    <string name="replay_song_kicker">Ton titre de l\'année</string>
-    <plurals name="replay_song_detail">
-        <item quantity="one">écouté %1$d fois</item>
-        <item quantity="other">écouté %1$d fois</item>
-    </plurals>
-    <string name="replay_genres_kicker">Ton son</string>
-    <string name="replay_discovery_kicker">Nouveau pour toi</string>
-    <plurals name="replay_discovery_headline">
-        <item quantity="one">%1$d artiste que tu n\'avais jamais écouté</item>
-        <item quantity="other">%1$d artistes que tu n\'avais jamais écoutés</item>
-    </plurals>
-    <string name="replay_streak_kicker">Jour après jour</string>
-    <plurals name="replay_streak_headline">
-        <item quantity="one">Une série de %1$d jour</item>
-        <item quantity="other">Une série de %1$d jours</item>
-    </plurals>
-    <plurals name="replay_streak_detail">
-        <item quantity="one">Tu as écouté %1$d jour cette année</item>
-        <item quantity="other">Tu as écouté %1$d jours cette année</item>
-    </plurals>
-    <string name="replay_devices_kicker">Où tu as écouté</string>
-    <plurals name="replay_devices_headline">
-        <item quantity="one">%1$d appareil</item>
-        <item quantity="other">%1$d appareils</item>
-    </plurals>
-    <string name="replay_charts_kicker">Toi et ce serveur</string>
-    <string name="replay_charts_headline">Top %1$d %%</string>
-    <plurals name="replay_charts_detail">
-        <item quantity="one">comparé à %1$d auditeur ici</item>
-        <item quantity="other">comparé à %1$d auditeurs ici</item>
-    </plurals>
-    <string name="replay_circle_kicker">Ton cercle</string>
+    <string name="replay_song_kicker">Ton titre n°1</string>
+    <string name="replay_genres_kicker">Ton genre préféré</string>
     <plurals name="replay_circle_headline">
         <item quantity="one">Juste toi cette année</item>
         <item quantity="other">%1$d d\'entre vous cette année</item>
@@ -1263,11 +1216,6 @@
     </plurals>
     <string name="replay_circle_closest">Goûts les plus proches</string>
     <string name="replay_circle_closest_value">%1$s, %2$d %% en commun</string>
-    <plurals name="replay_play_count">
-        <item quantity="one">%1$d écoute</item>
-        <item quantity="other">%1$d écoutes</item>
-    </plurals>
-    <string name="replay_outro_kicker">C\'était ton année</string>
     <string name="replay_outro_headline">Garder %1$d</string>
     <string name="replay_outro_body">Enregistre ce récap et il restera, quoi qu\'il arrive aux écoutes derrière lui.</string>
     <string name="replay_outro_saved">Enregistré. Tu peux rouvrir cette année à tout moment depuis les Réglages.</string>
@@ -1285,18 +1233,6 @@
     <string name="replay_purge_explainer">Tes récaps enregistrés, tes totaux et le nombre d\'écoutes de chaque titre restent. Ce qui part, c\'est la trace de quel titre tu as écouté à quelle minute. Un effet de bord : sans ces écoutes, plus d\'artistes te sembleront nouveaux l\'an prochain.</string>
     <string name="replay_purge_confirm_question">Oublier ces écoutes ? C\'est définitif.</string>
     <string name="replay_purge_confirm_action">Oui, les oublier</string>
-    <string name="replay_month_january">janvier</string>
-    <string name="replay_month_february">février</string>
-    <string name="replay_month_march">mars</string>
-    <string name="replay_month_april">avril</string>
-    <string name="replay_month_may">mai</string>
-    <string name="replay_month_june">juin</string>
-    <string name="replay_month_july">juillet</string>
-    <string name="replay_month_august">août</string>
-    <string name="replay_month_september">septembre</string>
-    <string name="replay_month_october">octobre</string>
-    <string name="replay_month_november">novembre</string>
-    <string name="replay_month_december">décembre</string>
     <!-- Digital Sovereignty & About -->
     <string name="settings_made_in_france_title">Fabriqué avec ❤️ en France</string>
     <string name="settings_made_in_france_subtitle">Souveraineté numérique &amp; EUPL-1.2</string>

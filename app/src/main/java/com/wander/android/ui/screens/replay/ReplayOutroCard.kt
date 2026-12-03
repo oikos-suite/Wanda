@@ -3,8 +3,8 @@ package com.wander.android.ui.screens.replay
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -13,9 +13,9 @@ import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -52,10 +52,7 @@ internal fun ReplayOutroCard(
     var purgeChecked by remember { mutableStateOf(false) }
     var confirming by remember { mutableStateOf(false) }
 
-    ReplayCardFrame(
-        kicker = stringResource(R.string.replay_outro_kicker),
-        headline = stringResource(R.string.replay_outro_headline, card.report.year)
-    ) {
+    ReplayCardFrame(headline = stringResource(R.string.replay_outro_headline, card.report.year), centred = true) {
         Column(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(BlockGap),
