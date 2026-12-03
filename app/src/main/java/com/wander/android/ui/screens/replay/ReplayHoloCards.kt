@@ -55,7 +55,9 @@ import com.wander.android.ui.theme.LocalReducedMotion
 internal fun ReplayTopArtistsCard(card: ReplayCard.TopArtists, artwork: ReplayArtwork) {
     val sheen = rememberSheen()
     ReplayCardFrame(headline = stringResource(R.string.replay_top_artists_headline)) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        // Room above the first row for the corners the tilt lifts: the content rises in on a layer
+        // that, while it fades, is cut to its own bounds.
+        Column(modifier = Modifier.padding(top = TiltRoom), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(horizontalArrangement = Arrangement.spacedBy(CardGap)) {
                 card.artists.take(TOP_ROW).forEachIndexed { index, entry ->
                     HoloCard(index + 1, entry, artwork.artist(entry.name), BigCard, Tilts[index], sheen)
@@ -189,7 +191,8 @@ private val SheenLight = Color(0x40FFFFFF)
 private val Tilts = listOf(-4f, 3f, -5f, 1f, 5f)
 private val BigCard = 140.dp
 private val SmallCard = 108.dp
-private val CardGap = 2.dp
+private val CardGap = 8.dp
+private val TiltRoom = 12.dp
 private val RowGap = 8.dp
 private val ListTop = 20.dp
 private val RankGap = 12.dp
