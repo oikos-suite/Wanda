@@ -27,7 +27,21 @@ internal const val SUBMISSION_CLIENT = "Wanda"
  * `PlaybackService` (three quarters of the track, at most four minutes) — so the start is that
  * much earlier. Unknown length falls back to the thirty seconds the same rule uses.
  */
-internal fun PendingScrobble.startedAtSeconds(): Long {
-    val counted = if (durationMs > 0) minOf((durationMs * 0.75).toLong(), 240_000L).coerceAtLeast(15_000L) else 30_000L
-    return (playedAt - counted) / 1000
-}
+internal fun PendingScrobble.startedAtSeconds(): Long = (playedAt - countedAfterMs(durationMs)) / 1000
+
+/**
+ * How long after its start a play of [durationMs] counts. The other direction of
+ * [startedAtSeconds]: an imported listen, which arrives with its start, is stored at the moment it
+ * would have counted, so it reads back like any other play.
+ */
+internal fun countedAfterMs(durationMs: Long): Long =
+    if (durationMs > 0) {
+        minOf((durationMs * COUNTED_SHARE).toLong(), COUNTED_MAX_MS).coerceAtLeast(COUNTED_MIN_MS)
+    } else {
+        COUNTED_UNKNOWN_MS
+    }
+
+private const val COUNTED_SHARE = 0.75
+private const val COUNTED_MAX_MS = 240_000L
+private const val COUNTED_MIN_MS = 15_000L
+private const val COUNTED_UNKNOWN_MS = 30_000L
