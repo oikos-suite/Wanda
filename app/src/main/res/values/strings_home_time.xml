@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shown at the top of Home while it is being pulled down, before the pull is long enough to do anything. -->
+    <string name="home_time_pull_refresh">Pull to refresh</string>
+    <!-- Shown at the top of Home once the pull is long enough to refresh when let go. Pulling further goes back in time. -->
+    <string name="home_time_release_refresh">Release to refresh</string>
+    <!-- Notches of Home's pull, past refresh: each shows what was playing at the same time of day, this far back. -->
+    <string name="home_time_yesterday">Yesterday</string>
+    <string name="home_time_week">A week ago</string>
+    <string name="home_time_month">A month ago</string>
+    <string name="home_time_year">A year ago</string>
+    <!-- On the dial while pulling, when nothing was played at that time. -->
+    <string name="home_time_nothing">Nothing played around then</string>
+    <!-- Button at the top of a past moment on Home that returns to today's Home. -->
+    <string name="home_time_back_to_now">Back to now</string>
+    <!-- Heading above the tracks played at a past moment. -->
+    <string name="home_time_listening_then">Around this time, you were listening to</string>
+    <!-- Heading above the track a past moment played most, with how many times it played. -->
+    <plurals name="home_time_on_repeat">
+        <item quantity="one">On repeat · played %1$d time</item>
+        <item quantity="other">On repeat · played %1$d times</item>
+    </plurals>
+    <!-- Message on a past moment when nothing was played then. -->
+    <string name="home_time_nothing_message">No plays were recorded on this phone in the hour and a half either side of that moment.</string>
+    <!-- Button under a past moment's date that plays everything that was playing then, in order. -->
+    <string name="home_time_play_all">Replay this moment</string>
+    <!-- Accessibility action on Home's greeting, one per step back; %1$s is the step, such as "Yesterday". Does what pulling Home down to that step does. -->
+    <string name="home_time_open_a11y">Go back in time: %1$s</string>
+</resources>
