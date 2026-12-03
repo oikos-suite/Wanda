@@ -46,6 +46,7 @@ internal fun TimelineStopLine(
     scale: TimelineScale,
     nowWallMs: Long,
     progress: Float,
+    end: TimelineTail,
     onStop: (kept: Int) -> Unit
 ) {
     val drag = remember { StopLineDrag() }
@@ -58,7 +59,7 @@ internal fun TimelineStopLine(
         animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
         label = "timelineStopLine"
     )
-    val label = stopLabel(spans, shown, nowWallMs)
+    val label = stopLabel(spans, shown, nowWallMs, end)
     val haptics = rememberHaptics()
     val description = stringResource(R.string.queue_timeline_stop_line)
     val earlier = stringResource(R.string.queue_timeline_stop_earlier)
@@ -130,16 +131,21 @@ private fun stepAction(label: String, kept: Int, onStop: (Int) -> Unit) = Custom
     true
 }
 
-/** "Ends at 23:12" with the line at the bottom; "Stops at 22:31 · after …" anywhere above it. */
+/**
+ * "Stops at 22:31 · after …" anywhere above the bottom. At the bottom, it depends on what the
+ * bottom is ([end]): "Ends at 23:12" where the queue ends, "Lengths known until 23:12" where only
+ * the timeline does, or the stop the timer already set there.
+ */
 @Composable
-private fun stopLabel(spans: List<TimelineSpan>, kept: Int, nowWallMs: Long): String {
+private fun stopLabel(spans: List<TimelineSpan>, kept: Int, nowWallMs: Long, end: TimelineTail): String {
     val context = LocalContext.current
     val clock = remember(context) { DateFormat.getTimeFormat(context) }
     val at = clock.format(Date(nowWallMs + spans[kept - 1].endMs))
-    return if (kept >= spans.size) {
-        stringResource(R.string.queue_timeline_ends_at, at)
-    } else {
-        stringResource(R.string.queue_timeline_stops_at, at, spans[kept - 1].entry.track.title)
+    val bottom = if (kept >= spans.size) end else TimelineTail.STOPS
+    return when (bottom) {
+        TimelineTail.QUEUE_ENDS -> stringResource(R.string.queue_timeline_ends_at, at)
+        TimelineTail.LENGTHS_END -> stringResource(R.string.queue_timeline_known_until, at)
+        TimelineTail.STOPS -> stringResource(R.string.queue_timeline_stops_at, at, spans[kept - 1].entry.track.title)
     }
 }
 

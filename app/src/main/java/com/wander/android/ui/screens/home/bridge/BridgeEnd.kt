@@ -54,8 +54,10 @@ internal fun Modifier.bridgeEnd(track: UnifiedTrack, shape: Shape): Modifier {
 
     val targeted by remember(drag, key) { derivedStateOf { drag.targetKey === key } }
     val lifted by remember(drag, key) { derivedStateOf { drag.sourceKey === key } }
-    val scale by animateFloatAsState(
-        targetValue = if (targeted) TARGET_SCALE else 1f,
+    // How far into "this is the target" it is, 0 to 1: the growth and the ring both follow it, so
+    // the ring fades in and out with the growth instead of popping on and off around it.
+    val lit by animateFloatAsState(
+        targetValue = if (targeted) 1f else 0f,
         animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
         label = "bridgeTarget"
     )
@@ -85,14 +87,22 @@ internal fun Modifier.bridgeEnd(track: UnifiedTrack, shape: Shape): Modifier {
             }
         }
         .graphicsLayer {
-            scaleX = scale
-            scaleY = scale
+            // The same few dp on every side whatever the size: a whole row grown by a cover's
+            // share of its width ran off both edges of the screen and over the rows around it.
+            val grown = 1f + lit.coerceAtLeast(0f) * minOf(MAX_GROWTH, TargetGrowth.toPx() * 2 / size.width)
+            scaleX = grown
+            scaleY = grown
             alpha = fade
         }
         .drawWithContent {
             drawContent()
-            if (targeted) {
-                drawOutline(shape.createOutline(size, layoutDirection, this), ring, style = Stroke(RingWidth.toPx()))
+            if (lit > 0f) {
+                drawOutline(
+                    outline = shape.createOutline(size, layoutDirection, this),
+                    color = ring,
+                    alpha = lit.coerceAtMost(1f),
+                    style = Stroke(RingWidth.toPx())
+                )
             }
         }
         .semantics { customActions = actions }
@@ -157,6 +167,8 @@ private class Where {
     fun toRoot(local: Offset): Offset = checkNotNull(coordinates) { "touched before placed" }.localToRoot(local)
 }
 
-private const val TARGET_SCALE = 1.08f
+/** How much a target grows on each side, and the most a small cover may grow by. */
+private val TargetGrowth = 4.dp
+private const val MAX_GROWTH = 0.08f
 private const val LIFTED_ALPHA = 0.22f
 private val RingWidth = 3.dp
