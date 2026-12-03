@@ -2,6 +2,7 @@ package com.wander.android.data.replay
 
 import androidx.compose.runtime.Immutable
 import com.wander.android.core.database.dao.ArtistDao
+import com.wander.android.core.database.dao.ReplayHistoryDao
 import com.wander.android.core.database.dao.TrackDao
 import javax.inject.Inject
 
@@ -16,15 +17,19 @@ import javax.inject.Inject
 data class ReplayArtwork(
     val artists: Map<String, String> = emptyMap(),
     /** Keyed by the same `Title — Artist` text the report carries its top tracks in. */
-    val tracks: Map<String, String> = emptyMap()
+    val tracks: Map<String, String> = emptyMap(),
+    /** Keyed by `Album — Artist`, as the report ranks its top albums. */
+    val albums: Map<String, String> = emptyMap()
 ) {
     fun artist(name: String): String? = artists[name]
     fun track(title: String, artist: String): String? = tracks["$title$NAME_SEPARATOR$artist"]
+    fun album(joined: String): String? = albums[joined]
 }
 
 internal class ReplayArtworkResolver @Inject constructor(
     private val artistDao: ArtistDao,
-    private val trackDao: TrackDao
+    private val trackDao: TrackDao,
+    private val replayDao: ReplayHistoryDao
 ) {
     /** Local lookups only — the story never waits on the network for a picture. */
     suspend fun resolve(report: ReplayReport): ReplayArtwork {
@@ -39,13 +44,22 @@ internal class ReplayArtworkResolver @Inject constructor(
         )
         return ReplayArtwork(
             artists = artists.mapNotNull { name -> artistPicture(name)?.let { name to it } }.toMap(),
-            tracks = tracks.mapNotNull { joined -> trackCover(joined)?.let { joined to it } }.toMap()
+            tracks = tracks.mapNotNull { joined -> trackCover(joined)?.let { joined to it } }.toMap(),
+            albums = report.topAlbums.take(ALBUMS_SHOWN)
+                .mapNotNull { entry -> albumCover(entry.name)?.let { entry.name to it } }
+                .toMap()
         )
     }
 
     private suspend fun artistPicture(name: String): String? =
         artistDao.getByName(name.lowercase())?.imageUrl?.takeIf { it.isNotBlank() }
             ?: artistDao.trackArtworkFor(name)
+
+    private suspend fun albumCover(joined: String): String? {
+        val split = joined.lastIndexOf(NAME_SEPARATOR)
+        if (split <= 0) return null
+        return replayDao.albumArtwork(joined.take(split), joined.substring(split + NAME_SEPARATOR.length))
+    }
 
     private suspend fun trackCover(joined: String): String? {
         val split = joined.lastIndexOf(NAME_SEPARATOR)
@@ -61,6 +75,9 @@ private const val NAME_SEPARATOR = " — "
 
 /** The top-artists card shows five; discovery names three of the same. */
 private const val ARTISTS_SHOWN = 5
+
+/** The album crate holds five. */
+private const val ALBUMS_SHOWN = 5
 
 /** The number one's story shows the top five songs. */
 private const val TRACKS_SHOWN = 5

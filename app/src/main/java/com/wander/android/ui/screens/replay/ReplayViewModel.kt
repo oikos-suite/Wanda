@@ -14,6 +14,8 @@ import com.wander.android.data.replay.ReplayAvailability
 import com.wander.android.data.replay.ReplayRepository
 import com.wander.android.data.replay.ReplayReport
 import com.wander.android.data.replay.ReplayServerTooOld
+import com.wander.android.data.replay.ReplaySong
+import com.wander.android.data.replay.ReplaySoundtrack
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -50,13 +52,18 @@ internal class ReplayViewModel @Inject constructor(
     private val repository: ReplayRepository,
     private val archivist: ReplayArchivist,
     private val artworkResolver: ReplayArtworkResolver,
-    private val secureStorage: SecureStorage
+    private val secureStorage: SecureStorage,
+    private val soundtrack: ReplaySoundtrack
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ReplayUiState())
     val state: StateFlow<ReplayUiState> = _state.asStateFlow()
 
     private var years: List<Int> = emptyList()
+
+    /** The song under the current card, for the pill; null when silent. */
+    val playing: StateFlow<ReplaySong?> = soundtrack.playing
+    val muted: StateFlow<Boolean> = soundtrack.muted
 
     init {
         viewModelScope.launch {
@@ -86,6 +93,7 @@ internal class ReplayViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
+            if (years.isEmpty()) years = repository.availableYears()
             val saved = archivist.saved(year)
             val report = saved ?: repository.report(year).getOrElse { cause ->
                 // The message alone, never the cause's stack: `AgroGraphQl` already strips the
@@ -106,7 +114,8 @@ internal class ReplayViewModel @Inject constructor(
 
             _state.value = _state.value.copy(
                 isLoading = false,
-                deck = buildReplayDeck(report),
+                years = years,
+                deck = buildReplayDeck(report, years),
                 report = report,
                 isSaved = saved != null, // NOSONAR: ReplayArchivist.saved() is nullable, so the check is needed
                 purgeableCount = archivist.purgeableCount(year)
@@ -166,6 +175,27 @@ internal class ReplayViewModel @Inject constructor(
                     )
                 }
         }
+    }
+
+    /** Plays the song under the card at [index] of the deck, or falls silent. */
+    fun onCardShown(index: Int) {
+        val state = _state.value
+        val card = state.deck.getOrNull(index) ?: return
+        val report = state.report ?: return
+        viewModelScope.launch { soundtrack.cue(songFor(card, report, index)) }
+    }
+
+    fun playGenre(genre: String) {
+        viewModelScope.launch { soundtrack.cueGenre(genre) }
+    }
+
+    fun toggleMute() = soundtrack.toggleMute()
+
+    /** The story is going away: the listener's own queue comes back. */
+    fun endSoundtrack() = soundtrack.end()
+
+    override fun onCleared() {
+        soundtrack.end()
     }
 
     private companion object {

@@ -70,6 +70,9 @@ internal fun ReplayStoryScaffold(
     /** Printed along the bottom of a shared card, and only there. */
     shareFooter: String,
     modifier: Modifier = Modifier,
+    /** Told every time a card comes on screen, by its index, for the song under it. */
+    onCardShown: (Int) -> Unit = {},
+    sound: ReplaySoundControl = ReplaySoundControl(),
     card: @Composable (ReplayCard) -> Unit
 ) {
     if (deck.isEmpty()) return
@@ -95,6 +98,7 @@ internal fun ReplayStoryScaffold(
     // The pager follows the story. A newer target cancels an older scroll mid-flight, and the new
     // one carries on from wherever the pages are — so nothing ever rests between two cards.
     LaunchedEffect(index) {
+        onCardShown(index)
         if (reducedMotion) pagerState.scrollToPage(index) else pagerState.animateScrollToPage(index)
     }
 
@@ -196,6 +200,8 @@ internal fun ReplayStoryScaffold(
                 onClose = onDismiss,
                 // The outro is buttons, not a poster.
                 canShare = !isLastCard,
+                isMuted = sound.isMuted,
+                onToggleMute = sound.onToggleMute,
                 onShare = {
                     // The story would otherwise move on behind the share sheet.
                     isPaused = true
