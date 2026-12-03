@@ -12,8 +12,10 @@ import com.wander.android.data.model.UnifiedTrack
 /**
  * A cover being carried across Home to another track's, to make a bridge radio between the two.
  *
- * Every track that can be either end registers where it sits on screen ([place]), keyed by an
- * identity of its own rather than by track, since one track can sit on two shelves. [lift] picks
+ * Every track that can be either end registers how to find where it sits on screen ([place]), keyed
+ * by an identity of its own rather than by track, since one track can sit on two shelves. Where it
+ * sits is asked only while a cover is carried: working it out for every cover on every frame of a
+ * scroll, in case one is picked up, was most of what a scroll of Home cost. [lift] picks
  * one up, [moveTo] follows the finger and finds what it is over, [drop] sends the cover flying to
  * that track (or home again), and [landed], once it gets there, opens the bridge if it landed on
  * another track. All positions are in root coordinates.
@@ -49,7 +51,7 @@ internal class BridgeDrag(
     var armed by mutableStateOf<UnifiedTrack?>(null)
         private set
 
-    fun place(key: Any, track: UnifiedTrack, bounds: Rect) {
+    fun place(key: Any, track: UnifiedTrack, bounds: () -> Rect?) {
         places[key] = BridgePlace(track, bounds)
     }
 
@@ -69,14 +71,14 @@ internal class BridgeDrag(
     fun moveTo(at: Offset) {
         pointer = at
         val over = places.entries.firstOrNull { (key, place) ->
-            key !== sourceKey && place.track.id != source?.id && place.bounds.contains(at)
+            key !== sourceKey && place.track.id != source?.id && place.bounds()?.contains(at) == true
         }
         targetKey = over?.key
         target = over?.value?.track
     }
 
     fun drop() {
-        landing = (targetKey ?: sourceKey)?.let(places::get)?.bounds?.center ?: pointer
+        landing = (targetKey ?: sourceKey)?.let(places::get)?.bounds()?.center ?: pointer
     }
 
     fun landed() {
@@ -109,8 +111,8 @@ internal class BridgeDrag(
     }
 }
 
-/** Where one track that can end a bridge sits on screen. */
-internal class BridgePlace(val track: UnifiedTrack, val bounds: Rect)
+/** One track that can end a bridge, and where it sits on screen now; null once it has left it. */
+internal class BridgePlace(val track: UnifiedTrack, val bounds: () -> Rect?)
 
 /** Home's bridge drag, for its tracks to join in; null everywhere else, where they do not. */
 internal val LocalBridgeDrag = staticCompositionLocalOf<BridgeDrag?> { null }

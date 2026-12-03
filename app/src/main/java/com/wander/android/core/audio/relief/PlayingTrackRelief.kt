@@ -14,10 +14,14 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Measures the shape of the track in the player while it plays, for the relief.
@@ -25,9 +29,9 @@ import kotlinx.coroutines.launch
  * The background request ([FingerprintIndexing.enqueueFor]) left most playing tracks without one:
  * it only looks at tracks in the library or already played, skips any the indexer is backing off
  * from after an earlier failure, and waits for Wi-Fi. So the relief this is for stayed the plain bar.
- * Here the track is decoded at once, for its shape alone, whenever that is cheap: its file is on the
- * phone, or the network is not metered (or measuring on mobile data is allowed), and the battery is
- * not low. Otherwise it goes to that background request, which waits for those on its own.
+ * Here the track is decoded once it has played a little while, for its shape alone, whenever that
+ * is cheap: its file is on the phone, or the network is not metered (or measuring on mobile data is
+ * allowed), and the battery is not low. Otherwise it goes to that background request, which waits for those on its own.
  *
  * One track at a time, and only the latest asked for: tracks skipped past while one is being decoded
  * are not queued up behind it. Each track is decoded here once per run of the app; a failure is
@@ -47,9 +51,18 @@ class PlayingTrackRelief @Inject constructor(
 
     init {
         // A StateFlow hands a slow collector only its latest value, which is the "latest asked
-        // for" above: whatever was asked while a decode ran is replaced, not lined up.
+        // for" above: whatever was asked while a decode ran is replaced, not lined up. The wait
+        // first leaves alone a track only skipped through, and the first seconds of a new song,
+        // when the screen is busiest, to the screen: `collectLatest` drops the wait when the
+        // track changes during it.
         scope.launch {
-            wanted.filterNotNull().collect { trackId -> if (trackId !in tried) measure(trackId) }
+            wanted.filterNotNull().collectLatest { trackId ->
+                if (trackId !in tried) {
+                    delay(SETTLE_MS)
+                    // Once started, a decode runs to the end and is stored, even if the track changed.
+                    withContext(NonCancellable) { measure(trackId) }
+                }
+            }
         }
     }
 
@@ -82,5 +95,8 @@ class PlayingTrackRelief @Inject constructor(
 
     private companion object {
         const val LOW_BATTERY_PERCENT = 20
+
+        /** How long a track plays before its shape is measured. */
+        const val SETTLE_MS = 15_000L
     }
 }
