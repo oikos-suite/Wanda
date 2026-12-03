@@ -30,6 +30,30 @@ class ReliefBarsTest {
     }
 
     @Test
+    fun theTracksOwnRangeIsSpreadOverTheWholeBar() {
+        // A few decibels between verse and chorus: nearly equal bars, until spread.
+        val spread = ReliefBars.spread(floatArrayOf(0.8f, 0.85f, 0.9f, 1f))
+
+        assertArrayEquals(floatArrayOf(0.15f, 0.3625f, 0.575f, 1f), spread, 1e-5f)
+    }
+
+    @Test
+    fun theQuietestTenthSitsOnTheFloorSoAFadeDoesNotSetTheScale() {
+        val heights = floatArrayOf(0.1f, 0.5f) + FloatArray(8) { 1f }
+
+        val spread = ReliefBars.spread(heights)
+
+        assertArrayEquals(floatArrayOf(0.15f, 0.15f) + FloatArray(8) { 1f }, spread, 1e-5f)
+    }
+
+    @Test
+    fun spreadingLeavesTheUnmeasuredFlatAndAFlatTrackFull() {
+        val spread = ReliefBars.spread(floatArrayOf(0.7f, 0.7f, 0f))
+
+        assertArrayEquals(floatArrayOf(1f, 1f, 0f), spread, 0f)
+    }
+
+    @Test
     fun aBarIsARefrainsWhenItsMiddleIsSungInOne() {
         val refrains = listOf(Refrain(startMs = 2_000, endMs = 4_000))
 

@@ -91,4 +91,33 @@ class YtMusicParsingTest {
         assertEquals("Real Album", track.album)
         assertEquals(221_000L, track.durationMs)
     }
+
+    /** Album and playlist rows print the duration in a fixed column, not in the subtitle line. */
+    @Test
+    fun readsTheDurationFromTheFixedColumnOnAlbumAndPlaylistRows() {
+        val renderer = Json.parseToJsonElement(
+            """
+            {
+              "flexColumns": [
+                { "musicResponsiveListItemFlexColumnRenderer": {
+                    "text": { "runs": [ { "text": "Real Title" } ] } } },
+                { "musicResponsiveListItemFlexColumnRenderer": { "text": { "runs": [
+                    { "text": "Real Artist", "navigationEndpoint": { "browseEndpoint": {
+                        "browseId": "UC1",
+                        "browseEndpointContextSupportedConfigs": {
+                          "browseEndpointContextMusicConfig": {
+                            "pageType": "MUSIC_PAGE_TYPE_ARTIST" } } } } }
+                ] } } }
+              ],
+              "fixedColumns": [
+                { "musicResponsiveListItemFixedColumnRenderer": {
+                    "text": { "runs": [ { "text": "4:05" } ] } } }
+              ],
+              "playlistItemData": { "videoId": "abc123" }
+            }
+            """.trimIndent()
+        ).jsonObject
+
+        assertEquals(245_000L, parseResponsiveListItem(renderer)?.durationMs)
+    }
 }

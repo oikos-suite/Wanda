@@ -3,8 +3,13 @@
     <string name="sleep_timer_after_track">Après « %1$s »</string>
     <string name="queue_timeline_ends_at">Fin à %1$s</string>
     <string name="queue_timeline_stops_at">Arrêt à %1$s · après « %2$s »</string>
+    <string name="queue_timeline_known_until">Durées connues jusqu’à %1$s</string>
     <string name="queue_timeline_untimed_title">Pas de frise pour cette file</string>
-    <string name="queue_timeline_untimed_message">Certains titres n’ont pas de durée connue : impossible de les placer dans la soirée.</string>
+    <string name="queue_timeline_untimed_message">Le titre en cours n’a pas de durée connue : impossible de dessiner la soirée à partir de lui.</string>
+    <plurals name="queue_timeline_untimed_after">
+        <item quantity="one">Puis %1$d titre sans durée connue, hors de la frise</item>
+        <item quantity="other">Puis %1$d titres, à partir d’un titre sans durée connue, hors de la frise</item>
+    </plurals>
     <string name="queue_timeline_show">Afficher en frise</string>
     <string name="queue_timeline_hide">Afficher en liste</string>
     <string name="queue_timeline_stop_line">Trait d’arrêt. Faites-le remonter pour arrêter la lecture après un titre plus tôt.</string>
