@@ -68,9 +68,10 @@ import com.wander.android.core.database.entity.TrackFeatureEntity
         com.wander.android.core.database.entity.RemotePlaylistEntity::class,
         com.wander.android.core.database.entity.PendingLikeEntity::class,
         com.wander.android.core.database.entity.RemoteLikeEntity::class,
-        com.wander.android.core.database.entity.TrackSkipEntity::class
+        com.wander.android.core.database.entity.TrackSkipEntity::class,
+        com.wander.android.core.database.entity.TrackReliefEntity::class
     ],
-    version = 51,
+    version = 52,
     exportSchema = true
 )
 @TypeConverters(SourceTypeConverter::class)
@@ -82,6 +83,7 @@ abstract class WanderDatabase : RoomDatabase() {
     abstract fun historyImportDao(): com.wander.android.core.database.dao.HistoryImportDao
     abstract fun listenedArtistDao(): ListenedArtistDao
     abstract fun pastListeningDao(): PastListeningDao
+    abstract fun trackReliefDao(): com.wander.android.core.database.dao.TrackReliefDao
     abstract fun replayRecapDao(): ReplayRecapDao
     abstract fun shelfDao(): ShelfDao
     abstract fun friendDao(): FriendDao

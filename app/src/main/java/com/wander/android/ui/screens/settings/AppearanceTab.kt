@@ -142,7 +142,8 @@ internal fun LazyListScope.appearanceTab(
                     onCheckedChange = actions.onLetterByLetterLyricsChange,
                     icon = Icons.Rounded.Subtitles
                 )
-            }
+            },
+            { TrackReliefToggle() }
         )
     }
 }

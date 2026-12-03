@@ -1812,7 +1812,6 @@
     <ID>ReturnCount:SmartRadioBuilder.kt:SmartRadioBuilder$private fun interleave: List&lt;UnifiedTrack&gt;</ID>
     <ID>ReturnCount:SocialActionReceiver.kt:SocialActionReceiver$private suspend fun play</ID>
     <ID>ReturnCount:SocialRepository.kt:SocialRepository$suspend fun refresh: Result&lt;Unit&gt;</ID>
-    <ID>ReturnCount:SonicNeighbours.kt:SonicNeighbours.Companion$private fun meanUnit: FloatArray?</ID>
     <ID>ReturnCount:SourceReachability.kt:SourceReachability$fun isReachable: Boolean</ID>
     <ID>ReturnCount:SourceScrobbleOutbox.kt:SourceScrobbleOutbox$private suspend fun drain: Boolean</ID>
     <ID>ReturnCount:SyncedLyricsView.kt:@Composable fun SyncedLyricsView</ID>

@@ -198,6 +198,19 @@ interface TrackEmbeddingDao {
 
     @Query("DELETE FROM track_embeddings")
     suspend fun clear()
+
+    /**
+     * [centroids], for music only: the tracks a radio can play, so no podcast episode or live
+     * stream. A bridge between two songs is built from these.
+     */
+    @Query(
+        """
+        SELECT e.trackId, e.centroid FROM track_embeddings e
+        INNER JOIN tracks t ON t.id = e.trackId
+        WHERE e.model = :model AND e.version = :version AND t.isEpisode = 0 AND t.isLive = 0
+        """
+    )
+    suspend fun musicCentroids(model: String, version: Int): List<Centroid>
 }
 
 /** A track and its mean vector, or null where the row predates the column. */

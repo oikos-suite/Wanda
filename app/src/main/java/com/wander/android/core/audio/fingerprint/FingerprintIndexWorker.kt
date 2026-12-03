@@ -13,6 +13,7 @@ import com.wander.android.data.repository.MusicRepository
 import com.wander.android.data.repository.EmbeddingRepository
 import com.wander.android.data.repository.RecordingIdentityRepository
 import com.wander.android.data.repository.RecordingLinkRepository
+import com.wander.android.data.repository.TrackReliefRepository
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.Dispatchers
@@ -49,7 +50,8 @@ class FingerprintIndexWorker @AssistedInject constructor(
     private val workControls: WorkControls,
     musicRepository: MusicRepository,
     private val trackDao: com.wander.android.core.database.dao.TrackDao,
-    private val trackAttemptDao: com.wander.android.core.database.dao.TrackAttemptDao
+    private val trackAttemptDao: com.wander.android.core.database.dao.TrackAttemptDao,
+    private val trackRelief: TrackReliefRepository
 ) : CoroutineWorker(context, params) {
 
     private val trackProcessor = FingerprintTrackProcessor(
@@ -60,7 +62,8 @@ class FingerprintIndexWorker @AssistedInject constructor(
         decoder = decoder,
         progress = progress,
         musicRepository = musicRepository,
-        trackAttemptDao = trackAttemptDao
+        trackAttemptDao = trackAttemptDao,
+        relief = trackRelief
     )
 
     private val workerProgress = progress
@@ -79,10 +82,14 @@ class FingerprintIndexWorker @AssistedInject constructor(
         embeddingSearch.backfillCentroids()
         recordingIdentity.linkDuplicates(recordingLinks, secureStorage)
         val needsEmbedding = embeddingSearch.needingIndex(NO_LIMIT)
+        // A shape is kept from any whole-track decode, but a track is decoded for its shape alone
+        // only while the player's relief is on: nobody else pays for a second pass over a library.
+        val reliefOn = secureStorage.displayPrefs.isTrackReliefEnabled.value
+        val needsRelief = if (reliefOn) trackRelief.unshaped() else emptySet()
 
         val ordered = FingerprintBatchPlanner.eligible(
             candidates = trackAttemptDao.indexCandidates(),
-            pending = needsFeatures + needsEmbedding,
+            pending = needsFeatures + needsEmbedding + needsRelief,
             requestedId = requestedId,
             isUnreachable = workerProgress::isUnreachable,
             now = System.currentTimeMillis()
@@ -111,7 +118,8 @@ class FingerprintIndexWorker @AssistedInject constructor(
             trackProcessor.processTrack(
                 track = track,
                 needsFeatures = track.id in needsFeatures,
-                needsEmbedding = track.id in needsEmbedding
+                needsEmbedding = track.id in needsEmbedding,
+                needsRelief = track.id in needsRelief
             )
             processed++
         }
