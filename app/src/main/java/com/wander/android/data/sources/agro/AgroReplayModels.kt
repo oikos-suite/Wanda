@@ -1,6 +1,7 @@
 package com.wander.android.data.sources.agro
 
 import androidx.compose.runtime.Immutable
+import com.wander.android.data.replay.ReplayHighlights
 
 /**
  * One account's year, as Agro computes it across every device on it.
@@ -36,7 +37,9 @@ internal data class AgroWrapped(
     /** Plays per device. Only a paired server can answer this; locally there is one device. */
     val byDevice: List<StatEntry>,
     val firstPlay: String?,
-    val lastPlay: String?
+    val lastPlay: String?,
+    /** Null from a server without `replay.highlights`. */
+    val highlights: ReplayHighlights? = null
 )
 
 /**

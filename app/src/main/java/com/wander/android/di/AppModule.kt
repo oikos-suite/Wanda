@@ -115,4 +115,7 @@ object AppModule {
 
     @Provides fun provideHistoryImportDao(db: WanderDatabase): com.wander.android.core.database.dao.HistoryImportDao =
         db.historyImportDao()
+
+    @Provides fun provideReplayHistoryDao(db: WanderDatabase): com.wander.android.core.database.dao.ReplayHistoryDao =
+        db.replayHistoryDao()
 }

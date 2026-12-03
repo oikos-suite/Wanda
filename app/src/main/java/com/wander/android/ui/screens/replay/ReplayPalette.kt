@@ -36,6 +36,15 @@ internal fun replayPaletteFor(card: ReplayCard): ReplayPalette {
     val c = MaterialTheme.colorScheme
     return when (card) {
         is ReplayCard.Intro -> ReplayPalette(c.primary, c.onPrimary, MaterialShapes.VerySunny)
+        is ReplayCard.FirstSong -> ReplayPalette(c.secondary, c.onSecondary, MaterialShapes.Pentagon)
+        is ReplayCard.Teasers -> ReplayPalette(c.primaryFixed, c.onPrimaryFixed, MaterialShapes.Gem)
+        is ReplayCard.ArtistPack -> ReplayPalette(c.tertiary, c.onTertiary, MaterialShapes.Flower)
+        is ReplayCard.SongQuiz ->
+            ReplayPalette(c.inverseSurface, c.inverseOnSurface, MaterialShapes.Diamond)
+        is ReplayCard.SongStory ->
+            ReplayPalette(c.secondaryContainer, c.onSecondaryContainer, MaterialShapes.Sunny)
+        is ReplayCard.Receipt ->
+            ReplayPalette(c.secondaryFixed, c.onSecondaryFixed, MaterialShapes.Cookie4Sided)
         is ReplayCard.Minutes ->
             ReplayPalette(c.tertiaryContainer, c.onTertiaryContainer, MaterialShapes.Cookie12Sided)
         is ReplayCard.Shape -> ReplayPalette(c.secondary, c.onSecondary, MaterialShapes.Arch)

@@ -1,9 +1,12 @@
 package com.wander.android.ui.screens.replay
 
 import androidx.compose.runtime.Immutable
+import com.wander.android.data.replay.ReplayArtistCard
 import com.wander.android.data.replay.ReplayCircle
 import com.wander.android.data.replay.ReplayEntry
+import com.wander.android.data.replay.ReplayFirstPlay
 import com.wander.android.data.replay.ReplayReport
+import com.wander.android.data.replay.ReplayTrackStory
 
 /**
  * One screen of the story.
@@ -17,8 +20,47 @@ import com.wander.android.data.replay.ReplayReport
 @Immutable
 sealed interface ReplayCard {
 
+    /** How long the card stays before the story moves on by itself. */
+    val durationMs: Int get() = DEFAULT_CARD_MS
+
     @Immutable
     data class Intro(val year: Int, val isFleetWide: Boolean) : ReplayCard
+
+    /** The year's very first play. */
+    @Immutable
+    data class FirstSong(val play: ReplayFirstPlay) : ReplayCard
+
+    /** How many artists, songs and albums the year held. */
+    @Immutable
+    data class Teasers(val artists: Int, val tracks: Int, val albums: Int) : ReplayCard
+
+    /** The top artists as a pack of cards to open, number five first. */
+    @Immutable
+    data class ArtistPack(val cards: List<ReplayArtistCard>) : ReplayCard {
+        override val durationMs: Int get() = INTERACTIVE_CARD_MS
+    }
+
+    /** Guess how often the number one was played, before the story tells. */
+    @Immutable
+    data class SongQuiz(val title: String, val artist: String, val plays: Long, val options: List<Long>) :
+        ReplayCard {
+        override val durationMs: Int get() = INTERACTIVE_CARD_MS
+    }
+
+    /** The number one's story, with the songs that followed it. */
+    @Immutable
+    data class SongStory(val story: ReplayTrackStory, val runnersUp: List<ReplayTrackStory>) : ReplayCard
+
+    /** The top songs printed as a till receipt. */
+    @Immutable
+    data class Receipt(
+        val year: Int,
+        val tracks: List<ReplayEntry>,
+        val totalPlays: Long,
+        val totalMinutes: Long
+    ) : ReplayCard {
+        override val durationMs: Int get() = LONG_CARD_MS
+    }
 
     @Immutable
     data class Minutes(val minutes: Long, val plays: Long) : ReplayCard
@@ -76,21 +118,16 @@ fun buildReplayDeck(report: ReplayReport): List<ReplayCard> {
         return listOf(ReplayCard.Silence(report.year), ReplayCard.Outro(report))
     }
 
-    val cards = mutableListOf<ReplayCard>(
-        ReplayCard.Intro(report.year, report.isFleetWide),
-        ReplayCard.Minutes(report.totalMinutes, report.totalPlays)
-    )
+    val cards = mutableListOf<ReplayCard>(ReplayCard.Intro(report.year, report.isFleetWide))
+    report.highlights?.firstPlay?.let { cards += ReplayCard.FirstSong(it) }
+    cards += ReplayCard.Minutes(report.totalMinutes, report.totalPlays)
+    teasersCard(report)?.let { cards += it }
 
     report.byMonth.peakIndex()?.let { cards += ReplayCard.Shape(report.byMonth, it) }
     report.topHourLocal?.let { cards += ReplayCard.Hours(report.byHour, it) }
 
-    if (report.topArtists.isNotEmpty()) {
-        cards += ReplayCard.TopArtists(report.topArtists.take(TOP_ARTISTS), report.totalArtists)
-    }
-    report.topTracks.firstOrNull()?.let { top ->
-        val (title, artist) = splitJoinedName(top.name)
-        cards += ReplayCard.TopSong(title, artist, top.value)
-    }
+    artistsCard(report)?.let { cards += it }
+    cards += songCards(report)
     if (report.topGenres.isNotEmpty()) {
         cards += ReplayCard.Genres(report.topGenres.take(TOP_GENRES))
     }
@@ -113,6 +150,7 @@ fun buildReplayDeck(report: ReplayReport): List<ReplayCard> {
         cards += ReplayCard.Charts(percentile, report.chartCohortSize)
     }
     report.circle?.takeIf { it.isWorthShowing }?.let { cards += ReplayCard.Circle(it) }
+    receiptCard(report)?.let { cards += it }
 
     cards += ReplayCard.Outro(report)
     return cards
@@ -136,6 +174,6 @@ private fun List<Long>.peakIndex(): Int? =
     withIndex().maxByOrNull { it.value }?.takeIf { it.value > 0 }?.index
 
 private const val NAME_SEPARATOR = " — "
-private const val TOP_ARTISTS = 5
+internal const val TOP_ARTISTS = 5
 private const val TOP_GENRES = 5
 private const val TOP_DISCOVERIES = 3

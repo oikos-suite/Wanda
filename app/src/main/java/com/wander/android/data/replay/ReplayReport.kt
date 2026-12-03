@@ -54,7 +54,9 @@ data class ReplayReport(
     /** The circle's shared year. Null when unpaired, or when no friend has opened their stats. */
     val circle: ReplayCircle? = null,
     /** When this report was computed, for a saved recap to date itself by. */
-    val generatedAtMillis: Long = 0L
+    val generatedAtMillis: Long = 0L,
+    /** The richer cards' data. Null from an older server and in recaps saved before them. */
+    val highlights: ReplayHighlights? = null
 ) {
     /** Nothing was played at all. The story opens and closes on a single card. */
     val isEmpty: Boolean get() = totalPlays == 0L
