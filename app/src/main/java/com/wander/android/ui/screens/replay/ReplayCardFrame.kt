@@ -42,13 +42,14 @@ internal fun ReplayCardFrame(
             .fillMaxSize()
             // Without this a headline runs under the status bar and the outro's buttons under the
             // gesture handle. `RailClearance` is on top of the inset so a card never collides with
-            // the rail and controls the story draws in the same space.
+            // the rail and controls the story draws in the same space; `PillClearance` keeps the
+            // bottom clear for the song playing in the same way.
             .safeDrawingPadding()
             .padding(
                 start = FrameGutter,
                 end = FrameGutter,
                 top = FramePadding + RailClearance,
-                bottom = FramePadding
+                bottom = FramePadding + PillClearance
             ),
         verticalArrangement = Arrangement.spacedBy(HeadlineGap),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -59,7 +60,7 @@ internal fun ReplayCardFrame(
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .clip(CircleShape)
-                .background(LocalContentColor.current.copy(alpha = KickerAlpha))
+                .background(LocalContentColor.current.copy(alpha = KICKER_ALPHA))
                 .padding(horizontal = KickerPaddingH, vertical = KickerPaddingV)
         )
         Text(
@@ -83,8 +84,11 @@ private val FramePadding = 24.dp
 
 /** The rail and the year picker the story screen draws at the top of the same space. */
 private val RailClearance = 56.dp
+
+/** The song playing, which the story screen names in a pill along the bottom of the same space. */
+private val PillClearance = 32.dp
 private val HeadlineGap = 12.dp
 private val ContentGap = 16.dp
 private val KickerPaddingH = 14.dp
 private val KickerPaddingV = 6.dp
-private const val KickerAlpha = 0.14f
+private const val KICKER_ALPHA = 0.14f

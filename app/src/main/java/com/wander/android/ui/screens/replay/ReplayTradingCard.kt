@@ -53,9 +53,11 @@ internal fun ReplayTradingCard(
     turn: () -> Float,
     modifier: Modifier = Modifier
 ) {
+    val still = LocalReplayStill.current
     HoloCard(
         modifier = modifier.graphicsLayer {
-            rotationY = turn()
+            // Held still for sharing, a card part-way round shows whichever face it was nearer.
+            rotationY = turn().let { still.or(if (it > HALF_TURN) FULL_TURN_Y else 0f, it) }
             cameraDistance = CAMERA_DISTANCE * density
         }
     ) {
@@ -186,6 +188,7 @@ private fun Stat(label: String, value: String) {
 @Composable
 private fun rememberShimmer(): () -> Float {
     if (LocalReducedMotion.current) return { 0f }
+    val still = LocalReplayStill.current
     val transition = rememberInfiniteTransition(label = "replayHolo")
     val degrees by transition.animateFloat(
         initialValue = 0f,
@@ -193,7 +196,7 @@ private fun rememberShimmer(): () -> Float {
         animationSpec = infiniteRepeatable(tween(SHIMMER_MS, easing = LinearEasing), RepeatMode.Restart),
         label = "replayHoloDegrees"
     )
-    return { degrees }
+    return { still.or(0f, degrees) }
 }
 
 private val CardWidth = 232.dp
