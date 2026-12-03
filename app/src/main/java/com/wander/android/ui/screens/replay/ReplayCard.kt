@@ -96,6 +96,35 @@ sealed interface ReplayCard {
     @Immutable
     data class Circle(val circle: ReplayCircle) : ReplayCard
 
+    /** The top albums, flipped through like records in a crate. */
+    @Immutable
+    data class AlbumCrate(val albums: List<ReplayEntry>) : ReplayCard
+
+    /** What the year says about how the listener loves artists. */
+    @Immutable
+    data class SoundStatus(val status: ReplayStatus, val topArtist: String) : ReplayCard
+
+    /** When the year's songs came out. */
+    @Immutable
+    data class Era(val decades: List<ReplayEntry>, val medianYear: Int) : ReplayCard
+
+    /** The whole year on one poster, made to be shared. */
+    @Immutable
+    data class Poster(
+        val year: Int,
+        val artists: List<String>,
+        val songs: List<String>,
+        val minutes: Long,
+        val genre: String?,
+        val status: ReplayStatus
+    ) : ReplayCard
+
+    /** Every other year there is a recap for, to jump to. */
+    @Immutable
+    data class TimeMachine(val years: List<Int>, val current: Int) : ReplayCard {
+        override val durationMs: Int get() = INTERACTIVE_CARD_MS
+    }
+
     /** Nothing was played. One card, honestly, instead of eleven empty ones. */
     @Immutable
     data class Silence(val year: Int) : ReplayCard
@@ -113,7 +142,7 @@ sealed interface ReplayCard {
  * devices card, a server too small to rank has no charts card, and somebody with no friends on it
  * has no circle card — and the story is shorter rather than padded.
  */
-fun buildReplayDeck(report: ReplayReport): List<ReplayCard> {
+fun buildReplayDeck(report: ReplayReport, years: List<Int> = emptyList()): List<ReplayCard> {
     if (report.isEmpty) {
         return listOf(ReplayCard.Silence(report.year), ReplayCard.Outro(report))
     }
@@ -126,11 +155,12 @@ fun buildReplayDeck(report: ReplayReport): List<ReplayCard> {
     report.byMonth.peakIndex()?.let { cards += ReplayCard.Shape(report.byMonth, it) }
     report.topHourLocal?.let { cards += ReplayCard.Hours(report.byHour, it) }
 
-    artistsCard(report)?.let { cards += it }
-    cards += songCards(report)
+    val status = soundStatusOf(report)
+    cards += tasteCards(report, status)
     if (report.topGenres.isNotEmpty()) {
         cards += ReplayCard.Genres(report.topGenres.take(TOP_GENRES))
     }
+    eraCard(report)?.let { cards += it }
     if (report.newArtistsCount > 0) {
         // Named from the top artists, which is where the ones worth naming are. A new artist
         // played once is true but not a headline.
@@ -150,7 +180,7 @@ fun buildReplayDeck(report: ReplayReport): List<ReplayCard> {
         cards += ReplayCard.Charts(percentile, report.chartCohortSize)
     }
     report.circle?.takeIf { it.isWorthShowing }?.let { cards += ReplayCard.Circle(it) }
-    receiptCard(report)?.let { cards += it }
+    cards += closingCards(report, status, years)
 
     cards += ReplayCard.Outro(report)
     return cards

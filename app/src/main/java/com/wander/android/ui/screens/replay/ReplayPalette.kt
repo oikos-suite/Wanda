@@ -45,6 +45,13 @@ internal fun replayPaletteFor(card: ReplayCard): ReplayPalette {
             ReplayPalette(c.secondaryContainer, c.onSecondaryContainer, MaterialShapes.Sunny)
         is ReplayCard.Receipt ->
             ReplayPalette(c.secondaryFixed, c.onSecondaryFixed, MaterialShapes.Cookie4Sided)
+        is ReplayCard.AlbumCrate ->
+            ReplayPalette(c.tertiaryContainer, c.onTertiaryContainer, MaterialShapes.Square)
+        is ReplayCard.SoundStatus -> ReplayPalette(c.error, c.onError, MaterialShapes.Heart)
+        is ReplayCard.Era -> ReplayPalette(c.primaryContainer, c.onPrimaryContainer, MaterialShapes.Arch)
+        is ReplayCard.Poster -> ReplayPalette(c.primary, c.onPrimary, MaterialShapes.Cookie9Sided)
+        is ReplayCard.TimeMachine ->
+            ReplayPalette(c.inverseSurface, c.inverseOnSurface, MaterialShapes.SoftBurst)
         is ReplayCard.Minutes ->
             ReplayPalette(c.tertiaryContainer, c.onTertiaryContainer, MaterialShapes.Cookie12Sided)
         is ReplayCard.Shape -> ReplayPalette(c.secondary, c.onSecondary, MaterialShapes.Arch)
