@@ -18,6 +18,9 @@ internal fun songFor(card: ReplayCard, report: ReplayReport, position: Int): Rep
     is ReplayCard.ArtistPack -> ReplayCue(card.cards.firstOrNull()?.let { ReplaySong(it.topTrack, it.name) })
     is ReplayCard.SongStory -> ReplayCue(ReplaySong(card.story.title, card.story.artist))
     is ReplayCard.TopSong -> ReplayCue(ReplaySong(card.title, card.artist))
+    is ReplayCard.TopArtistReveal -> ReplayCue(
+        report.highlights?.artists?.firstOrNull { it.name == card.name }?.let { ReplaySong(it.topTrack, it.name) }
+    )
     is ReplayCard.Circle -> ReplayCue(
         card.circle.anthemTitle?.let { title -> card.circle.anthemArtist?.let { ReplaySong(title, it) } }
     )

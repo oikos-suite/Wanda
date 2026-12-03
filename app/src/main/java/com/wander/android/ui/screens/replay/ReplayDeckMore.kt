@@ -6,6 +6,10 @@ import com.wander.android.data.replay.ReplayReport
 
 /** Who and what the year loved: the artists, the status, the songs and the albums. */
 internal fun tasteCards(report: ReplayReport, status: ReplayStatus): List<ReplayCard> = buildList {
+    report.topArtists.firstOrNull()?.let { top ->
+        val minutes = report.highlights?.artists?.firstOrNull { it.name == top.name }?.minutes
+        add(ReplayCard.TopArtistReveal(top.name, top.value, minutes))
+    }
     artistsCard(report)?.let { add(it) }
     report.topArtists.firstOrNull()?.let { add(ReplayCard.SoundStatus(status, it.name)) }
     addAll(songCards(report))
