@@ -40,6 +40,12 @@ internal fun replayPaletteFor(card: ReplayCard): ReplayPalette = when (card) {
     is ReplayCard.Outro -> ReplayPalette(ReplayLavender, ReplayAuroraPlace.Corner)
 }
 
+// Declared before the scheme that reads them: top-level vals initialise in order.
+internal val ReplayInk = Color(0xFF121214)
+internal val ReplayPaper = Color(0xFFF7F4EE)
+internal val ReplaySalmon = Color(0xFFF58C80)
+internal val ReplayLavender = Color(0xFFA99DF8)
+
 /**
  * The story's own dark scheme, so the few Material pieces drawn on it — the outro's buttons, the
  * year picker, the controls, the snackbar — sit in the same colours as the cards.
@@ -80,9 +86,5 @@ internal val replayMuted: Color
     @Composable @ReadOnlyComposable
     get() = LocalContentColor.current.copy(alpha = MUTED_ALPHA)
 
-internal val ReplayInk = Color(0xFF121214)
-internal val ReplayPaper = Color(0xFFF7F4EE)
-internal val ReplaySalmon = Color(0xFFF58C80)
-internal val ReplayLavender = Color(0xFFA99DF8)
 
 private const val MUTED_ALPHA = 0.74f
