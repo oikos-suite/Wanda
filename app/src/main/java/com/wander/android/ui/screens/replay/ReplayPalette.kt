@@ -86,5 +86,4 @@ internal val replayMuted: Color
     @Composable @ReadOnlyComposable
     get() = LocalContentColor.current.copy(alpha = MUTED_ALPHA)
 
-
 private const val MUTED_ALPHA = 0.74f
