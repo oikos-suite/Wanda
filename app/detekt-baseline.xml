@@ -1148,6 +1148,7 @@
     <ID>MagicNumber:WorkProgressNotification.kt:WorkProgressNotification$10</ID>
     <ID>MagicNumber:WorkProgressNotification.kt:WorkProgressNotification.Kind.DOWNLOAD$4714</ID>
     <ID>MagicNumber:WorkProgressNotification.kt:WorkProgressNotification.Kind.FINGERPRINT$4713</ID>
+    <ID>MagicNumber:WorkProgressNotification.kt:WorkProgressNotification.Kind.HISTORY_IMPORT$4716</ID>
     <ID>MagicNumber:WorkProgressNotification.kt:WorkProgressNotification.Kind.LIBRARY_SYNC$4711</ID>
     <ID>MagicNumber:WorkProgressNotification.kt:WorkProgressNotification.Kind.PLAYLIST_IMPORT$4715</ID>
     <ID>MatchingDeclarationName:AccessStep.kt:AccessStepActions</ID>

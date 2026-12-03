@@ -24,7 +24,7 @@ interface HistoryDao : HistoryEditQueries {
         """
         SELECT t.* FROM history h
         INNER JOIN tracks t ON t.id = h.trackId
-        WHERE h.hidden = 0
+        WHERE h.hidden = 0 AND t.source != 'UNRESOLVED'
         GROUP BY h.trackId
         ORDER BY MAX(h.playedAt) DESC
         LIMIT :limit
@@ -37,7 +37,7 @@ interface HistoryDao : HistoryEditQueries {
         """
         SELECT t.* FROM history h
         INNER JOIN tracks t ON t.id = h.trackId
-        WHERE h.hidden = 0
+        WHERE h.hidden = 0 AND t.source != 'UNRESOLVED'
         GROUP BY h.trackId
         ORDER BY MAX(h.playedAt) DESC
         LIMIT :limit
@@ -103,7 +103,8 @@ interface HistoryDao : HistoryEditQueries {
     @Query(
         """
         SELECT h.historyId AS historyId, h.playedAt AS playedAt, t.title AS title,
-               t.artist AS artist, t.album AS album, t.genre AS genre, t.durationMs AS durationMs
+               t.artist AS artist, t.album AS album, t.genre AS genre, t.durationMs AS durationMs,
+               h.importUid AS importUid
         FROM history h
         INNER JOIN tracks t ON t.id = h.trackId
         WHERE h.agroSynced = 0
@@ -120,7 +121,8 @@ interface HistoryDao : HistoryEditQueries {
     @Query(
         """
         SELECT h.historyId AS historyId, h.playedAt AS playedAt, t.title AS title,
-               t.artist AS artist, t.album AS album, t.genre AS genre, t.durationMs AS durationMs
+               t.artist AS artist, t.album AS album, t.genre AS genre, t.durationMs AS durationMs,
+               h.importUid AS importUid
         FROM history h INNER JOIN tracks t ON t.id = h.trackId
         WHERE h.listenBrainzSynced = 0 ORDER BY h.playedAt ASC LIMIT :limit
         """
@@ -133,7 +135,8 @@ interface HistoryDao : HistoryEditQueries {
     @Query(
         """
         SELECT h.historyId AS historyId, h.playedAt AS playedAt, t.title AS title,
-               t.artist AS artist, t.album AS album, t.genre AS genre, t.durationMs AS durationMs
+               t.artist AS artist, t.album AS album, t.genre AS genre, t.durationMs AS durationMs,
+               h.importUid AS importUid
         FROM history h INNER JOIN tracks t ON t.id = h.trackId
         WHERE h.lastFmSynced = 0 ORDER BY h.playedAt ASC LIMIT :limit
         """

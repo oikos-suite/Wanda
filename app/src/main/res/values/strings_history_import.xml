@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_import_title">Import listening history</string>
+    <string name="history_import_subtitle">From Last.fm or ListenBrainz</string>
+    <string name="history_import_running">Importing… %1$s listens read</string>
+    <string name="history_import_done_row">Last import added %1$s plays</string>
+    <string name="history_import_failed_row">The last import stopped before the end</string>
+    <string name="history_import_finished">Import finished</string>
+    <string name="history_import_account">Account</string>
+    <string name="history_import_keep">Keep duplicates</string>
+    <string name="history_import_keep_hint">Also import listens Wanda already has, such as its own scrobbles</string>
+    <string name="history_import_start">Import</string>
+    <string name="history_import_read">read</string>
+    <string name="history_import_added">new</string>
+    <string name="history_import_already">already here</string>
+    <string name="history_import_failed">Import stopped: %1$s. Start it again to carry on, nothing is imported twice.</string>
+    <string name="history_import_stopped">it was cancelled</string>
+    <string name="history_import_notif_title">Importing listening history</string>
+    <string name="history_import_notif_text">%1$d listens read, %2$d new</string>
+    <string name="work_channel_history_import">History import</string>
+</resources>

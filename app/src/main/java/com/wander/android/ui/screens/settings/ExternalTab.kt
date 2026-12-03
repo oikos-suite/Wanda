@@ -54,6 +54,10 @@ internal fun LazyListScope.externalTab(
         ScrobblingSection()
     }
 
+    item(key = "history_import") {
+        HistoryImportSection()
+    }
+
     item(key = "backup") {
         BackupSection()
     }

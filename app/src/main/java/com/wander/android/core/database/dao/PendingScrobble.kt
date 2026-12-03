@@ -13,5 +13,7 @@ data class PendingScrobble(
     val artist: String,
     val album: String?,
     val genre: String?,
-    val durationMs: Long
+    val durationMs: Long,
+    /** See `HistoryEntity.importUid`. Null for a play made on this device. */
+    val importUid: String? = null
 )

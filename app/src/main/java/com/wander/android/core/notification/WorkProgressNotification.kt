@@ -51,7 +51,8 @@ class WorkProgressNotification @Inject constructor(
         LIBRARY_SYNC("wanda_library_sync", R.string.work_channel_library_sync, 4711, deepLinkHost = null),
         FINGERPRINT("wanda_fingerprint", R.string.work_channel_fingerprint, 4713, "fingerprints"),
         DOWNLOAD("wanda_downloads", R.string.work_channel_downloads, 4714, deepLinkHost = null),
-        PLAYLIST_IMPORT("wanda_playlist_import", R.string.work_channel_playlist_import, 4715, deepLinkHost = null)
+        PLAYLIST_IMPORT("wanda_playlist_import", R.string.work_channel_playlist_import, 4715, deepLinkHost = null),
+        HISTORY_IMPORT("wanda_history_import", R.string.work_channel_history_import, 4716, deepLinkHost = null)
     }
 
     /**

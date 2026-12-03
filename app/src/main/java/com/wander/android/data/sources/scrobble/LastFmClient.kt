@@ -88,6 +88,19 @@ internal class LastFmClient @Inject constructor(
         return outcome(call(params))
     }
 
+    /**
+     * One page of [user]'s listening, newest first (`user.getRecentTracks`), for importing it. Only
+     * the app key is needed, not a session: the history of any public profile can be read.
+     */
+    suspend fun recentTracks(user: String, page: Int): Result<JsonObject> = call(
+        mapOf(
+            "method" to "user.getRecentTracks",
+            "user" to user,
+            "page" to page.toString(),
+            "limit" to RECENT_PAGE.toString()
+        )
+    )
+
     private fun outcome(result: Result<JsonObject>): ScrobbleOutcome = result.fold(
         onSuccess = { ScrobbleOutcome.Done },
         onFailure = { error ->
@@ -131,6 +144,9 @@ internal class LastFmClient @Inject constructor(
     companion object {
         /** Last.fm's own ceiling for one `track.scrobble`. */
         const val BATCH = 50
+
+        /** Last.fm's largest page of recent tracks. */
+        const val RECENT_PAGE = 200
         private const val ENDPOINT = "https://ws.audioscrobbler.com/2.0/"
         private val JSON = Json { ignoreUnknownKeys = true }
     }
