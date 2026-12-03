@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sleep_timer_after_track">Après « %1$s »</string>
+    <string name="queue_timeline_ends_at">Fin à %1$s</string>
+    <string name="queue_timeline_stops_at">Arrêt à %1$s · après « %2$s »</string>
+    <string name="queue_timeline_untimed_title">Pas de frise pour cette file</string>
+    <string name="queue_timeline_untimed_message">Certains titres n’ont pas de durée connue : impossible de les placer dans la soirée.</string>
+    <string name="queue_timeline_show">Afficher en frise</string>
+    <string name="queue_timeline_hide">Afficher en liste</string>
+    <string name="queue_timeline_stop_line">Trait d’arrêt. Faites-le remonter pour arrêter la lecture après un titre plus tôt.</string>
+    <string name="queue_timeline_stop_earlier">Arrêter un titre plus tôt</string>
+    <string name="queue_timeline_stop_later">Arrêter un titre plus tard</string>
+</resources>
