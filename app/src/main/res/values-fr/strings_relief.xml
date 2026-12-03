@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_track_relief">Relief du titre</string>
+    <string name="settings_track_relief_sub">La barre de lecture montre la forme du morceau et où sont les refrains. La forme est mesurée sur le téléphone : le titre en cours dès qu’il joue, le reste de la bibliothèque pendant la charge, en Wi-Fi. Les refrains viennent des paroles synchronisées.</string>
+    <string name="relief_refrain">Refrain %1$d</string>
+    <string name="relief_jump_a11y">Aller au refrain %1$d</string>
+    <string name="relief_position_a11y">Position dans le morceau</string>
+</resources>

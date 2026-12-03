@@ -103,6 +103,9 @@ internal const val KEY_LETTER_BY_LETTER_LYRICS = "key_letter_by_letter_lyrics"
 internal const val KEY_IMMERSIVE_PLAYER = "key_immersive_player"
 internal const val KEY_COVER_ART_THEME = "key_cover_art_theme"
 internal const val KEY_COVER_CAROUSEL = "key_cover_carousel"
+
+/** The player's seek bar drawn as the track's loudness and refrains; off until chosen. */
+internal const val KEY_TRACK_RELIEF = "key_track_relief"
 internal const val KEY_HOME_LAYOUT = "key_home_layout"
 internal const val KEY_SHELF_USAGE = "key_shelf_usage"
 internal const val KEY_DOCK_ITEMS = "key_dock_items"
