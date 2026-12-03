@@ -41,6 +41,7 @@ import androidx.graphics.shapes.RoundedPolygon
 import com.wander.android.R
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.Artwork
+import com.wander.android.ui.screens.home.bridge.bridgeEnd
 
 /**
  * The one shelf on Home that gets a fully expressive treatment instead of [SectionTitle] — the
@@ -116,6 +117,7 @@ private fun CoverCluster(
         Box(modifier = Modifier.fillMaxWidth().height(large)) {
             ClusterSlots.take(tracks.size).forEachIndexed { index, slot ->
                 val size = if (slot.column == 1) large else small
+                val shape = slot.shape.toShape()
                 val x = when (slot.column) {
                     0 -> 0.dp
                     1 -> small + ClusterGap
@@ -123,13 +125,14 @@ private fun CoverCluster(
                 }
                 ClusterCover(
                     track = tracks[index],
-                    shape = slot.shape.toShape(),
+                    shape = shape,
                     size = size,
                     modifier = Modifier
                         .offset(
                             x = x,
                             y = (large - size) * slot.y
                         )
+                        .bridgeEnd(tracks[index], shape)
                         .combinedClickable(
                             onClick = { onPlay(index) },
                             onLongClickLabel = stringResource(R.string.common_more_options),

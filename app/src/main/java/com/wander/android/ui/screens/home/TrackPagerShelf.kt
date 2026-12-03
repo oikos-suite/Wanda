@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -14,6 +15,7 @@ import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.GroupedItemGap
 import com.wander.android.ui.components.TrackRow
 import com.wander.android.ui.components.groupedListItem
+import com.wander.android.ui.screens.home.bridge.bridgeEnd
 
 /** How many rows one page of a [HomeSectionStyle.TRACK_PAGER] shelf holds. */
 const val RowsPerPage = 4
@@ -55,7 +57,9 @@ internal fun TrackPagerShelf(
                     onPlay = { onPlay(index) },
                     onLongPress = { onLongPress(track) },
                     // Each page is its own group; the pager already supplies the side inset.
-                    modifier = Modifier.groupedListItem(index - first, count, horizontalInset = 0.dp)
+                    modifier = Modifier
+                        .groupedListItem(index - first, count, horizontalInset = 0.dp)
+                        .bridgeEnd(track, MaterialTheme.shapes.medium)
                 )
             }
             // A short final page would otherwise shrink the pager's height as you reach it,
