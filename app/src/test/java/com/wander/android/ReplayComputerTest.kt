@@ -102,12 +102,12 @@ class ReplayComputerTest {
 
     /** A top-N is not a total. Both sides report the distinct count separately for this reason. */
     @Test
-    fun `the distinct artist count is not the length of the top ten`() {
-        val plays = (1..15).map { play("Artist $it", "A Song", "2026-03-0${it % 9 + 1}T12:00") }
+    fun `the distinct artist count is not the length of the top twenty`() {
+        val plays = (1..25).map { play("Artist $it", "A Song", "2026-03-0${it % 9 + 1}T12:00") }
         val report = compute(plays)
 
-        assertEquals(10, report.topArtists.size)
-        assertEquals(15, report.totalArtists)
+        assertEquals(20, report.topArtists.size)
+        assertEquals(25, report.totalArtists)
     }
 
     @Test

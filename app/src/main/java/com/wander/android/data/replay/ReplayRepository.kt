@@ -1,6 +1,7 @@
 package com.wander.android.data.replay
 
 import com.wander.android.core.database.dao.HistoryDao
+import com.wander.android.core.database.dao.ReplayHistoryDao
 import com.wander.android.core.database.dao.ReplayRecapDao
 import com.wander.android.core.security.SecureStorage
 import com.wander.android.data.sources.agro.AgroFeedApi
@@ -33,6 +34,7 @@ internal class ReplayRepository @Inject constructor(
     private val feedApi: AgroFeedApi,
     private val historyDao: HistoryDao,
     private val recapDao: ReplayRecapDao,
+    private val replayHistoryDao: ReplayHistoryDao,
     private val secureStorage: SecureStorage
 ) {
     /** Whether the recap can cover more than this device. */
@@ -111,25 +113,39 @@ internal class ReplayRepository @Inject constructor(
             chartPercentile = standing?.takeIf { !it.suppressed }?.percentile,
             chartCohortSize = standing?.takeIf { !it.suppressed }?.cohortSize ?: 0,
             circle = circle?.takeIf { it.isWorthShowing },
-            generatedAtMillis = System.currentTimeMillis()
+            generatedAtMillis = System.currentTimeMillis(),
+            highlights = wrapped.highlights
         )
     }
 
     /**
      * What Room can say alone: this device, and nothing about anybody else.
      *
-     * Two reads. The year itself, and the distinct artists from before it — the second is what
-     * makes "artists you discovered" mean anything, and it is a list of names rather than a second
-     * lifetime of plays.
+     * Three reads. The year itself; the distinct artists from before it, which is what makes
+     * "artists you discovered" mean anything, as a list of names rather than a second lifetime of
+     * plays; and the first play of each earlier track, for when the top songs were discovered.
      */
     private suspend fun localReport(year: Int, zone: ZoneId): ReplayReport {
         val bounds = yearBounds(year, zone)
-        return ReplayComputer.compute(
+        val plays = historyDao.getPlaysBetween(bounds.first, bounds.second)
+        val report = ReplayComputer.compute(
             year = year,
-            plays = historyDao.getPlaysBetween(bounds.first, bounds.second),
+            plays = plays,
             priorArtists = historyDao.artistsPlayedBefore(bounds.first).toSet(),
             zone = zone,
             generatedAtMillis = System.currentTimeMillis()
+        )
+        if (report.isEmpty) return report
+        val discovered = replayHistoryDao.firstPlaysBefore(bounds.first)
+            .associate { "${it.title}${ReplayComputer.NAME_SEPARATOR}${it.artist}" to it.firstAt }
+        return report.copy(
+            highlights = ReplayHighlightsComputer.compute(
+                plays = plays,
+                discoveredBefore = discovered,
+                zone = zone,
+                topArtists = report.topArtists,
+                topTracks = report.topTracks
+            )
         )
     }
 

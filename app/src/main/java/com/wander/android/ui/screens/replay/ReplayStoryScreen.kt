@@ -109,6 +109,12 @@ private fun ReplayCardContent(
 ) {
     when (card) {
         is ReplayCard.Intro -> ReplayIntroCard(card)
+        is ReplayCard.FirstSong -> ReplayFirstSongCard(card, state.artwork)
+        is ReplayCard.Teasers -> ReplayTeasersCard(card)
+        is ReplayCard.ArtistPack -> ReplayArtistPackCard(card, state.artwork)
+        is ReplayCard.SongQuiz -> ReplaySongQuizCard(card)
+        is ReplayCard.SongStory -> ReplaySongStoryCard(card, state.artwork)
+        is ReplayCard.Receipt -> ReplayReceiptCard(card)
         is ReplayCard.Minutes -> ReplayMinutesCard(card)
         is ReplayCard.Shape -> ReplayShapeCard(card)
         is ReplayCard.Hours -> ReplayHoursCard(card)

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="replay_first_song_kicker">Ton tout premier son</string>
+    <string name="replay_first_song_when">Le %1$s à %2$s</string>
+
+    <string name="replay_teasers_kicker">Ton année en chiffres</string>
+    <string name="replay_teasers_headline">Tu as écouté</string>
+    <plurals name="replay_teasers_artists">
+        <item quantity="one">artiste</item>
+        <item quantity="other">artistes</item>
+    </plurals>
+    <plurals name="replay_teasers_tracks">
+        <item quantity="one">titre</item>
+        <item quantity="other">titres</item>
+    </plurals>
+    <plurals name="replay_teasers_albums">
+        <item quantity="one">album</item>
+        <item quantity="other">albums</item>
+    </plurals>
+
+    <string name="replay_pack_kicker">Tes cartes d\'artistes</string>
+    <plurals name="replay_pack_headline">
+        <item quantity="one">Ton artiste n° 1</item>
+        <item quantity="other">Tes %1$d artistes préférés</item>
+    </plurals>
+    <string name="replay_pack_rank">N° %1$d</string>
+    <string name="replay_pack_plays">Écoutes</string>
+    <string name="replay_pack_minutes">Temps passé ensemble</string>
+    <plurals name="replay_pack_minutes_value">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <string name="replay_pack_top_track">Ton titre préféré</string>
+    <string name="replay_pack_peak_month">Son mois</string>
+    <string name="replay_pack_since">Avec toi depuis le</string>
+    <string name="replay_pack_turn">Retourner la carte</string>
+    <string name="replay_pack_hint">Touche une carte pour la retourner, puis encore pour la suivante</string>
+    <string name="replay_pack_done">Voilà ton n° 1</string>
+
+    <string name="replay_quiz_kicker">Petit quiz</string>
+    <string name="replay_quiz_headline">Combien de fois as-tu écouté « %1$s » ?</string>
+    <string name="replay_quiz_right">Bien vu.</string>
+    <plurals name="replay_quiz_wrong">
+        <item quantity="one">Presque : c\'était %1$d écoute.</item>
+        <item quantity="other">Presque : c\'était %1$d écoutes.</item>
+    </plurals>
+
+    <string name="replay_story_discovered">Découvert le %1$s</string>
+    <plurals name="replay_story_streak">
+        <item quantity="one">%1$d jour d\'affilée</item>
+        <item quantity="other">%1$d jours d\'affilée</item>
+    </plurals>
+    <string name="replay_story_runner_detail">%1$s · %2$s</string>
+
+    <string name="replay_receipt_kicker">Ton reçu</string>
+    <string name="replay_receipt_headline">Top %1$d</string>
+    <string name="replay_receipt_header">AGRO REPLAY %1$d</string>
+    <string name="replay_receipt_line">%1$02d %2$s</string>
+    <string name="replay_receipt_plays">ÉCOUTES</string>
+    <string name="replay_receipt_minutes">MINUTES</string>
+    <string name="replay_receipt_thanks">MERCI D\'AVOIR ÉCOUTÉ</string>
+</resources>
