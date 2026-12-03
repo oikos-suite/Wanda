@@ -75,6 +75,12 @@ sealed interface ReplayCard {
     @Immutable
     data class TopArtists(val artists: List<ReplayEntry>, val totalArtists: Int) : ReplayCard
 
+    /** "One name keeps coming back…", then the number one artist, full screen. */
+    @Immutable
+    data class TopArtistReveal(val name: String, val plays: Long, val minutes: Long?) : ReplayCard {
+        override val durationMs: Int get() = REVEAL_CARD_MS
+    }
+
     @Immutable
     data class TopSong(val title: String, val artist: String, val plays: Long) : ReplayCard
 

@@ -58,9 +58,8 @@ private fun CountUpNumber(target: Long, modifier: Modifier = Modifier) {
 
     Text(
         text = "%,d".format(if (reduced) target else shown.toLong()),
-        style = MaterialTheme.typography.displayLargeEmphasized.copy(fontWeight = FontWeight.Black),
+        style = ReplayBigNumber,
         color = LocalContentColor.current,
-        textAlign = TextAlign.Center,
         maxLines = 1,
         // Poster-sized for a four-digit year of listening, stepping down so a six-digit one still
         // fits on one line.
@@ -75,7 +74,7 @@ internal fun ReplayMinutesCard(card: ReplayCard.Minutes) {
         kicker = stringResource(R.string.replay_minutes_kicker),
         headline = stringResource(R.string.replay_minutes_headline)
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(verticalArrangement = Arrangement.spacedBy(MinutesGap)) {
             CountUpNumber(card.minutes)
             Text(
                 text = pluralStringResource(
@@ -83,10 +82,10 @@ internal fun ReplayMinutesCard(card: ReplayCard.Minutes) {
                     card.plays.toInt(),
                     card.plays
                 ),
-                style = MaterialTheme.typography.bodyLarge,
-                color = replayMuted,
-                textAlign = TextAlign.Center
+                style = ReplayKicker,
+                color = replayMuted
             )
+            ReplayDaysGrid(minutes = card.minutes)
         }
     }
 }
@@ -249,6 +248,7 @@ private val BarGap = 6.dp
 private val HourBarGap = 2.dp
 private val BarLabelGap = 16.dp
 private val MinNumberSize = 40.sp
+private val MinutesGap = 8.dp
 private val MaxNumberSize = 120.sp
 private const val QuietBarAlpha = 0.32f
 

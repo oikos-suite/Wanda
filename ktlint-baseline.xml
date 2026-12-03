@@ -1939,14 +1939,11 @@
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="168" column="121" source="standard:max-line-length" />
     </file>
-    <file name="app/src/main/java/com/wander/android/ui/screens/replay/ReplayCardFrame.kt">
-        <error line="94" column="19" source="standard:property-naming" />
-    </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/replay/ReplayGestures.kt">
         <error line="52" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/replay/ReplayListCards.kt">
-        <error line="187" column="19" source="standard:property-naming" />
+        <error line="154" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/replay/ReplayMotion.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -1965,8 +1962,8 @@
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/replay/ReplayPalette.kt">
-        <error line="88" column="36" source="standard:annotation" />
-        <error line="90" column="19" source="standard:property-naming" />
+        <error line="89" column="36" source="standard:annotation" />
+        <error line="91" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/replay/ReplayProgressRail.kt">
         <error line="74" column="19" source="standard:property-naming" />
@@ -1990,7 +1987,7 @@
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/replay/ReplayStoryScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="216" column="1" source="standard:spacing-between-declarations-with-comments" />
+        <error line="217" column="1" source="standard:spacing-between-declarations-with-comments" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/replay/ReplayViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
