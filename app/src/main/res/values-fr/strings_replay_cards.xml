@@ -55,7 +55,6 @@
     <string name="replay_receipt_kicker">Ton reçu</string>
     <string name="replay_receipt_headline">Top %1$d</string>
     <string name="replay_receipt_header">AGRO REPLAY %1$d</string>
-    <string name="replay_receipt_line">%1$02d %2$s</string>
     <string name="replay_receipt_plays">ÉCOUTES</string>
     <string name="replay_receipt_minutes">MINUTES</string>
     <string name="replay_receipt_thanks">MERCI D\'AVOIR ÉCOUTÉ</string>

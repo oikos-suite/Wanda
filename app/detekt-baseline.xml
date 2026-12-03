@@ -55,7 +55,7 @@
     <ID>CyclomaticComplexMethod:QueueOpenGesture.kt:@Composable internal fun Modifier.swipeUpToOpenQueue: Modifier</ID>
     <ID>CyclomaticComplexMethod:RankRow.kt:@Composable internal fun RankRow</ID>
     <ID>CyclomaticComplexMethod:ReplayPalette.kt:@Composable @ReadOnlyComposable internal fun replayPaletteFor: ReplayPalette</ID>
-    <ID>CyclomaticComplexMethod:ReplayStoryScreen.kt:@Composable private fun ReplayCardContent</ID>
+    <ID>CyclomaticComplexMethod:ReplayStoryScreen.kt:@Composable internal fun ReplayCardContent</ID>
     <ID>CyclomaticComplexMethod:RssFeedParser.kt:RssFeedParser$fun parse: ParsedFeed</ID>
     <ID>CyclomaticComplexMethod:RssFeedParser.kt:RssFeedParser$private fun parseItem: ParsedEpisode?</ID>
     <ID>CyclomaticComplexMethod:SearchScreen.kt:@Composable fun SearchScreen</ID>
@@ -533,7 +533,7 @@
     <ID>FunctionNaming:ReplayStoryScaffold.kt:@Composable internal fun ReplayStoryScaffold</ID>
     <ID>FunctionNaming:ReplayStoryScreen.kt:@Composable internal fun ReplayStoryScreen</ID>
     <ID>FunctionNaming:ReplayStoryScreen.kt:@Composable private fun Centred</ID>
-    <ID>FunctionNaming:ReplayStoryScreen.kt:@Composable private fun ReplayCardContent</ID>
+    <ID>FunctionNaming:ReplayStoryScreen.kt:@Composable internal fun ReplayCardContent</ID>
     <ID>FunctionNaming:ReplayStoryScreen.kt:@Composable private fun ReplayIntroCard</ID>
     <ID>FunctionNaming:ReplayStoryScreen.kt:@Composable private fun ReplaySilenceCard</ID>
     <ID>FunctionNaming:ReplayStoryScreen.kt:@Composable private fun ReplayStoryBody</ID>

@@ -1,0 +1,58 @@
+name: Replay Screenshots
+
+# Renders every Agro Replay card to a PNG, for a reviewer to look at, whenever a pull request
+# touches the Replay screens. The pictures come back as the "replay-shots" artifact.
+on:
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'app/src/main/java/com/wander/android/ui/screens/replay/**'
+      - 'app/src/main/res/values/strings_replay_cards.xml'
+      - 'app/src/test/java/com/wander/android/ui/screens/replay/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shots:
+    name: Render Replay cards
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Render
+        env:
+          REPLAY_SHOTS: '1'
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:testDebugUnitTest --tests 'com.wander.android.ui.screens.replay.ReplayScreenshotTest'
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: replay-shots
+          path: app/build/replay-shots/
+          if-no-files-found: error
+
+      # The same pictures, in the log, for review tools that can read job logs but cannot reach
+      # the storage artifacts are downloaded from.
+      - name: Print the pictures to the log
+        run: |
+          echo "REPLAY-SHOTS-BEGIN"
+          tar -C app/build -czf - replay-shots | base64 -w 4000
+          echo "REPLAY-SHOTS-END"
