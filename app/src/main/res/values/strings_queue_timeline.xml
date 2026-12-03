@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sleep timer badge and sheet row when playback stops after a given track, picked on the queue's timeline. %1$s is the track's title. -->
+    <string name="sleep_timer_after_track">After “%1$s”</string>
+    <!-- On the stop line at the bottom of the queue's timeline, when nothing stops playback early. %1$s is a localized time, such as 21:47 or 9:47 PM. -->
+    <string name="queue_timeline_ends_at">Ends at %1$s</string>
+    <!-- On the stop line of the queue's timeline, and beside "Up next", once the line is dragged up to stop playback early. %1$s is a localized time; %2$s is the title of the last track that plays. -->
+    <string name="queue_timeline_stops_at">Stops at %1$s · after “%2$s”</string>
+    <!-- Title shown instead of the queue's timeline when a track in the queue has no known length. -->
+    <string name="queue_timeline_untimed_title">No timeline for this queue</string>
+    <!-- Message under it. -->
+    <string name="queue_timeline_untimed_message">Some tracks have no known length, so their place in the evening can’t be drawn.</string>
+    <!-- Accessibility action on the Up next list that turns it into the hour-by-hour timeline (the gesture is a pinch). -->
+    <string name="queue_timeline_show">Show as a timeline</string>
+    <!-- Accessibility action on the timeline that turns it back into the list (the gesture is spreading two fingers). -->
+    <string name="queue_timeline_hide">Show as a list</string>
+    <!-- Spoken label of the stop line on the queue's timeline. -->
+    <string name="queue_timeline_stop_line">Stop line. Drag it up to stop playback after an earlier track.</string>
+    <!-- Accessibility actions on the stop line. -->
+    <string name="queue_timeline_stop_earlier">Stop one track earlier</string>
+    <string name="queue_timeline_stop_later">Stop one track later</string>
+</resources>

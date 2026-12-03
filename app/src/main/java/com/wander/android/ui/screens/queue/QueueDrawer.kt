@@ -67,6 +67,7 @@ internal fun QueueDrawer(
     queueViewModel: QueueViewModel = hiltViewModel()
 ) {
     val state by playerConnection.state.collectAsStateWithLifecycle()
+    val sleepTimer by queueViewModel.sleepTimerState.collectAsStateWithLifecycle()
     var actionsFor by remember { mutableStateOf<QueueEntry?>(null) }
     val addToPlaylist = AddToPlaylistHost()
     val haptics = rememberHaptics()
@@ -173,6 +174,8 @@ internal fun QueueDrawer(
                     entries = entries,
                     canReorder = canReorder,
                     playerConnection = playerConnection,
+                    sleepTimer = sleepTimer,
+                    onStopAfter = queueViewModel::setStopLine,
                     surfaceColor = surfaceColor,
                     coverHeight = (drawerHeight * COVER_FRACTION).coerceIn(CoverMinHeight, CoverMaxHeight),
                     onMove = { from, to ->
