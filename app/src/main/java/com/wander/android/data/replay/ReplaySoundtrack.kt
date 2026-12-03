@@ -15,6 +15,14 @@ import kotlinx.coroutines.flow.asStateFlow
 data class ReplaySong(val title: String, val artist: String)
 
 /**
+ * What a card asks of the music. [song] plays; with [keepsCurrent], whatever is already playing
+ * carries on instead and [song] only starts when the story is silent, so a song gets to be heard
+ * past the card that started it.
+ */
+@Immutable
+data class ReplayCue(val song: ReplaySong?, val keepsCurrent: Boolean = false)
+
+/**
  * Music under the story, played through the app's own player.
  *
  * The listener's queue is set aside when the story starts and put back, at the same song and
@@ -44,8 +52,10 @@ internal class ReplaySoundtrack @Inject constructor(
 
     private val allowed: Boolean get() = !player.isInJam && !player.isFollowing
 
-    /** Plays [song] from its middle, or falls silent when it is null or cannot be found. */
-    suspend fun cue(song: ReplaySong?) {
+    /** Plays the cue's song a third in, keeps the current one, or falls silent. */
+    suspend fun cue(cue: ReplayCue) {
+        if (cue.keepsCurrent && _playing.value != null) return
+        val song = cue.song
         if (song != null && song == cued) return
         val track = song?.takeIf { !_muted.value && allowed }?.let { find(it.title, it.artist) }
         if (track == null) silence() else play(track, cue = song)

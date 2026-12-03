@@ -82,6 +82,9 @@ internal fun ReplayStoryScaffold(
     val reducedMotion = LocalReducedMotion.current
     var isHeld by remember { mutableStateOf(false) }
     var isPaused by remember { mutableStateOf(false) }
+    // While a card is shared it is drawn still, as reduced motion draws it, so the picture is the
+    // card at rest: covers upright, bars grown, the map not mid-breath. Back to moving on resume.
+    var isStill by remember(index) { mutableStateOf(false) }
     val isLastCard = index == deck.lastIndex
     val capture = rememberGraphicsLayer()
     val measurer = rememberTextMeasurer()
@@ -101,6 +104,8 @@ internal fun ReplayStoryScaffold(
         onCardShown(index)
         if (reducedMotion) pagerState.scrollToPage(index) else pagerState.animateScrollToPage(index)
     }
+
+    LaunchedEffect(isPaused) { if (!isPaused) isStill = false }
 
     // The card's clock, fresh per card so a part-spent countdown never carries into the next one.
     // It is also what the rail draws, so the bar and the advance can never disagree.
@@ -173,7 +178,9 @@ internal fun ReplayStoryScaffold(
                     // back.
                     userScrollEnabled = false
                 ) { page ->
-                    card(deck[page])
+                    CompositionLocalProvider(LocalReducedMotion provides (reducedMotion || isStill)) {
+                        card(deck[page])
+                    }
                 }
             }
 
@@ -205,6 +212,7 @@ internal fun ReplayStoryScaffold(
                 onShare = {
                     // The story would otherwise move on behind the share sheet.
                     isPaused = true
+                    isStill = true
                     scope.launch {
                         if (!shareReplayCard(context, capture)) {
                             snackbar.showSnackbar(context.getString(R.string.replay_share_failed))
