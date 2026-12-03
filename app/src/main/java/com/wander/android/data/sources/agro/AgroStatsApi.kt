@@ -69,7 +69,7 @@ class AgroStatsApi @Inject constructor(
                                 // stamp it would pile a week of offline listening onto the
                                 // afternoon it was finally uploaded.
                                 put("playedAt", Instant.ofEpochMilli(play.playedAt).toString())
-                                put("playUid", playUid(play))
+                                put("playUid", play.importUid ?: playUid(play))
                             }
                         )
                     }

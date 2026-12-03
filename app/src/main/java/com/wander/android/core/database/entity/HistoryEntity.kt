@@ -19,7 +19,8 @@ import androidx.room.PrimaryKey
         Index(value = ["trackId"]),
         Index(value = ["playedAt"]),
         Index(value = ["scrobbled"]),
-        Index(value = ["agroSynced"])
+        Index(value = ["agroSynced"]),
+        Index(value = ["importUid"], unique = true)
     ]
 )
 data class HistoryEntity(
@@ -56,5 +57,13 @@ data class HistoryEntity(
      * Recently played. The recap purge (`HistoryDao.deleteSyncedBefore`) removes it like any other.
      */
     @ColumnInfo(defaultValue = "0")
-    val hidden: Boolean = false
+    val hidden: Boolean = false,
+    /**
+     * Set only on a play brought in from Last.fm or ListenBrainz (`HistoryImportWriter`): the
+     * service's own identity for that listen, in the form Agro's dashboard import uses. Unique, so
+     * the same listen can never be imported twice, and sent to Agro as the play's id so an import
+     * done from Wanda and one done from the dashboard land as one play. Null for every play made
+     * here.
+     */
+    val importUid: String? = null
 )
