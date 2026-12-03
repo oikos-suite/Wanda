@@ -39,6 +39,15 @@ class TimelineSpanTest {
     }
 
     @Test
+    fun theTimelineRunsAsFarAsTheFirstUntimedTrackAndCountsWhatItLeavesOff() {
+        val timed = timedQueue(playing, 200_000L, 0L, next + entry("stream", 0L) + entry("after", 90_000L))!!
+
+        assertEquals(620_000L, timed.spans.last().endMs)
+        assertEquals(next.size + 1, timed.spans.size)
+        assertEquals(2, timed.untimed)
+    }
+
+    @Test
     fun aStopLineSnapsToTheNearestTrackEndAndNeverAboveThePlayingOne() {
         val spans = timelineSpans(playing, 200_000L, 0L, next)!!
 

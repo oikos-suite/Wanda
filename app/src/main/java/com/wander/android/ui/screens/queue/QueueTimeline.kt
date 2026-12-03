@@ -43,6 +43,7 @@ internal fun QueueTimeline(
     kept: Int,
     nowWallMs: Long,
     progress: Float,
+    end: TimelineTail,
     onStop: (kept: Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -78,6 +79,7 @@ internal fun QueueTimeline(
                 scale = scale,
                 nowWallMs = nowWallMs,
                 progress = progress,
+                end = end,
                 onStop = onStop
             )
         }

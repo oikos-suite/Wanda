@@ -152,7 +152,7 @@ private fun ReliefTrack(
     var width by remember { mutableIntStateOf(0) }
     val count = with(LocalDensity.current) { (width / BarPitch.toPx()).toInt() }
     val heights = remember(relief, durationMs, count) {
-        ReliefBars.heights(relief.levels, relief.coveredMs, durationMs, count)
+        ReliefBars.spread(ReliefBars.heights(relief.levels, relief.coveredMs, durationMs, count))
     }
     val sung = remember(relief, durationMs, count) { ReliefBars.inRefrain(relief.refrains, durationMs, count) }
     val painter = ReliefPainter(

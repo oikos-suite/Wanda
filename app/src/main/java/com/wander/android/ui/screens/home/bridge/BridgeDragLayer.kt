@@ -1,5 +1,6 @@
 package com.wander.android.ui.screens.home.bridge
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.animateFloatAsState
@@ -15,7 +16,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
@@ -41,6 +44,10 @@ internal fun BridgeDragLayer(drag: BridgeDrag) {
     val source = drag.source ?: return
     val origin = remember { Origin() }
     val flight = remember { Animatable(Offset.Zero, Offset.VectorConverter) }
+    // Whether [flight] has been moved to the finger for this drop. Until it has, it still holds
+    // where the last drop ended, and reading it there drew the cover for a frame at the previous
+    // landing place (the top corner, the first time) before it flew from the finger.
+    var flying by remember { mutableStateOf(false) }
     val flySpec = MaterialTheme.motionScheme.defaultSpatialSpec<Offset>()
     val landing = drag.landing
     val held by animateFloatAsState(
@@ -51,11 +58,14 @@ internal fun BridgeDragLayer(drag: BridgeDrag) {
     LaunchedEffect(landing) {
         if (landing != null) {
             flight.snapTo(drag.pointer)
+            flying = true
             flight.animateTo(landing, flySpec)
             drag.landed()
         }
+        flying = false
     }
     TargetHaptics(drag)
+    val cover = { if (flying) flight.value else drag.pointer }
 
     Box(Modifier.fillMaxSize().onGloballyPositioned { origin.at = it.positionInRoot() }) {
         Artwork(
@@ -66,7 +76,7 @@ internal fun BridgeDragLayer(drag: BridgeDrag) {
             modifier = Modifier
                 .size(CarriedCover)
                 .graphicsLayer {
-                    val at = if (drag.landing == null) drag.pointer else flight.value
+                    val at = cover()
                     val half = CarriedCover.toPx() / 2
                     translationX = at.x - origin.at.x - half
                     translationY = at.y - origin.at.y - half
@@ -79,13 +89,16 @@ internal fun BridgeDragLayer(drag: BridgeDrag) {
                     clip = true
                 }
         )
-        DragLabel(drag, origin, Modifier.graphicsLayer { alpha = held })
+        DragLabel(drag, origin, cover, Modifier.graphicsLayer { alpha = held })
     }
 }
 
-/** "Drop on another track", or "Bridge to …" once over one, kept on screen above the finger. */
+/**
+ * "Drop on another track", or "Bridge to …" once over one, kept on screen above the cover and
+ * leaving with it when it is let go. Its width eases between the two texts instead of jumping.
+ */
 @Composable
-private fun DragLabel(drag: BridgeDrag, origin: Origin, modifier: Modifier) {
+private fun DragLabel(drag: BridgeDrag, origin: Origin, cover: () -> Offset, modifier: Modifier) {
     val text = drag.target?.let { stringResource(R.string.bridge_drag_to, it.title) }
         ?: stringResource(R.string.bridge_drag_hint)
     Text(
@@ -101,14 +114,16 @@ private fun DragLabel(drag: BridgeDrag, origin: Origin, modifier: Modifier) {
                     constraints.copy(minWidth = 0, minHeight = 0, maxWidth = constraints.maxWidth - 2 * margin)
                 )
                 layout(constraints.maxWidth, constraints.maxHeight) {
-                    val x = drag.pointer.x - origin.at.x - placeable.width / 2f
-                    val y = drag.pointer.y - origin.at.y - LabelLift.toPx()
+                    val at = cover()
+                    val x = at.x - origin.at.x - placeable.width / 2f
+                    val y = at.y - origin.at.y - LabelLift.toPx()
                     placeable.place(
                         x.roundToInt().coerceIn(margin, constraints.maxWidth - placeable.width - margin),
                         y.roundToInt()
                     )
                 }
             }
+            .animateContentSize(MaterialTheme.motionScheme.fastSpatialSpec())
             .background(MaterialTheme.colorScheme.primary, CircleShape)
             .padding(horizontal = 12.dp, vertical = 6.dp)
     )
