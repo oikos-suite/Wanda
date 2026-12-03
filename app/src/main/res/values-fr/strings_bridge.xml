@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bridge_drag_hint">Lâchez sur un autre titre</string>
+    <string name="bridge_drag_to">Pont vers « %1$s »</string>
+    <string name="bridge_kicker">Radio pont</string>
+    <string name="bridge_title">De « %1$s » à « %2$s »</string>
+    <plurals name="bridge_count">
+        <item quantity="one">%1$d titre · le son glisse de l’un vers l’autre</item>
+        <item quantity="other">%1$d titres · le son glisse de l’un vers l’autre</item>
+    </plurals>
+    <string name="bridge_building">Recherche des titres entre les deux…</string>
+    <string name="bridge_play">Lire le pont</string>
+    <string name="bridge_not_analysed">« %1$s » n’a pas encore d’empreinte sonore. Le pont suit le son des deux titres : il sera possible une fois son empreinte calculée.</string>
+    <string name="bridge_nothing_between">Aucun autre titre de votre bibliothèque n’a encore d’empreinte sonore : il n’y a rien à placer entre ces deux-là.</string>
+    <string name="bridge_a11y_from">Créer un pont depuis ce titre</string>
+    <string name="bridge_a11y_to">Pont depuis « %1$s » vers ce titre</string>
+</resources>

@@ -55,10 +55,12 @@ internal class SonicNeighbours(private val embeddingDao: TrackEmbeddingDao) {
                 .map { it.first }
         }
 
-        /** The chunks of [blob] averaged into one unit vector, or null when there is nothing to average. */
-        private fun meanUnit(blob: ByteArray): FloatArray? {
+        /**
+         * The chunks of [blob] averaged into one unit vector, or null when there is nothing to
+         * average: no whole chunk, or chunks that cancel out to nothing.
+         */
+        fun meanUnit(blob: ByteArray): FloatArray? {
             val chunks = blob.size / AudioEmbedder.EMBED_DIM
-            if (chunks == 0) return null
             val mean = FloatArray(AudioEmbedder.EMBED_DIM)
             for (c in 0 until chunks) {
                 val base = c * AudioEmbedder.EMBED_DIM
@@ -70,7 +72,7 @@ internal class SonicNeighbours(private val embeddingDao: TrackEmbeddingDao) {
             return mean
         }
 
-        private fun dot(a: FloatArray, b: FloatArray): Float {
+        fun dot(a: FloatArray, b: FloatArray): Float {
             var sum = 0f
             for (i in a.indices) sum += a[i] * b[i]
             return sum

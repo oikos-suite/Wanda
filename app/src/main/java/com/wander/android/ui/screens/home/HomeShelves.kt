@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.TrackRow
 import com.wander.android.ui.components.selection.TrackSwipeBox
+import com.wander.android.ui.screens.home.bridge.bridgeEnd
 
 /**
  * Every scroll position Home hangs on to, held above the `LazyColumn`.
@@ -133,7 +134,8 @@ internal fun LazyListScope.homeSection(
                         index = index,
                         onPlay = { play(index) },
                         onLongPress = { onLongPress(track) },
-                        progress = section.progress[track.id]
+                        progress = section.progress[track.id],
+                        modifier = Modifier.bridgeEnd(track, MaterialTheme.shapes.medium)
                     )
                 }
             }
@@ -209,7 +211,8 @@ internal fun LazyListScope.homeSection(
                 TrackRow(
                     track = track,
                     onPlay = { play(index) },
-                    onLongPress = { onLongPress(track) }
+                    onLongPress = { onLongPress(track) },
+                    modifier = Modifier.bridgeEnd(track, MaterialTheme.shapes.medium)
                 )
             }
         }
