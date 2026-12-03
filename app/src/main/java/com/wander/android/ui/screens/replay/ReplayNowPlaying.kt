@@ -30,8 +30,7 @@ internal data class ReplayCardActions(
     val onSave: () -> Unit,
     val onSaveAndPurge: () -> Unit,
     val onDone: () -> Unit,
-    val onPlayGenre: (String) -> Unit,
-    val onPickYear: (Int) -> Unit
+    val onPlayGenre: (String) -> Unit
 )
 
 /**

@@ -10,12 +10,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,6 +29,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.data.replay.ReplayEntry
@@ -47,18 +46,16 @@ internal fun ReplayGenresCard(card: ReplayCard.Genres, onPlay: (String) -> Unit)
     val top = card.genres.first().name
     val total = card.genres.sumOf { it.value }.coerceAtLeast(1L)
 
-    ReplayCardFrame(
-        kicker = stringResource(R.string.replay_genres_kicker),
-        headline = top
-    ) {
+    ReplayCardFrame(headline = stringResource(R.string.replay_genres_kicker)) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(VinylGap)
         ) {
+            Text(text = top, style = ReplayTitle.replayGlow(LocalContentColor.current))
             Record(card.genres, total)
             Text(
                 text = stringResource(R.string.replay_genres_play, top),
-                style = MaterialTheme.typography.titleMediumEmphasized,
+                style = ReplayLabel.copy(fontWeight = FontWeight.Bold),
                 modifier = Modifier
                     .clip(CircleShape)
                     .background(LocalContentColor.current.copy(alpha = CHIP_ALPHA))
@@ -117,7 +114,7 @@ private fun LegendItem(index: Int, genre: ReplayEntry, total: Long, onPlay: (Str
         Box(Modifier.size(DotSize).clip(CircleShape).background(genreColour(index)))
         Text(
             text = stringResource(R.string.replay_genre_share, genre.name, genre.value * PERCENT / total),
-            style = ReplayKicker,
+            style = ReplayLabel,
             modifier = Modifier.padding(start = DotGap)
         )
     }
@@ -132,15 +129,15 @@ private fun rememberDrawn(): () -> Float {
     return { drawn.value }
 }
 
-/** Bright inks that read on the black record whatever the card's own colours are. */
+/** The aurora's own inks, which read on the black record. */
 private fun genreColour(index: Int): Color = GenreInks[index % GenreInks.size]
 
 private val GenreInks = listOf(
-    Color(0xFFC6F24E), Color(0xFFFF6FB5), Color(0xFF4EA8FF), Color(0xFFFFA62B), Color(0xFFB18CFF)
+    ReplaySalmon, Color(0xFF4FCB72), Color(0xFF5A88FF), ReplayLavender, Color(0xFFEAF2FF)
 )
-private val Vinyl = Color(0xFF141414)
+private val Vinyl = Color(0xFF050506)
 private val Groove = Color(0x1FFFFFFF)
-private val RecordSize = 240.dp
+private val RecordSize = 216.dp
 private val VinylGap = 16.dp
 private val LegendGap = 10.dp
 private val DotSize = 10.dp

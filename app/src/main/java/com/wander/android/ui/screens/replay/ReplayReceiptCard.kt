@@ -33,7 +33,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -48,21 +47,18 @@ import com.wander.android.ui.theme.LocalReducedMotion
  * of paper that feeds out of a printer slot at the top of the card, one song per line with its artist beside it and
  * the play count where the price would be, the totals, and a barcode at the foot that scans.
  *
- * Monospace on the theme's lowest surface so it reads as paper. It scrolls if the screen is short;
+ * Monospace, ink on cream, so it reads as paper. It scrolls if the screen is short;
  * a scroll is a drag, so taps still move the story on. Under reduced motion, or while the card is
  * being shared, the slip is simply there.
  */
 @Composable
 internal fun ReplayReceiptCard(card: ReplayCard.Receipt) {
-    val paper = MaterialTheme.colorScheme.surfaceContainerLowest
-    val ink = MaterialTheme.colorScheme.onSurface
-    val mono = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace, color = ink)
+    val paper = ReplayPaper
+    val ink = ReplayInk
+    val mono = MaterialTheme.typography.bodyMedium.copy(fontFamily = ReplayMonoFamily, color = ink)
     val printed = rememberPrinted()
 
-    ReplayCardFrame(
-        kicker = stringResource(R.string.replay_receipt_kicker),
-        headline = stringResource(R.string.replay_receipt_headline, card.tracks.size)
-    ) {
+    ReplayCardFrame(headline = stringResource(R.string.replay_receipt_headline, card.tracks.size)) {
         Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
             Column(
                 modifier = Modifier
@@ -192,7 +188,7 @@ private fun rememberPrinted(): () -> Float {
 
 private val SlotHeight = 12.dp
 private val SlotOverhang = 10.dp
-private val SlotColour = Color(0xFF16161A)
+private val SlotColour = Color(0xFF3A3A40)
 private val SlipPaddingH = 18.dp
 private val SlipPaddingV = 22.dp
 private val LineGap = 6.dp

@@ -66,79 +66,58 @@ class ReplayDeckTest {
 
     private inline fun <reified T> List<ReplayCard>.has(): Boolean = any { it is T }
 
+    private val five = listOf("A", "B", "C", "D", "E")
+
     @Test
-    fun `a full year tells the whole story`() {
+    fun `a full year is at most twelve cards, intro first and outro last`() {
         val deck = buildReplayDeck(
             report(
-                byDevice = listOf(ReplayEntry("phone", 80), ReplayEntry("laptop", 20)),
-                chartPercentile = 88,
-                circle = circle(listOf("me", "beta")),
-                isFleetWide = true
-            )
+                topArtists = five.map { ReplayEntry(it, 10) },
+                topTracks = five.map { ReplayEntry("$it — $it", 10) },
+                chartPercentile = 4,
+                circle = circle(listOf("me", "beta"))
+            ).copy(decades = listOf(ReplayEntry("2010", 30)), medianReleaseYear = 2014)
         )
 
-        assertTrue(deck.has<ReplayCard.Intro>())
-        assertTrue(deck.has<ReplayCard.Minutes>())
-        assertTrue(deck.has<ReplayCard.Devices>())
-        assertTrue(deck.has<ReplayCard.Charts>())
-        assertTrue(deck.has<ReplayCard.Circle>())
-        assertTrue("the outro is always last", deck.last() is ReplayCard.Outro)
+        assertTrue(deck.size <= 12)
+        assertTrue(deck.first() is ReplayCard.Intro)
+        assertTrue(deck.last() is ReplayCard.Outro)
+        listOf(
+            deck.has<ReplayCard.Minutes>(), deck.has<ReplayCard.TopArtistReveal>(), deck.has<ReplayCard.TopArtists>(),
+            deck.has<ReplayCard.TopSongs>(), deck.has<ReplayCard.TopSong>(), deck.has<ReplayCard.Genres>(),
+            deck.has<ReplayCard.Era>(), deck.has<ReplayCard.Circle>(), deck.has<ReplayCard.Receipt>(),
+            deck.has<ReplayCard.Poster>()
+        ).forEach { assertTrue(it) }
     }
 
-    /** An unpaired phone has no server and no friends to compare against. */
     @Test
-    fun `a local recap drops every card that needs a server`() {
-        val deck = buildReplayDeck(report())
-
-        assertFalse(deck.has<ReplayCard.Devices>())
-        assertFalse(deck.has<ReplayCard.Charts>())
-        assertFalse(deck.has<ReplayCard.Circle>())
-        assertTrue("but still tells the personal half", deck.has<ReplayCard.TopArtists>())
+    fun `the minutes carry the server standing only when there is one`() {
+        val none = buildReplayDeck(report()).filterIsInstance<ReplayCard.Minutes>().single()
+        assertEquals(null, none.percentile)
+        // Zero is a real answer for the busiest listener, and is still shown.
+        val top = buildReplayDeck(report(chartPercentile = 0)).filterIsInstance<ReplayCard.Minutes>().single()
+        assertEquals(0, top.percentile)
     }
 
-    /** One device is not a breakdown. */
-    @Test
-    fun `a single device is not a devices card`() {
-        val deck = buildReplayDeck(report(byDevice = listOf(ReplayEntry("phone", 100))))
-        assertFalse(deck.has<ReplayCard.Devices>())
-    }
-
-    /** A circle of one is the server's normal answer for somebody with no friends on it. */
     @Test
     fun `a circle of one is not a circle card`() {
-        val deck = buildReplayDeck(report(circle = circle(listOf("me"))))
-        assertFalse(deck.has<ReplayCard.Circle>())
-
-        val shared = buildReplayDeck(report(circle = circle(listOf("me", "beta"))))
-        assertTrue(shared.has<ReplayCard.Circle>())
+        assertFalse(buildReplayDeck(report(circle = circle(listOf("me")))).has<ReplayCard.Circle>())
+        assertTrue(buildReplayDeck(report(circle = circle(listOf("me", "beta")))).has<ReplayCard.Circle>())
     }
 
-    /** A suppressed standing arrives as a null percentile, and must not become "top 0%". */
-    @Test
-    fun `a suppressed chart standing is not a charts card`() {
-        assertFalse(buildReplayDeck(report(chartPercentile = null)).has<ReplayCard.Charts>())
-        // Zero is a real answer for the quietest listener, and is still a card.
-        assertTrue(buildReplayDeck(report(chartPercentile = 0)).has<ReplayCard.Charts>())
-    }
-
-    /** A library with no genre tags gets no genres card rather than an empty one. */
+    /** One artist or one song is not a ranking, and a library with no genre tags has no genres. */
     @Test
     fun `absent sources drop their own card and nothing else`() {
-        val deck = buildReplayDeck(
-            report(
-                topGenres = emptyList(),
-                topHourLocal = null,
-                newArtistsCount = 0,
-                longestStreakDays = 1
-            )
-        )
+        val deck = buildReplayDeck(report(topGenres = emptyList()))
 
         assertFalse(deck.has<ReplayCard.Genres>())
-        assertFalse(deck.has<ReplayCard.Hours>())
-        assertFalse(deck.has<ReplayCard.Discovery>())
-        assertFalse("a one-day streak is not a streak", deck.has<ReplayCard.Streak>())
+        assertFalse(deck.has<ReplayCard.TopArtists>())
+        assertFalse(deck.has<ReplayCard.TopSongs>())
+        assertFalse("no dated songs, no era", deck.has<ReplayCard.Era>())
+        assertFalse("a receipt needs five songs", deck.has<ReplayCard.Receipt>())
         assertTrue(deck.has<ReplayCard.Minutes>())
-        assertTrue(deck.has<ReplayCard.TopArtists>())
+        assertTrue(deck.has<ReplayCard.TopArtistReveal>())
+        assertTrue(deck.has<ReplayCard.TopSong>())
     }
 
     /** A year with nothing in it says so once, rather than eleven times with zeros. */
@@ -161,12 +140,9 @@ class ReplayDeckTest {
     }
 
     @Test
-    fun `the shape card names the heaviest month`() {
-        val months = MutableList(12) { 1L }.also { it[7] = 99L }
-        val shape = buildReplayDeck(report(byMonth = months))
-            .filterIsInstance<ReplayCard.Shape>()
-            .single()
-
-        assertEquals("August, zero-indexed", 7, shape.peakMonth)
+    fun `the receipt stops at twenty songs`() {
+        val tracks = List(25) { ReplayEntry("Song $it — Artist", 25L - it) }
+        val receipt = buildReplayDeck(report(topTracks = tracks)).filterIsInstance<ReplayCard.Receipt>().single()
+        assertEquals(20, receipt.tracks.size)
     }
 }

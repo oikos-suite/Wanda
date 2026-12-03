@@ -2,27 +2,27 @@ package com.wander.android.ui.screens.replay
 
 import android.util.Log
 import androidx.annotation.StringRes
-import com.wander.android.R
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.wander.android.R
 import com.wander.android.core.security.SecureStorage
 import com.wander.android.data.replay.ReplayArchivist
 import com.wander.android.data.replay.ReplayArtwork
 import com.wander.android.data.replay.ReplayArtworkResolver
 import com.wander.android.data.replay.ReplayAvailability
-import com.wander.android.data.replay.ReplayRepository
 import com.wander.android.data.replay.ReplayReport
+import com.wander.android.data.replay.ReplayRepository
 import com.wander.android.data.replay.ReplayServerTooOld
 import com.wander.android.data.replay.ReplaySong
 import com.wander.android.data.replay.ReplaySoundtrack
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.LocalDate
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import java.time.LocalDate
-import javax.inject.Inject
 
 /** What the story is doing right now. */
 @Immutable
@@ -115,7 +115,7 @@ internal class ReplayViewModel @Inject constructor(
             _state.value = _state.value.copy(
                 isLoading = false,
                 years = years,
-                deck = buildReplayDeck(report, years),
+                deck = buildReplayDeck(report),
                 report = report,
                 isSaved = saved != null, // NOSONAR: ReplayArchivist.saved() is nullable, so the check is needed
                 purgeableCount = archivist.purgeableCount(year)

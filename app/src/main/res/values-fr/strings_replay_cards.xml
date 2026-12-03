@@ -1,58 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="replay_first_song_kicker">Ton tout premier son</string>
-    <string name="replay_first_song_when">Le %1$s à %2$s</string>
 
-    <string name="replay_teasers_kicker">Ton année en chiffres</string>
-    <string name="replay_teasers_headline">Tu as écouté</string>
-    <plurals name="replay_teasers_artists">
-        <item quantity="one">artiste</item>
-        <item quantity="other">artistes</item>
-    </plurals>
-    <plurals name="replay_teasers_tracks">
-        <item quantity="one">titre</item>
-        <item quantity="other">titres</item>
-    </plurals>
-    <plurals name="replay_teasers_albums">
-        <item quantity="one">album</item>
-        <item quantity="other">albums</item>
-    </plurals>
-
-    <string name="replay_pack_kicker">Tes cartes d\'artistes</string>
-    <plurals name="replay_pack_headline">
-        <item quantity="one">Ton artiste n° 1</item>
-        <item quantity="other">Tes %1$d artistes préférés</item>
-    </plurals>
-    <string name="replay_pack_rank">N° %1$d</string>
-    <string name="replay_pack_plays">Écoutes</string>
-    <string name="replay_pack_minutes">Temps passé ensemble</string>
-    <plurals name="replay_pack_minutes_value">
-        <item quantity="one">%1$d minute</item>
-        <item quantity="other">%1$d minutes</item>
-    </plurals>
-    <string name="replay_pack_top_track">Ton titre préféré</string>
-    <string name="replay_pack_peak_month">Son mois</string>
-    <string name="replay_pack_since">Avec toi depuis le</string>
-    <string name="replay_pack_turn">Retourner la carte</string>
-    <string name="replay_pack_hint">Touche une carte pour la retourner, puis encore pour la suivante</string>
-    <string name="replay_pack_done">Voilà ton n° 1</string>
-
-    <string name="replay_quiz_kicker">Petit quiz</string>
-    <string name="replay_quiz_headline">Combien de fois as-tu écouté « %1$s » ?</string>
-    <string name="replay_quiz_right">Bien vu.</string>
-    <plurals name="replay_quiz_wrong">
-        <item quantity="one">Presque : c\'était %1$d écoute.</item>
-        <item quantity="other">Presque : c\'était %1$d écoutes.</item>
-    </plurals>
-
-    <string name="replay_story_discovered">Découvert le %1$s</string>
-    <plurals name="replay_story_streak">
-        <item quantity="one">%1$d jour d\'affilée</item>
-        <item quantity="other">%1$d jours d\'affilée</item>
-    </plurals>
-    <string name="replay_story_runner_detail">%1$s · %2$s</string>
-
-    <string name="replay_receipt_kicker">Ton reçu</string>
     <string name="replay_receipt_headline">Top %1$d</string>
     <string name="replay_receipt_header">AGRO REPLAY %1$d</string>
     <string name="replay_receipt_plays">ÉCOUTES</string>
@@ -62,44 +10,15 @@
     <string name="replay_sound_off">Couper la musique</string>
     <string name="replay_sound_on">Remettre la musique</string>
 
-    <string name="replay_crate_kicker">Ton bac à vinyles</string>
-    <string name="replay_crate_headline">Tes albums préférés</string>
-    <string name="replay_crate_title">N° %1$d · %2$s</string>
-
-    <string name="replay_status_kicker">Ton statut sonore</string>
-    <string name="replay_status_badge">♥</string>
-    <string name="replay_status_married">Marié·e</string>
-    <string name="replay_status_married_body">%1$s a pris une grosse part de ton année. C\'est du sérieux.</string>
-    <string name="replay_status_triangle">Triangle amoureux</string>
-    <string name="replay_status_triangle_body">%1$s en tête, mais de peu : ton cœur a balancé entre deux.</string>
-    <string name="replay_status_couple">En couple</string>
-    <string name="replay_status_couple_body">%1$s et toi, une histoire stable toute l\'année.</string>
-    <string name="replay_status_old_flames">Fidèle aux anciens</string>
-    <string name="replay_status_old_flames_body">Presque tous tes artistes de l\'année étaient déjà dans ta vie. %1$s compris.</string>
-    <string name="replay_status_artichoke">Cœur d\'artichaut</string>
-    <string name="replay_status_artichoke_body">Une feuille pour tout le monde : tant d\'artistes, personne n\'est resté longtemps. Même pas %1$s.</string>
-    <string name="replay_status_single">Célibataire</string>
-    <string name="replay_status_single_body">Pas d\'attache. %1$s est en tête, mais tu restes libre.</string>
-
-    <string name="replay_era_kicker">Ton époque</string>
-    <string name="replay_era_headline">Les années %1$s</string>
-    <string name="replay_era_decade">Années %1$s</string>
-    <string name="replay_era_median">La moitié de tes écoutes du top viennent de titres sortis avant %1$d</string>
+    <string name="replay_era_headline">Ton année musicale</string>
 
     <string name="replay_genres_play">▶ Écouter : %1$s</string>
     <string name="replay_genre_share">%1$s %2$d %%</string>
 
-    <string name="replay_poster_kicker">Ton année</string>
-    <string name="replay_poster_headline">%1$d, en bref</string>
     <string name="replay_poster_artists">Top artistes</string>
     <string name="replay_poster_songs">Top titres</string>
-    <string name="replay_poster_minutes">Minutes</string>
-    <string name="replay_poster_genre">Genre n° 1</string>
-    <string name="replay_poster_status">Statut</string>
-    <string name="replay_poster_line">%1$d %2$s</string>
-
-    <string name="replay_time_kicker">Machine à remonter le temps</string>
-    <string name="replay_time_headline">Remonte le temps</string>
+    <string name="replay_poster_minutes">Minutes d\'écoute</string>
+    <string name="replay_poster_genre">Genre préféré</string>
 
     <string name="replay_reveal_tease">De tout ce que tu as écouté cette année, un nom revenait sans cesse…</string>
     <string name="replay_reveal_kicker">Ton artiste n°1</string>
@@ -111,4 +30,15 @@
         <item quantity="one">Environ %1$d heure ensemble.</item>
         <item quantity="other">Environ %1$d heures ensemble.</item>
     </plurals>
+
+    <string name="replay_percent">%1$d %%</string>
+    <plurals name="replay_minutes_standing">
+        <item quantity="one">Tu fais partie des %1$s d\'auditeurs et auditrices qui écoutent le plus sur ce serveur, sur %2$s personne.</item>
+        <item quantity="other">Tu fais partie des %1$s d\'auditeurs et auditrices qui écoutent le plus sur ce serveur, sur %2$s personnes.</item>
+    </plurals>
+    <string name="replay_era_line">La moitié de ce que tu as écouté est sortie avant %1$s, surtout dans les années %2$s.</string>
+    <string name="replay_top_artists_headline">Ton top artistes</string>
+    <string name="replay_top_songs_headline">Ton top titres</string>
+    <string name="replay_song_plays_label">Écoutes au total</string>
+    <string name="replay_card_plays">Écoutes</string>
 </resources>
