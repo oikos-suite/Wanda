@@ -80,13 +80,12 @@ internal class SleepTimerEnforcer(
     /** True when [trackId] is the item playing or one still to come, in play order. */
     private fun isAhead(trackId: String): Boolean {
         val timeline = player.currentTimeline
-        if (timeline.isEmpty) return false
-        var index = player.currentMediaItemIndex
-        while (index != C.INDEX_UNSET) {
-            if (player.getMediaItemAt(index).mediaId == trackId) return true
-            index = timeline.getNextWindowIndex(index, Player.REPEAT_MODE_OFF, player.shuffleModeEnabled)
+        val first = player.currentMediaItemIndex.takeUnless { timeline.isEmpty || it == C.INDEX_UNSET }
+        val playOrder = generateSequence(first) { index ->
+            timeline.getNextWindowIndex(index, Player.REPEAT_MODE_OFF, player.shuffleModeEnabled)
+                .takeUnless { it == C.INDEX_UNSET }
         }
-        return false
+        return playOrder.any { player.getMediaItemAt(it).mediaId == trackId }
     }
 
     private suspend fun countDown(state: SleepTimerState.Countdown) {
