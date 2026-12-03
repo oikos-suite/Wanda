@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -39,12 +38,11 @@ import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.data.replay.ReplayEntry
 import com.wander.android.ui.theme.LocalReducedMotion
-import java.util.Random
 
 /**
  * The year's top songs printed as a till receipt, like Wrapped's listening receipt: a torn slip
  * of paper that feeds out of the top of the card, one song per line with its artist under it and
- * the play count where the price would be, the totals, and a barcode at the foot.
+ * the play count where the price would be, the totals, and a barcode at the foot that scans.
  *
  * Monospace on the theme's lowest surface so it reads as paper. It scrolls if the screen is short;
  * a scroll is a drag, so taps still move the story on. Under reduced motion, or while the card is
@@ -91,8 +89,7 @@ internal fun ReplayReceiptCard(card: ReplayCard.Receipt) {
                     modifier = Modifier.fillMaxWidth()
                 )
                 Barcode(
-                    seed = card.year * BARCODE_SEED + card.totalPlays.toInt(),
-                    ink = ink,
+                    message = card.tracks.firstOrNull()?.let { splitJoinedName(it.name).first }.orEmpty(),
                     modifier = Modifier.align(Alignment.CenterHorizontally)
                 )
             }
@@ -160,19 +157,19 @@ private fun Dashes(colour: Color) {
     }
 }
 
-/** Bars of varying width from a seed, so the same year always prints the same code. */
+/** A real Code 39 barcode: scan it and it reads the year's number one song. See [ReplayCode39]. */
 @Composable
-private fun Barcode(seed: Int, ink: Color, modifier: Modifier) {
-    val widths = remember(seed) {
-        val random = Random(seed.toLong())
-        List(BARS) { 1 + random.nextInt(MAX_BAR_UNITS) }
-    }
-    Canvas(modifier = modifier.width(BarcodeWidth).height(BarcodeHeight)) {
-        val unit = size.width / (widths.sum() * 2)
-        var x = 0f
-        widths.forEach { units ->
-            drawRect(ink, topLeft = Offset(x, 0f), size = Size(units * unit, size.height))
-            x += units * unit * 2
+private fun Barcode(message: String, modifier: Modifier) {
+    val widths = remember(message) { ReplayCode39.widths(message) }
+    Canvas(modifier = modifier.fillMaxWidth().height(BarcodeHeight)) {
+        // Black on white whatever the theme: most scanners do not read a light-on-dark code.
+        drawRect(Color.White)
+        // Quiet zones of ten units either side, which scanners need to find the start.
+        val unit = size.width / (widths.sum() + QUIET_UNITS * 2)
+        var x = QUIET_UNITS * unit
+        widths.forEachIndexed { index, units ->
+            if (index % 2 == 0) drawRect(Color.Black, topLeft = Offset(x, 0f), size = Size(units * unit, size.height))
+            x += units * unit
         }
     }
 }
@@ -190,13 +187,10 @@ private val SlipPaddingH = 18.dp
 private val SlipPaddingV = 22.dp
 private val LineGap = 8.dp
 private val DashHeight = 2.dp
-private val BarcodeWidth = 200.dp
-private val BarcodeHeight = 40.dp
+private val BarcodeHeight = 56.dp
 private const val DASH_ON = 10f
 private const val DASH_OFF = 8f
 private const val DASH_ALPHA = 0.5f
 private const val ARTIST_ALPHA = 0.66f
 private const val PRINT_MS = 1_400
-private const val BARS = 28
-private const val MAX_BAR_UNITS = 3
-private const val BARCODE_SEED = 31
+private const val QUIET_UNITS = 10

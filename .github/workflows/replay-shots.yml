@@ -48,3 +48,11 @@ jobs:
           name: replay-shots
           path: app/build/replay-shots/
           if-no-files-found: error
+
+      # The same pictures, in the log, for review tools that can read job logs but cannot reach
+      # the storage artifacts are downloaded from.
+      - name: Print the pictures to the log
+        run: |
+          echo "REPLAY-SHOTS-BEGIN"
+          tar -C app/build -czf - replay-shots | base64 -w 4000
+          echo "REPLAY-SHOTS-END"
