@@ -159,4 +159,4 @@ private val TeaseLine = 38.sp
 private val NameMin = 40.sp
 private val NameMax = 88.sp
 private val Shade = Color(0xE6000000)
-private val RevealAccent = Color(0xFFFFB020)
+private val RevealAccent = ReplaySalmon

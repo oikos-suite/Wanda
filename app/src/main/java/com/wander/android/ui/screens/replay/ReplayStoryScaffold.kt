@@ -59,9 +59,8 @@ import kotlinx.coroutines.launch
  *
  * ## Colour
  *
- * The flat background is drawn here rather than by each card, from [replayPaletteFor], so it
- * crossfades between cards instead of sliding with them, and so the rail and controls always sit
- * in the same content colour as the card under them.
+ * The near-black background is drawn here, and the accent from [replayPaletteFor] crossfades
+ * between cards, so the rail and controls always sit in the same colour as the card under them.
  */
 @Composable
 internal fun ReplayStoryScaffold(
@@ -130,14 +129,9 @@ internal fun ReplayStoryScaffold(
     // here takes the gesture, so the screen's own predictive back leaves the story.
     BackHandler(enabled = index > 0) { goTo(index - 1) }
 
-    val palette = replayPaletteFor(deck[index])
-    val background by animateColorAsState(
-        targetValue = palette.container,
-        animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
-        label = "replayBackground"
-    )
+    val background = ReplayInk
     val content by animateColorAsState(
-        targetValue = palette.content,
+        targetValue = replayPaletteFor(deck[index]).accent,
         animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
         label = "replayContent"
     )

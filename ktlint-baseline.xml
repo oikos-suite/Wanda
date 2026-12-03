@@ -1992,12 +1992,6 @@
     <file name="app/src/main/java/com/wander/android/ui/screens/replay/ReplayViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
-    <file name="app/src/main/java/com/wander/android/ui/screens/replay/ReplayVisuals.kt">
-        <error line="30" column="1" source="standard:kdoc" />
-        <error line="126" column="19" source="standard:property-naming" />
-        <error line="127" column="19" source="standard:property-naming" />
-        <error line="128" column="19" source="standard:property-naming" />
-    </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/search/SearchViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
