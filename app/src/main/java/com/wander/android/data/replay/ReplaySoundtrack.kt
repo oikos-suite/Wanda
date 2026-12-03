@@ -1,6 +1,5 @@
 package com.wander.android.data.replay
 
-import android.os.SystemClock
 import androidx.compose.runtime.Immutable
 import com.wander.android.core.database.dao.ReplayHistoryDao
 import com.wander.android.core.database.dao.TrackDao
@@ -42,21 +41,12 @@ internal class ReplaySoundtrack @Inject constructor(
     private var wasPlaying = false
     private var started = false
     private var cued: ReplaySong? = null
-    private var startedAt = 0L
 
     private val allowed: Boolean get() = !player.isInJam && !player.isFollowing
 
-    /**
-     * Plays [song] from its middle, or falls silent when it is null or cannot be found.
-     *
-     * A card lasts a few seconds, and a new song on every one was a string of eight-second clips
-     * nobody could listen to. So a song keeps playing under the next cards until it has had
-     * [MIN_LISTEN_MS], unless the new card is about a song of its own ([featured]): that one is
-     * worth cutting in for.
-     */
-    suspend fun cue(song: ReplaySong?, featured: Boolean = false) {
+    /** Plays [song] from its middle, or falls silent when it is null or cannot be found. */
+    suspend fun cue(song: ReplaySong?) {
         if (song != null && song == cued) return
-        if (song != null && !featured && stillListening()) return
         val track = song?.takeIf { !_muted.value && allowed }?.let { find(it.title, it.artist) }
         if (track == null) silence() else play(track, cue = song)
     }
@@ -98,13 +88,8 @@ internal class ReplaySoundtrack @Inject constructor(
         start()
         cued = cue
         player.play(listOf(track), startPositionMs = track.durationMs * SNIPPET_START_PERCENT / PERCENT)
-        startedAt = SystemClock.elapsedRealtime()
         _playing.value = ReplaySong(track.title, track.artist)
     }
-
-    /** A song is playing and has not had its time yet. */
-    private fun stillListening(): Boolean =
-        _playing.value != null && SystemClock.elapsedRealtime() - startedAt < MIN_LISTEN_MS
 
     private fun start() {
         if (started) return
@@ -123,8 +108,5 @@ internal class ReplaySoundtrack @Inject constructor(
         /** Snippets start a third of the way in, past most intros. */
         const val SNIPPET_START_PERCENT = 33L
         const val PERCENT = 100L
-
-        /** How long a song plays before a card that is not about a song may replace it. */
-        const val MIN_LISTEN_MS = 30_000L
     }
 }

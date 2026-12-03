@@ -25,10 +25,6 @@ internal fun songFor(card: ReplayCard, report: ReplayReport, position: Int): Rep
     else -> topSong(report, 1 + position % ROTATION)
 }
 
-/** A card about one song, whose song cuts in even before the one playing has had its time. */
-internal fun ReplayCard.isAboutASong(): Boolean =
-    this is ReplayCard.FirstSong || this is ReplayCard.SongStory || this is ReplayCard.TopSong
-
 private fun topSong(report: ReplayReport, rank: Int): ReplaySong? =
     report.topTracks.getOrNull(rank)?.let { entry ->
         val (title, artist) = splitJoinedName(entry.name)

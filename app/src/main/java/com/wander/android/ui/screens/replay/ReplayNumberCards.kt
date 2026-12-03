@@ -46,8 +46,7 @@ import com.wander.android.ui.theme.LocalReducedMotion
 /** A number that counts up to itself, or simply is itself when motion is off. */
 @Composable
 private fun CountUpNumber(target: Long, modifier: Modifier = Modifier) {
-    // At its total in a shared picture, not wherever the count had got to.
-    val reduced = LocalReducedMotion.current || LocalReplayStill.current.held
+    val reduced = LocalReducedMotion.current
     var started by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(target) { started = target.toInt() }
@@ -227,12 +226,12 @@ private fun GrowingBar(
 ) {
     val scale = rememberBarGrowth(index)
     val content = LocalContentColor.current
-    val colour = if (highlighted) content else content.copy(alpha = QUIET_BAR_ALPHA)
+    val colour = if (highlighted) content else content.copy(alpha = QuietBarAlpha)
 
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(ChartHeight * fraction.coerceIn(MIN_BAR_FRACTION, 1f) * scale)
+            .height(ChartHeight * fraction.coerceIn(MinBarFraction, 1f) * scale)
             .clip(CircleShape)
             .background(colour)
     )
@@ -251,7 +250,7 @@ private val HourBarGap = 2.dp
 private val BarLabelGap = 16.dp
 private val MinNumberSize = 40.sp
 private val MaxNumberSize = 120.sp
-private const val QUIET_BAR_ALPHA = 0.32f
+private const val QuietBarAlpha = 0.32f
 
 /** A bar with nothing in it is still drawn, so the shape of the year has twelve months in it. */
-private const val MIN_BAR_FRACTION = 0.02f
+private const val MinBarFraction = 0.02f

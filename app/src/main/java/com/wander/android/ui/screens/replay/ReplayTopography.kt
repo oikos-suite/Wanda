@@ -69,7 +69,6 @@ internal fun ReplayTopography(shape: RoundedPolygon, modifier: Modifier = Modifi
 @Composable
 private fun rememberPhase(): () -> Float {
     if (LocalReducedMotion.current) return { 0f }
-    val still = LocalReplayStill.current
     val transition = rememberInfiniteTransition(label = "replayTopography")
     val phase by transition.animateFloat(
         initialValue = 0f,
@@ -77,7 +76,7 @@ private fun rememberPhase(): () -> Float {
         animationSpec = infiniteRepeatable(tween(CYCLE_MS, easing = LinearEasing), RepeatMode.Restart),
         label = "replayTopographyPhase"
     )
-    return { still.or(0f, phase) }
+    return { phase }
 }
 
 private val LineWidth = 1.5.dp

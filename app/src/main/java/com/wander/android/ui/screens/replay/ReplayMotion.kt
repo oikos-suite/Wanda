@@ -33,11 +33,10 @@ import java.util.Locale
 @Composable
 internal fun rememberBarGrowth(index: Int): Float {
     if (LocalReducedMotion.current) return 1f
-    val still = LocalReplayStill.current
 
     var grown by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
-        delay(index.coerceAtMost(MAX_STAGGERED_BARS) * BAR_STAGGER_MS)
+        delay(index.coerceAtMost(MaxStaggeredBars) * BarStaggerMs)
         grown = true
     }
 
@@ -46,8 +45,7 @@ internal fun rememberBarGrowth(index: Int): Float {
         animationSpec = MaterialTheme.motionScheme.slowSpatialSpec(),
         label = "replayBarGrowth"
     )
-    // Full height in a shared picture, wherever the growth had got to.
-    return still.or(1f, scale)
+    return scale
 }
 
 /**
@@ -58,13 +56,13 @@ internal fun rememberBarGrowth(index: Int): Float {
  * joke to about being up at two.
  */
 internal fun formatHour(hour: Int): String =
-    LocalTime.of(hour.coerceIn(0, LAST_HOUR), 0)
+    LocalTime.of(hour.coerceIn(0, LastHour), 0)
         .format(
             DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(Locale.getDefault())
         )
 
-private const val BAR_STAGGER_MS = 24L
+private const val BarStaggerMs = 24L
 
 /** Past this the cascade stops adding delay, so a 24-bar clock does not take a second to build. */
-private const val MAX_STAGGERED_BARS = 12
-private const val LAST_HOUR = 23
+private const val MaxStaggeredBars = 12
+private const val LastHour = 23

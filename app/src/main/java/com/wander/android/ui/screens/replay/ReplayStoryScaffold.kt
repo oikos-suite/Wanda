@@ -29,7 +29,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
@@ -85,8 +84,6 @@ internal fun ReplayStoryScaffold(
     var isPaused by remember { mutableStateOf(false) }
     val isLastCard = index == deck.lastIndex
     val capture = rememberGraphicsLayer()
-    val still = remember { ReplayStill() }
-    val density = LocalDensity.current
     val measurer = rememberTextMeasurer()
     val footerStyle = MaterialTheme.typography.labelLargeEmphasized
     val context = LocalContext.current
@@ -142,8 +139,7 @@ internal fun ReplayStoryScaffold(
 
     CompositionLocalProvider(
         LocalContentColor provides content,
-        LocalReplayContainer provides background,
-        LocalReplayStill provides still
+        LocalReplayContainer provides background
     ) {
         Box(
             modifier = modifier
@@ -153,9 +149,16 @@ internal fun ReplayStoryScaffold(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    // Records the card — not the rail or the controls — so Share has a clean
-                    // poster to hand out.
-                    .replayCapture(capture) { still.recording }
+                    // Records the card and its flat colour — not the rail or the controls — so
+                    // Share has a clean poster to hand out.
+                    .replayCapture(
+                        layer = capture,
+                        footer = shareFooter,
+                        measurer = measurer,
+                        style = footerStyle,
+                        background = { background },
+                        content = { content }
+                    )
                     .replayTapAndHold(
                         onPreviousTap = { goTo(index - 1) },
                         onNextTap = { goTo(index + 1) },
@@ -203,10 +206,7 @@ internal fun ReplayStoryScaffold(
                     // The story would otherwise move on behind the share sheet.
                     isPaused = true
                     scope.launch {
-                        val footerColour = content.copy(alpha = FOOTER_ALPHA)
-                        val footer = measurer.measure(shareFooter, footerStyle.copy(color = footerColour))
-                        val look = ReplayPosterLook(background, footer, density)
-                        if (!shareReplayCard(context, still, capture, look)) {
+                        if (!shareReplayCard(context, capture)) {
                             snackbar.showSnackbar(context.getString(R.string.replay_share_failed))
                         }
                     }
