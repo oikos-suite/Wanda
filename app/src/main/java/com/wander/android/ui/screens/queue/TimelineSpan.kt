@@ -11,33 +11,58 @@ internal data class TimelineSpan(val entry: QueueEntry, val startMs: Long, val l
 }
 
 /**
- * What is left of the playing entry, then every upcoming entry, back to back from now.
- *
- * Null when any of them has no known length. A block drawn at a guessed size would put every block
- * after it, and the time the queue ends, in the wrong place, so the timeline says it cannot be drawn
- * instead.
+ * What the bottom of a timeline is: where the queue really ends, a stop the sleep timer set there,
+ * or only as far as the queue's lengths are known, with more tracks after it.
  */
-internal fun timelineSpans(
+internal enum class TimelineTail { QUEUE_ENDS, STOPS, LENGTHS_END }
+
+/** The part of the queue that can be laid out in time, and how many entries come after it. */
+@Immutable
+internal data class TimedQueue(val spans: List<TimelineSpan>, val untimed: Int)
+
+/**
+ * What is left of the playing entry, then every upcoming entry, back to back from now, as far as
+ * the first one with no known length; [TimedQueue.untimed] counts that one and every one after it.
+ * A block drawn at a guessed size would put every block after it, and the time the queue ends, in
+ * the wrong place, so the timeline stops there instead.
+ *
+ * Null when the playing entry itself has no known length: there is then no "now" to lay anything
+ * out from.
+ */
+internal fun timedQueue(
     current: QueueEntry?,
     currentDurationMs: Long,
     positionMs: Long,
     upcoming: List<QueueEntry>
-): List<TimelineSpan>? {
-    val untimed = (current != null && currentDurationMs <= 0L) || upcoming.any { it.track.durationMs <= 0L }
-    if (untimed) return null
-    val spans = ArrayList<TimelineSpan>(upcoming.size + 1)
+): TimedQueue? {
+    if (current != null && currentDurationMs <= 0L) return null
+    val timed = upcoming.takeWhile { it.track.durationMs > 0L }
+    val spans = ArrayList<TimelineSpan>(timed.size + 1)
     var at = 0L
     current?.let { playing ->
         val left = (currentDurationMs - positionMs).coerceAtLeast(0L)
         spans += TimelineSpan(playing, 0L, left)
         at = left
     }
-    upcoming.forEach { entry ->
+    timed.forEach { entry ->
         spans += TimelineSpan(entry, at, entry.track.durationMs)
         at += entry.track.durationMs
     }
-    return spans
+    return TimedQueue(spans, untimed = upcoming.size - timed.size)
 }
+
+/**
+ * The whole queue's spans, or null when any entry in it has no known length: for the time the
+ * queue ends, which a part of it cannot give.
+ */
+internal fun timelineSpans(
+    current: QueueEntry?,
+    currentDurationMs: Long,
+    positionMs: Long,
+    upcoming: List<QueueEntry>
+): List<TimelineSpan>? = timedQueue(current, currentDurationMs, positionMs, upcoming)
+    ?.takeIf { it.untimed == 0 }
+    ?.spans
 
 /**
  * How many spans a stop line dropped at [atMs] keeps playing: the count whose last end lies nearest

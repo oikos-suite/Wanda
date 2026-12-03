@@ -32,11 +32,18 @@ internal enum class TimeNotch(val step: PastStep?) {
     YEAR(PastStep.YEAR)
 }
 
-/** The notch a pull of [pulledDp] has reached: one every [NOTCH_DP] after the first [FIRST_NOTCH_DP]. */
-internal fun notchAt(pulledDp: Float): TimeNotch {
-    if (pulledDp < FIRST_NOTCH_DP) return TimeNotch.NONE
-    val index = 1 + ((pulledDp - FIRST_NOTCH_DP) / NOTCH_DP).toInt()
-    return TimeNotch.entries[index.coerceAtMost(TimeNotch.entries.lastIndex)]
+/**
+ * The notch a pull of [pulledDp] has reached: refresh from [FIRST_NOTCH_DP], then nothing new until
+ * [PAST_DP], where yesterday starts, and one step further back every [NOTCH_DP] after that. The
+ * long stretch of refresh keeps an ordinary pull to refresh from landing on yesterday.
+ */
+internal fun notchAt(pulledDp: Float): TimeNotch = when {
+    pulledDp < FIRST_NOTCH_DP -> TimeNotch.NONE
+    pulledDp < PAST_DP -> TimeNotch.REFRESH
+    else -> {
+        val index = TimeNotch.YESTERDAY.ordinal + ((pulledDp - PAST_DP) / NOTCH_DP).toInt()
+        TimeNotch.entries[index.coerceAtMost(TimeNotch.entries.lastIndex)]
+    }
 }
 
 /**
@@ -107,10 +114,16 @@ internal fun rememberTimePullState(
     return remember(density) { TimePullState(density, { spec }, { start() }, { release(it) }) }
 }
 
-/** The first notch, refresh, sits where the old pull-to-refresh did; each one after is a step back. */
-internal const val FIRST_NOTCH_DP = 64f
-internal const val NOTCH_DP = 52f
+/**
+ * Where the notches sit, in how far the page has moved: refresh close to where the old
+ * pull-to-refresh did, yesterday well past it, and each step after that a little further. With
+ * [RESISTANCE], the finger travels about 95 dp to refresh, 250 dp for yesterday and 490 dp for a
+ * year ago.
+ */
+internal const val FIRST_NOTCH_DP = 56f
+internal const val PAST_DP = 150f
+internal const val NOTCH_DP = 48f
 
 /** How much of the finger's travel moves the page, and how far it can go: past the last notch. */
-private const val RESISTANCE = 0.75f
+private const val RESISTANCE = 0.6f
 private const val MAX_PULL_DP = 330f
