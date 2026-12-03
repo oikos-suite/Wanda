@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -44,7 +45,7 @@ import com.wander.android.ui.theme.LocalReducedMotion
 
 /**
  * The year's top songs printed as a till receipt, like Wrapped's listening receipt: a torn slip
- * of paper that feeds out of the top of the card, one song per line with its artist beside it and
+ * of paper that feeds out of a printer slot at the top of the card, one song per line with its artist beside it and
  * the play count where the price would be, the totals, and a barcode at the foot that scans.
  *
  * Monospace on the theme's lowest surface so it reads as paper. It scrolls if the screen is short;
@@ -62,9 +63,11 @@ internal fun ReplayReceiptCard(card: ReplayCard.Receipt) {
         kicker = stringResource(R.string.replay_receipt_kicker),
         headline = stringResource(R.string.replay_receipt_headline, card.tracks.size)
     ) {
-        Box(modifier = Modifier.fillMaxWidth().clipToBounds(), contentAlignment = Alignment.TopCenter) {
+        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
             Column(
                 modifier = Modifier
+                    .padding(top = SlotHeight / 2, start = SlotOverhang, end = SlotOverhang)
+                    .clipToBounds()
                     .fillMaxWidth()
                     .graphicsLayer { translationY = -(1f - printed()) * size.height }
                     .clip(TornEdgeShape)
@@ -96,6 +99,14 @@ internal fun ReplayReceiptCard(card: ReplayCard.Receipt) {
                     modifier = Modifier.align(Alignment.CenterHorizontally)
                 )
             }
+            // The printer's slot the slip feeds out of, drawn over its top edge.
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(SlotHeight)
+                    .clip(RoundedCornerShape(SlotHeight / 2))
+                    .background(SlotColour)
+            )
         }
     }
 }
@@ -179,6 +190,9 @@ private fun rememberPrinted(): () -> Float {
     return { fed.value }
 }
 
+private val SlotHeight = 12.dp
+private val SlotOverhang = 10.dp
+private val SlotColour = Color(0xFF16161A)
 private val SlipPaddingH = 18.dp
 private val SlipPaddingV = 22.dp
 private val LineGap = 6.dp

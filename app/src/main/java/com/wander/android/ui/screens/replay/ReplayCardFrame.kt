@@ -1,27 +1,21 @@
 package com.wander.android.ui.screens.replay
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
 /**
- * The shared chrome every card sits in: a kicker pill, a big headline, and the card's own content
- * below.
+ * The shared chrome every card sits in: a small letter-spaced monospace kicker, a big left-aligned
+ * headline, and the card's own content below, each rising into place a beat after the last.
  *
  * Transparent on purpose. The flat colour behind it is the scaffold's, so it crossfades between
  * cards instead of sliding with them, and every colour here is [LocalContentColor] — whatever the
@@ -51,26 +45,20 @@ internal fun ReplayCardFrame(
                 bottom = FramePadding + PillClearance
             ),
         verticalArrangement = Arrangement.spacedBy(HeadlineGap),
-        horizontalAlignment = Alignment.CenterHorizontally
+        horizontalAlignment = Alignment.Start
     ) {
         Text(
             text = kicker.uppercase(),
-            style = MaterialTheme.typography.labelLargeEmphasized,
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .clip(CircleShape)
-                .background(LocalContentColor.current.copy(alpha = KickerAlpha))
-                .padding(horizontal = KickerPaddingH, vertical = KickerPaddingV)
+            style = ReplayKicker,
+            color = LocalContentColor.current.copy(alpha = KICKER_ALPHA),
+            modifier = Modifier.replayRise(0)
         )
-        Text(
-            text = headline,
-            style = MaterialTheme.typography.displayMediumEmphasized.copy(fontWeight = FontWeight.Black),
-            textAlign = TextAlign.Center
-        )
+        Text(text = headline, style = ReplayHeadline, modifier = Modifier.replayRise(1))
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(top = ContentGap),
+                .padding(top = ContentGap)
+                .replayRise(2),
             contentAlignment = Alignment.Center
         ) {
             content()
@@ -89,6 +77,4 @@ private val PillClearance = 72.dp
 
 private val HeadlineGap = 12.dp
 private val ContentGap = 16.dp
-private val KickerPaddingH = 14.dp
-private val KickerPaddingV = 6.dp
-private const val KickerAlpha = 0.14f
+private const val KICKER_ALPHA = 0.78f

@@ -25,77 +25,10 @@ import com.wander.android.R
 import com.wander.android.data.replay.ReplayArtwork
 import com.wander.android.ui.components.rememberShelfEntranceScale
 
-/**
- * The cards with faces and covers on them: top artists, the song of the year, discoveries and the
- * circle.
- *
- * Every picture is optional. [ReplayArtwork] only knows what this device has seen, and a name it
- * cannot picture is drawn as its initial on a shape rather than a stock placeholder.
- */
-
-@Composable
-internal fun ReplayTopArtistsCard(card: ReplayCard.TopArtists, artwork: ReplayArtwork) {
-    val top = card.artists.first()
-
-    ReplayCardFrame(
-        kicker = stringResource(R.string.replay_artists_kicker),
-        headline = stringResource(R.string.replay_artists_headline)
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(RowGap),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            // Number one gets the poster treatment; everyone else is a row.
-            ReplayShapedArt(
-                url = artwork.artist(top.name),
-                name = top.name,
-                shape = MaterialShapes.Cookie9Sided,
-                size = TopArtistArt,
-                modifier = Modifier.scale(rememberShelfEntranceScale(0))
-            )
-            Text(
-                text = top.name,
-                style = MaterialTheme.typography.headlineMediumEmphasized,
-                fontWeight = FontWeight.Black,
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            card.artists.drop(1).forEachIndexed { offset, artist ->
-                RankedRow(
-                    rank = offset + 2,
-                    name = artist.name,
-                    detail = pluralStringResource(
-                        R.plurals.replay_play_count,
-                        artist.value.toInt(),
-                        artist.value
-                    ),
-                    index = offset + 1,
-                    emphasised = false,
-                    leading = {
-                        ReplayShapedArt(
-                            url = artwork.artist(artist.name),
-                            name = artist.name,
-                            shape = MaterialShapes.Circle,
-                            size = ReplayAvatar
-                        )
-                    }
-                )
-            }
-            Text(
-                text = pluralStringResource(
-                    R.plurals.replay_artists_detail,
-                    card.totalArtists,
-                    card.totalArtists
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = replayMuted,
-                textAlign = TextAlign.Center
-            )
-        }
-    }
-}
+// The cards with faces and covers on them: the song of the year, discoveries and the circle.
+//
+// Every picture is optional. [ReplayArtwork] only knows what this device has seen, and a name it
+// cannot picture is drawn as its initial on a shape rather than a stock placeholder.
 
 /** The cover turns on its scalloped edge like a record on a platter. */
 @Composable
@@ -254,7 +187,6 @@ private val DiscoverySlots = listOf(
     DiscoverySlot(MaterialShapes.Gem, tilt = 14f, lift = 6.dp)
 )
 
-private val TopArtistArt = 136.dp
 private val DiscoveryArt = 112.dp
 private val DiscoveryOverlap = 16.dp
 private val AnthemArt = 120.dp

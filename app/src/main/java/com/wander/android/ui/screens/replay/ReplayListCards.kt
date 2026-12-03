@@ -1,7 +1,6 @@
 package com.wander.android.ui.screens.replay
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,7 +19,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -29,41 +27,11 @@ import com.wander.android.R
 import com.wander.android.data.replay.ReplayEntry
 import com.wander.android.ui.components.rememberShelfEntranceScale
 
-/**
- * The cards that are a plain ranked list: genres and devices, plus the rows the picture cards
- * in `ReplayArtCards` share.
- *
- * All of them reuse `rememberShelfEntranceScale`, which is the app's existing staggered-reveal
- * primitive — a countdown that popped in with its own bespoke spring would be the one list in the
- * app that moved differently from every other.
- */
-
-// Every genre plays one of its library songs when tapped: the card's own taps, not the story's.
-@Composable
-internal fun ReplayGenresCard(card: ReplayCard.Genres, onPlay: (String) -> Unit) {
-    val top = card.genres.first().name
-    ReplayCardFrame(
-        kicker = stringResource(R.string.replay_genres_kicker),
-        headline = top
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(RowGap)
-        ) {
-            Text(
-                text = stringResource(R.string.replay_genres_play, top),
-                style = MaterialTheme.typography.titleMediumEmphasized,
-                modifier = Modifier
-                    .clip(CircleShape)
-                    .background(LocalContentColor.current.copy(alpha = RankChipAlpha))
-                    .clickable(role = Role.Button) { onPlay(top) }
-                    .padding(horizontal = PlayPaddingH, vertical = PlayPaddingV)
-            )
-            // The first genre is the headline, so the list under it picks up at two.
-            EntryList(entries = card.genres.drop(1), startRank = 2, onTap = { onPlay(it.name) })
-        }
-    }
-}
+// The cards that are a plain ranked list, the devices, plus the rows other cards share.
+//
+// All of them reuse `rememberShelfEntranceScale`, which is the app's existing staggered-reveal
+// primitive — a countdown that popped in with its own bespoke spring would be the one list in the
+// app that moved differently from every other.
 
 /**
  * Where the year was actually listened to.
@@ -103,7 +71,7 @@ internal fun CircleLine(label: String, value: String) {
 }
 
 @Composable
-private fun EntryList(entries: List<ReplayEntry>, startRank: Int, onTap: ((ReplayEntry) -> Unit)? = null) {
+private fun EntryList(entries: List<ReplayEntry>, startRank: Int) {
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(RowGap)
@@ -118,8 +86,7 @@ private fun EntryList(entries: List<ReplayEntry>, startRank: Int, onTap: ((Repla
                     entry.value
                 ),
                 index = index,
-                emphasised = false,
-                modifier = onTap?.let { tap -> Modifier.clickable(role = Role.Button) { tap(entry) } } ?: Modifier
+                emphasised = false
             )
         }
     }
@@ -185,5 +152,3 @@ internal val RowGap = 12.dp
 private val RankGap = 12.dp
 private val RankChip = 32.dp
 private const val RankChipAlpha = 0.16f
-private val PlayPaddingH = 16.dp
-private val PlayPaddingV = 8.dp

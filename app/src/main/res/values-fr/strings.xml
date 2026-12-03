@@ -1203,6 +1203,14 @@
         <item quantity="one">sur %1$d écoute</item>
         <item quantity="other">sur %1$d écoutes</item>
     </plurals>
+    <plurals name="replay_minutes_days">
+        <item quantity="one">Ça fait %1$d jour de musique d\'affilée.</item>
+        <item quantity="other">Ça fait %1$d jours de musique d\'affilée.</item>
+    </plurals>
+    <plurals name="replay_minutes_weeks">
+        <item quantity="one">Ça fait %1$d semaine de musique d\'affilée.</item>
+        <item quantity="other">Ça fait %1$d semaines de musique d\'affilée.</item>
+    </plurals>
     <string name="replay_shape_kicker">La forme de ton année</string>
     <string name="replay_shape_headline">Mois par mois</string>
     <string name="replay_shape_peak">%1$s a été ton mois le plus intense</string>
@@ -1210,10 +1218,6 @@
     <string name="replay_hours_headline">Surtout vers %1$s</string>
     <string name="replay_artists_kicker">En boucle toute l\'année</string>
     <string name="replay_artists_headline">Tes artistes préférés</string>
-    <plurals name="replay_artists_detail">
-        <item quantity="one">parmi %1$d artiste écouté</item>
-        <item quantity="other">parmi %1$d artistes écoutés</item>
-    </plurals>
     <string name="replay_song_kicker">Ton titre de l\'année</string>
     <plurals name="replay_song_detail">
         <item quantity="one">écouté %1$d fois</item>
