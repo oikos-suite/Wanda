@@ -24,6 +24,8 @@ import com.wander.android.core.playback.indexInPlayOrder
 import com.wander.android.core.playback.orderedIndices
 import com.wander.android.core.playback.playPosition
 import com.wander.android.data.model.UnifiedTrack
+import com.wander.android.ui.screens.player.relief.ReliefSeekBar
+import com.wander.android.ui.screens.player.relief.rememberTrackRelief
 
 /**
  * The panel that holds everything you touch, overlapping the foot of the cover on its large rounded
@@ -79,16 +81,7 @@ internal fun PlayerControlsPanel(
             onOpenAlbum = onOpenAlbum
         )
 
-        PlayerSeekBar(
-            playerConnection = playerConnection,
-            durationMs = state.durationMs,
-            onSeek = playerConnection::seekTo,
-            modifier = Modifier.padding(top = 18.dp),
-            isLive = track.isLive,
-            isPlaying = state.isPlaying,
-            isSeekable = state.isSeekable,
-            scrubLyricAt = rememberScrubLyricLookup(viewModel, track.id)
-        )
+        PanelSeekBar(playerConnection, viewModel, state, track, Modifier.padding(top = 18.dp))
 
         PlayerControls(
             state = state,
@@ -102,6 +95,44 @@ internal fun PlayerControlsPanel(
             isRadioMode = state.isRadioMode,
             onOpenQueue = onOpenQueue,
             modifier = Modifier.padding(top = 20.dp)
+        )
+    }
+}
+
+/**
+ * The seek bar: the track's own shape when the relief is on and the track is measured, the wave
+ * otherwise.
+ */
+@Composable
+private fun PanelSeekBar(
+    playerConnection: PlayerConnection,
+    viewModel: NowPlayingViewModel,
+    state: PlaybackState,
+    track: UnifiedTrack,
+    modifier: Modifier
+) {
+    val scrubLyricAt = rememberScrubLyricLookup(viewModel, track.id)
+    val relief = rememberTrackRelief(viewModel, track, state.durationMs)
+    if (relief != null) {
+        ReliefSeekBar(
+            relief = relief,
+            playerConnection = playerConnection,
+            durationMs = state.durationMs,
+            onSeek = playerConnection::seekTo,
+            isSeekable = state.isSeekable,
+            scrubLyricAt = scrubLyricAt,
+            modifier = modifier
+        )
+    } else {
+        PlayerSeekBar(
+            playerConnection = playerConnection,
+            durationMs = state.durationMs,
+            onSeek = playerConnection::seekTo,
+            modifier = modifier,
+            isLive = track.isLive,
+            isPlaying = state.isPlaying,
+            isSeekable = state.isSeekable,
+            scrubLyricAt = scrubLyricAt
         )
     }
 }
