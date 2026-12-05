@@ -1,44 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
+    <!-- Replay: the top songs as a till receipt. -->
     <string name="replay_receipt_headline">Top %1$d</string>
     <string name="replay_receipt_header">AGRO REPLAY %1$d</string>
-    <string name="replay_receipt_plays">ÉCOUTES</string>
+    <string name="replay_receipt_plays">PLAYS</string>
     <string name="replay_receipt_minutes">MINUTES</string>
-    <string name="replay_receipt_thanks">MERCI D\'AVOIR ÉCOUTÉ</string>
+    <string name="replay_receipt_thanks">THANKS FOR LISTENING</string>
+    <!-- Replay: music under the cards. %1$s is the title, %2$s the artist. -->
     <string name="replay_now_playing">♪ %1$s · %2$s</string>
-    <string name="replay_sound_off">Couper la musique</string>
-    <string name="replay_sound_on">Remettre la musique</string>
-
-    <string name="replay_era_headline">Ton année musicale</string>
-
-    <string name="replay_genres_play">▶ Écouter : %1$s</string>
-    <string name="replay_genre_share">%1$s %2$d %%</string>
-
-    <string name="replay_poster_artists">Top artistes</string>
-    <string name="replay_poster_songs">Top titres</string>
-    <string name="replay_poster_minutes">Minutes d\'écoute</string>
-    <string name="replay_poster_genre">Genre préféré</string>
-
-    <string name="replay_reveal_tease">De tout ce que tu as écouté cette année, un nom revenait sans cesse…</string>
-    <string name="replay_reveal_kicker">Ton artiste n°1</string>
+    <string name="replay_sound_off">Turn the music off</string>
+    <string name="replay_sound_on">Turn the music on</string>
+    <!-- Replay: when the top songs came out. -->
+    <string name="replay_era_headline">Your musical year</string>
+    <!-- Replay: the genres card. %1$s is the genre. -->
+    <string name="replay_genres_play">▶ Listen to %1$s</string>
+    <!-- %1$s is a genre, %2$d its share of the plays in percent. -->
+    <string name="replay_genre_share">%1$s %2$d%%</string>
+    <!-- Replay: the year on one poster. -->
+    <string name="replay_poster_artists">Top artists</string>
+    <string name="replay_poster_songs">Top songs</string>
+    <string name="replay_poster_minutes">Minutes listened</string>
+    <string name="replay_poster_genre">Top genre</string>
+    <!-- Replay: the number one artist, teased and then revealed. -->
+    <string name="replay_reveal_tease">Out of everyone you played this year, one name kept coming back…</string>
+    <string name="replay_reveal_kicker">Your number one artist</string>
     <plurals name="replay_reveal_plays">
-        <item quantity="one">%1$d écoute.</item>
-        <item quantity="other">%1$d écoutes.</item>
+        <item quantity="one">%1$d play.</item>
+        <item quantity="other">%1$d plays.</item>
     </plurals>
     <plurals name="replay_reveal_hours">
-        <item quantity="one">Environ %1$d heure ensemble.</item>
-        <item quantity="other">Environ %1$d heures ensemble.</item>
+        <item quantity="one">About %1$d hour together.</item>
+        <item quantity="other">About %1$d hours together.</item>
     </plurals>
-
-    <string name="replay_percent">%1$d %%</string>
+    <!-- Replay, Wrapped-style cards. -->
+    <string name="replay_percent">%1$d%%</string>
+    <!-- Raw templates: %1$s is the share, %2$s the number of listeners, both set in bold. -->
     <plurals name="replay_minutes_standing">
-        <item quantity="one">Tu fais partie des %1$s d\'auditeurs et auditrices qui écoutent le plus sur ce serveur, sur %2$s personne.</item>
-        <item quantity="other">Tu fais partie des %1$s d\'auditeurs et auditrices qui écoutent le plus sur ce serveur, sur %2$s personnes.</item>
+        <item quantity="one">That puts you in the top %1$s of listeners on this server, out of %2$s.</item>
+        <item quantity="other">That puts you in the top %1$s of listeners on this server, out of %2$s.</item>
     </plurals>
-    <string name="replay_era_line">La moitié de ce que tu as écouté est sortie avant %1$s, surtout dans les années %2$s.</string>
-    <string name="replay_top_artists_headline">Ton top artistes</string>
-    <string name="replay_top_songs_headline">Ton top titres</string>
-    <string name="replay_song_plays_label">Écoutes au total</string>
-    <string name="replay_card_plays">Écoutes</string>
+    <!-- Raw template: %1$s is the year, %2$s the decade (2010), both set in bold. -->
+    <string name="replay_era_line">Half of what you played came out before %1$s, most of it in the %2$ss.</string>
+    <string name="replay_top_artists_headline">Your top artists</string>
+    <string name="replay_top_songs_headline">Your top songs</string>
+    <string name="replay_song_plays_label">Total plays</string>
+    <string name="replay_card_plays">Plays</string>
 </resources>
