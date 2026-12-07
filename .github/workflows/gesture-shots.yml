@@ -52,6 +52,8 @@ jobs:
 
       - name: Make a video of each gesture
         run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg
           cd app/build/gesture-shots
           for gesture in */; do
             gesture=${gesture%/}
