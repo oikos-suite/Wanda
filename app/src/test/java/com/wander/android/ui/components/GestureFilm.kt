@@ -7,27 +7,31 @@ import android.os.SystemClock
 import android.view.InputDevice
 import android.view.MotionEvent
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.BroadcastFrameClock
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Recomposer
-import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.platform.AndroidUiDispatcher
 import androidx.compose.ui.platform.ComposeView
 import java.io.File
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowLooper
 
 /**
- * Films one finger on [activity]: each [frame] advances the clock by [FRAME_MS] and saves the
+ * Films one finger on [activity], whose content was set with [setFilmedContent]: each [frame]
+ * advances the clock by [FRAME_MS], hands Compose one frame at that time on [clock], and saves the
  * screen, the activity's window with any dialog window drawn over it, as a numbered PNG in [dir].
  * The finger's events go to the activity's window, as on a phone, where a touch that started
  * there stays there even once a dialog opens over it.
  */
-internal class GestureFilm(private val activity: Activity, private val dir: File) {
+internal class GestureFilm(
+    private val activity: Activity,
+    private val clock: BroadcastFrameClock,
+    private val dir: File
+) {
     private var count = 0
     private var downAt = 0L
     private var at = Offset.Zero
@@ -37,8 +41,17 @@ internal class GestureFilm(private val activity: Activity, private val dir: File
     }
 
     fun frame(times: Int = 1) = repeat(times) {
-        ShadowLooper.idleMainLooper(FRAME_MS, TimeUnit.MILLISECONDS)
+        tick()
         save()
+    }
+
+    /** Lets [frames] frames go by without filming them, for the page to settle before the take. */
+    fun settle(frames: Int) = repeat(frames) { tick() }
+
+    private fun tick() {
+        ShadowLooper.idleMainLooper(FRAME_MS, TimeUnit.MILLISECONDS)
+        clock.sendFrame(TimeUnit.MILLISECONDS.toNanos(SystemClock.uptimeMillis()))
+        ShadowLooper.idleMainLooper()
     }
 
     /** Puts the finger down; its first frame is the next one, as the finger moves or waits. */
@@ -96,29 +109,21 @@ internal class GestureFilm(private val activity: Activity, private val dir: File
 }
 
 /**
- * Sets [content] on [activity] in a composition whose animations run at the phone's normal
- * speed, whatever Robolectric's own window composition would use, and notes in [speed] what that
- * would have been, so a film full of cuts can be told apart from an app full of them.
+ * Sets [content] on [activity] in a composition that keeps film time. Robolectric's own drives
+ * animations and waits by the wall clock, and saving a frame takes longer than most springs last,
+ * so every animation was filmed as a cut. Here frames come only from the returned clock, which
+ * [GestureFilm] ticks once a frame at the looper's time, and waits, such as the long press's, are
+ * posted to the main looper, which keeps that time too.
  */
-internal fun setFilmedContent(activity: ComponentActivity, speed: File, content: @Composable () -> Unit) {
-    val normal = object : MotionDurationScale {
-        override val scaleFactor = 1f
-    }
-    val context = AndroidUiDispatcher.Main + normal
+internal fun setFilmedContent(activity: ComponentActivity, content: @Composable () -> Unit): BroadcastFrameClock {
+    val clock = BroadcastFrameClock()
+    val context = Dispatchers.Main + clock
     val recomposer = Recomposer(context)
     CoroutineScope(context).launch { recomposer.runRecomposeAndApplyChanges() }
-    val probe = ComposeView(activity)
-    activity.setContentView(probe)
-    probe.setContent {
-        LaunchedEffect(Unit) {
-            speed.parentFile?.mkdirs()
-            speed.writeText("default composition: ${coroutineContext[MotionDurationScale]?.scaleFactor}\n")
-        }
-    }
-    ShadowLooper.idleMainLooper(FRAME_MS, TimeUnit.MILLISECONDS)
     val view = ComposeView(activity).apply { setParentCompositionContext(recomposer) }
     activity.setContentView(view)
     view.setContent(content)
+    return clock
 }
 
 /** 30 frames a second: smooth enough to judge the motion by, light enough to look through. */
