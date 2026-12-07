@@ -1,0 +1,77 @@
+name: Gesture Screenshots
+
+# Films a track row's swipe and its long-press arc, frame by frame, for a reviewer to watch,
+# whenever a pull request touches them. The frames and a short video of each gesture come back as
+# the "gesture-shots" artifact.
+on:
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'app/src/main/java/com/wander/android/ui/components/ElasticSwipeBox.kt'
+      - 'app/src/main/java/com/wander/android/ui/components/selection/TrackSwipeBox.kt'
+      - 'app/src/main/java/com/wander/android/ui/components/selection/SwipeStepHint.kt'
+      - 'app/src/main/java/com/wander/android/ui/components/TrackMenu*.kt'
+      - 'app/src/main/java/com/wander/android/ui/components/RowLift.kt'
+      - 'app/src/main/java/com/wander/android/ui/components/LiftedRow.kt'
+      - 'app/src/main/java/com/wander/android/ui/components/TrackRow.kt'
+      - 'app/src/test/java/com/wander/android/ui/components/GestureFilm.kt'
+      - 'app/src/test/java/com/wander/android/ui/components/GestureShotPage.kt'
+      - 'app/src/test/java/com/wander/android/ui/components/TrackGestureScreenshotTest.kt'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shots:
+    name: Film track gestures
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Film
+        env:
+          GESTURE_SHOTS: '1'
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:testDebugUnitTest --tests 'com.wander.android.ui.components.TrackGestureScreenshotTest'
+
+      - name: Make a video of each gesture
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg
+          cd app/build/gesture-shots
+          for gesture in */; do
+            gesture=${gesture%/}
+            ffmpeg -loglevel error -framerate 30 -i "$gesture/%03d.png" \
+              -vf "scale=540:-2,format=yuv420p" -c:v libx264 -crf 20 "$gesture.mp4"
+          done
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: gesture-shots
+          path: app/build/gesture-shots/
+          if-no-files-found: error
+
+      # The videos, in the log, for review tools that can read job logs but cannot reach the
+      # storage artifacts are downloaded from.
+      - name: Print the videos to the log
+        run: |
+          echo "GESTURE-SHOTS-BEGIN"
+          tar -C app/build/gesture-shots -czf - $(cd app/build/gesture-shots && ls *.mp4) | base64 -w 4000
+          echo "GESTURE-SHOTS-END"

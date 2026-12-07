@@ -71,7 +71,8 @@ internal fun TrackMenuLift(
     var closing by remember { mutableStateOf(false) }
     val rise = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
     // An effects spring on the way down: it does not overshoot, so the copy never dips past the row.
-    val fall = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+    // The slow one, so the arc is seen folding back into the press rather than blinking out.
+    val fall = MaterialTheme.motionScheme.slowEffectsSpec<Float>()
 
     LaunchedEffect(Unit) {
         anchor?.lift(row.token) { if (closing) shown.value * ROW_VEIL else 1f }
