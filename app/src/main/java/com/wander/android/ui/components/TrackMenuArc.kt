@@ -20,8 +20,10 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -83,29 +85,53 @@ internal fun MenuArc(
             }
         }
         LaunchedEffect(hot) { if (hot != null) haptics.tick() }
-        val currentItems by rememberUpdatedState(items)
-        val release by rememberUpdatedState(onReleasedOnToggle)
-        LaunchedEffect(anchor, plan) {
-            snapshotFlow { anchor?.finger }.collect { finger ->
-                if (finger == null || finger.down || !active()) return@collect
-                val chosen = plan.shapeAt(toWindow(finger.at), hitReach)?.let(currentItems::getOrNull) ?: return@collect
-                haptics.confirmed()
-                chosen.onClick()
-                if (chosen.on != null) release()
-            }
-        }
+        // The shape let go on stays lit, with its name, while the arc folds away.
+        val picked = rememberReleasePick(plan, toWindow, hitReach, items, active, onReleasedOnToggle)
         items.forEachIndexed { index, item ->
             ArcShape(
                 item = item,
                 shape = ArcShapes[index % ArcShapes.size],
-                hot = hot == index,
+                hot = (hot ?: picked) == index,
                 center = plan.centers[index],
                 from = touch,
                 progress = { arrival(shown(), index) }
             )
         }
-        hot?.let { items.getOrNull(it) }?.let { ArcLabel(it.label, plan) }
+        (hot ?: picked)?.let { items.getOrNull(it) }?.let { ArcLabel(it.label, plan) }
     }
+}
+
+/**
+ * Chooses the shape the held finger is let go on, if it is over one and the arc is still [active],
+ * and gives back which one it was. A toggle stays up when tapped, so one chosen this way also calls
+ * [onReleasedOnToggle] to close the arc.
+ */
+@Composable
+private fun rememberReleasePick(
+    plan: ArcPlan,
+    toWindow: (Offset) -> Offset,
+    hitReach: Float,
+    items: List<TrackMenuItem>,
+    active: () -> Boolean,
+    onReleasedOnToggle: () -> Unit
+): Int? {
+    val anchor = LocalTrackMenuAnchor.current
+    val haptics = rememberHaptics()
+    var picked by remember(plan) { mutableStateOf<Int?>(null) }
+    val currentItems by rememberUpdatedState(items)
+    val release by rememberUpdatedState(onReleasedOnToggle)
+    LaunchedEffect(anchor, plan) {
+        snapshotFlow { anchor?.finger }.collect { finger ->
+            if (finger == null || finger.down || !active()) return@collect
+            val index = plan.shapeAt(toWindow(finger.at), hitReach) ?: return@collect
+            val chosen = currentItems.getOrNull(index) ?: return@collect
+            picked = index
+            haptics.confirmed()
+            chosen.onClick()
+            if (chosen.on != null) release()
+        }
+    }
+    return picked
 }
 
 /** One action of the arc, placed with its centre at [center] and coming out of [from]. */

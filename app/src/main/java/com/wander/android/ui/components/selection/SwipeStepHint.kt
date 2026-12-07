@@ -51,7 +51,9 @@ internal fun BoxScope.SwipeStepHint(side: SwipeSide?, step: Int, progress: Float
     val mark by animateColorAsState(look.content, spec, label = "swipeMark")
     val shape = rememberPressMorphShape(resting = steps[0].shape, pressed = second.shape, isPressed = step >= 2)
     val named = animateFloatAsState(
-        targetValue = if (step > 0) 1f else 0f,
+        // Named only while the pull holds the row at a step: from release on it fades as the row
+        // springs back, while the step's colour and mark stay to fade with the row.
+        targetValue = if (step > 0 && progress >= 1f) 1f else 0f,
         animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
         label = "swipeName"
     )

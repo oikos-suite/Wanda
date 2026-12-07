@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -68,8 +69,9 @@ internal fun swipeStep(travel: Float, width: Int, steps: Int): Int {
  * [start] holds the actions of a pull that uncovers the row's start side, rightward in
  * left-to-right, and [end] those of the other way; an empty side does not move at all.
  * [background] is drawn behind the row and told which side is showing, which step it has reached
- * and how far toward the first step the pull has got (0..1), so it can grow into the action rather
- * than just appear.
+ * and how far toward the first step the row has got (0..1), so it can grow into the action rather
+ * than just appear. While the row springs back after a step fired, that step stays the one drawn
+ * and the progress falls with the row, so the action fades back under it rather than cutting.
  */
 @Composable
 fun ElasticSwipeBox(
@@ -85,6 +87,8 @@ fun ElasticSwipeBox(
     val offset = remember { Animatable(0f) }
     var raw by remember { mutableFloatStateOf(0f) }
     var width by remember { mutableIntStateOf(0) }
+    // The step that fired, still drawn while the row springs back over it, and on which side.
+    var settling by remember { mutableStateOf<Pair<SwipeSide, Int>?>(null) }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val currentStart by rememberUpdatedState(start)
     val currentEnd by rememberUpdatedState(end)
@@ -118,9 +122,12 @@ fun ElasticSwipeBox(
 
     Box(modifier = modifier.onSizeChanged { width = it.width }) {
         val side = sideOf(offset.value)
-        val first = width * StepFractions[0]
-        val progress = if (width == 0) 0f else (abs(raw) / first).coerceIn(0f, 1f)
-        Box(modifier = Modifier.matchParentSize()) { background(side, stepAt(raw), progress) }
+        // From where the row is drawn rather than where the finger is, so that as the row springs
+        // back the ground fades with it instead of vanishing from under it at release.
+        val first = rubberBand(width * StepFractions[0], width * STRETCH_LIMIT)
+        val progress = if (first <= 0f) 0f else (abs(offset.value) / first).coerceIn(0f, 1f)
+        val step = settling?.takeIf { raw == 0f && it.first == side }?.second ?: stepAt(raw)
+        Box(modifier = Modifier.matchParentSize()) { background(side, step, progress) }
         Box(
             modifier = Modifier
                 .graphicsLayer { translationX = offset.value }
@@ -143,7 +150,12 @@ fun ElasticSwipeBox(
                             haptics.confirmed()
                             steps[step - 1]()
                         }
-                        offset.animateTo(0f, ReturnSpring, velocity)
+                        settling = sideOf(travel)?.takeIf { step > 0 }?.let { it to step }
+                        try {
+                            offset.animateTo(0f, ReturnSpring, velocity)
+                        } finally {
+                            settling = null
+                        }
                     }
                 ),
             content = content
