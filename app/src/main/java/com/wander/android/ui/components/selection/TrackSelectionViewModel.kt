@@ -41,6 +41,25 @@ class TrackSelectionViewModel @Inject constructor(
         if (insert != null) playerConnection.notify(message) { playerConnection.undoInsert(insert) }
     }
 
+    /**
+     * Likes [track], or unlikes it if it already is — the row's swipe — and says so with [message],
+     * offering to flip it back. If the source refuses, [failed] is said instead and nothing is
+     * offered, since nothing changed.
+     */
+    fun toggleLiked(track: UnifiedTrack, message: String, failed: String) {
+        viewModelScope.launch {
+            musicRepository.toggleLike(track)
+                .onSuccess { playerConnection.notify(message) { flipBack(track, failed) } }
+                .onFailure { playerConnection.notify(failed) }
+        }
+    }
+
+    private fun flipBack(track: UnifiedTrack, failed: String) {
+        viewModelScope.launch {
+            musicRepository.toggleLike(track).onFailure { playerConnection.notify(failed) }
+        }
+    }
+
     /** Likes or unlikes every one of [tracks] not already that way; one at a time, as a tap would. */
     fun setLiked(tracks: List<UnifiedTrack>, liked: Boolean) {
         val current = likedIds.value
