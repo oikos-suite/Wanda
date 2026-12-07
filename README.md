@@ -139,7 +139,8 @@ Every backend implements a single interface (`IMusicSource`) declaring explicit 
 ### Gestures & Feel
 
 * **Predictive back everywhere**: In-screen pages (a conversation, a genre, search results, importer steps) shrink into a card that leans away from your swipe while the screen underneath comes forward, its scroll kept. Covers fly from the grid into the album or playlist page and back with your finger.
-* **Swipe a track**: Right to play it next, left to add it to the queue, with Undo — on albums, playlists, search, artist pages, History and Home.
+* **Swipe a track**: Right to play it next, further to add it to the queue; left to like it, further to add it to a playlist. Each step ticks and changes shape, with Undo — on albums, playlists, search, artist pages, History and Home.
+* **Thumb arc**: Hold a track, album or playlist and its actions fan out above your thumb; slide onto one and let go. Rows that swipe give the arc to radio, the artist, the album and downloading. On Home, sliding past the arc carries the cover off for a bridge.
 * **Now Playing**: Double-tap the cover to like it; hold skip to fast-forward or rewind; while scrubbing, a bubble shows the time and the synced lyric line at that point.
 * **Mini player**: Swipe sideways to skip, pull down to pause and tuck it away (with Undo).
 * **Tap the tab you are on** to go back to its root, or to the top of its list.
