@@ -2,7 +2,6 @@ package com.wander.android.ui.components
 
 import android.provider.Settings
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -84,7 +83,7 @@ class TrackGestureScreenshotTest {
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
         // Robolectric starts with the phone's animations off, which would film every spring as a cut.
         Settings.Global.putFloat(activity.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
-        activity.setContent { GestureShotPage(held, rows, TrackMenuAnchor()) }
+        setFilmedContent(activity, File(out, "$name-speed.txt")) { GestureShotPage(held, rows, TrackMenuAnchor()) }
         ShadowLooper.idleMainLooper(SETTLE_MS, TimeUnit.MILLISECONDS)
         val row = checkNotNull(rows[GestureShotTracks[rowIndex].id])
         script(GestureFilm(activity, File(out, name)), row, activity.window.decorView.width.toFloat())
