@@ -58,23 +58,49 @@ fun TrackSwipeBox(
     val actions: TrackSelectionViewModel = hiltViewModel()
     val playlists: AddToPlaylistViewModel = hiltViewModel()
     val likedIds by actions.likedIds.collectAsStateWithLifecycle()
-    val liked = track.id in likedIds
+    TrackSwipeSteps(
+        track = track,
+        liked = track.id in likedIds,
+        enabled = enabled,
+        actions = RowSwipeActions(
+            playNext = { actions.playNext(listOf(track), it) },
+            queue = { actions.addToQueue(listOf(track), it) },
+            like = { done, failed -> actions.toggleLiked(track, done, failed) },
+            playlist = { playlists.open(track) }.takeIf { playlists.canAdd(track) }
+        ),
+        modifier = modifier,
+        content = content
+    )
+}
+
+/** What a row's swipe steps do, each told what to say once it is done. */
+internal class RowSwipeActions(
+    val playNext: (message: String) -> Unit,
+    val queue: (message: String) -> Unit,
+    val like: (done: String, failed: String) -> Unit,
+    /** Null where the track cannot be added to a playlist; the side then has one step. */
+    val playlist: (() -> Unit)?
+)
+
+/** [TrackSwipeBox] once its view models have answered: whether the track is liked, what each step does. */
+@Composable
+internal fun TrackSwipeSteps(
+    track: UnifiedTrack,
+    liked: Boolean,
+    enabled: Boolean,
+    actions: RowSwipeActions,
+    modifier: Modifier = Modifier,
+    content: @Composable BoxScope.() -> Unit
+) {
     val text = swipeText(track, liked)
     val looks = swipeLooks(text, liked)
-    val queueing = enabled && track.isPlayableNow()
-    val start = if (queueing) {
-        listOf<() -> Unit>(
-            { actions.playNext(listOf(track), text.playingNext) },
-            { actions.addToQueue(listOf(track), text.queued) }
-        )
+    val start = if (enabled && track.isPlayableNow()) {
+        listOf<() -> Unit>({ actions.playNext(text.playingNext) }, { actions.queue(text.queued) })
     } else {
         emptyList()
     }
     val end = if (enabled) {
-        listOfNotNull<() -> Unit>(
-            { actions.toggleLiked(track, text.likeDone, text.likeFailed) },
-            { playlists.open(track) }.takeIf { playlists.canAdd(track) }
-        )
+        listOfNotNull<() -> Unit>({ actions.like(text.likeDone, text.likeFailed) }, actions.playlist)
     } else {
         emptyList()
     }
