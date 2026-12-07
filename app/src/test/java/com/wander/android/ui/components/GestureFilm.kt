@@ -6,9 +6,18 @@ import android.graphics.Canvas
 import android.os.SystemClock
 import android.view.InputDevice
 import android.view.MotionEvent
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Recomposer
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.AndroidUiDispatcher
+import androidx.compose.ui.platform.ComposeView
 import java.io.File
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowLooper
 
@@ -84,6 +93,32 @@ internal class GestureFilm(private val activity: Activity, private val dir: File
         }
         bitmap.recycle()
     }
+}
+
+/**
+ * Sets [content] on [activity] in a composition whose animations run at the phone's normal
+ * speed, whatever Robolectric's own window composition would use, and notes in [speed] what that
+ * would have been, so a film full of cuts can be told apart from an app full of them.
+ */
+internal fun setFilmedContent(activity: ComponentActivity, speed: File, content: @Composable () -> Unit) {
+    val normal = object : MotionDurationScale {
+        override val scaleFactor = 1f
+    }
+    val context = AndroidUiDispatcher.Main + normal
+    val recomposer = Recomposer(context)
+    CoroutineScope(context).launch { recomposer.runRecomposeAndApplyChanges() }
+    val probe = ComposeView(activity)
+    activity.setContentView(probe)
+    probe.setContent {
+        LaunchedEffect(Unit) {
+            speed.parentFile?.mkdirs()
+            speed.writeText("default composition: ${coroutineContext[MotionDurationScale]?.scaleFactor}\n")
+        }
+    }
+    ShadowLooper.idleMainLooper(FRAME_MS, TimeUnit.MILLISECONDS)
+    val view = ComposeView(activity).apply { setParentCompositionContext(recomposer) }
+    activity.setContentView(view)
+    view.setContent(content)
 }
 
 /** 30 frames a second: smooth enough to judge the motion by, light enough to look through. */
