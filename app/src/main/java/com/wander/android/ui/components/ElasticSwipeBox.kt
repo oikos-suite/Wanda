@@ -87,7 +87,8 @@ fun ElasticSwipeBox(
     val offset = remember { Animatable(0f) }
     var raw by remember { mutableFloatStateOf(0f) }
     var width by remember { mutableIntStateOf(0) }
-    // The step that fired, still drawn while the row springs back over it, and on which side.
+    // The side the row was let go on and the step that fired there (0 for none), still drawn
+    // while the row springs back.
     var settling by remember { mutableStateOf<Pair<SwipeSide, Int>?>(null) }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val currentStart by rememberUpdatedState(start)
@@ -121,12 +122,15 @@ fun ElasticSwipeBox(
     }
 
     Box(modifier = modifier.onSizeChanged { width = it.width }) {
-        val side = sideOf(offset.value)
+        // Released, the row keeps the side it was let go on until it rests, so its bounce past
+        // the middle never shows the other side's action, nor moves this one's name across.
+        val released = settling?.takeIf { raw == 0f }
+        val side = released?.first ?: sideOf(offset.value)
         // From where the row is drawn rather than where the finger is, so that as the row springs
         // back the ground fades with it instead of vanishing from under it at release.
         val first = rubberBand(width * StepFractions[0], width * STRETCH_LIMIT)
         val progress = if (first <= 0f) 0f else (abs(offset.value) / first).coerceIn(0f, 1f)
-        val step = settling?.takeIf { raw == 0f && it.first == side }?.second ?: stepAt(raw)
+        val step = released?.second ?: stepAt(raw)
         Box(modifier = Modifier.matchParentSize()) { background(side, step, progress) }
         Box(
             modifier = Modifier
@@ -150,7 +154,7 @@ fun ElasticSwipeBox(
                             haptics.confirmed()
                             steps[step - 1]()
                         }
-                        settling = sideOf(travel)?.takeIf { step > 0 }?.let { it to step }
+                        settling = sideOf(travel)?.let { it to step }
                         try {
                             offset.animateTo(0f, ReturnSpring, velocity)
                         } finally {
