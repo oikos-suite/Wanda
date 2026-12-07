@@ -21,29 +21,26 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
 
 /**
- * The heart of the track menu, in the sheet's header and in the bubble. Off, it rests in
- * [restColor] with [restCorner]s; on, it fills with the tertiary colour, its corners tighten into
- * a rounded square and the heart grows a little, all on the theme's spatial spring, so the state
- * reads at a glance. It never closes the menu. The caller sizes it.
+ * The heart of the track menu, in the sheet's header. Off, it rests as a tonal circle; on, it
+ * fills with the tertiary colour, its corners tighten into a rounded square and the heart grows a
+ * little, all on the theme's spatial spring, so the state reads at a glance. It never closes the
+ * menu. The caller sizes it.
  */
 @Composable
 internal fun TrackMenuLike(
     liked: Boolean,
     onToggle: () -> Unit,
-    modifier: Modifier = Modifier,
-    restCorner: Dp = LikeSize / 2,
-    restColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest
+    modifier: Modifier = Modifier
 ) {
     val haptics = rememberHaptics()
     val interaction = remember { MutableInteractionSource() }
     val press by rememberPressScale(interaction, pressedScale = PRESSED_SCALE, label = "likePress")
     val corner by animateDpAsState(
-        targetValue = if (liked) LikedCorner else restCorner,
+        targetValue = if (liked) LikedCorner else LikeSize / 2,
         animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
         label = "likeCorner"
     )
@@ -52,7 +49,7 @@ internal fun TrackMenuLike(
         animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
         label = "likeHeart"
     )
-    val (container, content) = likeColors(liked, restColor)
+    val (container, content) = likeColors(liked)
     Surface(
         checked = liked,
         onCheckedChange = { on ->
@@ -87,10 +84,10 @@ internal fun TrackMenuLike(
 
 /** The heart's fill and ink, fading between rest and liked. */
 @Composable
-private fun likeColors(liked: Boolean, restColor: Color): Pair<Color, Color> {
+private fun likeColors(liked: Boolean): Pair<Color, Color> {
     val colors = MaterialTheme.colorScheme
     val container by animateColorAsState(
-        targetValue = if (liked) colors.tertiary else restColor,
+        targetValue = if (liked) colors.tertiary else colors.surfaceContainerHighest,
         animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
         label = "likeContainer"
     )

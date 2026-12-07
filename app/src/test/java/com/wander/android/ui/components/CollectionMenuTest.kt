@@ -8,11 +8,11 @@ import org.junit.Test
 class CollectionMenuTest {
 
     @Test
-    fun playingAndQueueingAreTheRowAndTheBubble() {
+    fun playingAndQueueingAreTheRowAndTheArc() {
         val menu = menu(CollectionActions(onPlay = {}, onPlayNext = {}, onAddToQueue = {}, onAddToPlaylist = {}))
 
         assertEquals(listOf("play", "playNext", "queue", "playlist"), menu.tiles.labels())
-        assertEquals(menu.tiles, menu.quick)
+        assertEquals(menu.tiles, menu.arc)
         assertTrue(menu.place.isEmpty())
     }
 

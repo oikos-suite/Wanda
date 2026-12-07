@@ -1,12 +1,15 @@
 package com.wander.android.ui.components
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** How a long-pressed row is handed to its menu, and where the lifted row settles. */
+/** How a long-pressed row is handed to its menu, and how the finger that pressed it follows. */
 class TrackMenuLiftTest {
 
     @Test
@@ -71,23 +74,38 @@ class TrackMenuLiftTest {
     }
 
     @Test
-    fun aRowWithRoomBelowStaysWhereItWas() {
-        assertEquals(300f, liftedTop(rowTop = 300f, rowHeight = 70f, below = 140f, ceiling = 40f, floor = 1_000f))
+    fun theFingerReachesTheMenuOnlyWhileItsRowIsHeldUp() {
+        val anchor = TrackMenuAnchor()
+        val token = Any()
+        anchor.follow(token, Offset(1f, 2f), down = true)
+        assertNull(anchor.finger)
+
+        anchor.lift(token) { 1f }
+        anchor.follow(Any(), Offset(1f, 2f), down = true)
+        assertNull(anchor.finger)
+        anchor.follow(token, Offset(5f, 6f), down = false)
+        assertEquals(Offset(5f, 6f), anchor.finger?.at)
+
+        anchor.drop(token)
+        assertNull(anchor.finger)
     }
 
     @Test
-    fun aRowNearTheBottomRisesJustEnoughForTheBubble() {
-        assertEquals(790f, liftedTop(rowTop = 900f, rowHeight = 70f, below = 140f, ceiling = 40f, floor = 1_000f))
-    }
+    fun theArcIsLeftBehindPastItsFarthestShapeOrToTheOtherSide() {
+        val over = ArcReach(below = false, outer = 200f, away = 50f)
+        assertFalse(over.leftBehind(Offset(0f, -150f)))
+        assertTrue(over.leftBehind(Offset(0f, -210f)))
+        // Down, away from an arc over the row, it goes sooner.
+        assertTrue(over.leftBehind(Offset(0f, 60f)))
 
-    @Test
-    fun aRowNeverRisesPastTheTop() {
-        assertEquals(40f, liftedTop(rowTop = 10f, rowHeight = 70f, below = 140f, ceiling = 40f, floor = 1_000f))
+        val under = ArcReach(below = true, outer = 200f, away = 50f)
+        assertTrue(under.leftBehind(Offset(0f, -60f)))
+        assertFalse(under.leftBehind(Offset(0f, 150f)))
     }
 
     private fun pressed(key: String, at: Long): PressedRow {
         val bounds = Rect(0f, 0f, 100f, 60f)
-        return PressedRow(Any(), key, bounds, bounds, at) {}
+        return PressedRow(Any(), key, bounds, bounds, at, copy = {})
     }
 
     private companion object {
