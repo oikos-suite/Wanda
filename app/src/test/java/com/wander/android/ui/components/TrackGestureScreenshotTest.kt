@@ -34,7 +34,6 @@ class TrackGestureScreenshotTest {
     fun swipeRightPlaysNextThenQueues() = film("swipe-right") { film, row, width ->
         val start = Offset(width * 0.2f, row.center.y)
         film.down(start)
-        film.frame(3)
         film.slide(start + Offset(width * STEP_ONE, 0f), frames = 12)
         film.frame(HOLD)
         film.slide(start + Offset(width * STEP_TWO, 0f), frames = 10)
@@ -47,7 +46,6 @@ class TrackGestureScreenshotTest {
     fun swipeLeftLikesThenAddsToAPlaylist() = film("swipe-left") { film, row, width ->
         val start = Offset(width * 0.8f, row.center.y)
         film.down(start)
-        film.frame(3)
         film.slide(start - Offset(width * STEP_ONE, 0f), frames = 12)
         film.frame(HOLD)
         film.slide(start - Offset(width * STEP_TWO, 0f), frames = 10)
@@ -77,6 +75,9 @@ class TrackGestureScreenshotTest {
         script: (GestureFilm, Rect, Float) -> Unit
     ) {
         assumeTrue(System.getenv("GESTURE_SHOTS") != null)
+        // Waits inside gestures, such as the long press's, otherwise run on the wall clock, which
+        // here is however long saving the frames takes; on the main looper they keep film time.
+        System.setProperty("kotlinx.coroutines.main.delay", "true")
         val held = mutableStateOf<UnifiedTrack?>(null)
         val rows = mutableMapOf<String, Rect>()
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()

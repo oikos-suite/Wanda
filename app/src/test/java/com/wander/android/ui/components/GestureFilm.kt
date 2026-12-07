@@ -32,11 +32,11 @@ internal class GestureFilm(private val activity: Activity, private val dir: File
         save()
     }
 
+    /** Puts the finger down; its first frame is the next one, as the finger moves or waits. */
     fun down(point: Offset) {
         downAt = SystemClock.uptimeMillis()
         at = point
         send(MotionEvent.ACTION_DOWN)
-        frame()
     }
 
     /** Moves the finger to [to] in [frames] even steps, a frame each. */
