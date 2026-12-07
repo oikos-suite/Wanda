@@ -1,5 +1,6 @@
 package com.wander.android.ui.components
 
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.mutableStateOf
@@ -81,6 +82,8 @@ class TrackGestureScreenshotTest {
         val held = mutableStateOf<UnifiedTrack?>(null)
         val rows = mutableMapOf<String, Rect>()
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
+        // Robolectric starts with the phone's animations off, which would film every spring as a cut.
+        Settings.Global.putFloat(activity.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
         activity.setContent { GestureShotPage(held, rows, TrackMenuAnchor()) }
         ShadowLooper.idleMainLooper(SETTLE_MS, TimeUnit.MILLISECONDS)
         val row = checkNotNull(rows[GestureShotTracks[rowIndex].id])
