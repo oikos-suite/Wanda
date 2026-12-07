@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.data.repository.FingerprintStatus
+import com.wander.android.ui.components.selection.LocalRowSwipes
 import com.wander.android.ui.components.selection.SelectedArtworkMark
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -96,6 +97,8 @@ fun TrackRow(
     val isPressed by interactionSource.collectIsPressedAsState()
     // The long-press menu lifts this very row out of the list; see `TrackMenuAnchor`.
     val lift = rememberRowLift(track.menuKey)
+    // A row that swipes for the everyday actions leaves them out of its arc.
+    val swipes = LocalRowSwipes.current
     val pressScale by rememberPressScale(interactionSource, label = "trackRowPress")
     val artworkShape = rememberShelfArtworkShape(isPressed)
     val rowBackground by animateColorAsState(
@@ -127,7 +130,7 @@ fun TrackRow(
                 onLongClickLabel = stringResource(R.string.common_more_options),
                 onLongClick = onLongPress?.let { open ->
                     {
-                        lift.report(pressScale) { LiftedRow(track, reason) }
+                        lift.report(pressScale, swipes) { LiftedRow(track, reason) }
                         open()
                     }
                 }

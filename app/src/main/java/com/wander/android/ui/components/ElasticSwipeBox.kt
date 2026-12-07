@@ -29,13 +29,17 @@ import kotlin.math.sign
 enum class SwipeSide { START, END }
 
 /** How far the rubber band lets a row travel, as a fraction of its width. */
-private const val StretchLimit = 0.55f
+private const val STRETCH_LIMIT = 0.55f
 
-/** How far (of the width) the row has to be pulled before letting go triggers the action. */
-private const val TriggerFraction = 0.3f
+/**
+ * Where each step of a side begins, as finger travel over the row's width: the first, then the
+ * second. Finger travel rather than the drawn offset, because the rubber band slows the row so
+ * much toward its limit that a second step measured on it sat out of reach.
+ */
+private val StepFractions = floatArrayOf(0.28f, 0.55f)
 
-/** A flick this fast (px/s) toward an action fires it however short the pull. */
-private const val FlingVelocity = 1500f
+/** A flick this fast (px/s) toward a side fires its first step however short the pull. */
+private const val FLING_VELOCITY = 1500f
 
 /** A little bounce back past rest on release — the feel of the system back arrow letting go. */
 private val ReturnSpring = spring<Float>(
@@ -44,22 +48,36 @@ private val ReturnSpring = spring<Float>(
 )
 
 /**
+ * Which step of its side a pull of [travel] px on a row [width] px wide has reached: 0 short of
+ * the first, then 1, 2… up to the [steps] the side has.
+ */
+internal fun swipeStep(travel: Float, width: Int, steps: Int): Int {
+    if (width <= 0) return 0
+    val reached = StepFractions.count { abs(travel) >= it * width }
+    return minOf(reached, steps)
+}
+
+/**
  * A row that can be swiped sideways with rubber-band resistance: it tracks the finger closely at
- * first and stiffens the further it is pulled ([rubberBand]), ticks once when the pull passes
- * the point of no return, and on release either fires the action or springs back with a small
- * bounce. Both actions are shortcuts that leave the row in place; removing a row is
+ * first and stiffens the further it is pulled ([rubberBand]). Each side holds up to two actions,
+ * nearest first: the pull ticks as it passes into each step and back out of it, and on release the
+ * step it rests in fires — a flick fires the first — before the row springs back with a small
+ * bounce. Every action is a shortcut that leaves the row in place; removing a row is
  * [androidx.compose.material3.SwipeToDismissBox]'s job.
  *
- * [background] is drawn behind the row and told which side is showing and how far toward the
- * trigger point the pull has got (0..1), so it can grow into the action rather than just appear.
+ * [start] holds the actions of a pull that uncovers the row's start side, rightward in
+ * left-to-right, and [end] those of the other way; an empty side does not move at all.
+ * [background] is drawn behind the row and told which side is showing, which step it has reached
+ * and how far toward the first step the pull has got (0..1), so it can grow into the action rather
+ * than just appear.
  */
 @Composable
 fun ElasticSwipeBox(
-    onSwipeStart: (() -> Unit)?,
-    onSwipeEnd: (() -> Unit)?,
+    start: List<() -> Unit>,
+    end: List<() -> Unit>,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    background: @Composable BoxScope.(side: SwipeSide?, progress: Float) -> Unit = { _, _ -> },
+    background: @Composable BoxScope.(side: SwipeSide?, step: Int, progress: Float) -> Unit = { _, _, _ -> },
     content: @Composable BoxScope.() -> Unit
 ) {
     val haptics = rememberHaptics()
@@ -68,8 +86,8 @@ fun ElasticSwipeBox(
     var raw by remember { mutableFloatStateOf(0f) }
     var width by remember { mutableIntStateOf(0) }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val currentStart by rememberUpdatedState(onSwipeStart)
-    val currentEnd by rememberUpdatedState(onSwipeEnd)
+    val currentStart by rememberUpdatedState(start)
+    val currentEnd by rememberUpdatedState(end)
 
     fun sideOf(value: Float): SwipeSide? = when {
         value == 0f -> null
@@ -77,32 +95,32 @@ fun ElasticSwipeBox(
         else -> SwipeSide.END
     }
 
-    fun actionFor(side: SwipeSide?) = when (side) {
+    fun stepsOf(side: SwipeSide?) = when (side) {
         SwipeSide.START -> currentStart
         SwipeSide.END -> currentEnd
-        null -> null
+        null -> emptyList()
     }
 
+    fun stepAt(travel: Float) = swipeStep(travel, width, stepsOf(sideOf(travel)).size)
+
     val dragState = rememberDraggableState { delta ->
-        val limit = width * StretchLimit
         val next = raw + delta
         // A side with no action does not move at all, rather than stretching toward nothing.
-        if (actionFor(sideOf(next)) == null) {
+        if (stepsOf(sideOf(next)).isEmpty()) {
             raw = 0f
         } else {
-            val trigger = width * TriggerFraction
-            val before = abs(rubberBand(raw, limit)) >= trigger
+            val before = stepAt(raw)
             raw = next
-            val after = abs(rubberBand(raw, limit)) >= trigger
-            if (before != after) haptics.heldDown()
+            if (stepAt(raw) != before) haptics.heldDown()
         }
-        scope.launch { offset.snapTo(rubberBand(raw, limit)) }
+        scope.launch { offset.snapTo(rubberBand(raw, width * STRETCH_LIMIT)) }
     }
 
     Box(modifier = modifier.onSizeChanged { width = it.width }) {
         val side = sideOf(offset.value)
-        val progress = if (width == 0) 0f else (abs(offset.value) / (width * TriggerFraction)).coerceIn(0f, 1f)
-        Box(modifier = Modifier.matchParentSize()) { background(side, progress) }
+        val first = width * StepFractions[0]
+        val progress = if (width == 0) 0f else (abs(raw) / first).coerceIn(0f, 1f)
+        Box(modifier = Modifier.matchParentSize()) { background(side, stepAt(raw), progress) }
         Box(
             modifier = Modifier
                 .graphicsLayer { translationX = offset.value }
@@ -113,18 +131,17 @@ fun ElasticSwipeBox(
                     onDragStopped = { velocity ->
                         // From the finger's own travel, not `offset.value`: the drawn offset is
                         // snapped in launched coroutines and trails a fast swipe, so a flick that
-                        // had already ticked past the trigger was read as short of it and bounced
-                        // back instead of firing.
-                        val released = rubberBand(raw, width * StretchLimit)
+                        // had already ticked past a step was read as short of it and bounced back
+                        // instead of firing.
+                        val travel = raw
                         raw = 0f
-                        offset.snapTo(released)
-                        val action = actionFor(sideOf(released))
-                        val flung = abs(velocity) > FlingVelocity && sign(velocity) == sign(released)
-                        val triggered = action != null &&
-                            (abs(released) >= width * TriggerFraction || flung)
-                        if (triggered) {
+                        offset.snapTo(rubberBand(travel, width * STRETCH_LIMIT))
+                        val steps = stepsOf(sideOf(travel))
+                        val flung = abs(velocity) > FLING_VELOCITY && sign(velocity) == sign(travel)
+                        val step = swipeStep(travel, width, steps.size).let { if (it == 0 && flung) 1 else it }
+                        if (step > 0) {
                             haptics.confirmed()
-                            action?.invoke()
+                            steps[step - 1]()
                         }
                         offset.animateTo(0f, ReturnSpring, velocity)
                     }

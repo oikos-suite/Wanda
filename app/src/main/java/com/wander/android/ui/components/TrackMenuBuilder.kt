@@ -3,6 +3,7 @@ package com.wander.android.ui.components
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
+import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -10,6 +11,7 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.LibraryAdd
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Radio
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Share
@@ -39,15 +41,43 @@ internal fun buildTrackMenu(
     val inJam = state.jamState.jam != null
     val jam = jamTile(state, text, suggestToJam, dismiss)
     val leading = leading(jam, state.playable, text, callbacks, dismiss)
+    val links = trackLinks(track, state.playable, text, callbacks, dismiss)
     return TrackMenu(
         tiles = leading.tiles,
-        quick = leading.quick,
+        arc = if (state.rowSwipes) {
+            val download = callbacks.onDownload?.let {
+                TrackMenuItem(Icons.Rounded.Download, text.download) { it(); dismiss() }
+            }
+            swipedRowArc(leading, links, download)
+        } else {
+            leading.quick
+        },
         place = placeActions(text, callbacks, dismiss),
         more = displacedActions(state.playable, inJam, text, callbacks, dismiss) +
             otherActions(state, text, callbacks, sheet),
-        links = trackLinks(track, state.playable, text, callbacks, dismiss)
+        links = links
     )
 }
+
+/**
+ * The arc over a row that already swipes: playing next, queueing, liking and the playlist are a
+ * swipe away there, so the arc gives their room to the jam, a radio, the artist, the album and
+ * downloading — four at most, before "Everything".
+ */
+private fun swipedRowArc(
+    leading: Leading,
+    links: List<TrackMenuLink>,
+    download: TrackMenuItem?
+): List<TrackMenuItem> = listOfNotNull(
+    leading.jam,
+    leading.radio,
+    links.firstOrNull { !it.album }?.let { TrackMenuItem(Icons.Rounded.Person, it.label, onClick = it.onClick) },
+    links.firstOrNull { it.album }?.let { TrackMenuItem(Icons.Rounded.Album, it.label, onClick = it.onClick) },
+    download
+).take(MAX_SWIPED_ARC)
+
+/** How many shapes the arc over a swiping row holds before "Everything". */
+private const val MAX_SWIPED_ARC = 4
 
 /** What a long press is most often for, each null where it is not offered. */
 private class Leading(
@@ -63,7 +93,7 @@ private class Leading(
     /** The sheet's row: four at most, since radio joins it only when no jam does. */
     val tiles get() = listOfNotNull(jam, next, queue, playlist, download, radio)
 
-    /** The bubble's icons before the heart and "More": in a jam, the queue makes way for it. */
+    /** The arc's shapes before the heart and "Everything": in a jam, the queue makes way for it. */
     val quick get() = listOfNotNull(jam, next, queue.takeIf { jam == null }, playlist, download)
 }
 

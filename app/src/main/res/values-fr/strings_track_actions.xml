@@ -18,6 +18,10 @@
     </plurals>
     <!-- Row accessibility -->
     <!-- Swiping a track row -->
-    <string name="swipe_playing_next">“%1$s” plays next</string>
-    <string name="swipe_added_to_queue">“%1$s” added to the queue</string>
+    <string name="swipe_playing_next">« %1$s » sera lu ensuite</string>
+    <string name="swipe_added_to_queue">« %1$s » ajouté à la file d\'attente</string>
+    <string name="swipe_liked">« %1$s » ajouté aux favoris</string>
+    <string name="swipe_unliked">« %1$s » retiré des favoris</string>
+    <string name="swipe_like_failed">Impossible de changer les favoris pour « %1$s »</string>
+    <string name="swipe_add_to_playlist">Ajouter à une playlist</string>
 </resources>

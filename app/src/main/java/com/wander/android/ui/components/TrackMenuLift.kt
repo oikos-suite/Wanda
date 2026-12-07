@@ -3,10 +3,12 @@ package com.wander.android.ui.components
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -27,21 +29,23 @@ import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
+import com.wander.android.R
 import kotlin.math.min
 import kotlin.math.roundToInt
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
  * A long-press menu's first step, over a lifted row: the long-pressed row — a track's, an album's,
- * a playlist's — rises out of the list, everything behind it blurs, and a bubble of icons opens
- * under it with the few things a long press is mostly for, the heart, and "More", which hands
- * over to the full sheet.
+ * a playlist's — rises out of the list, everything behind it blurs, and the menu's shapes fan out
+ * on an arc above it, around the thumb ([MenuArc]): the few things a long press is mostly for,
+ * the heart where the row does not already like by swiping, and "Everything", which hands over to
+ * the full sheet. The finger that pressed can slide onto a shape and let go to choose it.
  *
  * The row is a copy drawn here, in the menu's own window, over the real one, which steps aside
  * while it is up (see [TrackMenuAnchor]). It rises from exactly where the row was and goes back to
@@ -49,22 +53,21 @@ import kotlinx.coroutines.launch
  * lands, so by the time the copy goes there is nothing left to swap.
  */
 @Composable
-internal fun TrackMenuBubble(
+internal fun TrackMenuLift(
     row: PressedRow,
     liked: Boolean,
     /** Null when the track's source keeps no favourites; the heart is then absent. */
     onToggleLike: (() -> Unit)?,
-    /** Builds the menu with what closing it means here, so every action folds the bubble away. */
+    /** Builds the menu with what closing it means here, so every action folds the arc away. */
     menu: (dismiss: () -> Unit) -> TrackMenu,
-    /** Called as soon as "More" is pressed, so the sheet rises while the bubble folds away. */
+    /** Called as soon as "Everything" is chosen, so the sheet rises while the arc folds away. */
     onMore: () -> Unit,
-    /** Called once the bubble has folded away and the row is back in its list. */
+    /** Called once the arc has folded away and the row is back in its list. */
     onClosed: () -> Unit
 ) {
     val anchor = LocalTrackMenuAnchor.current
     val scope = rememberCoroutineScope()
     val shown = remember { Animatable(0f) }
-    val second = remember { Animatable(0f) }
     var closing by remember { mutableStateOf(false) }
     val rise = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
     // An effects spring on the way down: it does not overshoot, so the copy never dips past the row.
@@ -72,10 +75,6 @@ internal fun TrackMenuBubble(
 
     LaunchedEffect(Unit) {
         anchor?.lift(row.token) { if (closing) shown.value * ROW_VEIL else 1f }
-        launch {
-            delay(SECOND_BAR_DELAY_MS)
-            second.animateTo(1f, rise)
-        }
         shown.animateTo(1f, rise)
     }
     DisposableEffect(anchor) { onDispose { anchor?.drop(row.token) } }
@@ -84,13 +83,13 @@ internal fun TrackMenuBubble(
             closing = true
             first()
             scope.launch {
-                launch { second.animateTo(0f, fall) }
                 shown.animateTo(0f, fall)
                 anchor?.drop(row.token)
                 onClosed()
             }
         }
     }
+    val items = arcItems(menu { close {} }, row.swipes, liked, onToggleLike, onMore = { close(onMore) })
 
     Dialog(
         onDismissRequest = { close {} },
@@ -100,18 +99,44 @@ internal fun TrackMenuBubble(
         BackdropBlurSource { shown.value.coerceIn(0f, 1f) }
         // Back down to where the row rests rather than where it was pressed: the press has let go.
         val from = if (closing) row.rest else row.bounds
-        LiftStage(from, row.rest, shown = { shown.value }, onTapOutside = { close {} }) {
+        LiftStage(from, row.rest, shown = { shown.value }, onTapOutside = { close {} }) { at ->
             LiftedSurface(fill = { shown.value }, content = row.copy)
-            Bubble(
-                menu = menu { close {} },
-                liked = liked,
-                onToggleLike = onToggleLike,
-                onMore = { close(onMore) },
-                first = { shown.value },
-                second = { second.value }
+            MenuArc(
+                items = items,
+                row = row.rest.translate(-at),
+                touch = (row.touch ?: row.rest.center) - at,
+                toWindow = { it - at },
+                shown = { shown.value },
+                active = { !closing },
+                onReleasedOnToggle = { close {} }
             )
         }
     }
+}
+
+/**
+ * What the arc holds: the menu's own arc, then the heart where the row does not like by swiping,
+ * then "Everything" — five at most, which is as many as the thumb reaches on one swing.
+ */
+@Composable
+private fun arcItems(
+    menu: TrackMenu,
+    swipes: Boolean,
+    liked: Boolean,
+    onToggleLike: (() -> Unit)?,
+    onMore: () -> Unit
+): List<TrackMenuItem> {
+    val heart = onToggleLike?.takeIf { !swipes }?.let { toggle ->
+        TrackMenuItem(
+            icon = if (liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+            label = stringResource(if (liked) R.string.action_unlike else R.string.action_like),
+            on = liked,
+            onClick = toggle
+        )
+    }
+    val everything = TrackMenuItem(Icons.Rounded.MoreHoriz, stringResource(R.string.track_menu_all), onClick = onMore)
+    val room = MAX_ARC_SHAPES - 1 - (if (heart != null) 1 else 0)
+    return menu.arc.take(room) + listOfNotNull(heart) + everything
 }
 
 /**
@@ -138,10 +163,11 @@ private fun LiftedSurface(fill: () -> Float, content: @Composable () -> Unit) {
 }
 
 /**
- * Lays out the lifted row and the bubble under it. The copy is measured at the row's own width, so
- * at rest it is the row pixel for pixel, placed where it settles, and drawn through its layer from
- * [from]: the whole rise is a transform and nothing is measured again while it moves. It grows a
- * little as it lifts, never wider than the screen's margins.
+ * Lays out the lifted row and the arc over the whole window. The copy is measured at the row's
+ * own width, so at rest it is the row pixel for pixel, placed where it rests, and drawn through its
+ * layer from [from]: the whole rise is a transform and nothing is measured again while it moves.
+ * It grows a little as it lifts, never wider than the screen's margins. [content] is told where
+ * this window sits on screen, since the row was measured in screen pixels.
  */
 @Composable
 private fun LiftStage(
@@ -149,13 +175,11 @@ private fun LiftStage(
     rest: Rect,
     shown: () -> Float,
     onTapOutside: () -> Unit,
-    content: @Composable () -> Unit
+    content: @Composable (origin: Offset) -> Unit
 ) {
     val view = LocalView.current
-    // Where this window sits on screen; the row was measured in screen pixels.
     var origin by remember { mutableStateOf<Offset?>(null) }
     val scrim = MaterialTheme.colorScheme.scrim
-    val insets = WindowInsets.safeDrawing
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -168,36 +192,28 @@ private fun LiftStage(
     ) {
         val at = origin ?: return@Box
         Layout(
-            content = content,
-            measurePolicy = liftPolicy(from.translate(-at.x, -at.y), rest.translate(-at.x, -at.y), shown, insets)
+            content = { content(at) },
+            measurePolicy = liftPolicy(from.translate(-at), rest.translate(-at), shown)
         )
     }
 }
 
 /**
- * Measures and places the stage's two children, the copy of the row and the bubble: the copy where
- * it settles, at [home]'s width, drawn from [start] through its layer; the bubble under it.
+ * Measures and places the stage's two children: the copy of the row where it rests, at [home]'s
+ * width, drawn from [start] through its layer; and the arc, over the whole window.
  */
-private fun liftPolicy(start: Rect, home: Rect, shown: () -> Float, insets: WindowInsets) =
+private fun liftPolicy(start: Rect, home: Rect, shown: () -> Float) =
     MeasurePolicy { measurables, constraints ->
         val width = home.width.roundToInt().coerceIn(1, constraints.maxWidth)
         val card = measurables[0].measure(Constraints.fixedWidth(width))
         val room = constraints.maxWidth - 2 * LiftMargin.toPx()
         val liftScale = LIFT_SCALE * min(1f, room / card.width)
-        val bubbleMargin = BubbleMargin.roundToPx()
-        val bubble = measurables[1].measure(Constraints.fixedWidth(constraints.maxWidth - 2 * bubbleMargin))
-        val gap = BubbleGap.toPx()
+        val arc = measurables[1].measure(Constraints.fixed(constraints.maxWidth, constraints.maxHeight))
         val left = home.left.roundToInt()
-        val top = liftedTop(
-            rowTop = home.top,
-            rowHeight = card.height * liftScale,
-            below = gap + bubble.height,
-            ceiling = insets.getTop(this) + EdgeGap.toPx(),
-            floor = constraints.maxHeight - insets.getBottom(this) - EdgeGap.toPx()
-        )
+        val top = home.top.roundToInt()
         layout(constraints.maxWidth, constraints.maxHeight) {
             val corner = RoundedCornerShape(LiftCorner)
-            card.placeWithLayer(left, top.toInt()) {
+            card.placeWithLayer(left, top) {
                 val p = shown()
                 val scale = lerpFloat(start.width / card.width, liftScale, p)
                 scaleX = scale
@@ -208,17 +224,9 @@ private fun liftPolicy(start: Rect, home: Rect, shown: () -> Float, insets: Wind
                 shape = corner
                 clip = true
             }
-            val lifted = (card.height * (1f + liftScale) / 2f).toInt()
-            bubble.place(bubbleMargin, top.toInt() + lifted + gap.toInt())
+            arc.place(0, 0)
         }
     }
-
-/**
- * Where the lifted row settles: where it already was, unless what opens under it would run off
- * the bottom, in which case it rises just enough — and never above the top edge.
- */
-internal fun liftedTop(rowTop: Float, rowHeight: Float, below: Float, ceiling: Float, floor: Float): Float =
-    rowTop.coerceAtMost(floor - rowHeight - below).coerceAtLeast(ceiling)
 
 private fun lerpFloat(from: Float, to: Float, fraction: Float) = from + (to - from) * fraction
 
@@ -226,12 +234,12 @@ private fun lerpFloat(from: Float, to: Float, fraction: Float) = from + (to - fr
 private val LiftMargin = 12.dp
 private val LiftCorner = 22.dp
 private val LiftElevation = 16.dp
-private val BubbleMargin = 16.dp
-private val BubbleGap = 10.dp
-private val EdgeGap = 8.dp
 
 /** How much the row grows as it lifts. */
 private const val LIFT_SCALE = 1.04f
+
+/** As many shapes as the thumb reaches on one swing. */
+private const val MAX_ARC_SHAPES = 5
 
 /**
  * How quickly the row fades back in under its copy as the copy comes down: fully drawn by the
@@ -239,6 +247,3 @@ private const val LIFT_SCALE = 1.04f
  */
 private const val ROW_VEIL = 3f
 private const val SCRIM_ALPHA = 0.32f
-
-/** The place row's bar follows the first a beat later, so the two read as one unfolding. */
-private const val SECOND_BAR_DELAY_MS = 60L

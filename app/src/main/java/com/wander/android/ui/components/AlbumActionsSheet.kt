@@ -10,8 +10,8 @@ import com.wander.android.data.model.UnifiedAlbum
 /**
  * What you can do with a record, on a long press: the same menu as a track's and a playlist's, so
  * that a user who has learned one has learned them all. A long press on an album's card or row
- * lifts it into the bubble first ([TrackMenuBubble]); "More" there, or opening it from anywhere
- * else, brings up the sheet.
+ * lifts it and fans its arc out first ([TrackMenuLift]); "Everything" there, or opening it from
+ * anywhere else, brings up the sheet.
  *
  * Every action is optional and absent when the screen cannot do it, rather than present and
  * disabled — a greyed-out row asks the user to work out why, and the answer is usually "this
@@ -48,14 +48,14 @@ fun AlbumActionsSheet(
     )
     val menuFor = { dismiss: () -> Unit -> buildCollectionMenu(actions, text, album.artist, dismiss) }
     val pressed = opening.pressed
-    if (opening.bubble && pressed != null) {
-        TrackMenuBubble(
+    if (opening.arc && pressed != null) {
+        TrackMenuLift(
             row = pressed,
             liked = false,
             onToggleLike = null,
             menu = menuFor,
             onMore = opening::more,
-            onClosed = { opening.bubbleClosed(onDismiss) }
+            onClosed = { opening.arcClosed(onDismiss) }
         )
     }
     if (!opening.sheet) return
