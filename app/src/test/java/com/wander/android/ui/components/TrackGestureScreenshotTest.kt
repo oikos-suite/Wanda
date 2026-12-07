@@ -1,6 +1,5 @@
 package com.wander.android.ui.components
 
-import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.geometry.Offset
@@ -8,14 +7,12 @@ import androidx.compose.ui.geometry.Rect
 import com.wander.android.core.database.KeystoreRobolectricRunner
 import com.wander.android.data.model.UnifiedTrack
 import java.io.File
-import java.util.concurrent.TimeUnit
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import org.robolectric.shadows.ShadowLooper
 
 /**
  * Films a track row's swipe, both ways and both steps, and its long-press arc with a slide onto
@@ -75,18 +72,14 @@ class TrackGestureScreenshotTest {
         script: (GestureFilm, Rect, Float) -> Unit
     ) {
         assumeTrue(System.getenv("GESTURE_SHOTS") != null)
-        // Waits inside gestures, such as the long press's, otherwise run on the wall clock, which
-        // here is however long saving the frames takes; on the main looper they keep film time.
-        System.setProperty("kotlinx.coroutines.main.delay", "true")
         val held = mutableStateOf<UnifiedTrack?>(null)
         val rows = mutableMapOf<String, Rect>()
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
-        // Robolectric starts with the phone's animations off, which would film every spring as a cut.
-        Settings.Global.putFloat(activity.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
-        setFilmedContent(activity, File(out, "$name-speed.txt")) { GestureShotPage(held, rows, TrackMenuAnchor()) }
-        ShadowLooper.idleMainLooper(SETTLE_MS, TimeUnit.MILLISECONDS)
+        val clock = setFilmedContent(activity) { GestureShotPage(held, rows, TrackMenuAnchor()) }
+        val film = GestureFilm(activity, clock, File(out, name))
+        film.settle(SETTLE)
         val row = checkNotNull(rows[GestureShotTracks[rowIndex].id])
-        script(GestureFilm(activity, File(out, name)), row, activity.window.decorView.width.toFloat())
+        script(film, row, activity.window.decorView.width.toFloat())
     }
 
     /** Where the arc's shapes sit, laid out as `MenuArc` lays them out: five, the swiping row's. */
@@ -105,5 +98,4 @@ private const val STEP_TWO = 0.66f
 private const val HOLD = 15
 private const val LONG_PRESS = 18
 private const val SETTLE = 24
-private const val SETTLE_MS = 2_000L
 private const val DENSITY = 2.625f
