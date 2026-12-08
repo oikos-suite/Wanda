@@ -42,16 +42,33 @@ class HomeHoldScreenshotTest {
     }
 
     @Test
-    fun holdALargeCard() = film("home-large-card", HomeHoldPlace.LARGE_CARD) { bounds, _ ->
+    fun holdALargeCard() = film("home-large-card", HomeHoldPlace.LARGE_CARD, startAt = LIST_TITLE) { bounds, _ ->
         Offset(bounds.left + LARGE_CARD_MIDDLE * DENSITY, bounds.top + LARGE_CARD_MIDDLE * DENSITY)
     }
 
-    private fun film(name: String, place: HomeHoldPlace, aim: (Rect, Float) -> Offset) {
+    /** Held, then carried off: past the menu, the cover comes away for a bridge. */
+    @Test
+    fun holdACardThenCarryIt() = film("home-card-carry", HomeHoldPlace.CARD, carry = true) { bounds, _ ->
+        bounds.center
+    }
+
+    @Test
+    fun holdAListRowThenCarryIt() = film("home-list-row-carry", HomeHoldPlace.LIST_ROW, carry = true) { bounds, width ->
+        Offset(width * 0.62f, bounds.center.y)
+    }
+
+    private fun film(
+        name: String,
+        place: HomeHoldPlace,
+        startAt: Int = 0,
+        carry: Boolean = false,
+        aim: (Rect, Float) -> Offset
+    ) {
         assumeTrue(System.getenv("GESTURE_SHOTS") != null)
         val held = mutableStateOf<UnifiedTrack?>(null)
         val places = mutableMapOf<HomeHoldPlace, Rect>()
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
-        val clock = setFilmedContent(activity) { HomeHoldShotPage(held, places, TrackMenuAnchor()) }
+        val clock = setFilmedContent(activity) { HomeHoldShotPage(held, places, TrackMenuAnchor(), startAt) }
         val film = GestureFilm(activity, clock, File(out, name))
         film.settle(SETTLE)
         val bounds = checkNotNull(places[place]) { "$place was not laid out" }
@@ -62,6 +79,10 @@ class HomeHoldScreenshotTest {
         film.slide(touch + Offset(TREMBLE, TREMBLE * 2), frames = 3)
         film.slide(touch - Offset(TREMBLE, 0f), frames = 3)
         film.frame(HOLD)
+        if (carry) {
+            film.slide(touch + Offset(0f, CARRY * DENSITY), frames = 12)
+            film.frame(HOLD)
+        }
         film.up()
         film.frame(SETTLE)
     }
@@ -71,6 +92,12 @@ class HomeHoldScreenshotTest {
 private const val PAGER_ROW_MIDDLE = 34f
 private const val LARGE_CARD_MIDDLE = 60f
 private const val TREMBLE = 6f
+
+/** How far down, in dp, a carry takes the finger: well past the menu's reach. */
+private const val CARRY = 160f
+
+/** The list's title before Home's swiping rows, to start the page at for the large cards. */
+private const val LIST_TITLE = 2
 private const val HOLD = 15
 private const val LONG_PRESS = 18
 private const val SETTLE = 24

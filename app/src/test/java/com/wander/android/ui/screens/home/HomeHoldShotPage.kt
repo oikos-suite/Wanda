@@ -6,9 +6,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -61,7 +63,9 @@ import com.wander.android.ui.theme.WanderTheme
 internal fun HomeHoldShotPage(
     held: MutableState<UnifiedTrack?>,
     places: MutableMap<HomeHoldPlace, Rect>,
-    anchor: TrackMenuAnchor
+    anchor: TrackMenuAnchor,
+    /** The first item shown, so a shelf further down can be filmed on screen. */
+    startAt: Int = 0
 ) {
     WanderTheme(dynamicColor = false, darkTheme = true) {
         val blur = remember { BackdropBlurController() }
@@ -74,7 +78,7 @@ internal fun HomeHoldShotPage(
         ) {
             Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
                 Box(Modifier.fillMaxSize().backdropBlur(enabled = true) { blur.amount() }) {
-                    HomeHoldShelves(places, open)
+                    HomeHoldShelves(places, open, rememberLazyListState(initialFirstVisibleItemIndex = startAt))
                     BridgeDragLayer(drag)
                 }
                 held.value?.let { track -> HomeHoldMenu(track) { held.value = null } }
@@ -87,12 +91,17 @@ internal fun HomeHoldShotPage(
 internal enum class HomeHoldPlace { PAGER_ROW, CARD, LIST_ROW, LARGE_CARD }
 
 @Composable
-private fun HomeHoldShelves(places: MutableMap<HomeHoldPlace, Rect>, open: (UnifiedTrack) -> Unit) {
+private fun HomeHoldShelves(
+    places: MutableMap<HomeHoldPlace, Rect>,
+    open: (UnifiedTrack) -> Unit,
+    list: LazyListState
+) {
     val tracks = GestureShotTracks
     val at: (HomeHoldPlace) -> Modifier = { place ->
         Modifier.onGloballyPositioned { places[place] = it.boundsInWindow() }
     }
     LazyColumn(
+        state = list,
         contentPadding = PaddingValues(top = 48.dp, bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
         modifier = Modifier.fillMaxSize()
