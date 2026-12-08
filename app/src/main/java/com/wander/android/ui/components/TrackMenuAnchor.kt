@@ -94,7 +94,7 @@ internal class PressedRow(
     val copy: @Composable () -> Unit,
     /** Where the finger came down, in screen pixels; null when the row did not see it. */
     val touch: Offset? = null,
-    /** Whether the row swipes for the everyday actions, which its arc then leaves out. */
+    /** Whether the row swipes for the everyday actions, most of which its arc then leaves out. */
     val swipes: Boolean = false
 )
 
