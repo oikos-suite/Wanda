@@ -85,7 +85,7 @@ class TrackGestureScreenshotTest {
     /** Where the arc's shapes sit, laid out as `MenuArc` lays them out: five, the swiping row's. */
     private fun arcCenters(row: Rect, touchX: Float, width: Float): List<Offset> {
         val px = DENSITY
-        val measures = ArcMeasures(104 * px, 56 * px, 10 * px, 12 * px, 48 * px)
+        val measures = ArcMeasures(176 * px, 56 * px, 8 * px, 12 * px, 48 * px)
         return planArc(ARC_SHAPES, row, touchX, width, ceiling = 0f, m = measures).centers
     }
 }
