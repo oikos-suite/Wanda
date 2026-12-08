@@ -1,7 +1,6 @@
 package com.wander.android.ui.screens.home
 
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -41,6 +40,7 @@ import androidx.graphics.shapes.RoundedPolygon
 import com.wander.android.R
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.Artwork
+import com.wander.android.ui.components.trackCardPress
 import com.wander.android.ui.screens.home.bridge.bridgeEnd
 
 /**
@@ -101,7 +101,6 @@ internal fun QuickPicksHeader(
  * they still read as scattered. Sizes come from the available width, with [ClusterGap] reserved
  * between neighbours, so the covers never touch on any phone.
  */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun CoverCluster(
     tracks: List<UnifiedTrack>,
@@ -133,11 +132,14 @@ private fun CoverCluster(
                             y = (large - size) * slot.y
                         )
                         .bridgeEnd(tracks[index], shape)
-                        .combinedClickable(
+                        .trackCardPress(
+                            track = tracks[index],
+                            interactionSource = null,
+                            pressScale = { 1f },
                             onClick = { onPlay(index) },
-                            onLongClickLabel = stringResource(R.string.common_more_options),
-                            onLongClick = { onLongPress(tracks[index]) }
-                        )
+                            onLongPress = { onLongPress(tracks[index]) },
+                            indication = LocalIndication.current
+                        ) { ClusterCover(tracks[index], shape, size, Modifier) }
                 )
             }
         }

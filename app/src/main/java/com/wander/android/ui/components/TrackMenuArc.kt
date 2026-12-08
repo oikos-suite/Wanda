@@ -199,9 +199,10 @@ private val ArcShapes = listOf(
     MaterialShapes.Sunny
 )
 
-private val ArcRadius = 104.dp
+/** Wide, so the arc stays shallow and close to the row, its neighbours still clear of each other. */
+private val ArcRadius = 176.dp
 private val ButtonSize = 56.dp
-private val ArcGap = 10.dp
+private val ArcGap = 8.dp
 private val EdgeMargin = 12.dp
 private val LabelRoom = 48.dp
 

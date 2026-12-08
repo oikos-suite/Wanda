@@ -11,7 +11,7 @@ import org.junit.Test
 /** Where the arc's shapes fall around the thumb, and which one is under the finger. */
 class TrackMenuArcPlanTest {
 
-    private val measures = ArcMeasures(radius = 100f, button = 56f, gap = 10f, margin = 12f, labelRoom = 48f)
+    private val measures = ArcMeasures(radius = 176f, button = 56f, gap = 10f, margin = 12f, labelRoom = 48f)
 
     @Test
     fun theArcOpensOverTheRowAroundTheThumb() {
@@ -21,10 +21,22 @@ class TrackMenuArcPlanTest {
         assertEquals(5, plan.centers.size)
         // Symmetric about the thumb, highest in the middle, every shape above the row.
         assertEquals(540f, plan.centers[2].x, DELTA)
-        assertEquals(1_000f - 10f - 100f, plan.centers[2].y, DELTA)
         assertEquals(540f - plan.centers[0].x, plan.centers[4].x - 540f, DELTA)
         assertTrue(plan.centers.all { it.y + measures.button / 2 < 1_000f })
         assertTrue(plan.centers.zipWithNext().all { (a, b) -> a.x < b.x })
+        assertTrue(plan.centers[2].y < plan.centers[1].y && plan.centers[1].y < plan.centers[0].y)
+    }
+
+    @Test
+    fun theArcHugsTheRow() {
+        val plan = plan(5, Rect(0f, 1_000f, 1_080f, 1_140f), touchX = 540f)
+
+        // The ends sit a gap off the row, and the middle rises less than one shape above them.
+        assertEquals(1_000f - 10f - 28f, plan.centers[0].y, DELTA)
+        assertEquals(1_000f - 10f - 28f, plan.centers[4].y, DELTA)
+        assertTrue(plan.centers[0].y - plan.centers[2].y < measures.button)
+        // Neighbours stay clear of each other.
+        assertTrue(plan.centers.zipWithNext().all { (a, b) -> (b - a).getDistance() >= measures.button })
     }
 
     @Test

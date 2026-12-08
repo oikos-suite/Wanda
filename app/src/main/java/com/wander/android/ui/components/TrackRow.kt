@@ -97,7 +97,7 @@ fun TrackRow(
     val isPressed by interactionSource.collectIsPressedAsState()
     // The long-press menu lifts this very row out of the list; see `TrackMenuAnchor`.
     val lift = rememberRowLift(track.menuKey)
-    // A row that swipes for the everyday actions leaves them out of its arc.
+    // A row that swipes for the everyday actions leaves most of them out of its arc.
     val swipes = LocalRowSwipes.current
     val pressScale by rememberPressScale(interactionSource, label = "trackRowPress")
     val artworkShape = rememberShelfArtworkShape(isPressed)

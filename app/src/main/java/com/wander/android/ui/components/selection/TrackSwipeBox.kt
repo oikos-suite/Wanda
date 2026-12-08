@@ -35,7 +35,7 @@ import com.wander.android.ui.components.isPlayableNow
  * first likes it (or unlikes it) and the second opens the add-to-playlist picker. Each step ticks
  * as the pull passes into it, and every one but the picker confirms with a snackbar that offers to
  * undo it, since the row itself springs back unchanged. What the swipe offers, the row's long-press
- * arc leaves out ([LocalRowSwipes]).
+ * arc leaves out, but for playing next ([LocalRowSwipes]).
  *
  * The queue side needs a track that would play right now; liking and adding to a playlist do not.
  * The picker is the screen's own: every screen with these rows hosts `AddToPlaylistHost`, and the

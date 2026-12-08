@@ -24,11 +24,11 @@ class TrackMenuBuilderTest {
     }
 
     @Test
-    fun overARowThatSwipesTheArcLeavesTheSwipedActionsOut() {
+    fun overARowThatSwipesTheArcKeepsOnlyPlayingNextOfTheSwipedActions() {
         val menu = menu(playable = true, swipes = true)
 
-        // Playing next, queueing, liking and the playlist are a swipe away on that row.
-        assertEquals(listOf("radio", "Ana", "Tides", "download"), menu.arc.labels())
+        // Queueing, liking and the playlist are a swipe away on that row; playing next stays in reach.
+        assertEquals(listOf("radio", "Ana", "Tides", "playNext"), menu.arc.labels())
         // The sheet behind "Everything" still has every one of them.
         assertEquals(listOf("playNext", "queue", "playlist", "radio"), menu.tiles.labels())
     }
@@ -37,7 +37,7 @@ class TrackMenuBuilderTest {
     fun overARowThatSwipesInAJamProposingLeadsTheArc() {
         val menu = menu(playable = true, jam = JamMode.OPEN, swipes = true)
 
-        assertEquals(listOf("jamAdd", "Ana", "Tides", "download"), menu.arc.labels())
+        assertEquals(listOf("jamAdd", "Ana", "Tides", "playNext"), menu.arc.labels())
     }
 
     @Test

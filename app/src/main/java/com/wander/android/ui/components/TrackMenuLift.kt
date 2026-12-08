@@ -165,7 +165,7 @@ private fun LiftedSurface(fill: () -> Float, content: @Composable () -> Unit) {
 
 /**
  * Lays out the lifted row and the arc over the whole window. The copy is measured at the row's
- * own width, so at rest it is the row pixel for pixel, placed where it rests, and drawn through its
+ * own size, so at rest it is the row pixel for pixel, placed where it rests, and drawn through its
  * layer from [from]: the whole rise is a transform and nothing is measured again while it moves.
  * It grows a little as it lifts, never wider than the screen's margins. [content] is told where
  * this window sits on screen, since the row was measured in screen pixels.
@@ -201,12 +201,15 @@ private fun LiftStage(
 
 /**
  * Measures and places the stage's two children: the copy of the row where it rests, at [home]'s
- * width, drawn from [start] through its layer; and the arc, over the whole window.
+ * size, drawn from [start] through its layer; and the arc, over the whole window.
  */
 private fun liftPolicy(start: Rect, home: Rect, shown: () -> Float) =
     MeasurePolicy { measurables, constraints ->
         val width = home.width.roundToInt().coerceIn(1, constraints.maxWidth)
-        val card = measurables[0].measure(Constraints.fixedWidth(width))
+        // At the height it rests at too: a card that fills its share of a shelf would measure
+        // shorter, or nothing at all, on its own.
+        val height = home.height.roundToInt().coerceIn(1, constraints.maxHeight)
+        val card = measurables[0].measure(Constraints.fixed(width, height))
         val room = constraints.maxWidth - 2 * LiftMargin.toPx()
         val liftScale = LIFT_SCALE * min(1f, room / card.width)
         val arc = measurables[1].measure(Constraints.fixed(constraints.maxWidth, constraints.maxHeight))

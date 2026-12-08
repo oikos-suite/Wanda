@@ -44,14 +44,7 @@ internal fun buildTrackMenu(
     val links = trackLinks(track, state.playable, text, callbacks, dismiss)
     return TrackMenu(
         tiles = leading.tiles,
-        arc = if (state.rowSwipes) {
-            val download = callbacks.onDownload?.let {
-                TrackMenuItem(Icons.Rounded.Download, text.download) { it(); dismiss() }
-            }
-            swipedRowArc(leading, links, download)
-        } else {
-            leading.quick
-        },
+        arc = if (state.rowSwipes) swipedRowArc(leading, links) else leading.quick,
         place = placeActions(text, callbacks, dismiss),
         more = displacedActions(state.playable, inJam, text, callbacks, dismiss) +
             otherActions(state, text, callbacks, sheet),
@@ -60,20 +53,17 @@ internal fun buildTrackMenu(
 }
 
 /**
- * The arc over a row that already swipes: playing next, queueing, liking and the playlist are a
- * swipe away there, so the arc gives their room to the jam, a radio, the artist, the album and
- * downloading — four at most, before "Everything".
+ * The arc over a row that already swipes: queueing, liking and the playlist are a swipe away
+ * there, so the arc gives their room to the jam, a radio, the artist and the album, and keeps
+ * playing next, the swipe's own first step, in reach of the thumb that is already down — four at
+ * most, before "Everything".
  */
-private fun swipedRowArc(
-    leading: Leading,
-    links: List<TrackMenuLink>,
-    download: TrackMenuItem?
-): List<TrackMenuItem> = listOfNotNull(
+private fun swipedRowArc(leading: Leading, links: List<TrackMenuLink>): List<TrackMenuItem> = listOfNotNull(
     leading.jam,
     leading.radio,
     links.firstOrNull { !it.album }?.let { TrackMenuItem(Icons.Rounded.Person, it.label, onClick = it.onClick) },
     links.firstOrNull { it.album }?.let { TrackMenuItem(Icons.Rounded.Album, it.label, onClick = it.onClick) },
-    download
+    leading.next
 ).take(MAX_SWIPED_ARC)
 
 /** How many shapes the arc over a swiping row holds before "Everything". */

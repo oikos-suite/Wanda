@@ -1373,8 +1373,8 @@
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/home/DiscoverMasonryShelf.kt">
-        <error line="134" column="19" source="standard:property-naming" />
-        <error line="137" column="19" source="standard:property-naming" />
+        <error line="138" column="19" source="standard:property-naming" />
+        <error line="141" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/home/ExtraShelves.kt">
         <error line="31" column="121" source="standard:max-line-length" />
@@ -1388,8 +1388,8 @@
         <error line="112" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/home/FeaturedHeroShelf.kt">
-        <error line="207" column="19" source="standard:property-naming" />
-        <error line="210" column="19" source="standard:property-naming" />
+        <error line="221" column="19" source="standard:property-naming" />
+        <error line="224" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/home/HomeSection.kt">
         <error line="12" column="5" source="standard:spacing-between-declarations-with-comments" />
@@ -1429,22 +1429,22 @@
         <error line="153" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/home/HorizontalTrackCard.kt">
-        <error line="115" column="19" source="standard:property-naming" />
+        <error line="128" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/home/LargeCardShelf.kt">
-        <error line="135" column="19" source="standard:property-naming" />
-        <error line="138" column="19" source="standard:property-naming" />
+        <error line="139" column="19" source="standard:property-naming" />
+        <error line="142" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/home/QuickPicksHeader.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="222" column="19" source="standard:property-naming" />
-        <error line="229" column="19" source="standard:property-naming" />
-        <error line="255" column="19" source="standard:property-naming" />
+        <error line="224" column="19" source="standard:property-naming" />
+        <error line="231" column="19" source="standard:property-naming" />
+        <error line="257" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/home/TrackCarouselCard.kt">
-        <error line="105" column="19" source="standard:property-naming" />
-        <error line="106" column="19" source="standard:property-naming" />
-        <error line="107" column="19" source="standard:property-naming" />
+        <error line="118" column="19" source="standard:property-naming" />
+        <error line="119" column="19" source="standard:property-naming" />
+        <error line="120" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/home/TrackPagerShelf.kt">
         <error line="21" column="11" source="standard:property-naming" />
