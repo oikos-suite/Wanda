@@ -97,7 +97,7 @@ private fun ShotMenu(track: UnifiedTrack, onClosed: () -> Unit) {
     )
 }
 
-private val ShotCallbacks = TrackActionCallbacks(
+internal val ShotCallbacks = TrackActionCallbacks(
     onPlayNext = {},
     onAddToQueue = {},
     onShare = {},
