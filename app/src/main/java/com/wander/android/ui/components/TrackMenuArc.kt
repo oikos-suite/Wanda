@@ -15,6 +15,7 @@ import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -23,11 +24,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.RoundedPolygon
@@ -97,7 +101,15 @@ internal fun MenuArc(
     }
 }
 
-/** One action of the arc, placed with its centre at [center] and coming out of [from]. */
+/**
+ * One action of the arc, placed with its centre at [center] and coming out of [from].
+ *
+ * Its shadow is drawn from a still silhouette — the resting shape, or the circle it morphs into
+ * while under the finger — never from the morphing outline as an elevation. An elevation shadow
+ * on a concave outline makes the render thread tessellate a concave mesh again for each frame of
+ * the morph and of the entrance, and that froze the screen for over five seconds: an ANR whose
+ * render thread sat in Skia's concave shadow tessellator.
+ */
 @Composable
 private fun ArcShape(
     item: TrackMenuItem,
@@ -109,6 +121,9 @@ private fun ArcShape(
 ) {
     val colors = MaterialTheme.colorScheme
     val outline = rememberPressMorphShape(resting = shape, pressed = MaterialShapes.Circle, isPressed = hot)
+    // Asked for hot or not, so the shape stays remembered and its shadow stays cached.
+    val resting = shape.toShape()
+    val silhouette = if (hot) CircleShape else resting
     val grown by animateFloatAsState(
         targetValue = if (hot) HOT_SCALE else 1f,
         animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
@@ -124,7 +139,6 @@ private fun ArcShape(
         shape = outline,
         color = container,
         contentColor = content,
-        shadowElevation = 6.dp,
         modifier = Modifier
             .centeredAt(center)
             .size(ButtonSize)
@@ -137,6 +151,8 @@ private fun ArcShape(
                 translationX = (from.x - center.x) * (1f - p)
                 translationY = (from.y - center.y) * (1f - p)
             }
+            .dropShadow(silhouette, AmbientShadow)
+            .dropShadow(silhouette, KeyShadow)
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(item.icon, contentDescription = item.label, modifier = Modifier.size(24.dp))
@@ -211,6 +227,10 @@ private val HitReach = 40.dp
 
 /** How far to the side the arc is not on the finger may go before it has left the arc behind. */
 private val AwayDistance = 48.dp
+
+/** M3's level-3 elevation (the 6 dp the shapes used to rise by): a wide soft shadow under a tight one. */
+private val AmbientShadow = Shadow(radius = 8.dp, spread = 3.dp, offset = DpOffset(0.dp, 4.dp), alpha = 0.15f)
+private val KeyShadow = Shadow(radius = 3.dp, offset = DpOffset(0.dp, 1.dp), alpha = 0.3f)
 
 private const val HOT_SCALE = 1.28f
 private const val ENTRY_SCALE = 0.3f
