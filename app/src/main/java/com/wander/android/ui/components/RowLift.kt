@@ -16,7 +16,7 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
-import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalView
 
@@ -41,7 +41,7 @@ internal class RowLift(
     fun report(pressScale: Float, swipes: Boolean = false, copy: @Composable () -> Unit) {
         val anchor = anchor ?: return
         val placed = coordinates?.takeIf { it.isAttached } ?: return
-        val bounds = placed.boundsInWindow().translate(screenOrigin())
+        val bounds = placed.wholeBoundsInWindow().translate(screenOrigin())
         val touch = down?.let { placed.localToWindow(it) + screenOrigin() }
         anchor.press(
             PressedRow(token, key, bounds, bounds.unscaled(pressScale), SystemClock.uptimeMillis(), copy, touch, swipes)
@@ -66,6 +66,16 @@ internal class RowLift(
     }
 
     internal fun alpha(): Float = 1f - (anchor?.hidden(token) ?: 0f)
+}
+
+/**
+ * Where this sits in the window, all of it: a row or card half scrolled out of its list is lifted
+ * whole, where `boundsInWindow` would cut it to the part the list still shows.
+ */
+private fun LayoutCoordinates.wholeBoundsInWindow(): Rect {
+    val root = findRootCoordinates()
+    val box = root.localBoundingBoxOf(this, clipBounds = false)
+    return Rect(root.localToWindow(box.topLeft), root.localToWindow(box.bottomRight))
 }
 
 /** These bounds as they were before being scaled by [scale] about their centre. */

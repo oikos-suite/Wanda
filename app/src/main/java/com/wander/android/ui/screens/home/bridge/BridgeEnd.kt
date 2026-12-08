@@ -88,8 +88,13 @@ internal fun Modifier.bridgeEnd(track: UnifiedTrack, shape: Shape): Modifier {
                     awaitMoveOrLift(down.id, down.position, slop)
                 }
                 // Held still for a long press: the menu has opened. Moving on carries the cover —
-                // once the finger has left the menu's arc behind, where there is one.
-                val moved = if (early == null) awaitCarryStart(down.id, down.position, slop) { anchor?.arc } else null
+                // once the finger has left the menu's arc behind, and before the arc is up, once
+                // it has gone further than a thumb held still wanders.
+                val moved = if (early == null) {
+                    awaitCarryStart(down.id, down.position, CarryDistance.toPx()) { anchor?.arc }
+                } else {
+                    null
+                }
                 if (moved != null && moved.pressed) carry(drag, key, moved) { where.toRoot(it) }
             }
         }
@@ -138,18 +143,18 @@ private suspend fun AwaitPointerEventScope.carry(
 
 /**
  * Waits until pointer [id] lifts, or has gone far enough from [origin] to carry the cover: out of
- * the [arc] the menu has opened, or past [slop] when it has none. Returns that change.
+ * the [arc] the menu has opened, or past [distance] while it has none. Returns that change.
  */
 private suspend fun AwaitPointerEventScope.awaitCarryStart(
     id: PointerId,
     origin: Offset,
-    slop: Float,
+    distance: Float,
     arc: () -> ArcReach?
 ): PointerInputChange {
     while (true) {
         val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == id } ?: continue
         val travel = change.position - origin
-        val away = arc()?.leftBehind(travel) ?: (travel.getDistance() > slop)
+        val away = arc()?.leftBehind(travel) ?: (travel.getDistance() > distance)
         if (!change.pressed || away) return change
     }
 }
@@ -194,6 +199,13 @@ private class Where {
     /** Where this sits in root coordinates now, or null while it is not on screen. */
     fun bounds(): Rect? = coordinates?.takeIf { it.isAttached }?.let { Rect(it.positionInRoot(), it.size.toSize()) }
 }
+
+/**
+ * How far a held finger goes before it carries the cover off while no arc is up to say: the menu's
+ * own few frames to open, or a menu without one. Touch slop, the few pixels a thumb wanders while
+ * it holds still, closed the menu it had just opened and stuck the cover to the finger.
+ */
+private val CarryDistance = 48.dp
 
 /** How much a target grows on each side, and the most a small cover may grow by. */
 private val TargetGrowth = 4.dp
