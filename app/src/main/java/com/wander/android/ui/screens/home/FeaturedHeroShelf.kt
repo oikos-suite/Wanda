@@ -1,8 +1,6 @@
 package com.wander.android.ui.screens.home
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -24,11 +22,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.wander.android.R
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.Artwork
 import com.wander.android.ui.components.isPlayableNow
@@ -36,6 +33,7 @@ import com.wander.android.ui.components.rememberPressScale
 import com.wander.android.ui.components.rememberShelfArtworkShape
 import com.wander.android.ui.components.rememberShelfEntranceScale
 import com.wander.android.ui.components.scrollingTitle
+import com.wander.android.ui.components.trackCardPress
 
 /**
  * One oversized hero card, and a short strip of related tracks beside it.
@@ -89,7 +87,6 @@ internal fun FeaturedHeroShelf(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun HeroCard(
     track: UnifiedTrack,
@@ -103,19 +100,26 @@ private fun HeroCard(
     val entranceScale = rememberShelfEntranceScale(0)
     val artworkShape = rememberShelfArtworkShape(isPressed)
 
-    Column(
+    HeroCardFace(
+        track = track,
+        artworkShape = artworkShape,
         modifier = Modifier
-            .width(HeroWidth)
             .scale(scale * entranceScale)
             .graphicsLayer { alpha = if (enabled) 1f else DisabledAlpha }
-            .combinedClickable(
+            .trackCardPress(
+                track = track,
                 interactionSource = interactionSource,
-                indication = null,
+                pressScale = { scale * entranceScale },
                 onClick = { if (enabled) onPlay() },
-                onLongClickLabel = stringResource(R.string.common_more_options),
-                onLongClick = onLongPress
-            )
-    ) {
+                onLongPress = onLongPress
+            ) { HeroCardFace(track, rememberShelfArtworkShape(isPressed = false)) }
+    )
+}
+
+/** What the hero card shows: its cover over the title and artist, the copy a long press lifts too. */
+@Composable
+private fun HeroCardFace(track: UnifiedTrack, artworkShape: Shape, modifier: Modifier = Modifier) {
+    Column(modifier = modifier.width(HeroWidth)) {
         Artwork(
             url = track.artworkUrl,
             contentDescription = track.title,
@@ -146,7 +150,6 @@ private fun HeroCard(
  * that fills its share of the strip, so the whole tile is the target. Held, it answers like every
  * row in the app — it shrinks, and its cover relaxes into a circle.
  */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun StripRow(
     track: UnifiedTrack,
@@ -160,20 +163,31 @@ private fun StripRow(
     val scale by rememberPressScale(interactionSource, label = "stripRowPress")
     val artworkShape = rememberShelfArtworkShape(isPressed)
 
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
+    StripRowFace(
+        track = track,
+        artworkShape = artworkShape,
+        enabled = enabled,
         modifier = modifier
             .fillMaxWidth()
             .scale(scale)
+            .trackCardPress(
+                track = track,
+                interactionSource = interactionSource,
+                pressScale = { scale },
+                onClick = { if (enabled) onPlay() },
+                onLongPress = onLongPress
+            ) { StripRowFace(track, rememberShelfArtworkShape(isPressed = false), enabled) }
+    )
+}
+
+/** What a strip row shows, on its tonal tile: the copy a long press lifts too. */
+@Composable
+private fun StripRowFace(track: UnifiedTrack, artworkShape: Shape, enabled: Boolean, modifier: Modifier = Modifier) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
             .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.surfaceContainer)
-            .combinedClickable(
-                interactionSource = interactionSource,
-                indication = null,
-                onClick = { if (enabled) onPlay() },
-                onLongClickLabel = stringResource(R.string.common_more_options),
-                onLongClick = onLongPress
-            )
             .padding(horizontal = 6.dp)
             .graphicsLayer { alpha = if (enabled) 1f else DisabledAlpha }
     ) {
