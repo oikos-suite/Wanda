@@ -44,8 +44,12 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
+      # The tag is the version: "v1.9.10" builds versionName 1.9.10, so Settings and the update
+      # check always show the release the APK came from, with nothing to bump by hand.
       - name: Build release APK
-        run: ./gradlew :app:assembleRelease -Dorg.gradle.jvmargs="-Xmx6g -XX:+UseParallelGC -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8"
+        env:
+          TAG_NAME: ${{ github.event.release.tag_name }}
+        run: ./gradlew :app:assembleRelease -PwandaVersion="${TAG_NAME#v}" -Dorg.gradle.jvmargs="-Xmx6g -XX:+UseParallelGC -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8"
 
       # The R8 mapping is the only way to read a stack trace from this exact build; a local
       # rebuild of the same commit does not reproduce it.

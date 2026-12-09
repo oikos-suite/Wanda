@@ -31,8 +31,13 @@ android {
         applicationId = "com.wander.android"
         minSdk = 26
         targetSdk = 37
-        versionCode = 66
-        versionName = "1.8.0"
+        // A release build takes its version from the tag (`-PwandaVersion=X.Y.Z`, see
+        // release-apk.yml); other builds use gradle.properties. The code is XXYYZZ-ordered.
+        val wandaVersion = providers.gradleProperty("wandaVersion").get()
+        val (major, minor, patch) = Regex("""(\d+)\.(\d{1,2})\.(\d{1,2})""").matchEntire(wandaVersion)
+            ?.destructured?.toList()?.map(String::toInt) ?: error("wandaVersion is not X.Y.Z: $wandaVersion")
+        versionCode = major * 10_000 + minor * 100 + patch
+        versionName = wandaVersion
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
