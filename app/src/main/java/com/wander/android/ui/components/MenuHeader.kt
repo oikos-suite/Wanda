@@ -119,7 +119,7 @@ internal fun TrackMenuHeader(
     MenuHeader(
         artworkUrl = track.artworkUrl,
         title = track.title,
-        line = listOf(track.artist, track.album).filter { it.isNotBlank() }.joinToString(" · ").ifEmpty { null },
+        line = listOfNotNull(track.artist, track.album).filter { it.isNotBlank() }.joinToString(" · ").ifEmpty { null },
         links = links,
         liked = liked,
         onToggleLike = onToggleLike
