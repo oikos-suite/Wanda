@@ -1,31 +1,32 @@
 package com.wander.android.ui.components
 
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
@@ -36,63 +37,77 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.wander.android.data.model.UnifiedTrack
 
 /**
- * The top of a long-press menu: cover, title, the ways to the artist and the album as chips, and
- * the heart on the right. Those used to be a button each in the grid below; up here they read as
- * part of what they belong to, and the grid is left with what you *do* to it.
+ * The top of a long-press menu, as the mockup draws it: the cover, the title over one plain [line]
+ * — an artist and an album, an album's year — and the heart on the right; under them, the ways to
+ * the artist and the album as chips of their own.
  *
- * [lead] is plain text read ahead of the chips — an artist with no chip to stand for them, what a
- * playlist holds — and [trail] after them, like an album's year; an album chip shows [artworkUrl],
- * the cover it leads to.
+ * In a [LivingSheet] the cover is not drawn here: the header keeps an empty slot of its size, and
+ * the sheet flies the cover into it. Anywhere else (the player's menu) the cover is drawn in place.
  */
 @Composable
 internal fun MenuHeader(
     artworkUrl: String?,
     title: String,
+    line: String?,
     links: List<TrackMenuLink>,
     modifier: Modifier = Modifier,
-    lead: String? = null,
-    trail: String? = null,
     liked: Boolean = false,
     /** Null where nothing can be liked; the heart is then absent. */
     onToggleLike: (() -> Unit)? = null
 ) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    Column(
+        verticalArrangement = Arrangement.spacedBy(MenuSectionGap),
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = 18.dp, end = 16.dp, top = 2.dp, bottom = 4.dp)
+            .padding(horizontal = 16.dp)
     ) {
-        Artwork(
-            url = artworkUrl,
-            contentDescription = null,
-            sizeDp = CoverSize,
-            shape = RoundedCornerShape(14.dp),
-            modifier = Modifier.size(CoverSize)
-        )
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                maxLines = 1,
-                overflow = TextOverflow.Clip,
-                modifier = Modifier.scrollingTitle()
-            )
-            MenuLinks(artworkUrl, lead, links, trail)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            val slot = LocalCoverSlot.current
+            if (slot != null) {
+                Spacer(Modifier.size(CoverSlotSize).coverSlot(slot))
+            } else {
+                Artwork(
+                    url = artworkUrl,
+                    contentDescription = null,
+                    sizeDp = CoverSlotSize,
+                    shape = MaterialShapes.Square.toShape(),
+                    modifier = Modifier.size(CoverSlotSize)
+                )
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp), modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, fontWeight = TitleWeight),
+                    maxLines = 1,
+                    overflow = TextOverflow.Clip,
+                    modifier = Modifier.scrollingTitle()
+                )
+                line?.let {
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.bodyMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+            if (onToggleLike != null) {
+                TrackMenuLike(liked = liked, onToggle = onToggleLike, modifier = Modifier.size(LikeSize))
+            }
         }
-        if (onToggleLike != null) {
-            TrackMenuLike(liked = liked, onToggle = onToggleLike, modifier = Modifier.size(LikeSize))
-        }
+        if (links.isNotEmpty()) MenuLinks(links)
     }
 }
 
-/**
- * A track's header: with no artist chip (offline, or opened from somewhere with nowhere to go) the
- * name is still worth reading, so it stays as plain text ahead of the album.
- */
+/** A track's header: its artist and album as the line, whether or not they have chips too. */
 @Composable
 internal fun TrackMenuHeader(
     track: UnifiedTrack,
@@ -104,51 +119,39 @@ internal fun TrackMenuHeader(
     MenuHeader(
         artworkUrl = track.artworkUrl,
         title = track.title,
+        line = listOf(track.artist, track.album).filter { it.isNotBlank() }.joinToString(" · ").ifEmpty { null },
         links = links,
-        lead = track.artist.takeIf { it.isNotBlank() && links.all { link -> link.album } },
         liked = liked,
         onToggleLike = onToggleLike
     )
 }
 
 @Composable
-private fun MenuLinks(artworkUrl: String?, lead: String?, links: List<TrackMenuLink>, trail: String?) {
+private fun MenuLinks(links: List<TrackMenuLink>) {
     val scroll = rememberScrollState()
     Row(
-        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
             .fadeTrailingEdge(scroll)
             .horizontalScroll(scroll)
     ) {
-        lead?.let { PlainLine(it, Modifier.padding(end = 4.dp)) }
-        links.forEach { LinkChip(artworkUrl, it) }
-        trail?.let { PlainLine(it, Modifier.padding(start = 4.dp)) }
+        links.forEach { LinkChip(it) }
     }
 }
 
 @Composable
-private fun PlainLine(text: String, modifier: Modifier) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = 1,
-        modifier = modifier
-    )
-}
-
-@Composable
-private fun LinkChip(artworkUrl: String?, link: TrackMenuLink) {
+private fun LinkChip(link: TrackMenuLink) {
     val interaction = remember { MutableInteractionSource() }
     val press by rememberPressScale(interaction, pressedScale = LINK_PRESSED_SCALE, label = "linkPress")
     Surface(
         onClick = link.onClick,
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.menuTint(),
         interactionSource = interaction,
         modifier = Modifier
+            .height(LinkHeight)
             .graphicsLayer {
                 scaleX = press
                 scaleY = press
@@ -158,39 +161,19 @@ private fun LinkChip(artworkUrl: String?, link: TrackMenuLink) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier.padding(start = 3.dp, end = 12.dp, top = 3.dp, bottom = 3.dp)
+            modifier = Modifier.padding(start = 10.dp, end = 14.dp)
         ) {
-            if (link.album) {
-                Artwork(
-                    url = artworkUrl,
-                    contentDescription = null,
-                    sizeDp = LinkAvatarSize,
-                    shape = RoundedCornerShape(7.dp),
-                    modifier = Modifier.size(LinkAvatarSize)
-                )
-            } else {
-                ArtistFace()
-            }
-            Text(text = link.label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+            Icon(
+                imageVector = if (link.album) Icons.Rounded.Album else Icons.Rounded.Person,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp)
+            )
+            Text(
+                text = link.label,
+                style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold),
+                maxLines = 1
+            )
         }
-    }
-}
-
-@Composable
-private fun ArtistFace() {
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier
-            .size(LinkAvatarSize)
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.secondaryContainer)
-    ) {
-        Icon(
-            imageVector = Icons.Rounded.Person,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSecondaryContainer,
-            modifier = Modifier.size(16.dp)
-        )
     }
 }
 
@@ -216,8 +199,8 @@ private fun Modifier.fadeTrailingEdge(scroll: ScrollState): Modifier = this
         )
     }
 
-private val CoverSize = 52.dp
-private val LinkAvatarSize = 22.dp
+private val LinkHeight = 36.dp
+private val TitleWeight = FontWeight(750)
 
 /** How much of the chip row's width the trailing fade takes. */
 private const val TRAILING_FADE = 0.15f

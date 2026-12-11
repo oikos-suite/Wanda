@@ -20,14 +20,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 /**
- * Moving the track in its list and taking it out, as one connected group of buttons: the outer
- * corners round, the inner ones tight, removing in the error colour.
+ * Moving the track in its list and taking it out: two square-ish buttons for up and down, then
+ * removing, which takes the rest of the row, in the error colour.
  */
 @Composable
 internal fun TrackMenuPlace(items: List<TrackMenuItem>, modifier: Modifier = Modifier) {
@@ -38,20 +37,20 @@ internal fun TrackMenuPlace(items: List<TrackMenuItem>, modifier: Modifier = Mod
             .padding(horizontal = 16.dp)
             .height(PlaceHeight)
     ) {
-        items.forEachIndexed { index, item -> PlaceButton(item, placeShape(index, items.size)) }
+        items.forEach { PlaceButton(it) }
     }
 }
 
 @Composable
-private fun RowScope.PlaceButton(item: TrackMenuItem, shape: Shape) {
+private fun RowScope.PlaceButton(item: TrackMenuItem) {
     val interaction = remember { MutableInteractionSource() }
     val press by rememberPressScale(interaction, pressedScale = PLACE_PRESSED_SCALE, label = "placePress")
     val colors = MaterialTheme.colorScheme
     val width = if (item.iconOnly) Modifier.width(PlaceIconWidth) else Modifier.weight(1f)
     Surface(
         onClick = item.onClick,
-        shape = shape,
-        color = colors.surfaceContainerHighest,
+        shape = RoundedCornerShape(PlaceCorner),
+        color = colors.menuTint(),
         contentColor = if (item.danger) colors.error else colors.onSurface,
         interactionSource = interaction,
         modifier = width
@@ -70,7 +69,7 @@ private fun RowScope.PlaceButton(item: TrackMenuItem, shape: Shape) {
             Icon(
                 imageVector = item.icon,
                 contentDescription = item.label.takeIf { item.iconOnly },
-                modifier = Modifier.size(18.dp)
+                modifier = Modifier.size(20.dp)
             )
             if (!item.iconOnly) {
                 Text(
@@ -84,15 +83,8 @@ private fun RowScope.PlaceButton(item: TrackMenuItem, shape: Shape) {
     }
 }
 
-private fun placeShape(index: Int, count: Int): Shape {
-    val start = if (index == 0) PlaceOuterCorner else PlaceInnerCorner
-    val end = if (index == count - 1) PlaceOuterCorner else PlaceInnerCorner
-    return RoundedCornerShape(topStart = start, bottomStart = start, topEnd = end, bottomEnd = end)
-}
-
 private val PlaceHeight = 44.dp
-private val PlaceGap = 3.dp
-private val PlaceIconWidth = 56.dp
-private val PlaceOuterCorner = 18.dp
-private val PlaceInnerCorner = 6.dp
+private val PlaceGap = 6.dp
+private val PlaceIconWidth = 52.dp
+private val PlaceCorner = 14.dp
 private const val PLACE_PRESSED_SCALE = 0.92f

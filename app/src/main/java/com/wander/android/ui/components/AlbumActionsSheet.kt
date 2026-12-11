@@ -62,6 +62,8 @@ fun AlbumActionsSheet(
 
     val count = album.songCount.takeIf { it > 0 }
         ?.let { pluralStringResource(R.plurals.collection_track_count, it, it) }
+    val year = album.year?.takeIf { it > 0 }?.toString()
+    val line = listOfNotNull(album.artist.takeIf { it.isNotBlank() }, year, count).joinToString(" · ").ifEmpty { null }
     WandaSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -71,12 +73,8 @@ fun AlbumActionsSheet(
             MenuHeader(
                 artworkUrl = album.coverArtUrl,
                 title = album.title,
-                links = menu.links,
-                // The artist as text only when there is no chip for them; the year and size after.
-                lead = album.artist.takeIf { it.isNotBlank() && menu.links.isEmpty() },
-                trail = listOfNotNull(album.year?.takeIf { it > 0 }?.toString(), count)
-                    .joinToString(" · ")
-                    .ifEmpty { null }
+                line = line,
+                links = menu.links
             )
         }
     }

@@ -4,6 +4,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -44,8 +45,9 @@ import kotlinx.coroutines.launch
 /**
  * A menu's one row of actions, the first filled with the theme's primary colour as the reason the
  * menu was opened. The tiles pop in one after another as the sheet arrives, a beat apart, so the
- * eye lands on the first. A tile that is a setting rather than an errand ([TrackMenuItem.on] set)
- * fills and tightens its corners while it is on, the way the heart does.
+ * eye lands on the first. Pressed, a tile rounds off under the finger. A tile that is a setting
+ * rather than an errand ([TrackMenuItem.on] set) fills and tightens its corners while it is on,
+ * the way the heart does.
  */
 @Composable
 internal fun TrackMenuTiles(tiles: List<TrackMenuItem>, modifier: Modifier = Modifier) {
@@ -73,8 +75,8 @@ private fun RowScope.Tile(item: TrackMenuItem, index: Int) {
         pop.animateTo(1f, popSpec)
     }
     val interaction = remember { MutableInteractionSource() }
-    val press by rememberPressScale(interaction, pressedScale = TILE_PRESSED_SCALE, label = "tilePress")
-    val look = tileLook(accent = index == 0, on = item.on == true)
+    val pressed by interaction.collectIsPressedAsState()
+    val look = tileLook(accent = index == 0, on = item.on == true, pressed = pressed)
     val stateLabel = item.on?.let { stringResource(if (it) R.string.track_menu_on else R.string.track_menu_off) }
     Surface(
         onClick = item.onClick,
@@ -87,9 +89,8 @@ private fun RowScope.Tile(item: TrackMenuItem, index: Int) {
             .fillMaxHeight()
             .semantics { stateLabel?.let { stateDescription = it } }
             .graphicsLayer {
-                val scale = pop.value * press
-                scaleX = scale
-                scaleY = scale
+                scaleX = pop.value
+                scaleY = pop.value
                 alpha = fade.value
             }
             .instantPress(interaction)
@@ -117,13 +118,13 @@ private fun RowScope.Tile(item: TrackMenuItem, index: Int) {
 private class TileLook(val container: Color, val content: Color, val corner: Dp)
 
 @Composable
-private fun tileLook(accent: Boolean, on: Boolean): TileLook {
+private fun tileLook(accent: Boolean, on: Boolean, pressed: Boolean): TileLook {
     val colors = MaterialTheme.colorScheme
     val container by animateColorAsState(
         targetValue = when {
             accent -> colors.primary
             on -> colors.tertiary
-            else -> colors.surfaceContainerHighest
+            else -> colors.menuTint()
         },
         animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
         label = "tileContainer"
@@ -138,21 +139,28 @@ private fun tileLook(accent: Boolean, on: Boolean): TileLook {
         label = "tileContent"
     )
     val corner by animateDpAsState(
-        targetValue = if (on) TileCornerOn else TileCorner,
+        // Pressed, it rounds right off under the finger; a setting that is on tightens instead.
+        targetValue = when {
+            pressed -> TileCornerPressed
+            on -> TileCornerOn
+            else -> TileCorner
+        },
         animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
         label = "tileCorner"
     )
     return TileLook(container, content, corner)
 }
 
-private val TileHeight = 74.dp
+private val TileHeight = 78.dp
 private val TileCorner = 22.dp
+private val TileCornerPressed = 36.dp
 private val TileCornerOn = 14.dp
 private val TileGap = 6.dp
 private val MinLabelSize = 9.sp
 
 /** Where a tile starts from as the sheet arrives; it springs out to full size. */
 private const val TILE_START_SCALE = 0.5f
-private const val TILE_DELAY_MS = 60L
-private const val TILE_STAGGER_MS = 45L
-private const val TILE_PRESSED_SCALE = 0.88f
+
+/** After the sheet has mostly risen, then one tile after another, as the mockup times them. */
+private const val TILE_DELAY_MS = 160L
+private const val TILE_STAGGER_MS = 50L

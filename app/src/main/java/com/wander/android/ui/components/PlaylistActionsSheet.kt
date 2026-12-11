@@ -76,7 +76,7 @@ fun PlaylistActionsSheet(
     }
     if (!opening.sheet) return
 
-    val lead = listOfNotNull(
+    val line = listOfNotNull(
         stringResource(playlist.source.nameRes),
         playlist.songCount.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.collection_track_count, it, it) }
     ).joinToString(" · ")
@@ -86,7 +86,7 @@ fun PlaylistActionsSheet(
     ) { animatedDismiss ->
         val menu = menuFor(animatedDismiss)
         MenuSheetBody(menu, info = null) {
-            MenuHeader(artworkUrl = playlist.coverArtUrl, title = playlist.name, links = menu.links, lead = lead)
+            MenuHeader(artworkUrl = playlist.coverArtUrl, title = playlist.name, line = line, links = menu.links)
         }
     }
 }

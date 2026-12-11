@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.dp
 import com.wander.android.R
 
 /**
- * The heart of the track menu, in the sheet's header. Off, it rests as a tonal circle; on, it
+ * The heart of the track menu, in the sheet's header. Off, it rests as a faint circle; on, it
  * fills with the tertiary colour, its corners tighten into a rounded square and the heart grows a
  * little, all on the theme's spatial spring, so the state reads at a glance. It never closes the
  * menu. The caller sizes it.
@@ -87,7 +87,7 @@ internal fun TrackMenuLike(
 private fun likeColors(liked: Boolean): Pair<Color, Color> {
     val colors = MaterialTheme.colorScheme
     val container by animateColorAsState(
-        targetValue = if (liked) colors.tertiary else colors.surfaceContainerHighest,
+        targetValue = if (liked) colors.tertiary else colors.menuTint(REST_TINT),
         animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
         label = "likeContainer"
     )
@@ -100,7 +100,10 @@ private fun likeColors(liked: Boolean): Pair<Color, Color> {
 }
 
 /** The header's heart: a round button this wide. */
-internal val LikeSize = 44.dp
+internal val LikeSize = 48.dp
+
+/** How strongly the heart's circle fills at rest: a little more than the buttons below it. */
+private const val REST_TINT = 0.1f
 private val LikedCorner = 16.dp
 private const val PRESSED_SCALE = 0.86f
 private const val LIKED_HEART_SCALE = 1.15f
