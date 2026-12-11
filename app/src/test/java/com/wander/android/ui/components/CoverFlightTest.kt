@@ -45,6 +45,18 @@ class CoverFlightTest {
     }
 
     @Test
+    fun aimsWhereTheSlotWillRest() {
+        // The sheet still has 300 px to rise: the cover heads for where the slot will be, not where it is.
+        assertRect(Rect(40f, 300f, 116f, 376f), restingSlot(slot, away = 300f, scale = 1f))
+    }
+
+    @Test
+    fun aimsWhereTheSlotWillRestWhileShrunk() {
+        // Shrunk to 0.75 by a back swipe, 300 px on screen are 400 of the sheet's own.
+        assertRect(Rect(40f, 200f, 116f, 276f), restingSlot(slot, away = 300f, scale = 0.75f))
+    }
+
+    @Test
     fun theRowsOwnCoverGivesWayEarly() {
         assertEquals(1f, faceAlpha(0f), DELTA)
         assertEquals(0.5f, faceAlpha(0.175f), DELTA)

@@ -21,7 +21,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,16 +33,13 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onPlaced
-import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.compose.ui.window.DialogWindowProvider
 import com.wander.android.ui.theme.rememberCoverSeedColor
 import kotlin.math.roundToInt
 
@@ -72,8 +68,9 @@ internal fun LivingSheet(
     val anchor = LocalTrackMenuAnchor.current
     val motion = rememberLivingSheetMotion(anchor, pressed)
     val slot = remember { CoverSlot() }
+    val origin = remember { StageOrigin() }
     val dismiss = { motion.close(onDismissRequest) }
-    LaunchedEffect(motion) { motion.open() }
+    LaunchedEffect(motion) { motion.open(laidOut = { origin.at != null }) }
     LaunchedEffect(handedOff) { if (handedOff) motion.handOff(onDismissRequest) }
     // However the sheet goes — even torn out of composition by its caller — the row gets its cover back.
     DisposableEffect(motion) { onDispose { pressed?.let { anchor?.show(it.token) } } }
@@ -89,17 +86,8 @@ internal fun LivingSheet(
         BareWindow()
         BackdropBlurSource { motion.shown.value.coerceIn(0f, 1f) }
         SheetBackHandler(motion, onDismissRequest)
-        val origin = remember { StageOrigin() }
-        val view = LocalView.current
         val scrim = MaterialTheme.colorScheme.scrim
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .onGloballyPositioned { placed ->
-                    val window = IntArray(2).also { view.rootView.getLocationOnScreen(it) }
-                    origin.at = placed.positionInWindow() + Offset(window[0].toFloat(), window[1].toFloat())
-                }
-        ) {
+        Box(modifier = Modifier.fillMaxSize().stageOrigin(origin, LocalView.current)) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -150,9 +138,12 @@ private fun SheetLayer(
         val top = height - panel.height
         val pivot = Offset(width / 2f, height.toFloat())
         val offset = motion.offset(panel.height.toFloat())
+        val scale = motion.scale()
         val from = origin.at?.let { at -> pressed?.cover?.invoke()?.translate(-at) }
-            ?.let { stageToPanel(it, pivot, offset, motion.scale()) }
-        val to = slot.inBody()?.translate(0f, top.toFloat())
+            ?.let { stageToPanel(it, pivot, offset, scale) }
+        val slotted = slot.inBody()?.translate(0f, top.toFloat())
+        // In flight, the cover aims where the slot rests; without a row, it rides in the slot.
+        val to = if (from == null) slotted else slotted?.let { restingSlot(it, offset - motion.drag, scale) }
         val at = to?.let { flightBounds(from, it, motion.flight.value) } ?: from
         val flying = at?.let {
             cover.firstOrNull()?.measure(
@@ -212,24 +203,6 @@ private fun SheetBody(
         Spacer(Modifier.height(SectionGap))
         CompositionLocalProvider(LocalCoverSlot provides slot) { content() }
     }
-}
-
-/**
- * No dim and no window animation: the scrim and every movement here are drawn by the stage, on
- * the theme's springs, and a platform dim on top would only darken them twice.
- */
-@Composable
-private fun BareWindow() {
-    val window = (LocalView.current.parent as? DialogWindowProvider)?.window
-    SideEffect {
-        window?.setDimAmount(0f)
-        window?.setWindowAnimations(0)
-    }
-}
-
-/** Where the stage's window sits on screen, since rows report their covers in screen pixels. */
-private class StageOrigin {
-    var at: Offset? = null
 }
 
 private val SheetCorner = 28.dp

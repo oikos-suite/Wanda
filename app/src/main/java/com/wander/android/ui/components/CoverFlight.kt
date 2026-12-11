@@ -33,6 +33,13 @@ internal fun stageToPanel(stage: Rect, pivot: Offset, offset: Float, scale: Floa
 }
 
 /**
+ * Where [slot], in the sheet's own pixels, will be once the sheet has risen the [away] pixels it
+ * still has to go, drawn at [scale]. The cover flies straight there, as in the mockup, rather than
+ * at the slot as it rises or falls with the sheet, which would swing it below its row and back.
+ */
+internal fun restingSlot(slot: Rect, away: Float, scale: Float): Rect = slot.translate(0f, -away / scale)
+
+/**
  * How much of the row's own cover is left on the flying one, [p] of the way to the header: all of
  * it at the row, so leaving the row is seamless whatever its shape, and none from [FACE_FADE_END]
  * on. The header's rounded square fades in under it by as much as this falls, so the cover never

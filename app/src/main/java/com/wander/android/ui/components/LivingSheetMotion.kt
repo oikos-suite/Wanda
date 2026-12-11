@@ -13,6 +13,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
@@ -22,6 +23,7 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 
@@ -60,12 +62,17 @@ internal class LivingSheetMotion(
 
     fun scale(): Float = lerp(1f, BACK_MIN_SCALE, backResistance(back.value))
 
-    /** Raises the sheet and flies the cover in, taking it out of its row for as long as it is away. */
-    suspend fun open() {
+    /**
+     * Raises the sheet and flies the cover in, taking it out of its row for as long as it is away.
+     * The sheet's window shows a frame or two after the press, so nothing moves, and the row keeps
+     * its cover, until that window has [laidOut] the sheet: the cover never blinks out between them.
+     */
+    suspend fun open(laidOut: () -> Boolean) {
+        snapshotFlow { height > 0f && laidOut() }.first { it }
         pressed?.let { row -> anchor?.hide(row.token) { if (closing) flight.value * ROW_VEIL else 1f } }
         coroutineScope {
-            launch { flight.animateTo(1f, specs.rise) }
-            shown.animateTo(1f, specs.rise)
+            launch { flight.animateTo(1f, specs.travel) }
+            shown.animateTo(1f, specs.travel)
         }
     }
 
@@ -77,8 +84,8 @@ internal class LivingSheetMotion(
         scope.launch {
             listOf(
                 launch { back.animateTo(0f, specs.settle) },
-                launch { if (flies) flight.animateTo(0f, specs.fall) },
-                launch { shown.animateTo(0f, specs.fall) }
+                launch { if (flies) flight.animateTo(0f, specs.travel) },
+                launch { shown.animateTo(0f, specs.travel) }
             ).joinAll()
             pressed?.let { anchor?.show(it.token) }
             onClosed()
@@ -136,8 +143,7 @@ internal class LivingSheetMotion(
 
 /** The springs a [LivingSheet] moves on, from the theme. */
 internal class SheetSpecs(
-    val rise: FiniteAnimationSpec<Float>,
-    val fall: FiniteAnimationSpec<Float>,
+    val travel: FiniteAnimationSpec<Float>,
     val settle: FiniteAnimationSpec<Float>
 )
 
@@ -145,11 +151,10 @@ internal class SheetSpecs(
 internal fun rememberLivingSheetMotion(anchor: TrackMenuAnchor?, pressed: PressedRow?): LivingSheetMotion {
     val scope = rememberCoroutineScope()
     val motion = MaterialTheme.motionScheme
-    // Rising on the spatial spring, which settles with a little give, as the mockup's sheet does.
-    // Falling on an effects spring, which does not overshoot, so the cover never dips past its row.
+    // Up and down on the same slow spatial spring, which settles with a little give, as the
+    // mockup's sheet and cover do both ways.
     val specs = SheetSpecs(
-        rise = motion.slowSpatialSpec(),
-        fall = motion.slowEffectsSpec(),
+        travel = motion.slowSpatialSpec(),
         settle = motion.fastSpatialSpec()
     )
     return remember(anchor, pressed) { LivingSheetMotion(scope, anchor, pressed, specs) }

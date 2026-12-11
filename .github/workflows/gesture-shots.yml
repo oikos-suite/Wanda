@@ -14,6 +14,7 @@ on:
       - 'app/src/main/java/com/wander/android/ui/components/RowLift.kt'
       - 'app/src/main/java/com/wander/android/ui/components/RowCover.kt'
       - 'app/src/main/java/com/wander/android/ui/components/LivingSheet*.kt'
+      - 'app/src/main/java/com/wander/android/ui/components/SheetWindow.kt'
       - 'app/src/main/java/com/wander/android/ui/components/Cover*.kt'
       - 'app/src/main/java/com/wander/android/ui/components/MenuHeader.kt'
       - 'app/src/main/java/com/wander/android/ui/components/MenuSheetBody.kt'
