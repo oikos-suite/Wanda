@@ -128,5 +128,6 @@ private fun shotTrack(id: String, title: String, artist: String, album: String, 
     albumId = "al_$id",
     artistId = "ar_$id",
     durationMs = durationMs,
-    streamUri = "https://example.invalid/$id"
+    streamUri = "https://example.invalid/$id",
+    artworkUrl = shotCover(id)
 )

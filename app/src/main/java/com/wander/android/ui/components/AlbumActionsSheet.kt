@@ -32,7 +32,7 @@ fun AlbumActionsSheet(
     onShare: (() -> Unit)? = null
 ) {
     val pressed = rememberPressedRow(album.menuKey)
-    val text = albumMenuText()
+    val text = collectionMenuText()
     val actions = CollectionActions(
         onPlay = onPlay,
         onPlayNext = onPlayNext,

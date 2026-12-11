@@ -112,12 +112,12 @@ private fun displacedActions(
 ): List<TrackMenuItem> = buildList {
     if (playable) {
         callbacks.onDownload?.let {
-            add(TrackMenuItem(Icons.Rounded.Download, text.download, text.downloadDetail) { it(); dismiss() })
+            add(TrackMenuItem(Icons.Rounded.Download, text.download) { it(); dismiss() })
         }
     }
     if (playable && inJam) {
         callbacks.onStartRadio?.let {
-            add(TrackMenuItem(Icons.Rounded.Radio, text.radio, text.radioDetail) { it(); dismiss() })
+            add(TrackMenuItem(Icons.Rounded.Radio, text.radio) { it(); dismiss() })
         }
     }
 }
@@ -131,15 +131,15 @@ private fun otherActions(
     val dismiss = sheet.animatedDismiss
     shareAction(state, text, callbacks, sheet)?.let(::add)
     callbacks.onSelect?.let {
-        add(TrackMenuItem(Icons.Rounded.CheckCircle, text.select, text.selectDetail) { it(); dismiss() })
+        add(TrackMenuItem(Icons.Rounded.CheckCircle, text.select) { it(); dismiss() })
     }
     // These ask first, and the confirmation closes the sheet; see `TrackActionsSheet`.
     callbacks.onResetProgress?.let {
-        add(TrackMenuItem(Icons.Rounded.RestartAlt, text.resetProgress, text.resetProgressDetail, onClick = it))
+        add(TrackMenuItem(Icons.Rounded.RestartAlt, text.resetProgress, onClick = it))
     }
     callbacks.onRemoveDownload?.let { remove ->
         add(
-            TrackMenuItem(Icons.Rounded.Delete, text.removeDownload, text.removeDownloadDetail, danger = true) {
+            TrackMenuItem(Icons.Rounded.Delete, text.removeDownload, danger = true) {
                 remove()
                 if (!callbacks.confirmsRemoveDownload) dismiss()
             }
@@ -155,12 +155,7 @@ private fun shareAction(
 ): TrackMenuItem? {
     val link = callbacks.onShare != null
     if (!link && !state.hasDropFriends) return null
-    val detail = when {
-        link && state.hasDropFriends -> text.shareLinkOrFriend
-        link -> text.shareLink
-        else -> text.shareFriend
-    }
-    return TrackMenuItem(Icons.Rounded.Share, text.share, detail) {
+    return TrackMenuItem(Icons.Rounded.Share, text.share) {
         if (link) sheet.onChooseShare() else sheet.onPickFriend()
     }
 }

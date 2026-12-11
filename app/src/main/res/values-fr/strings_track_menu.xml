@@ -10,19 +10,6 @@
     <string name="track_menu_collapsed">Replié</string>
     <!-- Long-press track menu: opens the track's details in place. -->
     <string name="track_menu_info">Infos du titre</string>
-    <!-- Second lines under the folded actions, saying what each will do. -->
-    <string name="track_menu_download_detail">Pour l\'écouter sans connexion</string>
-    <string name="track_menu_radio_detail">À partir de ce titre</string>
-    <string name="track_menu_share_link_or_friend">Un lien, ou à un ami</string>
-    <string name="track_menu_share_link">Sous forme de lien</string>
-    <string name="track_menu_share_friend">À un ami</string>
-    <string name="track_menu_select_detail">Pour tout faire d\'un coup</string>
-    <string name="track_menu_reset_detail">L\'épisode reprend au début</string>
-    <string name="track_menu_remove_download_detail">Libère de la place sur ce téléphone</string>
     <string name="track_menu_on">Activé</string>
     <string name="track_menu_off">Désactivé</string>
-    <string name="album_menu_download_detail">Tous les titres, pour écouter sans connexion</string>
-    <string name="album_menu_share_detail">Un lien vers l\'album</string>
-    <string name="playlist_menu_share_detail">Un lien vers la playlist</string>
-    <string name="playlist_menu_delete_detail">Demande d\'abord, sans retour possible</string>
 </resources>

@@ -23,6 +23,8 @@ on:
       - 'app/src/test/java/com/wander/android/ui/components/GestureFilm.kt'
       - 'app/src/test/java/com/wander/android/ui/components/GestureShotPage.kt'
       - 'app/src/test/java/com/wander/android/ui/components/DialogText.kt'
+      - 'app/src/test/java/com/wander/android/ui/components/ShotCovers.kt'
+      - 'app/src/main/java/com/wander/android/ui/components/MenuInfo.kt'
       - 'app/src/test/java/com/wander/android/ui/components/TrackGestureScreenshotTest.kt'
       - 'app/src/main/java/com/wander/android/ui/screens/home/**'
       - 'app/src/test/java/com/wander/android/ui/screens/home/HomeHold*.kt'

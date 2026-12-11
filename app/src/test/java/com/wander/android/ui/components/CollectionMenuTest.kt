@@ -76,11 +76,8 @@ class CollectionMenuTest {
         queue = "queue",
         playlist = "playlist",
         download = "download",
-        downloadDetail = "downloadDetail",
         share = "share",
-        shareDetail = "shareDetail",
-        delete = "delete",
-        deleteDetail = "deleteDetail"
+        delete = "delete"
     )
 
     private fun List<TrackMenuItem>.labels() = map { it.label }

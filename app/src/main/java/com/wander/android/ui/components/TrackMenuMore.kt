@@ -75,7 +75,6 @@ internal fun TrackMenuMore(items: List<TrackMenuItem>, info: MenuInfo?, modifier
                         item = TrackMenuItem(
                             icon = Icons.Rounded.Info,
                             label = stringResource(R.string.track_menu_info),
-                            detail = it.summary,
                             onClick = { showingInfo = !showingInfo }
                         ),
                         expanded = showingInfo
@@ -126,8 +125,8 @@ private fun Expander(
 }
 
 /**
- * One folded action: icon, label, and a line saying what it will do. With [expanded] it opens
- * something in place, and carries a chevron that turns as it does.
+ * One folded action, on one line as the mockup draws them: icon and label. With [expanded] it
+ * opens something in place, and carries a chevron that turns as it does.
  */
 @Composable
 private fun MoreRow(item: TrackMenuItem, modifier: Modifier = Modifier, expanded: Boolean? = null) {
@@ -141,10 +140,11 @@ private fun MoreRow(item: TrackMenuItem, modifier: Modifier = Modifier, expanded
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
+            .height(MoreRowHeight)
             .clip(RoundedCornerShape(14.dp))
             .clickable(onClick = item.onClick)
             .semantics { state?.let { stateDescription = it } }
-            .padding(horizontal = 10.dp, vertical = 9.dp)
+            .padding(horizontal = 10.dp)
     ) {
         Icon(
             imageVector = item.icon,
@@ -152,22 +152,14 @@ private fun MoreRow(item: TrackMenuItem, modifier: Modifier = Modifier, expanded
             tint = if (item.danger) colors.error else colors.onSurfaceVariant,
             modifier = Modifier.size(20.dp)
         )
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = item.label,
-                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                color = if (item.danger) colors.error else colors.onSurface
-            )
-            item.detail?.let {
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
+        Text(
+            text = item.label,
+            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+            color = if (item.danger) colors.error else colors.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
         expanded?.let { Chevron(it, tint = colors.onSurfaceVariant) }
     }
 }
@@ -221,6 +213,7 @@ private fun fold(): ExitTransition =
         fadeOut(MaterialTheme.motionScheme.fastEffectsSpec())
 
 private val ExpanderHeight = 48.dp
+private val MoreRowHeight = 46.dp
 private val ArriveDrop = 8.dp
 private const val ARRIVE_DELAY_MS = 60L
 private const val ARRIVE_STAGGER_MS = 40L

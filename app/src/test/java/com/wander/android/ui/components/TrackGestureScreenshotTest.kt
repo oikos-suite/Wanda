@@ -10,6 +10,7 @@ import com.wander.android.R
 import com.wander.android.core.database.KeystoreRobolectricRunner
 import com.wander.android.data.model.UnifiedTrack
 import java.io.File
+import org.junit.After
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -21,14 +22,17 @@ import org.robolectric.annotation.GraphicsMode
  * Films a track row's swipe, both ways and both steps, and its menu sheet, opened by a long press
  * and by the row's ⋯, frame by frame at a Pixel's 1080 × 2400, into `app/build/gesture-shots/`.
  * For looking at, not asserting on: it only runs with `GESTURE_SHOTS` set, which the gesture
- * screenshots workflow does. Robolectric has neither the downloadable fonts nor network pictures,
- * so the type is the platform's fallback and the covers are placeholders.
+ * screenshots workflow does. Robolectric has no downloadable fonts, so the type is the platform's
+ * fallback, and no network, so each cover is a gradient of its own colours ([installShotCovers]).
  */
 @RunWith(KeystoreRobolectricRunner::class)
 @Config(sdk = [35], qualifiers = "w411dp-h914dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class TrackGestureScreenshotTest {
     private val out = File("build/gesture-shots")
+
+    @After
+    fun forgetCovers() = forgetShotCovers()
 
     @Test
     fun swipeRightPlaysNextThenQueues() = film("swipe-right") {

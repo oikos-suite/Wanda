@@ -50,7 +50,7 @@ fun PlaylistActionsSheet(
         return
     }
 
-    val text = playlistMenuText()
+    val text = collectionMenuText()
     val actions = CollectionActions(
         onPlay = onPlay,
         onPlayNext = onPlayNext,

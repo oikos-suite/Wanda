@@ -71,10 +71,10 @@ class TrackMenuBuilderTest {
     }
 
     @Test
-    fun sharingSaysWhereItCanGo() {
-        assertEquals("shareLinkOrFriend", menu(playable = true, friends = true).share().detail)
-        assertEquals("shareLink", menu(playable = true, friends = false).share().detail)
-        assertEquals("shareFriend", menu(playable = true, friends = true, link = false).share().detail)
+    fun sharingIsOfferedWhereverItCanGo() {
+        assertTrue("share" in menu(playable = true, friends = true).more.labels())
+        assertTrue("share" in menu(playable = true, friends = false).more.labels())
+        assertTrue("share" in menu(playable = true, friends = true, link = false).more.labels())
         assertFalse("share" in menu(playable = true, friends = false, link = false).more.labels())
     }
 
@@ -113,8 +113,6 @@ class TrackMenuBuilderTest {
         sheet = TrackActionSheetFlow(onPickFriend = {}, onChooseShare = {}, animatedDismiss = {})
     )
 
-    private fun TrackMenu.share() = more.single { it.label == "share" }
-
     private fun List<TrackMenuItem>.labels() = map { it.label }
 
     private fun track(artist: String = "Ana", album: String = "Tides") = UnifiedTrack(
@@ -146,19 +144,11 @@ class TrackMenuBuilderTest {
         queue = "queue",
         playlist = "playlist",
         radio = "radio",
-        radioDetail = "radioDetail",
         download = "download",
-        downloadDetail = "downloadDetail",
         removeDownload = "removeDownload",
-        removeDownloadDetail = "removeDownloadDetail",
         share = "share",
-        shareLinkOrFriend = "shareLinkOrFriend",
-        shareLink = "shareLink",
-        shareFriend = "shareFriend",
         select = "select",
-        selectDetail = "selectDetail",
         resetProgress = "resetProgress",
-        resetProgressDetail = "resetProgressDetail",
         moveUp = "moveUp",
         moveDown = "moveDown",
         remove = "remove",

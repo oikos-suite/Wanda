@@ -46,8 +46,6 @@ internal class TrackActionSheetFlow(
 internal class TrackMenuItem(
     val icon: ImageVector,
     val label: String,
-    /** A second line under the label. Only the folded list under "More" has room for one. */
-    val detail: String? = null,
     /** Removes something, so it is drawn in the error colour. */
     val danger: Boolean = false,
     /** Drawn as its icon alone, with [label] read out by a screen reader instead of shown. */

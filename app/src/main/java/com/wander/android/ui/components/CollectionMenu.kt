@@ -1,6 +1,5 @@
 package com.wander.android.ui.components
 
-import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
@@ -34,31 +33,19 @@ internal class CollectionMenuText(
     val queue: String,
     val playlist: String,
     val download: String,
-    val downloadDetail: String,
     val share: String,
-    val shareDetail: String,
-    val delete: String,
-    val deleteDetail: String
+    val delete: String
 )
 
 @Composable
-internal fun albumMenuText() = collectionMenuText(R.string.album_menu_share_detail)
-
-@Composable
-internal fun playlistMenuText() = collectionMenuText(R.string.playlist_menu_share_detail)
-
-@Composable
-private fun collectionMenuText(@StringRes shareDetail: Int) = CollectionMenuText(
+internal fun collectionMenuText() = CollectionMenuText(
     play = stringResource(R.string.action_play),
     playNext = stringResource(R.string.action_play_next),
     queue = stringResource(R.string.action_queue),
     playlist = stringResource(R.string.track_menu_playlist),
     download = stringResource(R.string.track_action_download),
-    downloadDetail = stringResource(R.string.album_menu_download_detail),
     share = stringResource(R.string.action_share),
-    shareDetail = stringResource(shareDetail),
-    delete = stringResource(R.string.common_delete_playlist),
-    deleteDetail = stringResource(R.string.playlist_menu_delete_detail)
+    delete = stringResource(R.string.common_delete_playlist)
 )
 
 /**
@@ -85,13 +72,13 @@ internal fun buildCollectionMenu(
     )
     val more = listOfNotNull(
         actions.onDownload?.let {
-            TrackMenuItem(Icons.Rounded.Download, text.download, text.downloadDetail, onClick = closing(it))
+            TrackMenuItem(Icons.Rounded.Download, text.download, onClick = closing(it))
         },
         actions.onShare?.let {
-            TrackMenuItem(Icons.Rounded.Share, text.share, text.shareDetail, onClick = closing(it))
+            TrackMenuItem(Icons.Rounded.Share, text.share, onClick = closing(it))
         },
         actions.onDelete?.let {
-            TrackMenuItem(Icons.Rounded.Delete, text.delete, text.deleteDetail, danger = true, onClick = it)
+            TrackMenuItem(Icons.Rounded.Delete, text.delete, danger = true, onClick = it)
         }
     )
     val links = listOfNotNull(
