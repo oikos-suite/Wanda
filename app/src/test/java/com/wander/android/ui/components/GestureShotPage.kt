@@ -15,7 +15,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.wander.android.R
 import com.wander.android.data.model.SourceType
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.selection.RowSwipeActions
@@ -24,9 +26,10 @@ import com.wander.android.ui.screens.social.JamUiState
 import com.wander.android.ui.theme.WanderTheme
 
 /**
- * A list of real track rows, each in its real swipe, with the real menu sheet over whichever one
- * is held — what the gesture screenshots film. The rows' actions do nothing, since only how
- * they look is filmed; the page around them is a plain title, not a whole screen.
+ * A playlist's real track rows, each in its real swipe, with the real menu sheet over whichever
+ * one is held, offering what a playlist's does — what the gesture screenshots film. The rows'
+ * actions do nothing, since only how they look is filmed; the page around them is a plain title,
+ * not a whole screen.
  */
 @Composable
 internal fun GestureShotPage(
@@ -48,7 +51,7 @@ internal fun GestureShotPage(
                         GestureShotTracks.forEach { track -> ShotRow(track, held, rows) }
                     }
                 }
-                held.value?.let { track -> ShotMenu(track) { held.value = null } }
+                held.value?.let { track -> ShotMenu(track, inPlaylist = true) { held.value = null } }
             }
         }
     }
@@ -69,11 +72,17 @@ private fun ShotRow(track: UnifiedTrack, held: MutableState<UnifiedTrack?>, rows
 
 /**
  * The menu a long press or a row's ⋯ opens, built as `TrackActionsSheet` builds it: the living
- * sheet, with the cover flying in from the row when a long press opened it.
+ * sheet, with the cover flying in from the row when a long press opened it. [inPlaylist] adds what
+ * a playlist's rows offer: moving the track, taking it out, selecting.
  */
 @Composable
-internal fun ShotMenu(track: UnifiedTrack, handedOff: Boolean = false, onClosed: () -> Unit) {
-    val text = trackMenuText(removeLabel = null)
+internal fun ShotMenu(
+    track: UnifiedTrack,
+    handedOff: Boolean = false,
+    inPlaylist: Boolean = false,
+    onClosed: () -> Unit
+) {
+    val text = trackMenuText(removeLabel = stringResource(R.string.action_remove_from_playlist).takeIf { inPlaylist })
     LivingSheet(
         pressed = rememberPressedRow(track.menuKey),
         artworkUrl = track.artworkUrl,
@@ -84,7 +93,7 @@ internal fun ShotMenu(track: UnifiedTrack, handedOff: Boolean = false, onClosed:
             track = track,
             state = TrackActionState(playable = true, hasDropFriends = false, jamState = JamUiState()),
             text = text,
-            callbacks = ShotCallbacks,
+            callbacks = shotCallbacks(inPlaylist),
             suggestToJam = {},
             sheet = TrackActionSheetFlow(onPickFriend = {}, onChooseShare = {}, animatedDismiss = dismiss)
         )
@@ -92,7 +101,7 @@ internal fun ShotMenu(track: UnifiedTrack, handedOff: Boolean = false, onClosed:
     }
 }
 
-internal val ShotCallbacks = TrackActionCallbacks(
+private fun shotCallbacks(inPlaylist: Boolean) = TrackActionCallbacks(
     onPlayNext = {},
     onAddToQueue = {},
     onShare = {},
@@ -100,11 +109,14 @@ internal val ShotCallbacks = TrackActionCallbacks(
     onStartRadio = {},
     onOpenArtist = {},
     onOpenAlbum = {},
-    onRemove = null,
+    onRemove = {}.takeIf { inPlaylist },
     onDownload = {},
     onRemoveDownload = null,
     confirmsRemoveDownload = false,
-    onResetProgress = null
+    onResetProgress = null,
+    onMoveUp = {}.takeIf { inPlaylist },
+    onMoveDown = {}.takeIf { inPlaylist },
+    onSelect = {}.takeIf { inPlaylist }
 )
 
 internal val GestureShotTracks = listOf(
