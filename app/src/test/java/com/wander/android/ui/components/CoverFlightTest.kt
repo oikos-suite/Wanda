@@ -1,14 +1,16 @@
 package com.wander.android.ui.components
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** Where a menu's cover flies, from its row into the sheet's header, and where that header is. */
+/** Where a menu's cover flies, from its row into the sheet's header, and how the sheet's move is undone. */
 class CoverFlightTest {
 
     private val row = Rect(10f, 20f, 62f, 72f)
     private val slot = Rect(40f, 600f, 116f, 676f)
+    private val foot = Offset(200f, 800f)
 
     @Test
     fun startsOnTheRowsCover() {
@@ -32,14 +34,14 @@ class CoverFlightTest {
 
     @Test
     fun followsTheSheetDown() {
-        val drawn = slotOnStage(Rect(16f, 30f, 92f, 106f), 400f, 400f, 400f, offset = 100f, scale = 1f)
-        assertRect(Rect(16f, 530f, 92f, 606f), drawn)
+        val local = stageToPanel(Rect(16f, 530f, 92f, 606f), foot, offset = 100f, scale = 1f)
+        assertRect(Rect(16f, 430f, 92f, 506f), local)
     }
 
     @Test
     fun shrinksTowardTheFoot() {
-        val drawn = slotOnStage(Rect(16f, 30f, 92f, 106f), 400f, 400f, 400f, offset = 0f, scale = 0.9f)
-        assertRect(Rect(34.4f, 467f, 102.8f, 535.4f), drawn)
+        val local = stageToPanel(Rect(34.4f, 467f, 102.8f, 535.4f), foot, offset = 0f, scale = 0.9f)
+        assertRect(Rect(16f, 430f, 92f, 506f), local)
     }
 
     @Test
