@@ -109,7 +109,7 @@ internal fun buildPlayerMenu(
         actions.onJamAction?.let { TrackMenuItem(Icons.Rounded.Groups, text.jam, onClick = closing(it)) }
     )
     val links = playerLinks(track, actions, dismiss)
-    return TrackMenu(tiles = tiles, arc = tiles, place = emptyList(), more = more, links = links)
+    return TrackMenu(tiles = tiles, place = emptyList(), more = more, links = links)
 }
 
 /** One chip per credited artist — "A, B & C" is nobody's page — then the album's. */

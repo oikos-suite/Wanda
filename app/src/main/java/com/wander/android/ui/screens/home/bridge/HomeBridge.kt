@@ -14,7 +14,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 /**
  * Home with bridges: its tracks can be carried onto one another ([bridgeEnd]), the carried cover is
  * drawn over everything, and dropping it opens the bridge radio between the two. [onLift] runs as
- * a cover comes away under the finger, for Home to close the menu the long press opened.
+ * a cover comes away under the finger, for Home to let go of the menu the long press opened.
  */
 @Composable
 internal fun HomeBridge(

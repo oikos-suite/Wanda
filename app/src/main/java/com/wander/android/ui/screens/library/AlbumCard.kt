@@ -24,8 +24,10 @@ import com.wander.android.R
 import com.wander.android.data.model.UnifiedAlbum
 import com.wander.android.ui.components.Artwork
 import com.wander.android.ui.components.CARD_ARTWORK_CORNER
+import com.wander.android.ui.components.CoverFace
 import com.wander.android.ui.components.HERO_ARTWORK_CORNER
-import com.wander.android.ui.components.liftable
+import com.wander.android.ui.components.RowLift
+import com.wander.android.ui.components.menuCover
 import com.wander.android.ui.components.menuKey
 import com.wander.android.ui.components.rememberPressScale
 import com.wander.android.ui.components.rememberRowLift
@@ -58,7 +60,7 @@ fun AlbumCard(
     val scale by rememberPressScale(interactionSource, label = "albumCardPress")
     val entranceScale = rememberShelfEntranceScale(index)
     val artworkShape = rememberShelfArtworkShape(isPressed)
-    // The long-press menu lifts this very card out of the grid; see `TrackMenuAnchor`.
+    // The long-press menu flies this card's cover up into its sheet; see `TrackMenuAnchor`.
     val lift = rememberRowLift(album.menuKey)
 
     AlbumCardFace(
@@ -66,10 +68,10 @@ fun AlbumCard(
         subtitle = subtitle,
         artworkSize = artworkSize,
         artworkShape = artworkShape,
+        lift = lift,
         sharedKey = sharedKey,
         modifier = modifier
             .scale(scale * entranceScale)
-            .liftable(lift)
             .combinedClickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -77,9 +79,7 @@ fun AlbumCard(
                 onLongClickLabel = stringResource(R.string.common_more_options),
                 onLongClick = onLongClick?.let { open ->
                     {
-                        lift.report(scale * entranceScale) {
-                            AlbumCardFace(album, subtitle, artworkSize, rememberShelfArtworkShape(isPressed = false))
-                        }
+                        lift.report { CoverFace(album.coverArtUrl, artworkSize) }
                         open()
                     }
                 }
@@ -87,13 +87,14 @@ fun AlbumCard(
     )
 }
 
-/** What an [AlbumCard] shows: the cover over its title and line, the copy a long press lifts too. */
+/** What an [AlbumCard] shows: the cover over its title and line. */
 @Composable
 private fun AlbumCardFace(
     album: UnifiedAlbum,
     subtitle: String,
     artworkSize: Dp,
     artworkShape: Shape,
+    lift: RowLift,
     modifier: Modifier = Modifier,
     sharedKey: String? = null
 ) {
@@ -107,6 +108,7 @@ private fun AlbumCardFace(
                 .sharedArtwork(sharedKey, CARD_ARTWORK_CORNER, HERO_ARTWORK_CORNER)
                 .fillMaxWidth()
                 .aspectRatio(1f)
+                .menuCover(lift)
         )
         // No ⋮ beside the titles: on a grid of covers it took a third of each title's width, and
         // the long press (announced to TalkBack as "More options") opens the same sheet.

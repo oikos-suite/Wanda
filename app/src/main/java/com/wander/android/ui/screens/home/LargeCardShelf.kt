@@ -27,8 +27,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.Artwork
+import com.wander.android.ui.components.CoverFace
+import com.wander.android.ui.components.RowLift
 import com.wander.android.ui.components.isPlayableNow
+import com.wander.android.ui.components.menuCover
+import com.wander.android.ui.components.menuKey
 import com.wander.android.ui.components.rememberPressScale
+import com.wander.android.ui.components.rememberRowLift
 import com.wander.android.ui.components.rememberShelfArtworkShape
 import com.wander.android.ui.components.rememberShelfEntranceScale
 import com.wander.android.ui.components.scrollingTitle
@@ -88,32 +93,38 @@ private fun LargeTrackCard(
     val entranceScale = rememberShelfEntranceScale(index)
     val artworkShape = rememberShelfArtworkShape(isPressed)
 
+    val lift = rememberRowLift(track.menuKey)
     LargeCardFace(
         track = track,
+        lift = lift,
         artworkShape = artworkShape,
         modifier = Modifier
             .scale(scale * entranceScale)
             .graphicsLayer { alpha = if (enabled) 1f else DisabledAlpha }
             .trackCardPress(
-                track = track,
+                lift = lift,
                 interactionSource = interactionSource,
-                pressScale = { scale * entranceScale },
                 onClick = { if (enabled) onPlay() },
                 onLongPress = onLongPress
-            ) { LargeCardFace(track, rememberShelfArtworkShape(isPressed = false)) }
+            ) { CoverFace(track.artworkUrl, CardWidth) }
     )
 }
 
-/** What a large card shows: the cover over its title and artist, the copy a long press lifts too. */
+/** What a large card shows: the cover over its title and artist. */
 @Composable
-private fun LargeCardFace(track: UnifiedTrack, artworkShape: Shape, modifier: Modifier = Modifier) {
+private fun LargeCardFace(
+    track: UnifiedTrack,
+    lift: RowLift,
+    artworkShape: Shape,
+    modifier: Modifier = Modifier
+) {
     Column(modifier = modifier.width(CardWidth)) {
         Artwork(
             url = track.artworkUrl,
             contentDescription = track.title,
             sizeDp = CardWidth,
             shape = artworkShape,
-            modifier = Modifier.size(CardWidth)
+            modifier = Modifier.size(CardWidth).menuCover(lift)
         )
 
         Spacer(modifier = Modifier.height(8.dp))

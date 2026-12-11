@@ -20,24 +20,6 @@ class TrackMenuBuilderTest {
         assertEquals(listOf("playNext", "queue", "playlist", "radio"), menu.tiles.labels())
         assertEquals("download", menu.more.first().label)
         assertFalse("radio" in menu.more.labels())
-        assertEquals(listOf("playNext", "queue", "playlist"), menu.arc.labels())
-    }
-
-    @Test
-    fun overARowThatSwipesTheArcKeepsOnlyPlayingNextOfTheSwipedActions() {
-        val menu = menu(playable = true, swipes = true)
-
-        // Queueing, liking and the playlist are a swipe away on that row; playing next stays in reach.
-        assertEquals(listOf("radio", "Ana", "Tides", "playNext"), menu.arc.labels())
-        // The sheet behind "Everything" still has every one of them.
-        assertEquals(listOf("playNext", "queue", "playlist", "radio"), menu.tiles.labels())
-    }
-
-    @Test
-    fun overARowThatSwipesInAJamProposingLeadsTheArc() {
-        val menu = menu(playable = true, jam = JamMode.OPEN, swipes = true)
-
-        assertEquals(listOf("jamAdd", "Ana", "Tides", "playNext"), menu.arc.labels())
     }
 
     @Test
@@ -46,8 +28,6 @@ class TrackMenuBuilderTest {
 
         assertEquals(listOf("jamSuggest", "playNext", "queue", "playlist"), menu.tiles.labels())
         assertEquals(listOf("download", "radio"), menu.more.labels().take(2))
-        // The arc keeps room for the heart: the queue gives way to the jam.
-        assertEquals(listOf("jamSuggest", "playNext", "playlist"), menu.arc.labels())
     }
 
     @Test
@@ -60,7 +40,6 @@ class TrackMenuBuilderTest {
         val menu = menu(playable = false)
 
         assertEquals(listOf("playlist", "download"), menu.tiles.labels())
-        assertEquals(listOf("playlist", "download"), menu.arc.labels())
         assertFalse("download" in menu.more.labels())
         // The artist's page needs the source; the album's does not.
         assertEquals(listOf(true), menu.links.map { it.album })
@@ -104,15 +83,13 @@ class TrackMenuBuilderTest {
         jam: JamMode? = null,
         friends: Boolean = false,
         link: Boolean = true,
-        swipes: Boolean = false,
         track: UnifiedTrack = track()
     ): TrackMenu = buildTrackMenu(
         track = track,
         state = TrackActionState(
             playable = playable,
             hasDropFriends = friends,
-            jamState = JamUiState(jam = jam?.let { jamIn(it) }),
-            rowSwipes = swipes
+            jamState = JamUiState(jam = jam?.let { jamIn(it) })
         ),
         text = labelledByName(),
         callbacks = TrackActionCallbacks(

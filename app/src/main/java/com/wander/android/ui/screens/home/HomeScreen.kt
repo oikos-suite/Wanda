@@ -108,9 +108,10 @@ fun HomeScreen(
     HomeEditorAddSheet(editor, state, viewModel)
 
     // The same long-press menu Library and Search use, so a track offers the same actions
-    // wherever it is shown. Held here rather than per shelf: only one can be open at a time.
+    // wherever it is shown. Held here rather than per shelf: only one can be open at a time. A
+    // carry that takes the held track's cover for a bridge hands it off, and the menu falls away.
     var actionsFor by remember { mutableStateOf<UnifiedTrack?>(null) }
-
+    var handedOff by remember(actionsFor) { mutableStateOf(false) }
     val addToPlaylist = AddToPlaylistHost()
 
     actionsFor?.let { track ->
@@ -126,11 +127,8 @@ fun HomeScreen(
                 .takeIf { it.isNotBlank() }
                 ?.let { { name -> onOpenArtist(name, track.artistIdFor(name)) } },
             onDismiss = { actionsFor = null },
-            onShare = if (viewModel.canShare(track)) {
-                { viewModel.share(track) }
-            } else {
-                null
-            },
+            handedOff = handedOff,
+            onShare = { viewModel.share(track) }.takeIf { viewModel.canShare(track) },
             onAddToPlaylist = if (addToPlaylist.canAdd(track)) {
                 { addToPlaylist.open(track) }
             } else {
@@ -159,7 +157,7 @@ fun HomeScreen(
             // dead-end screen with no way back to "All" short of restarting the app.
             // Long-pressing a track opens its menu; carrying it on to another track instead makes
             // a bridge between the two, and the menu gives way to the carried cover.
-            else -> HomeBridge(onLift = { actionsFor = null }) {
+            else -> HomeBridge(onLift = { handedOff = actionsFor != null }) {
                 val fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
                 val fadeOutSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
                 HomeTimePull(

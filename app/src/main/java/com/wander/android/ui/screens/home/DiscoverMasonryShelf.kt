@@ -24,8 +24,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.Artwork
+import com.wander.android.ui.components.CoverFace
+import com.wander.android.ui.components.RowLift
 import com.wander.android.ui.components.isPlayableNow
+import com.wander.android.ui.components.menuCover
+import com.wander.android.ui.components.menuKey
 import com.wander.android.ui.components.rememberPressScale
+import com.wander.android.ui.components.rememberRowLift
 import com.wander.android.ui.components.rememberShelfArtworkShape
 import com.wander.android.ui.components.rememberShelfEntranceScale
 import com.wander.android.ui.components.scrollingTitle
@@ -85,25 +90,31 @@ private fun MasonryCard(
     val entranceScale = rememberShelfEntranceScale(index)
     val artworkShape = rememberShelfArtworkShape(isPressed)
 
+    val lift = rememberRowLift(track.menuKey)
     MasonryCardFace(
         track = track,
+        lift = lift,
         artworkShape = artworkShape,
         modifier = Modifier
             .scale(scale * entranceScale)
             .graphicsLayer { alpha = if (enabled) 1f else DisabledAlpha }
             .trackCardPress(
-                track = track,
+                lift = lift,
                 interactionSource = interactionSource,
-                pressScale = { scale * entranceScale },
                 onClick = { if (enabled) onPlay() },
                 onLongPress = onLongPress
-            ) { MasonryCardFace(track, rememberShelfArtworkShape(isPressed = false)) }
+            ) { CoverFace(track.artworkUrl, RegularArtworkSize) }
     )
 }
 
-/** What a masonry card shows: the cover over its title and artist, the copy a long press lifts too. */
+/** What a masonry card shows: the cover over its title and artist. */
 @Composable
-private fun MasonryCardFace(track: UnifiedTrack, artworkShape: Shape, modifier: Modifier = Modifier) {
+private fun MasonryCardFace(
+    track: UnifiedTrack,
+    lift: RowLift,
+    artworkShape: Shape,
+    modifier: Modifier = Modifier
+) {
     val artworkSize = RegularArtworkSize
     Column(modifier = modifier.width(CardWidth)) {
         Artwork(
@@ -114,6 +125,7 @@ private fun MasonryCardFace(track: UnifiedTrack, artworkShape: Shape, modifier: 
             modifier = Modifier
                 .width(CardWidth)
                 .height(artworkSize)
+                .menuCover(lift)
         )
         Text(
             text = track.title,

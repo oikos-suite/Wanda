@@ -13,7 +13,6 @@ import androidx.compose.material3.carousel.CarouselItemScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
@@ -23,7 +22,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.Artwork
+import com.wander.android.ui.components.CoverFace
+import com.wander.android.ui.components.RowLift
 import com.wander.android.ui.components.isPlayableNow
+import com.wander.android.ui.components.menuCover
+import com.wander.android.ui.components.menuKey
+import com.wander.android.ui.components.rememberRowLift
 import com.wander.android.ui.components.scrollingTitle
 import com.wander.android.ui.components.trackCardPress
 
@@ -42,29 +46,36 @@ internal fun CarouselItemScope.TrackCarouselCard(
     enabled: Boolean = track.isPlayableNow()
 ) {
     val shape = MaterialTheme.shapes.extraLarge
+    val lift = rememberRowLift(track.menuKey)
     CarouselCardFace(
         track = track,
+        lift = lift,
         artworkSize = artworkSize,
         showArtist = showArtist,
         modifier = Modifier
             .fillMaxSize()
             .maskClip(shape)
-            // Lifted whole, at the item's full size: the copy rises out of the carousel unmasked.
+            // The cover flies at the item's full size, in the card's own rounded shape.
             .trackCardPress(
-                track = track,
+                lift = lift,
                 interactionSource = null,
-                pressScale = { 1f },
                 onClick = { if (enabled) onPlay() },
                 onLongPress = onLongPress,
                 indication = LocalIndication.current
-            ) { CarouselCardFace(track, artworkSize, showArtist, Modifier.fillMaxSize().clip(shape)) }
+            ) { CoverFace(track.artworkUrl, artworkSize, shape) }
             .graphicsLayer { alpha = if (enabled) 1f else DisabledAlpha }
     )
 }
 
-/** What a carousel item shows, its title over the cover: the copy a long press lifts too. */
+/** What a carousel item shows, its title over the cover. */
 @Composable
-private fun CarouselCardFace(track: UnifiedTrack, artworkSize: Dp, showArtist: Boolean, modifier: Modifier) {
+private fun CarouselCardFace(
+    track: UnifiedTrack,
+    lift: RowLift,
+    artworkSize: Dp,
+    showArtist: Boolean,
+    modifier: Modifier
+) {
     Box(modifier = modifier) {
         Artwork(
             url = track.artworkUrl,
@@ -74,7 +85,9 @@ private fun CarouselCardFace(track: UnifiedTrack, artworkSize: Dp, showArtist: B
             // (Artwork's own default `medium` shape) rounded the corners twice at two different
             // radii as the carousel resized the item, which looked like a seam, not one card.
             shape = RectangleShape,
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier
+                .fillMaxSize()
+                .menuCover(lift)
         )
         // A scrim rather than a solid strip under the text: the whole point of a carousel item is
         // the artwork, and a title readable only over a flat bar would fight it for space at a

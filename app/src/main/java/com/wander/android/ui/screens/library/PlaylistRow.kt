@@ -27,8 +27,10 @@ import com.wander.android.data.model.UnifiedPlaylist
 import com.wander.android.data.model.nameRes
 import com.wander.android.ui.components.Artwork
 import com.wander.android.ui.components.CARD_ARTWORK_CORNER
+import com.wander.android.ui.components.CoverFace
 import com.wander.android.ui.components.HERO_ARTWORK_CORNER
-import com.wander.android.ui.components.liftable
+import com.wander.android.ui.components.RowLift
+import com.wander.android.ui.components.menuCover
 import com.wander.android.ui.components.menuKey
 import com.wander.android.ui.components.rememberPressScale
 import com.wander.android.ui.components.rememberRowLift
@@ -57,7 +59,7 @@ fun PlaylistRow(
     val isPressed by interactionSource.collectIsPressedAsState()
     val pressScale by rememberPressScale(interactionSource, label = "playlistRowPress")
     val entranceScale = rememberShelfEntranceScale(index)
-    // The long-press menu lifts this very row out of the list; see `TrackMenuAnchor`.
+    // The long-press menu flies this row's cover up into its sheet; see `TrackMenuAnchor`.
     val lift = rememberRowLift(playlist.menuKey)
     val line = subtitle ?: playlist.subtitle()
 
@@ -65,12 +67,12 @@ fun PlaylistRow(
         playlist = playlist,
         line = line,
         artworkShape = rememberShelfArtworkShape(isPressed),
+        lift = lift,
         sharedKey = sharedKey,
         more = if (onMore != null) { { LibraryMoreButton(onMore) } } else null,
         modifier = modifier
             .fillMaxWidth()
             .scale(pressScale * entranceScale)
-            .liftable(lift)
             .combinedClickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -78,14 +80,7 @@ fun PlaylistRow(
                 onLongClickLabel = stringResource(R.string.common_more_options),
                 onLongClick = onLongPress?.let { open ->
                     {
-                        lift.report(pressScale * entranceScale) {
-                            PlaylistRowFace(
-                                playlist = playlist,
-                                line = line,
-                                artworkShape = rememberShelfArtworkShape(isPressed = false),
-                                more = if (onMore != null) { { LibraryMoreGlyph() } } else null
-                            )
-                        }
+                        lift.report { CoverFace(playlist.coverArtUrl, 52.dp) }
                         open()
                     }
                 }
@@ -93,12 +88,13 @@ fun PlaylistRow(
     )
 }
 
-/** What a [PlaylistRow] shows, and the copy of it a long press lifts; [more] is its ⋮, if any. */
+/** What a [PlaylistRow] shows; [more] is its ⋮, if any. */
 @Composable
 private fun PlaylistRowFace(
     playlist: UnifiedPlaylist,
     line: String,
     artworkShape: Shape,
+    lift: RowLift,
     more: (@Composable () -> Unit)?,
     modifier: Modifier = Modifier,
     sharedKey: String? = null
@@ -112,7 +108,10 @@ private fun PlaylistRowFace(
             contentDescription = null,
             sizeDp = 52.dp,
             shape = artworkShape,
-            modifier = Modifier.sharedArtwork(sharedKey, CARD_ARTWORK_CORNER, HERO_ARTWORK_CORNER).size(52.dp)
+            modifier = Modifier
+                .sharedArtwork(sharedKey, CARD_ARTWORK_CORNER, HERO_ARTWORK_CORNER)
+                .size(52.dp)
+                .menuCover(lift)
         )
         Column(
             modifier = Modifier

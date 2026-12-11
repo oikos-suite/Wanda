@@ -16,7 +16,6 @@ class PlayerMenuBuilderTest {
         val menu = menu()
 
         assertEquals(listOf("queue", "radio", "sleep", "speed"), menu.tiles.labels())
-        assertEquals(menu.tiles, menu.arc)
         assertTrue(menu.place.isEmpty())
     }
 

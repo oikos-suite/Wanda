@@ -28,8 +28,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.Artwork
+import com.wander.android.ui.components.CoverFace
+import com.wander.android.ui.components.RowLift
 import com.wander.android.ui.components.isPlayableNow
+import com.wander.android.ui.components.menuCover
+import com.wander.android.ui.components.menuKey
 import com.wander.android.ui.components.rememberPressScale
+import com.wander.android.ui.components.rememberRowLift
 import com.wander.android.ui.components.rememberShelfArtworkShape
 import com.wander.android.ui.components.rememberShelfEntranceScale
 import com.wander.android.ui.components.scrollingTitle
@@ -100,32 +105,38 @@ private fun HeroCard(
     val entranceScale = rememberShelfEntranceScale(0)
     val artworkShape = rememberShelfArtworkShape(isPressed)
 
+    val lift = rememberRowLift(track.menuKey)
     HeroCardFace(
         track = track,
+        lift = lift,
         artworkShape = artworkShape,
         modifier = Modifier
             .scale(scale * entranceScale)
             .graphicsLayer { alpha = if (enabled) 1f else DisabledAlpha }
             .trackCardPress(
-                track = track,
+                lift = lift,
                 interactionSource = interactionSource,
-                pressScale = { scale * entranceScale },
                 onClick = { if (enabled) onPlay() },
                 onLongPress = onLongPress
-            ) { HeroCardFace(track, rememberShelfArtworkShape(isPressed = false)) }
+            ) { CoverFace(track.artworkUrl, HeroWidth) }
     )
 }
 
-/** What the hero card shows: its cover over the title and artist, the copy a long press lifts too. */
+/** What the hero card shows: its cover over the title and artist. */
 @Composable
-private fun HeroCardFace(track: UnifiedTrack, artworkShape: Shape, modifier: Modifier = Modifier) {
+private fun HeroCardFace(
+    track: UnifiedTrack,
+    lift: RowLift,
+    artworkShape: Shape,
+    modifier: Modifier = Modifier
+) {
     Column(modifier = modifier.width(HeroWidth)) {
         Artwork(
             url = track.artworkUrl,
             contentDescription = track.title,
             sizeDp = HeroWidth,
             shape = artworkShape,
-            modifier = Modifier.size(HeroWidth)
+            modifier = Modifier.size(HeroWidth).menuCover(lift)
         )
         Text(
             text = track.title,
@@ -163,26 +174,33 @@ private fun StripRow(
     val scale by rememberPressScale(interactionSource, label = "stripRowPress")
     val artworkShape = rememberShelfArtworkShape(isPressed)
 
+    val lift = rememberRowLift(track.menuKey)
     StripRowFace(
         track = track,
+        lift = lift,
         artworkShape = artworkShape,
         enabled = enabled,
         modifier = modifier
             .fillMaxWidth()
             .scale(scale)
             .trackCardPress(
-                track = track,
+                lift = lift,
                 interactionSource = interactionSource,
-                pressScale = { scale },
                 onClick = { if (enabled) onPlay() },
                 onLongPress = onLongPress
-            ) { StripRowFace(track, rememberShelfArtworkShape(isPressed = false), enabled) }
+            ) { CoverFace(track.artworkUrl, StripArtworkSize) }
     )
 }
 
-/** What a strip row shows, on its tonal tile: the copy a long press lifts too. */
+/** What a strip row shows, on its tonal tile. */
 @Composable
-private fun StripRowFace(track: UnifiedTrack, artworkShape: Shape, enabled: Boolean, modifier: Modifier = Modifier) {
+private fun StripRowFace(
+    track: UnifiedTrack,
+    lift: RowLift,
+    artworkShape: Shape,
+    enabled: Boolean,
+    modifier: Modifier = Modifier
+) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
@@ -196,7 +214,7 @@ private fun StripRowFace(track: UnifiedTrack, artworkShape: Shape, enabled: Bool
             contentDescription = null,
             sizeDp = StripArtworkSize,
             shape = artworkShape,
-            modifier = Modifier.size(StripArtworkSize)
+            modifier = Modifier.size(StripArtworkSize).menuCover(lift)
         )
         Column(modifier = Modifier.padding(start = 10.dp, end = 6.dp)) {
             Text(

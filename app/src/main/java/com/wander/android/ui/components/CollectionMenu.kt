@@ -63,7 +63,7 @@ private fun collectionMenuText(@StringRes shareDetail: Int) = CollectionMenuText
 
 /**
  * An album's or a playlist's long-press menu, laid out like a track's: playing it, now or next,
- * queueing it and adding it to a playlist as the one row of tiles (and the arc's shapes), with
+ * queueing it and adding it to a playlist as the one row of tiles, with
  * downloading, sharing and deleting folded under "More". [artist] becomes a chip under the title
  * when there is a page to open for it. Every action but deleting closes the menu with [dismiss].
  */
@@ -99,5 +99,5 @@ internal fun buildCollectionMenu(
             TrackMenuLink(label = artist.orEmpty(), album = false, onClick = closing(it))
         }
     )
-    return TrackMenu(tiles = tiles, arc = tiles, place = emptyList(), more = more, links = links)
+    return TrackMenu(tiles = tiles, place = emptyList(), more = more, links = links)
 }

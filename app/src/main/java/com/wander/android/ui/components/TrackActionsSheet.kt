@@ -1,7 +1,5 @@
 package com.wander.android.ui.components
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,10 +27,9 @@ import com.wander.android.ui.screens.social.JamViewModel
  *
  * Laid out light: a header holding the heart and the ways to the artist and the album, one row of
  * tiles, a row for the track's place in its list, and everything less frequent folded under
- * "More" — see [buildTrackMenu] for what goes where. A long press on a row first lifts the row and
- * fans an arc of shapes out above it ([TrackMenuLift]); its "Everything" brings up this sheet.
+ * "More" — see [buildTrackMenu] for what goes where. It rises as a [LivingSheet]: from a long
+ * press, the row's cover flies up into its header.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TrackActionsSheet(
     track: UnifiedTrack,
@@ -76,15 +73,16 @@ fun TrackActionsSheet(
     onMoveUp: (() -> Unit)? = null,
     onMoveDown: (() -> Unit)? = null,
     /** Starts selection mode on the list behind the sheet, with this track selected. */
-    onSelect: (() -> Unit)? = null
+    onSelect: (() -> Unit)? = null,
+    /** Turns true when a carry on Home takes the cover away for a bridge: the sheet falls at once. */
+    handedOff: Boolean = false
 ) {
     val playable = track.isPlayableNow()
     // Held here and flipped optimistically: callers pass the track as it was when the menu opened,
     // so their `isLiked` would never reflect a toggle made from inside it.
     var liked by remember(track.id) { mutableStateOf(isLiked) }
-    // Opened by a long press on a row, the menu starts as an arc over that row, lifted out of its
-    // list; "Everything" then brings up the sheet. Opened from anywhere else, it is the sheet at once.
-    val opening = rememberMenuOpening(track.menuKey)
+    // Opened by a long press on a row, the cover flies from that row into the sheet.
+    val pressed = rememberPressedRow(track.menuKey)
     val resetProgress = stringResource(R.string.podcasts_reset_progress)
 
     // Resolved here rather than passed in by each caller. This sheet is opened from a dozen
@@ -162,8 +160,7 @@ fun TrackActionsSheet(
             state = TrackActionState(
                 playable = playable,
                 hasDropFriends = dropFriends.isNotEmpty(),
-                jamState = jamState,
-                rowSwipes = opening.pressed?.swipes == true
+                jamState = jamState
             ),
             text = text,
             callbacks = TrackActionCallbacks(
@@ -192,23 +189,12 @@ fun TrackActionsSheet(
         )
     }
 
-    val pressed = opening.pressed
-    if (opening.arc && pressed != null) {
-        TrackMenuLift(
-            row = pressed,
-            liked = liked,
-            onToggleLike = toggleLike,
-            menu = menuFor,
-            onMore = opening::more,
-            onClosed = { opening.arcClosed(onDismiss) }
-        )
-    }
-    if (!opening.sheet) return
-
-    WandaSheet(
+    LivingSheet(
+        pressed = pressed,
+        artworkUrl = track.artworkUrl,
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ) { animatedDismiss ->
-        TrackMenuSheetBody(menu = menuFor(animatedDismiss), track = track, liked = liked, onToggleLike = toggleLike)
+        handedOff = handedOff
+    ) { dismiss ->
+        TrackMenuSheetBody(menu = menuFor(dismiss), track = track, liked = liked, onToggleLike = toggleLike)
     }
 }

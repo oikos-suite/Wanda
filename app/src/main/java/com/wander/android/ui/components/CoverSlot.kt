@@ -26,9 +26,9 @@ internal class CoverSlot {
 
     /** The slot in the sheet's own pixels, once both are laid out; null before. */
     fun inBody(): Rect? {
-        val sheet = body?.takeIf { it.isAttached } ?: return null
-        val place = slot?.takeIf { it.isAttached } ?: return null
-        return sheet.localBoundingBoxOf(place, clipBounds = false)
+        val sheet = body?.takeIf { it.isAttached }
+        val place = slot?.takeIf { it.isAttached }
+        return if (sheet != null && place != null) sheet.localBoundingBoxOf(place, clipBounds = false) else null
     }
 }
 

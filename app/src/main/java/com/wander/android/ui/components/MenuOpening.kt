@@ -1,42 +1,19 @@
 package com.wander.android.ui.components
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Stable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import com.wander.android.data.model.UnifiedAlbum
 import com.wander.android.data.model.UnifiedPlaylist
 import com.wander.android.data.model.UnifiedTrack
 
 /**
- * Whether a menu opens as the arc over its lifted row or straight as the sheet, and what each
- * step hands to the next: "Everything" in the arc raises the sheet while the arc folds away.
+ * Claims the row long-pressed under [key], if one was, for the menu's cover to fly from; null when
+ * the menu was opened some other way, a ⋯ or the player, and the cover simply rises with the sheet.
  */
-@Stable
-internal class MenuOpening(val pressed: PressedRow?) {
-    var arc by mutableStateOf(pressed != null)
-        private set
-    var sheet by mutableStateOf(pressed == null)
-        private set
-
-    fun more() {
-        sheet = true
-    }
-
-    /** The arc has folded away; with no sheet up after it, the menu is closed. */
-    fun arcClosed(onDismiss: () -> Unit) {
-        arc = false
-        if (!sheet) onDismiss()
-    }
-}
-
-/** Claims the row long-pressed under [key], if one was, and starts the menu from there. */
 @Composable
-internal fun rememberMenuOpening(key: String): MenuOpening {
+internal fun rememberPressedRow(key: String): PressedRow? {
     val anchor = LocalTrackMenuAnchor.current
-    return remember(key, anchor) { MenuOpening(anchor?.claim(key)) }
+    return remember(key, anchor) { anchor?.claim(key) }
 }
 
 /** The key a row and its menu share: a track, an album and a playlist may share an id. */

@@ -34,7 +34,6 @@ import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.data.repository.FingerprintStatus
-import com.wander.android.ui.components.selection.LocalRowSwipes
 import com.wander.android.ui.components.selection.SelectedArtworkMark
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -95,10 +94,8 @@ fun TrackRow(
     // this row or one shaped like it, so they all answer a press the same way.
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
-    // The long-press menu lifts this very row out of the list; see `TrackMenuAnchor`.
+    // The long-press menu flies this row's cover up into its sheet; see `TrackMenuAnchor`.
     val lift = rememberRowLift(track.menuKey)
-    // A row that swipes for the everyday actions leaves most of them out of its arc.
-    val swipes = LocalRowSwipes.current
     val pressScale by rememberPressScale(interactionSource, label = "trackRowPress")
     val artworkShape = rememberShelfArtworkShape(isPressed)
     val rowBackground by animateColorAsState(
@@ -119,7 +116,6 @@ fun TrackRow(
             .fillMaxWidth()
             .scale(pressScale)
             .padding(horizontal = 8.dp, vertical = 2.dp)
-            .liftable(lift)
             .background(rowBackground, MaterialTheme.shapes.medium)
             // Long press stays live while the tap does not: the actions sheet is still useful on
             // an unplayable track — it is where "download" and "add to playlist" live.
@@ -130,7 +126,7 @@ fun TrackRow(
                 onLongClickLabel = stringResource(R.string.common_more_options),
                 onLongClick = onLongPress?.let { open ->
                     {
-                        lift.report(pressScale, swipes) { LiftedRow(track, reason) }
+                        lift.report { CoverFace(track.artworkUrl, 52.dp) }
                         open()
                     }
                 }
@@ -146,6 +142,7 @@ fun TrackRow(
                 shape = artworkShape,
                 modifier = Modifier
                     .size(52.dp)
+                    .menuCover(lift)
                     .graphicsLayer { alpha = rowAlpha }
             )
             if (selected == true) SelectedArtworkMark(Modifier.matchParentSize())

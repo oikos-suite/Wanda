@@ -32,12 +32,14 @@ import com.wander.android.R
 import com.wander.android.data.model.UnifiedAlbum
 import com.wander.android.ui.components.Artwork
 import com.wander.android.ui.components.CARD_ARTWORK_CORNER
+import com.wander.android.ui.components.CoverFace
 import com.wander.android.ui.components.FastScroller
 import com.wander.android.ui.components.HERO_ARTWORK_CORNER
+import com.wander.android.ui.components.RowLift
 import com.wander.android.ui.components.ScrollToTopOnReselect
 import com.wander.android.ui.components.albumArtKey
 import com.wander.android.ui.components.groupedListItem
-import com.wander.android.ui.components.liftable
+import com.wander.android.ui.components.menuCover
 import com.wander.android.ui.components.menuKey
 import com.wander.android.ui.components.nestedListInset
 import com.wander.android.ui.components.rememberPressScale
@@ -124,37 +126,36 @@ private fun AlbumRow(
     val isPressed by interactionSource.collectIsPressedAsState()
     val pressScale by rememberPressScale(interactionSource, label = "albumRowPress")
     val entranceScale = rememberShelfEntranceScale(index)
-    // The long-press menu lifts this very row out of the list; see `TrackMenuAnchor`.
+    // The long-press menu flies this row's cover up into its sheet; see `TrackMenuAnchor`.
     val lift = rememberRowLift(album.menuKey)
     AlbumRowFace(
         album = album,
         artworkShape = rememberShelfArtworkShape(isPressed),
+        lift = lift,
         sharedKey = albumArtKey(album.id),
         more = { LibraryMoreButton(onMore) },
         modifier = modifier
             .fillMaxWidth()
             .scale(pressScale * entranceScale)
-            .liftable(lift)
             .combinedClickable(
                 interactionSource = interactionSource,
                 indication = null,
                 onClick = onClick,
                 onLongClickLabel = stringResource(R.string.common_more_options),
                 onLongClick = {
-                    lift.report(pressScale * entranceScale) {
-                        AlbumRowFace(album, rememberShelfArtworkShape(isPressed = false), more = { LibraryMoreGlyph() })
-                    }
+                    lift.report { CoverFace(album.coverArtUrl, 52.dp) }
                     onMore()
                 }
             )
     )
 }
 
-/** What an [AlbumRow] shows, and the copy of it a long press lifts. */
+/** What an [AlbumRow] shows. */
 @Composable
 private fun AlbumRowFace(
     album: UnifiedAlbum,
     artworkShape: Shape,
+    lift: RowLift,
     more: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     sharedKey: String? = null
@@ -171,6 +172,7 @@ private fun AlbumRowFace(
             modifier = Modifier
                 .sharedArtwork(sharedKey, CARD_ARTWORK_CORNER, HERO_ARTWORK_CORNER)
                 .size(52.dp)
+                .menuCover(lift)
         )
         Column(modifier = Modifier.weight(1f).padding(horizontal = 12.dp)) {
             Text(

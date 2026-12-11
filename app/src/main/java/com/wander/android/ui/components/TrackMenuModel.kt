@@ -8,9 +8,7 @@ import com.wander.android.ui.screens.social.JamUiState
 internal class TrackActionState(
     val playable: Boolean,
     val hasDropFriends: Boolean,
-    val jamState: JamUiState,
-    /** Whether the long-pressed row already plays next, queues, likes and adds to a playlist by swiping. */
-    val rowSwipes: Boolean = false
+    val jamState: JamUiState
 )
 
 /** What each action does; a null callback means the caller does not offer that action. */
@@ -63,7 +61,7 @@ internal class TrackMenuItem(
 @Immutable
 internal class TrackMenuLink(
     val label: String,
-    /** An album chip shows the cover; an artist chip shows a face. */
+    /** Whether it leads to an album rather than an artist, which its chip's icon shows. */
     val album: Boolean,
     val onClick: () -> Unit
 )
@@ -71,13 +69,11 @@ internal class TrackMenuLink(
 /**
  * A long-press menu — a track's, an album's, a playlist's, the player's — already split into the
  * places it is drawn: [tiles] in the sheet's one row, the first of them the reason the menu was
- * opened; [arc], the few that fan out above a lifted row under the thumb, before the heart and
- * "Everything" ([TrackMenuArc]); [place] for moving or removing the track in the list it sits in;
- * [more] folded away until asked for; [links] under the title.
+ * opened; [place] for moving or removing the track in the list it sits in; [more] folded away
+ * until asked for; [links] under the title.
  */
 internal class TrackMenu(
     val tiles: List<TrackMenuItem>,
-    val arc: List<TrackMenuItem>,
     val place: List<TrackMenuItem>,
     val more: List<TrackMenuItem>,
     val links: List<TrackMenuLink>

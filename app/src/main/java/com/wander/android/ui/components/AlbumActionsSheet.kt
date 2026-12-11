@@ -1,7 +1,5 @@
 package com.wander.android.ui.components
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import com.wander.android.R
@@ -9,15 +7,13 @@ import com.wander.android.data.model.UnifiedAlbum
 
 /**
  * What you can do with a record, on a long press: the same menu as a track's and a playlist's, so
- * that a user who has learned one has learned them all. A long press on an album's card or row
- * lifts it and fans its arc out first ([TrackMenuLift]); "Everything" there, or opening it from
- * anywhere else, brings up the sheet.
+ * that a user who has learned one has learned them all, rising as a [LivingSheet]: from a long
+ * press on an album's card or row, its cover flies up into the sheet's header.
  *
  * Every action is optional and absent when the screen cannot do it, rather than present and
  * disabled — a greyed-out row asks the user to work out why, and the answer is usually "this
  * backend does not do that", which is not something they can act on.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AlbumActionsSheet(
     album: UnifiedAlbum,
@@ -35,7 +31,7 @@ fun AlbumActionsSheet(
      */
     onShare: (() -> Unit)? = null
 ) {
-    val opening = rememberMenuOpening(album.menuKey)
+    val pressed = rememberPressedRow(album.menuKey)
     val text = albumMenuText()
     val actions = CollectionActions(
         onPlay = onPlay,
@@ -47,28 +43,12 @@ fun AlbumActionsSheet(
         onOpenArtist = onGoToArtist
     )
     val menuFor = { dismiss: () -> Unit -> buildCollectionMenu(actions, text, album.artist, dismiss) }
-    val pressed = opening.pressed
-    if (opening.arc && pressed != null) {
-        TrackMenuLift(
-            row = pressed,
-            liked = false,
-            onToggleLike = null,
-            menu = menuFor,
-            onMore = opening::more,
-            onClosed = { opening.arcClosed(onDismiss) }
-        )
-    }
-    if (!opening.sheet) return
-
     val count = album.songCount.takeIf { it > 0 }
         ?.let { pluralStringResource(R.plurals.collection_track_count, it, it) }
     val year = album.year?.takeIf { it > 0 }?.toString()
     val line = listOfNotNull(album.artist.takeIf { it.isNotBlank() }, year, count).joinToString(" · ").ifEmpty { null }
-    WandaSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ) { animatedDismiss ->
-        val menu = menuFor(animatedDismiss)
+    LivingSheet(pressed = pressed, artworkUrl = album.coverArtUrl, onDismissRequest = onDismiss) { dismiss ->
+        val menu = menuFor(dismiss)
         MenuSheetBody(menu, info = null) {
             MenuHeader(
                 artworkUrl = album.coverArtUrl,

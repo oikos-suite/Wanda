@@ -138,7 +138,7 @@ private fun SheetLayer(
                 val scale = motion.scale()
                 scaleX = scale
                 scaleY = scale
-                transformOrigin = TransformOrigin(0.5f, 1f)
+                transformOrigin = SheetFoot
             }
     ) { (sheet, cover), constraints ->
         val width = constraints.maxWidth
@@ -239,5 +239,9 @@ private val Overhang = 96.dp
 
 /** A pull faster than this, downward, closes the sheet however short it was. */
 private val DismissVelocity = 600.dp
+
+/** The middle of the sheet's foot, which a back swipe shrinks it toward. */
+private val SheetFoot = TransformOrigin(pivotFractionX = 0.5f, pivotFractionY = 1f)
+
 private const val SCRIM_ALPHA = 0.45f
 private const val HANDLE_ALPHA = 0.5f

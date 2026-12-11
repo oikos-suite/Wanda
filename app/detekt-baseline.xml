@@ -649,7 +649,7 @@
     <ID>FunctionNaming:TabReselection.kt:@Composable internal fun ReselectEffect</ID>
     <ID>FunctionNaming:TabSelection.kt:@Composable internal fun TrackTabOwner</ID>
     <ID>FunctionNaming:Theme.kt:@Composable fun WanderTheme</ID>
-    <ID>FunctionNaming:TrackActionsSheet.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun TrackActionsSheet</ID>
+    <ID>FunctionNaming:TrackActionsSheet.kt:@Composable fun TrackActionsSheet</ID>
     <ID>FunctionNaming:TrackCarouselCard.kt:@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3ExpressiveApi::class) @Composable internal fun CarouselItemScope.TrackCarouselCard</ID>
     <ID>FunctionNaming:TrackDownloadBadge.kt:@Composable internal fun TrackDownloadBadge</ID>
     <ID>FunctionNaming:TrackInfoPage.kt:@Composable internal fun TrackInfoPage</ID>
@@ -801,7 +801,7 @@
     <ID>LongMethod:SyncOfferSheet.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun SyncOfferSheet</ID>
     <ID>LongMethod:SyncTab.kt:internal fun LazyListScope.syncTab</ID>
     <ID>LongMethod:SyncedLyricsView.kt:@Composable fun SyncedLyricsView</ID>
-    <ID>LongMethod:TrackActionsSheet.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun TrackActionsSheet</ID>
+    <ID>LongMethod:TrackActionsSheet.kt:@Composable fun TrackActionsSheet</ID>
     <ID>LongMethod:TrackRow.kt:@OptIn(ExperimentalFoundationApi::class) @Composable fun TrackRow</ID>
     <ID>LongMethod:UserSearchSheet.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun UserSearchSheet</ID>
     <ID>LongMethod:WanderApp.kt:@Composable fun WanderApp</ID>
@@ -1815,7 +1815,7 @@
     <ID>ReturnCount:SourceReachability.kt:SourceReachability$fun isReachable: Boolean</ID>
     <ID>ReturnCount:SourceScrobbleOutbox.kt:SourceScrobbleOutbox$private suspend fun drain: Boolean</ID>
     <ID>ReturnCount:SyncedLyricsView.kt:@Composable fun SyncedLyricsView</ID>
-    <ID>ReturnCount:TrackActionsSheet.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun TrackActionsSheet</ID>
+    <ID>ReturnCount:TrackActionsSheet.kt:@Composable fun TrackActionsSheet</ID>
     <ID>ReturnCount:TrackDeduplicator.kt:TrackDeduplicator$fun deduplicate: List&lt;UnifiedTrack&gt;</ID>
     <ID>ReturnCount:TrackDeduplicator.kt:TrackDeduplicator$fun isSameRecording: Boolean</ID>
     <ID>ReturnCount:TrackErrorRecovery.kt:TrackErrorRecovery$fun refreshExpiredStream: Boolean</ID>

@@ -1,7 +1,5 @@
 package com.wander.android.ui.components
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -15,11 +13,10 @@ import com.wander.android.data.model.UnifiedPlaylist
 import com.wander.android.data.model.nameRes
 
 /**
- * What you can do with a playlist, on a long press: the same menu as a track's and an album's. A
- * long press on a playlist's row lifts it and fans its arc out first ([TrackMenuLift]); "Everything"
- * there, or opening it from anywhere else, brings up the sheet, where deleting waits under "More".
+ * What you can do with a playlist, on a long press: the same menu as a track's and an album's,
+ * rising as a [LivingSheet], deleting waiting under "More". From a long press on a playlist's row,
+ * its cover flies up into the sheet's header.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlaylistActionsSheet(
     playlist: UnifiedPlaylist,
@@ -31,7 +28,7 @@ fun PlaylistActionsSheet(
     onShare: (() -> Unit)? = null,
     onDelete: (() -> Unit)? = null
 ) {
-    val opening = rememberMenuOpening(playlist.menuKey)
+    val pressed = rememberPressedRow(playlist.menuKey)
     var confirmingDelete by remember { mutableStateOf(false) }
     if (confirmingDelete && onDelete != null) {
         // A Wanda playlist exists only here; a backend's is deleted on the server too. Either way
@@ -63,28 +60,12 @@ fun PlaylistActionsSheet(
         onDelete = onDelete?.let { { confirmingDelete = true } }
     )
     val menuFor = { dismiss: () -> Unit -> buildCollectionMenu(actions, text, artist = null, dismiss = dismiss) }
-    val pressed = opening.pressed
-    if (opening.arc && pressed != null) {
-        TrackMenuLift(
-            row = pressed,
-            liked = false,
-            onToggleLike = null,
-            menu = menuFor,
-            onMore = opening::more,
-            onClosed = { opening.arcClosed(onDismiss) }
-        )
-    }
-    if (!opening.sheet) return
-
     val line = listOfNotNull(
         stringResource(playlist.source.nameRes),
         playlist.songCount.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.collection_track_count, it, it) }
     ).joinToString(" · ")
-    WandaSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ) { animatedDismiss ->
-        val menu = menuFor(animatedDismiss)
+    LivingSheet(pressed = pressed, artworkUrl = playlist.coverArtUrl, onDismissRequest = onDismiss) { dismiss ->
+        val menu = menuFor(dismiss)
         MenuSheetBody(menu, info = null) {
             MenuHeader(artworkUrl = playlist.coverArtUrl, title = playlist.name, line = line, links = menu.links)
         }
