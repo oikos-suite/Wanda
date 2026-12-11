@@ -12,14 +12,16 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.boundsInWindow
@@ -30,34 +32,23 @@ import com.wander.android.ui.components.BackdropBlurController
 import com.wander.android.ui.components.GestureShotTracks
 import com.wander.android.ui.components.LocalBackdropBlur
 import com.wander.android.ui.components.LocalTrackMenuAnchor
-import com.wander.android.ui.components.ShotCallbacks
-import com.wander.android.ui.components.TrackActionSheetFlow
-import com.wander.android.ui.components.TrackActionState
-import com.wander.android.ui.components.TrackMenu
+import com.wander.android.ui.components.ShotMenu
 import com.wander.android.ui.components.TrackMenuAnchor
-import com.wander.android.ui.components.TrackMenuLift
-import com.wander.android.ui.components.TrackMenuSheetBody
 import com.wander.android.ui.components.TrackRow
-import com.wander.android.ui.components.WandaSheet
 import com.wander.android.ui.components.backdropBlur
-import com.wander.android.ui.components.buildTrackMenu
-import com.wander.android.ui.components.menuKey
-import com.wander.android.ui.components.rememberMenuOpening
 import com.wander.android.ui.components.selection.RowSwipeActions
 import com.wander.android.ui.components.selection.TrackSwipeSteps
-import com.wander.android.ui.components.trackMenuText
 import com.wander.android.ui.screens.home.bridge.BridgeDrag
 import com.wander.android.ui.screens.home.bridge.BridgeDragLayer
 import com.wander.android.ui.screens.home.bridge.LocalBridgeDrag
 import com.wander.android.ui.screens.home.bridge.bridgeEnd
-import com.wander.android.ui.screens.social.JamUiState
 import com.wander.android.ui.theme.WanderTheme
 
 /**
  * Home as a long press meets it: the lead shelf's pager of rows, a carousel of cards, a list of
  * swiping rows and a grid of large cards, all with the bridge ends Home gives them, and the menu
- * the long press opens — the arc over a row, the sheet over a card — as `TrackActionsSheet` opens
- * it. [places] gets where each kind sits, by [HomeHoldPlace], to aim the finger at.
+ * sheet the long press opens, as `TrackActionsSheet` opens it. [places] gets where each kind sits,
+ * by [HomeHoldPlace], to aim the finger at.
  */
 @Composable
 internal fun HomeHoldShotPage(
@@ -69,7 +60,11 @@ internal fun HomeHoldShotPage(
 ) {
     WanderTheme(dynamicColor = false, darkTheme = true) {
         val blur = remember { BackdropBlurController() }
-        val drag = remember { BridgeDrag(onLift = { held.value = null }, onBridge = { _, _ -> }) }
+        // As on Home: a carry takes the cover away, and the sheet falls without it.
+        var handedOff by remember(held.value) { mutableStateOf(false) }
+        val handOff: () -> Unit = { handedOff = held.value != null }
+        val lift by rememberUpdatedState(handOff)
+        val drag = remember { BridgeDrag(onLift = { lift() }, onBridge = { _, _ -> }) }
         val open: (UnifiedTrack) -> Unit = { held.value = it }
         CompositionLocalProvider(
             LocalTrackMenuAnchor provides anchor,
@@ -81,7 +76,7 @@ internal fun HomeHoldShotPage(
                     HomeHoldShelves(places, open, rememberLazyListState(initialFirstVisibleItemIndex = startAt))
                     BridgeDragLayer(drag)
                 }
-                held.value?.let { track -> HomeHoldMenu(track) { held.value = null } }
+                held.value?.let { track -> ShotMenu(track, handedOff) { held.value = null } }
             }
         }
     }
@@ -179,47 +174,6 @@ private fun ListRow(track: UnifiedTrack, open: (UnifiedTrack) -> Unit, modifier:
             onLongPress = { open(track) },
             modifier = Modifier.bridgeEnd(track, MaterialTheme.shapes.medium)
         )
-    }
-}
-
-/** The menu as `TrackActionsSheet` opens it: the arc over a lifted row, else the sheet at once. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun HomeHoldMenu(track: UnifiedTrack, onClosed: () -> Unit) {
-    val opening = rememberMenuOpening(track.menuKey)
-    val text = trackMenuText(removeLabel = null)
-    val menuFor: (() -> Unit) -> TrackMenu = { dismiss ->
-        buildTrackMenu(
-            track = track,
-            state = TrackActionState(
-                playable = true,
-                hasDropFriends = false,
-                jamState = JamUiState(),
-                rowSwipes = opening.pressed?.swipes == true
-            ),
-            text = text,
-            callbacks = ShotCallbacks,
-            suggestToJam = {},
-            sheet = TrackActionSheetFlow(onPickFriend = {}, onChooseShare = {}, animatedDismiss = dismiss)
-        )
-    }
-    val pressed = opening.pressed
-    if (opening.arc && pressed != null) {
-        TrackMenuLift(
-            row = pressed,
-            liked = false,
-            onToggleLike = {},
-            menu = menuFor,
-            onMore = opening::more,
-            onClosed = { opening.arcClosed(onClosed) }
-        )
-    }
-    if (!opening.sheet) return
-    WandaSheet(
-        onDismissRequest = onClosed,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ) { dismiss ->
-        TrackMenuSheetBody(menu = menuFor(dismiss), track = track, liked = false, onToggleLike = {})
     }
 }
 

@@ -1,9 +1,12 @@
 package com.wander.android.ui.components
 
+import android.app.Activity
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import com.wander.android.R
 import com.wander.android.core.database.KeystoreRobolectricRunner
 import com.wander.android.data.model.UnifiedTrack
 import java.io.File
@@ -15,8 +18,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Films a track row's swipe, both ways and both steps, and its long-press arc with a slide onto
- * one of its shapes, frame by frame at a Pixel's 1080 × 2400, into `app/build/gesture-shots/`.
+ * Films a track row's swipe, both ways and both steps, and its menu sheet, opened by a long press
+ * and by the row's ⋯, frame by frame at a Pixel's 1080 × 2400, into `app/build/gesture-shots/`.
  * For looking at, not asserting on: it only runs with `GESTURE_SHOTS` set, which the gesture
  * screenshots workflow does. Robolectric has neither the downloadable fonts nor network pictures,
  * so the type is the platform's fallback and the covers are placeholders.
@@ -28,7 +31,7 @@ class TrackGestureScreenshotTest {
     private val out = File("build/gesture-shots")
 
     @Test
-    fun swipeRightPlaysNextThenQueues() = film("swipe-right") { film, row, width ->
+    fun swipeRightPlaysNextThenQueues() = film("swipe-right") {
         val start = Offset(width * 0.2f, row.center.y)
         film.down(start)
         film.slide(start + Offset(width * STEP_ONE, 0f), frames = 12)
@@ -40,7 +43,7 @@ class TrackGestureScreenshotTest {
     }
 
     @Test
-    fun swipeLeftLikesThenAddsToAPlaylist() = film("swipe-left") { film, row, width ->
+    fun swipeLeftLikesThenAddsToAPlaylist() = film("swipe-left") {
         val start = Offset(width * 0.8f, row.center.y)
         film.down(start)
         film.slide(start - Offset(width * STEP_ONE, 0f), frames = 12)
@@ -51,26 +54,37 @@ class TrackGestureScreenshotTest {
         film.frame(SETTLE)
     }
 
+    /** Held: the sheet rises and the cover flies into its header; a tap above flies it home. */
     @Test
-    fun holdThenSlideOntoTheArc() = film("arc", rowIndex = ARC_ROW) { film, row, width ->
-        val touch = Offset(width * 0.62f, row.center.y)
-        film.down(touch)
-        // The long press, then the row lifting and the arc fanning out.
+    fun holdOpensTheSheet() = film("sheet-hold", rowIndex = MENU_ROW) {
+        film.down(Offset(width * 0.62f, row.center.y))
         film.frame(LONG_PRESS + SETTLE)
-        val shapes = arcCenters(row, touch.x, width)
-        film.slide(shapes[1], frames = 10)
-        film.frame(HOLD)
-        film.slide(shapes[2], frames = 6)
-        film.frame(HOLD)
         film.up()
-        film.frame(SETTLE)
+        film.frame(HOLD)
+        film.tap(Offset(width / 2, ABOVE_SHEET * DENSITY))
+        film.frame(SETTLE * 2)
     }
 
-    private fun film(
-        name: String,
-        rowIndex: Int = SWIPE_ROW,
-        script: (GestureFilm, Rect, Float) -> Unit
-    ) {
+    /**
+     * As a row's ⋯ opens it, with no row to fly from: the cover arrives with the sheet. More then
+     * grows the sheet, and a pull on its header takes it down.
+     */
+    @Test
+    fun moreOpensTheSheetThenGrowsIt() = film("sheet-more", rowIndex = MENU_ROW) {
+        val track = GestureShotTracks[MENU_ROW]
+        held.value = track
+        film.frame(SETTLE * 2)
+        val more = checkNotNull(dialogTextBounds(activity.getString(R.string.track_menu_more)))
+        film.tap(more.center)
+        film.frame(SETTLE * 2)
+        val title = checkNotNull(dialogTextBounds(track.title)).center
+        film.down(title)
+        film.slide(title + Offset(0f, PULL * DENSITY), frames = 16)
+        film.up()
+        film.frame(SETTLE * 2)
+    }
+
+    private fun film(name: String, rowIndex: Int = SWIPE_ROW, script: Take.() -> Unit) {
         assumeTrue(System.getenv("GESTURE_SHOTS") != null)
         val held = mutableStateOf<UnifiedTrack?>(null)
         val rows = mutableMapOf<String, Rect>()
@@ -79,23 +93,30 @@ class TrackGestureScreenshotTest {
         val film = GestureFilm(activity, clock, File(out, name))
         film.settle(SETTLE)
         val row = checkNotNull(rows[GestureShotTracks[rowIndex].id])
-        script(film, row, activity.window.decorView.width.toFloat())
+        Take(activity, film, row, activity.window.decorView.width.toFloat(), held).script()
     }
 
-    /** Where the arc's shapes sit, laid out as `MenuArc` lays them out: five, the swiping row's. */
-    private fun arcCenters(row: Rect, touchX: Float, width: Float): List<Offset> {
-        val px = DENSITY
-        val measures = ArcMeasures(176 * px, 56 * px, 8 * px, 12 * px, 48 * px)
-        return planArc(ARC_SHAPES, row, touchX, width, ceiling = 0f, m = measures).centers
-    }
+    /** What a take's script works with: the film, the row it aims at, and the page's held track. */
+    private class Take(
+        val activity: Activity,
+        val film: GestureFilm,
+        val row: Rect,
+        val width: Float,
+        val held: MutableState<UnifiedTrack?>
+    )
 }
 
 private const val SWIPE_ROW = 2
-private const val ARC_ROW = 6
-private const val ARC_SHAPES = 5
+private const val MENU_ROW = 6
 private const val STEP_ONE = 0.38f
 private const val STEP_TWO = 0.66f
 private const val HOLD = 15
 private const val LONG_PRESS = 18
 private const val SETTLE = 24
 private const val DENSITY = 2.625f
+
+/** Where, in dp from the top, a tap lands on the dimmed page above the sheet. */
+private const val ABOVE_SHEET = 100f
+
+/** How far, in dp, the sheet is pulled down: past a quarter of its height, so it falls. */
+private const val PULL = 260f

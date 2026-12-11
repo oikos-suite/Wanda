@@ -1,11 +1,13 @@
 package com.wander.android.ui.components
 
 import android.app.Activity
+import android.app.Dialog
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.os.SystemClock
 import android.view.InputDevice
 import android.view.MotionEvent
+import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.BroadcastFrameClock
 import androidx.compose.runtime.Composable
@@ -24,8 +26,8 @@ import org.robolectric.shadows.ShadowLooper
  * Films one finger on [activity], whose content was set with [setFilmedContent]: each [frame]
  * advances the clock by [FRAME_MS], hands Compose one frame at that time on [clock], and saves the
  * screen, the activity's window with any dialog window drawn over it, as a numbered PNG in [dir].
- * The finger's events go to the activity's window, as on a phone, where a touch that started
- * there stays there even once a dialog opens over it.
+ * Each touch goes to the window on top when it starts, as on a phone: the activity's, or a dialog's
+ * once one is open, and it stays with that window until it lifts, even if a dialog opens meanwhile.
  */
 internal class GestureFilm(
     private val activity: Activity,
@@ -35,6 +37,7 @@ internal class GestureFilm(
     private var count = 0
     private var downAt = 0L
     private var at = Offset.Zero
+    private var target: View = activity.window.decorView
 
     init {
         dir.mkdirs()
@@ -58,7 +61,15 @@ internal class GestureFilm(
     fun down(point: Offset) {
         downAt = SystemClock.uptimeMillis()
         at = point
+        target = openDialog()?.window?.decorView ?: activity.window.decorView
         send(MotionEvent.ACTION_DOWN)
+    }
+
+    /** A quick tap at [point]: down, one frame, up. */
+    fun tap(point: Offset) {
+        down(point)
+        frame()
+        up()
     }
 
     /** Moves the finger to [to] in [frames] even steps, a frame each. */
@@ -91,7 +102,7 @@ internal class GestureFilm(
             downAt, SystemClock.uptimeMillis(), action, 1, arrayOf(properties), arrayOf(coords),
             0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0
         )
-        activity.window.decorView.dispatchTouchEvent(event)
+        target.dispatchTouchEvent(event)
         event.recycle()
     }
 
@@ -100,13 +111,16 @@ internal class GestureFilm(
         val bitmap = Bitmap.createBitmap(screen.width, screen.height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         screen.draw(canvas)
-        ShadowDialog.getLatestDialog()?.takeIf { it.isShowing }?.window?.decorView?.draw(canvas)
+        openDialog()?.window?.decorView?.draw(canvas)
         File(dir, "%03d.png".format(count++)).outputStream().use {
             bitmap.compress(Bitmap.CompressFormat.PNG, PNG_QUALITY, it)
         }
         bitmap.recycle()
     }
 }
+
+/** The dialog on top of the screen, if one is showing. */
+internal fun openDialog(): Dialog? = ShadowDialog.getLatestDialog()?.takeIf { it.isShowing }
 
 /**
  * Sets [content] on [activity] in a composition that keeps film time. Robolectric's own drives

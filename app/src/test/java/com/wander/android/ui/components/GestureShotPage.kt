@@ -24,8 +24,8 @@ import com.wander.android.ui.screens.social.JamUiState
 import com.wander.android.ui.theme.WanderTheme
 
 /**
- * A list of real track rows, each in its real swipe, with the real long-press arc over whichever
- * one is held — what the gesture screenshots film. The rows' actions do nothing, since only how
+ * A list of real track rows, each in its real swipe, with the real menu sheet over whichever one
+ * is held — what the gesture screenshots film. The rows' actions do nothing, since only how
  * they look is filmed; the page around them is a plain title, not a whole screen.
  */
 @Composable
@@ -67,34 +67,29 @@ private fun ShotRow(track: UnifiedTrack, held: MutableState<UnifiedTrack?>, rows
     }
 }
 
-/** The menu a long press opens on these rows, as `TrackActionsSheet` builds it for a swiping row. */
+/**
+ * The menu a long press or a row's ⋯ opens, built as `TrackActionsSheet` builds it: the living
+ * sheet, with the cover flying in from the row when a long press opened it.
+ */
 @Composable
-private fun ShotMenu(track: UnifiedTrack, onClosed: () -> Unit) {
-    val opening = rememberMenuOpening(track.menuKey)
-    val pressed = opening.pressed ?: return
+internal fun ShotMenu(track: UnifiedTrack, handedOff: Boolean = false, onClosed: () -> Unit) {
     val text = trackMenuText(removeLabel = null)
-    TrackMenuLift(
-        row = pressed,
-        liked = false,
-        onToggleLike = {},
-        menu = { dismiss ->
-            buildTrackMenu(
-                track = track,
-                state = TrackActionState(
-                    playable = true,
-                    hasDropFriends = false,
-                    jamState = JamUiState(),
-                    rowSwipes = pressed.swipes
-                ),
-                text = text,
-                callbacks = ShotCallbacks,
-                suggestToJam = {},
-                sheet = TrackActionSheetFlow(onPickFriend = {}, onChooseShare = {}, animatedDismiss = dismiss)
-            )
-        },
-        onMore = {},
-        onClosed = onClosed
-    )
+    LivingSheet(
+        pressed = rememberPressedRow(track.menuKey),
+        artworkUrl = track.artworkUrl,
+        onDismissRequest = onClosed,
+        handedOff = handedOff
+    ) { dismiss ->
+        val menu = buildTrackMenu(
+            track = track,
+            state = TrackActionState(playable = true, hasDropFriends = false, jamState = JamUiState()),
+            text = text,
+            callbacks = ShotCallbacks,
+            suggestToJam = {},
+            sheet = TrackActionSheetFlow(onPickFriend = {}, onChooseShare = {}, animatedDismiss = dismiss)
+        )
+        TrackMenuSheetBody(menu = menu, track = track, liked = false, onToggleLike = {})
+    }
 }
 
 internal val ShotCallbacks = TrackActionCallbacks(
