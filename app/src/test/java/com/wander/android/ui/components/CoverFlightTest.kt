@@ -1,0 +1,61 @@
+package com.wander.android.ui.components
+
+import androidx.compose.ui.geometry.Rect
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+/** Where a menu's cover flies, from its row into the sheet's header, and where that header is. */
+class CoverFlightTest {
+
+    private val row = Rect(10f, 20f, 62f, 72f)
+    private val slot = Rect(40f, 600f, 116f, 676f)
+
+    @Test
+    fun startsOnTheRowsCover() {
+        assertRect(row, flightBounds(row, slot, 0f))
+    }
+
+    @Test
+    fun landsInTheSlot() {
+        assertRect(slot, flightBounds(row, slot, 1f))
+    }
+
+    @Test
+    fun isHalfwayAtHalf() {
+        assertRect(Rect(25f, 310f, 89f, 374f), flightBounds(row, slot, 0.5f))
+    }
+
+    @Test
+    fun withNoRowItSitsInTheSlot() {
+        assertRect(slot, flightBounds(null, slot, 0f))
+    }
+
+    @Test
+    fun followsTheSheetDown() {
+        val drawn = slotOnStage(Rect(16f, 30f, 92f, 106f), 400f, 400f, 400f, offset = 100f, scale = 1f)
+        assertRect(Rect(16f, 530f, 92f, 606f), drawn)
+    }
+
+    @Test
+    fun shrinksTowardTheFoot() {
+        val drawn = slotOnStage(Rect(16f, 30f, 92f, 106f), 400f, 400f, 400f, offset = 0f, scale = 0.9f)
+        assertRect(Rect(34.4f, 467f, 102.8f, 535.4f), drawn)
+    }
+
+    @Test
+    fun theRowsOwnCoverGivesWayEarly() {
+        assertEquals(1f, faceAlpha(0f), DELTA)
+        assertEquals(0.5f, faceAlpha(0.175f), DELTA)
+        assertEquals(0f, faceAlpha(0.35f), DELTA)
+        assertEquals(0f, faceAlpha(1f), DELTA)
+    }
+
+    private fun assertRect(expected: Rect, actual: Rect) {
+        assertEquals(expected.left, actual.left, DELTA)
+        assertEquals(expected.top, actual.top, DELTA)
+        assertEquals(expected.right, actual.right, DELTA)
+        assertEquals(expected.bottom, actual.bottom, DELTA)
+    }
+}
+
+private const val DELTA = 0.01f
