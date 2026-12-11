@@ -12,7 +12,6 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.BroadcastFrameClock
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Recomposer
-import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.ComposeView
 import java.io.File
@@ -54,10 +53,6 @@ internal class GestureFilm(
 
     private fun tick() {
         ShadowLooper.idleMainLooper(FRAME_MS, TimeUnit.MILLISECONDS)
-        // What the finger changed since the last frame reaches the screen in this one, as on a
-        // phone, where the frame applies it before drawing: without this, a drag that moves a
-        // layer showed only every other frame.
-        Snapshot.sendApplyNotifications()
         clock.sendFrame(TimeUnit.MILLISECONDS.toNanos(SystemClock.uptimeMillis()))
         ShadowLooper.idleMainLooper()
     }

@@ -1,9 +1,6 @@
 package com.wander.android.ui.components
 
-import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -189,11 +186,7 @@ private fun SheetBody(
                 drawOutline(outline, container)
                 seed?.let { drawOutline(outline, CoverGlow(it.copy(alpha = it.alpha * GLOW_ALPHA))) }
             }
-            .draggable(
-                state = rememberDraggableState { motion.dragBy(it) },
-                orientation = Orientation.Vertical,
-                onDragStopped = { velocity -> motion.release(velocity, dismissVelocity, onClosed) }
-            )
+            .pointerInput(motion) { pullSheet(motion, { slot.body }, dismissVelocity, onClosed) }
             .nestedScroll(nested)
             // The handle is drawn for fingers; screen readers close the sheet through this.
             .semantics {
