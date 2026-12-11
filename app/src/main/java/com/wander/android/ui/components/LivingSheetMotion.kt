@@ -69,6 +69,7 @@ internal class LivingSheetMotion(
      */
     suspend fun open(laidOut: () -> Boolean) {
         snapshotFlow { height > 0f && laidOut() }.first { it }
+        if (closing) return
         pressed?.let { row -> anchor?.hide(row.token) { if (closing) flight.value * ROW_VEIL else 1f } }
         coroutineScope {
             launch { flight.animateTo(1f, specs.travel) }

@@ -36,10 +36,14 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.dismiss
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.wander.android.R
 import com.wander.android.ui.theme.rememberCoverSeedColor
 import kotlin.math.roundToInt
 
@@ -171,6 +175,7 @@ private fun SheetBody(
     val seed = rememberCoverSeedColor(artworkUrl)
     val container = MaterialTheme.colorScheme.surfaceContainerLow
     val handle = MaterialTheme.colorScheme.onSurfaceVariant
+    val close = stringResource(R.string.action_close)
     val shape = RoundedCornerShape(topStart = SheetCorner, topEnd = SheetCorner)
     Column(
         modifier = Modifier
@@ -190,6 +195,13 @@ private fun SheetBody(
                 onDragStopped = { velocity -> motion.release(velocity, dismissVelocity, onClosed) }
             )
             .nestedScroll(nested)
+            // The handle is drawn for fingers; screen readers close the sheet through this.
+            .semantics {
+                dismiss(close) {
+                    motion.close(onClosed)
+                    true
+                }
+            }
             .padding(top = 12.dp)
     ) {
         Box(
