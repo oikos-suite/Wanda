@@ -30,7 +30,7 @@ import com.wander.android.ui.screens.social.JamViewModel
  * Laid out light: a header holding the heart and the ways to the artist and the album, one row of
  * tiles, a row for the track's place in its list, and everything less frequent folded under
  * "More" — see [buildTrackMenu] for what goes where. A long press on a row first lifts the row and
- * fans an arc of shapes out above it ([TrackMenuLift]); its "Everything" brings up this sheet.
+ * opens a bubble of icons under it ([TrackMenuBubble]); its "More" brings up this sheet.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -82,8 +82,8 @@ fun TrackActionsSheet(
     // Held here and flipped optimistically: callers pass the track as it was when the menu opened,
     // so their `isLiked` would never reflect a toggle made from inside it.
     var liked by remember(track.id) { mutableStateOf(isLiked) }
-    // Opened by a long press on a row, the menu starts as an arc over that row, lifted out of its
-    // list; "Everything" then brings up the sheet. Opened from anywhere else, it is the sheet at once.
+    // Opened by a long press on a row, the menu starts as a bubble over that row, lifted out of
+    // its list; "More" then brings up the sheet. Opened from anywhere else, it is the sheet at once.
     val opening = rememberMenuOpening(track.menuKey)
     val resetProgress = stringResource(R.string.podcasts_reset_progress)
 
@@ -162,8 +162,7 @@ fun TrackActionsSheet(
             state = TrackActionState(
                 playable = playable,
                 hasDropFriends = dropFriends.isNotEmpty(),
-                jamState = jamState,
-                rowSwipes = opening.pressed?.swipes == true
+                jamState = jamState
             ),
             text = text,
             callbacks = TrackActionCallbacks(
@@ -193,14 +192,14 @@ fun TrackActionsSheet(
     }
 
     val pressed = opening.pressed
-    if (opening.arc && pressed != null) {
-        TrackMenuLift(
+    if (opening.bubble && pressed != null) {
+        TrackMenuBubble(
             row = pressed,
             liked = liked,
             onToggleLike = toggleLike,
             menu = menuFor,
             onMore = opening::more,
-            onClosed = { opening.arcClosed(onDismiss) }
+            onClosed = { opening.bubbleClosed(onDismiss) }
         )
     }
     if (!opening.sheet) return

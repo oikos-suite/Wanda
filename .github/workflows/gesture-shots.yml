@@ -1,6 +1,6 @@
 name: Gesture Screenshots
 
-# Films a track row's swipe and its long-press arc, and a long press held on each kind of track
+# Films a track row's swipe and its long-press bubble and sheet, and a long press held on each kind of track
 # Home shows, frame by frame, for a reviewer to watch, whenever a pull request touches them. The frames and a short video of each gesture come back as
 # the "gesture-shots" artifact.
 on:
@@ -11,11 +11,11 @@ on:
       - 'app/src/main/java/com/wander/android/ui/components/selection/TrackSwipeBox.kt'
       - 'app/src/main/java/com/wander/android/ui/components/selection/SwipeStepHint.kt'
       - 'app/src/main/java/com/wander/android/ui/components/TrackMenu*.kt'
-      - 'app/src/main/java/com/wander/android/ui/components/RowLift.kt'
-      - 'app/src/main/java/com/wander/android/ui/components/LiftedRow.kt'
       - 'app/src/main/java/com/wander/android/ui/components/TrackRow.kt'
       - 'app/src/test/java/com/wander/android/ui/components/GestureFilm.kt'
       - 'app/src/test/java/com/wander/android/ui/components/GestureShotPage.kt'
+      - 'app/src/test/java/com/wander/android/ui/components/DialogText.kt'
+      - 'app/src/test/java/com/wander/android/ui/components/ShotCovers.kt'
       - 'app/src/test/java/com/wander/android/ui/components/TrackGestureScreenshotTest.kt'
       - 'app/src/main/java/com/wander/android/ui/screens/home/**'
       - 'app/src/test/java/com/wander/android/ui/screens/home/HomeHold*.kt'

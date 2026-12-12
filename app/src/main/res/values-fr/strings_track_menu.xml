@@ -4,7 +4,6 @@
     <string name="track_menu_playlist">Playlist</string>
     <!-- Long-press track menu: the fold that holds the less frequent actions. -->
     <string name="track_menu_more">Plus</string>
-    <string name="track_menu_all">Tout</string>
     <!-- Read out by a screen reader for a fold in the track menu. -->
     <string name="track_menu_expanded">Déplié</string>
     <string name="track_menu_collapsed">Replié</string>
