@@ -26,11 +26,6 @@ import com.wander.android.ui.screens.social.JamViewModel
  *
  * The same absence rule covers offline: when the track cannot be played without a network, the
  * actions that would queue it are gone rather than present and doomed.
- *
- * Laid out light: a header holding the heart and the ways to the artist and the album, one row of
- * tiles, a row for the track's place in its list, and everything less frequent folded under
- * "More" — see [buildTrackMenu] for what goes where. A long press on a row first lifts the row and
- * opens a bubble of icons under it ([TrackMenuBubble]); its "More" brings up this sheet.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -82,9 +77,6 @@ fun TrackActionsSheet(
     // Held here and flipped optimistically: callers pass the track as it was when the menu opened,
     // so their `isLiked` would never reflect a toggle made from inside it.
     var liked by remember(track.id) { mutableStateOf(isLiked) }
-    // Opened by a long press on a row, the menu starts as a bubble over that row, lifted out of
-    // its list; "More" then brings up the sheet. Opened from anywhere else, it is the sheet at once.
-    val opening = rememberMenuOpening(track.menuKey)
     val resetProgress = stringResource(R.string.podcasts_reset_progress)
 
     // Resolved here rather than passed in by each caller. This sheet is opened from a dozen
@@ -149,25 +141,23 @@ fun TrackActionsSheet(
         return
     }
 
-    val text = trackMenuText(removeLabel)
-    val toggleLike = onToggleLike?.let { toggle ->
-        {
-            liked = !liked
-            toggle()
-        }
-    }
-    val menuFor: (dismiss: () -> Unit) -> TrackMenu = { dismiss ->
-        buildTrackMenu(
+    WandaSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ) { animatedDismiss ->
+        val actions = buildTrackActionsList(
             track = track,
             state = TrackActionState(
                 playable = playable,
+                liked = liked,
                 hasDropFriends = dropFriends.isNotEmpty(),
                 jamState = jamState
             ),
-            text = text,
+            labels = trackActionLabels(removeLabel),
             callbacks = TrackActionCallbacks(
                 onPlayNext = onPlayNext,
                 onAddToQueue = onAddToQueue,
+                onToggleLike = onToggleLike,
                 onShare = onShare,
                 onAddToPlaylist = onAddToPlaylist,
                 onStartRadio = onStartRadio,
@@ -182,32 +172,14 @@ fun TrackActionsSheet(
                 onMoveDown = onMoveDown,
                 onSelect = onSelect
             ),
-            suggestToJam = { jamViewModel.suggest(track) },
+            suggestToJam = { jamViewModel.suggest(it) },
             sheet = TrackActionSheetFlow(
+                onToggleLikedState = { liked = !liked },
                 onPickFriend = { pickingFriend = true },
                 onChooseShare = { choosingShare = true },
-                animatedDismiss = dismiss
+                animatedDismiss = animatedDismiss
             )
         )
-    }
-
-    val pressed = opening.pressed
-    if (opening.bubble && pressed != null) {
-        TrackMenuBubble(
-            row = pressed,
-            liked = liked,
-            onToggleLike = toggleLike,
-            menu = menuFor,
-            onMore = opening::more,
-            onClosed = { opening.bubbleClosed(onDismiss) }
-        )
-    }
-    if (!opening.sheet) return
-
-    WandaSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ) { animatedDismiss ->
-        TrackMenuSheetBody(menu = menuFor(animatedDismiss), track = track, liked = liked, onToggleLike = toggleLike)
+        TrackSheetBody(track, actions)
     }
 }

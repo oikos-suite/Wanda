@@ -27,9 +27,7 @@ import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.BackdropBlurController
 import com.wander.android.ui.components.GestureShotTracks
 import com.wander.android.ui.components.LocalBackdropBlur
-import com.wander.android.ui.components.LocalTrackMenuAnchor
 import com.wander.android.ui.components.ShotMenu
-import com.wander.android.ui.components.TrackMenuAnchor
 import com.wander.android.ui.components.TrackRow
 import com.wander.android.ui.components.backdropBlur
 import com.wander.android.ui.components.selection.RowSwipeActions
@@ -43,14 +41,13 @@ import com.wander.android.ui.theme.WanderTheme
 /**
  * Home as a long press meets it: the lead shelf's pager of rows, a carousel of cards, a list of
  * swiping rows and a grid of large cards, all with the bridge ends Home gives them, and the menu
- * the long press opens — the bubble over a row, the sheet over a card — as `TrackActionsSheet`
- * opens it ([ShotMenu]). [places] gets where each kind sits, by [HomeHoldPlace], to aim the finger at.
+ * the long press opens, laid out as `TrackActionsSheet` does it ([ShotMenu]). [places] gets where
+ * each kind sits, by [HomeHoldPlace], to aim the finger at.
  */
 @Composable
 internal fun HomeHoldShotPage(
     held: MutableState<UnifiedTrack?>,
     places: MutableMap<HomeHoldPlace, Rect>,
-    anchor: TrackMenuAnchor,
     /** The first item shown, so a shelf further down can be filmed on screen. */
     startAt: Int = 0
 ) {
@@ -59,7 +56,6 @@ internal fun HomeHoldShotPage(
         val drag = remember { BridgeDrag(onLift = { held.value = null }, onBridge = { _, _ -> }) }
         val open: (UnifiedTrack) -> Unit = { held.value = it }
         CompositionLocalProvider(
-            LocalTrackMenuAnchor provides anchor,
             LocalBackdropBlur provides blur,
             LocalBridgeDrag provides drag
         ) {

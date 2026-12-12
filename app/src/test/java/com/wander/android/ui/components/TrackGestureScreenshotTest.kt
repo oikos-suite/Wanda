@@ -18,9 +18,9 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Films a track row's swipe, both ways and both steps, and its long-press menu, the bubble over
- * the lifted row and the sheet its "More" brings up, frame by frame at a Pixel's 1080 × 2400 in
- * French, into `app/build/gesture-shots/`.
+ * Films a track row's swipe, both ways and both steps, and the sheet its long press opens, with
+ * a swipe to the track's details, frame by frame at a Pixel's 1080 × 2400 in French, into
+ * `app/build/gesture-shots/`.
  * For looking at, not asserting on: it only runs with `GESTURE_SHOTS` set, which the gesture
  * screenshots workflow does. Robolectric has no downloadable fonts, so the type is the platform's
  * fallback, and no network, so each cover is a gradient of its own colours ([installShotCovers]).
@@ -58,28 +58,35 @@ class TrackGestureScreenshotTest {
         film.frame(SETTLE)
     }
 
-    /** Held: the row lifts out of its list and the bubble unfolds under it; a tap away folds it. */
+    /** Held: the sheet rises with the track's actions; a tap above it lets it go. */
     @Test
-    fun holdOpensTheBubble() = film("bubble-hold", rowIndex = MENU_ROW) { film, row, width ->
+    fun holdOpensTheSheet() = film("sheet-hold", rowIndex = MENU_ROW) { film, row, width ->
         film.down(Offset(width * 0.62f, row.center.y))
         film.frame(LONG_PRESS + SETTLE)
         film.up()
-        film.frame(HOLD)
+        film.frame(HOLD * 2)
         film.tap(Offset(width / 2, AWAY * DENSITY))
         film.frame(SETTLE * 2)
     }
 
-    /** Held, then the bubble's "More": the sheet rises as the bubble folds away. */
+    /** Held, then a swipe across the actions: the track's details, and back. */
     @Test
-    fun bubbleMoreBringsUpTheSheet() = film("bubble-more", rowIndex = MENU_ROW) { film, row, width ->
+    fun sheetSwipesToTheDetails() = film("sheet-info", rowIndex = MENU_ROW) { film, row, width ->
         film.down(Offset(width * 0.62f, row.center.y))
         film.frame(LONG_PRESS + SETTLE)
         film.up()
         film.frame(HOLD)
-        val label = RuntimeEnvironment.getApplication().getString(R.string.track_menu_more)
-        val more = checkNotNull(dialogTextBounds(label)) { "No \"$label\" in the bubble" }
-        film.tap(more.center)
-        film.frame(SETTLE * 3)
+        val label = RuntimeEnvironment.getApplication().getString(R.string.action_play_next)
+        val actions = checkNotNull(dialogTextBounds(label)) { "No \"$label\" in the sheet" }
+        val start = Offset(width * 0.85f, actions.center.y)
+        film.down(start)
+        film.slide(Offset(width * 0.15f, start.y), frames = 10)
+        film.up()
+        film.frame(SETTLE * 2)
+        film.down(Offset(width * 0.15f, start.y))
+        film.slide(start, frames = 10)
+        film.up()
+        film.frame(SETTLE * 2)
     }
 
     private fun film(name: String, rowIndex: Int = SWIPE_ROW, script: (GestureFilm, Rect, Float) -> Unit) {
@@ -87,7 +94,7 @@ class TrackGestureScreenshotTest {
         val held = mutableStateOf<UnifiedTrack?>(null)
         val rows = mutableMapOf<String, Rect>()
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
-        val clock = setFilmedContent(activity) { GestureShotPage(held, rows, TrackMenuAnchor()) }
+        val clock = setFilmedContent(activity) { GestureShotPage(held, rows) }
         val film = GestureFilm(activity, clock, File(out, name))
         film.settle(SETTLE)
         val row = checkNotNull(rows[GestureShotTracks[rowIndex].id])
@@ -104,5 +111,5 @@ private const val LONG_PRESS = 18
 private const val SETTLE = 24
 private const val DENSITY = 2.625f
 
-/** Where, in dp from the top, a tap lands on the page away from the lifted row and its bubble. */
+/** Where, in dp from the top, a tap lands above the sheet. */
 private const val AWAY = 100f

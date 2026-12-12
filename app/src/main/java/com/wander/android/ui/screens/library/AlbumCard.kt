@@ -15,7 +15,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -25,10 +24,7 @@ import com.wander.android.data.model.UnifiedAlbum
 import com.wander.android.ui.components.Artwork
 import com.wander.android.ui.components.CARD_ARTWORK_CORNER
 import com.wander.android.ui.components.HERO_ARTWORK_CORNER
-import com.wander.android.ui.components.liftable
-import com.wander.android.ui.components.menuKey
 import com.wander.android.ui.components.rememberPressScale
-import com.wander.android.ui.components.rememberRowLift
 import com.wander.android.ui.components.rememberShelfArtworkShape
 import com.wander.android.ui.components.rememberShelfEntranceScale
 import com.wander.android.ui.components.scrollingTitle
@@ -58,46 +54,19 @@ fun AlbumCard(
     val scale by rememberPressScale(interactionSource, label = "albumCardPress")
     val entranceScale = rememberShelfEntranceScale(index)
     val artworkShape = rememberShelfArtworkShape(isPressed)
-    // The long-press menu lifts this very card out of the grid; see `TrackMenuAnchor`.
-    val lift = rememberRowLift(album.menuKey)
 
-    AlbumCardFace(
-        album = album,
-        subtitle = subtitle,
-        artworkSize = artworkSize,
-        artworkShape = artworkShape,
-        sharedKey = sharedKey,
+    Column(
         modifier = modifier
             .scale(scale * entranceScale)
-            .liftable(lift)
             .combinedClickable(
                 interactionSource = interactionSource,
                 indication = null,
                 onClick = onClick,
                 onLongClickLabel = stringResource(R.string.common_more_options),
-                onLongClick = onLongClick?.let { open ->
-                    {
-                        lift.report(scale * entranceScale) {
-                            AlbumCardFace(album, subtitle, artworkSize, rememberShelfArtworkShape(isPressed = false))
-                        }
-                        open()
-                    }
-                }
+                onLongClick = onLongClick
             )
-    )
-}
-
-/** What an [AlbumCard] shows: the cover over its title and line, the copy a long press lifts too. */
-@Composable
-private fun AlbumCardFace(
-    album: UnifiedAlbum,
-    subtitle: String,
-    artworkSize: Dp,
-    artworkShape: Shape,
-    modifier: Modifier = Modifier,
-    sharedKey: String? = null
-) {
-    Column(modifier = modifier.padding(8.dp)) {
+            .padding(8.dp)
+    ) {
         Artwork(
             url = album.coverArtUrl,
             contentDescription = album.title,
