@@ -4,11 +4,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.MutableState
@@ -72,39 +70,32 @@ private fun ShotRow(track: UnifiedTrack, held: MutableState<UnifiedTrack?>, rows
 }
 
 /**
- * The sheet a long press opens, as `TrackActionsSheet` lays it out: the track at the top, its
- * actions as buttons, and its details a swipe away. [inPlaylist] adds what a playlist's rows
- * offer: moving the track and taking it out.
+ * The sheet a long press opens, as `TrackActionsSheet` lays it out: the track and its heart at the
+ * top, its actions as buttons, and its details a swipe away, in the cover's colours as with the
+ * cover colours setting on, its default. [inPlaylist] adds what a playlist's rows offer: moving
+ * the track and taking it out.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ShotMenu(track: UnifiedTrack, inPlaylist: Boolean = false, onClosed: () -> Unit) {
     val labels = trackActionLabels(stringResource(R.string.action_remove_from_playlist).takeIf { inPlaylist })
-    WandaSheet(
-        onDismissRequest = onClosed,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ) { dismiss ->
-        val actions = buildTrackActionsList(
-            track = track,
-            state = TrackActionState(playable = true, liked = false, hasDropFriends = false, jamState = JamUiState()),
-            labels = labels,
-            callbacks = shotCallbacks(inPlaylist),
-            suggestToJam = {},
-            sheet = TrackActionSheetFlow(
-                onToggleLikedState = {},
-                onPickFriend = {},
-                onChooseShare = {},
-                animatedDismiss = dismiss
+    CompositionLocalProvider(LocalMenuCoverTint provides true) {
+        CoverTintedSheet(artworkUrl = track.artworkUrl, onDismissRequest = onClosed) { dismiss ->
+            val actions = buildTrackActionsList(
+                track = track,
+                state = TrackActionState(playable = true, hasDropFriends = false, jamState = JamUiState()),
+                labels = labels,
+                callbacks = shotCallbacks(inPlaylist),
+                suggestToJam = {},
+                sheet = TrackActionSheetFlow(onPickFriend = {}, onChooseShare = {}, animatedDismiss = dismiss)
             )
-        )
-        TrackSheetBody(track, actions)
+            TrackSheetBody(track, actions, like = SheetLike(liked = false) {})
+        }
     }
 }
 
 private fun shotCallbacks(inPlaylist: Boolean) = TrackActionCallbacks(
     onPlayNext = {},
     onAddToQueue = {},
-    onToggleLike = {},
     onShare = {},
     onAddToPlaylist = {},
     onStartRadio = {},

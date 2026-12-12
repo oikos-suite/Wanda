@@ -1,7 +1,5 @@
 package com.wander.android.ui.components
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,7 +25,6 @@ import com.wander.android.ui.screens.social.JamViewModel
  * The same absence rule covers offline: when the track cannot be played without a network, the
  * actions that would queue it are gone rather than present and doomed.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TrackActionsSheet(
     track: UnifiedTrack,
@@ -141,15 +138,11 @@ fun TrackActionsSheet(
         return
     }
 
-    WandaSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ) { animatedDismiss ->
+    CoverTintedSheet(artworkUrl = track.artworkUrl, onDismissRequest = onDismiss) { animatedDismiss ->
         val actions = buildTrackActionsList(
             track = track,
             state = TrackActionState(
                 playable = playable,
-                liked = liked,
                 hasDropFriends = dropFriends.isNotEmpty(),
                 jamState = jamState
             ),
@@ -157,7 +150,6 @@ fun TrackActionsSheet(
             callbacks = TrackActionCallbacks(
                 onPlayNext = onPlayNext,
                 onAddToQueue = onAddToQueue,
-                onToggleLike = onToggleLike,
                 onShare = onShare,
                 onAddToPlaylist = onAddToPlaylist,
                 onStartRadio = onStartRadio,
@@ -174,12 +166,17 @@ fun TrackActionsSheet(
             ),
             suggestToJam = { jamViewModel.suggest(it) },
             sheet = TrackActionSheetFlow(
-                onToggleLikedState = { liked = !liked },
                 onPickFriend = { pickingFriend = true },
                 onChooseShare = { choosingShare = true },
                 animatedDismiss = animatedDismiss
             )
         )
-        TrackSheetBody(track, actions)
+        val like = onToggleLike?.let { toggle ->
+            SheetLike(liked) {
+                liked = !liked
+                toggle()
+            }
+        }
+        TrackSheetBody(track, actions, like)
     }
 }

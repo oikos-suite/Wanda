@@ -18,11 +18,12 @@ import com.wander.android.R
 import com.wander.android.data.model.UnifiedTrack
 
 /**
- * What [TrackActionsSheet] shows once it is up: the track at the top, then a page of its [actions]
- * as buttons and, a swipe away, a page of its details, with dots saying which page is showing.
+ * What [TrackActionsSheet] shows once it is up: the track at the top, with its heart when [like] is
+ * given, then a page of its [actions] as buttons and, a swipe away, a page of its details, with a
+ * pill saying which page is showing.
  */
 @Composable
-internal fun TrackSheetBody(track: UnifiedTrack, actions: List<MenuAction>) {
+internal fun TrackSheetBody(track: UnifiedTrack, actions: List<MenuAction>, like: SheetLike?) {
     val pagerState = rememberPagerState(pageCount = { MenuSheetPageCount })
 
     // No overscroll on this outer scroll: it wraps `MenuSheetPager`'s `HorizontalPager`, and
@@ -38,12 +39,9 @@ internal fun TrackSheetBody(track: UnifiedTrack, actions: List<MenuAction>) {
                 .navigationBarsPadding()
                 .padding(bottom = 32.dp)
         ) {
-            TrackSheetHeader(track)
+            TrackSheetHeader(track, like = like)
 
-            MenuSheetPager(
-                state = pagerState,
-                modifier = Modifier.padding(top = 8.dp)
-            ) { page ->
+            MenuSheetPager(state = pagerState) { page ->
                 if (page == MenuSheetInfoPageIndex) {
                     TrackInfoPage(track)
                 } else {
@@ -56,7 +54,7 @@ internal fun TrackSheetBody(track: UnifiedTrack, actions: List<MenuAction>) {
                 currentPage = pagerState.currentPage,
                 modifier = Modifier
                     .align(Alignment.CenterHorizontally)
-                    .padding(top = 4.dp)
+                    .padding(top = 12.dp)
             )
         }
     }
@@ -65,7 +63,6 @@ internal fun TrackSheetBody(track: UnifiedTrack, actions: List<MenuAction>) {
 /** The labels [buildTrackActionsList] needs; [removeLabel] names what removing takes it out of. */
 @Composable
 internal fun trackActionLabels(removeLabel: String?) = TrackActionLabels(
-    like = stringResource(R.string.menu_like),
     removeFromQueue = removeLabel ?: stringResource(R.string.action_remove_from_queue),
     download = stringResource(R.string.track_action_download),
     removeDownload = stringResource(R.string.track_action_remove_download),
@@ -74,5 +71,26 @@ internal fun trackActionLabels(removeLabel: String?) = TrackActionLabels(
     moveDown = stringResource(R.string.action_move_down),
     openAlbum = stringResource(R.string.track_action_go_to_album),
     select = stringResource(R.string.selection_select),
-    names = trackActionNames()
+    names = trackActionNames(),
+    captions = trackActionCaptions()
+)
+
+/** The words under the icons of quick actions whose labels are too long there. */
+internal class TrackActionCaptions(
+    val playlist: String,
+    val select: String,
+    val moveUp: String,
+    val moveDown: String,
+    val remove: String,
+    val reset: String
+)
+
+@Composable
+internal fun trackActionCaptions() = TrackActionCaptions(
+    playlist = stringResource(R.string.menu_caption_playlist),
+    select = stringResource(R.string.menu_caption_select),
+    moveUp = stringResource(R.string.menu_caption_move_up),
+    moveDown = stringResource(R.string.menu_caption_move_down),
+    remove = stringResource(R.string.menu_caption_remove),
+    reset = stringResource(R.string.menu_caption_reset)
 )

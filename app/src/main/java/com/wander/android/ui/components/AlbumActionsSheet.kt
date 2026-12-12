@@ -1,12 +1,9 @@
 package com.wander.android.ui.components
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -17,15 +14,13 @@ import androidx.compose.material.icons.rounded.LibraryAdd
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.wander.android.R
 import com.wander.android.data.model.UnifiedAlbum
 
 /**
@@ -38,7 +33,6 @@ import com.wander.android.data.model.UnifiedAlbum
  * disabled — a greyed-out row asks the user to work out why, and the answer is usually "this
  * backend does not do that", which is not something they can act on.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AlbumActionsSheet(
     album: UnifiedAlbum,
@@ -51,10 +45,7 @@ fun AlbumActionsSheet(
     onGoToArtist: (() -> Unit)? = null,
     onShare: (() -> Unit)? = null
 ) {
-    WandaSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ) { animatedDismiss ->
+    CoverTintedSheet(artworkUrl = album.coverArtUrl, onDismissRequest = onDismiss) { animatedDismiss ->
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -62,58 +53,59 @@ fun AlbumActionsSheet(
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = 32.dp)
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
-            ) {
-                Artwork(
-                    url = album.coverArtUrl,
-                    contentDescription = null,
-                    sizeDp = 52.dp,
-                    shape = MaterialTheme.shapes.small,
-                    modifier = Modifier.size(52.dp)
-                )
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = album.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Clip,
-                        modifier = Modifier.scrollingTitle()
-                    )
-                    Text(
-                        text = album.subtitleLine(),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Clip
-                    )
+            val tracks = album.songCount.takeIf { it > 0 }
+                ?.let { pluralStringResource(R.plurals.collection_track_count, it, it) }
+            SheetHeader(
+                artworkUrl = album.coverArtUrl,
+                title = album.title,
+                // "Radiohead · 2000 · 10 tracks", dropping whatever the source did not fill in.
+                subtitle = listOfNotNull(
+                    album.artist.takeIf { it.isNotBlank() },
+                    album.year?.takeIf { it > 0 }?.toString(),
+                    tracks
+                ).joinToString(" · ")
+            )
+
+            val play = stringResource(R.string.action_play)
+            val playNext = stringResource(R.string.action_play_next)
+            val share = stringResource(R.string.action_share)
+            val download = stringResource(R.string.track_action_download)
+            val addToPlaylist = stringResource(R.string.action_add_to_playlist)
+            val playlistCaption = stringResource(R.string.menu_caption_playlist)
+            val addQueue = stringResource(R.string.common_add_queue)
+            val queueCaption = stringResource(R.string.menu_caption_queue)
+            val artist = stringResource(R.string.track_info_artist)
+
+            // Every action closes the sheet after it runs.
+            fun action(
+                icon: ImageVector,
+                label: String,
+                emphasis: ActionEmphasis,
+                caption: String? = null,
+                detail: String? = null,
+                run: () -> Unit
+            ) = MenuAction(icon, label, emphasis, caption = caption, detail = detail) {
+                run(); animatedDismiss()
+            }
+            val actions = buildList {
+                add(action(Icons.Rounded.PlayArrow, play, ActionEmphasis.PRIMARY, run = onPlay))
+                val next = Icons.AutoMirrored.Rounded.PlaylistAdd
+                add(action(next, playNext, ActionEmphasis.SECONDARY, run = onPlayNext))
+                // Always offered when present, unlike a track's share. An album link describes
+                // the record rather than naming a server, so it works from a source that cannot
+                // mint links at all — the local library included. See `ShareRepository.shareAlbum`.
+                onShare?.let { add(action(Icons.Rounded.Share, share, ActionEmphasis.ICON, run = it)) }
+                onDownload?.let { add(action(Icons.Rounded.Download, download, ActionEmphasis.ICON, run = it)) }
+                onAddToPlaylist?.let {
+                    add(action(Icons.Rounded.LibraryAdd, addToPlaylist, ActionEmphasis.ICON, playlistCaption, run = it))
+                }
+                val queue = Icons.AutoMirrored.Rounded.QueueMusic
+                add(action(queue, addQueue, ActionEmphasis.ICON, queueCaption, run = onAddToQueue))
+                onGoToArtist?.let {
+                    add(action(Icons.Rounded.Person, artist, ActionEmphasis.TONAL, detail = album.artist, run = it))
                 }
             }
-
-            ActionButtonGroup(
-                modifier = Modifier.padding(top = 8.dp),
-                actions = buildList {
-                    add(MenuAction(Icons.Rounded.PlayArrow, "Play", ActionEmphasis.PRIMARY) { onPlay(); animatedDismiss() })
-                    add(MenuAction(Icons.AutoMirrored.Rounded.PlaylistAdd, "Play next", ActionEmphasis.SECONDARY) { onPlayNext(); animatedDismiss() })
-                    // Always offered when present, unlike a track's share. An album link describes
-                    // the record rather than naming a server, so it works from a source that cannot
-                    // mint links at all — the local library included. See `ShareRepository.shareAlbum`.
-                    onShare?.let { add(MenuAction(Icons.Rounded.Share, "Share", ActionEmphasis.ICON) { it(); animatedDismiss() }) }
-                    onDownload?.let { add(MenuAction(Icons.Rounded.Download, "Download", ActionEmphasis.ICON) { it(); animatedDismiss() }) }
-                    onAddToPlaylist?.let { add(MenuAction(Icons.Rounded.LibraryAdd, "Add to playlist", ActionEmphasis.ICON) { it(); animatedDismiss() }) }
-                    add(MenuAction(Icons.AutoMirrored.Rounded.QueueMusic, "Queue") { onAddToQueue(); animatedDismiss() })
-                    onGoToArtist?.let { add(MenuAction(Icons.Rounded.Person, album.artist) { it(); animatedDismiss() }) }
-                }
-            )
+            ActionButtonGroup(actions)
         }
     }
 }
-
-/** "Radiohead • 2000 • 10 tracks", dropping whatever the source did not fill in. */
-private fun UnifiedAlbum.subtitleLine(): String = listOfNotNull(
-    artist.takeIf { it.isNotBlank() },
-    year?.takeIf { it > 0 }?.toString(),
-    songCount.takeIf { it > 0 }?.let { "$it tracks" }
-).joinToString(" • ")

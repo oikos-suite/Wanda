@@ -1,17 +1,9 @@
 package com.wander.android.ui.components
 
-import com.wander.android.data.model.SourceType
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -21,22 +13,20 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.LibraryAdd
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
-import com.wander.android.data.model.nameRes
+import com.wander.android.data.model.SourceType
 import com.wander.android.data.model.UnifiedPlaylist
+import com.wander.android.data.model.nameRes
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlaylistActionsSheet(
     playlist: UnifiedPlaylist,
@@ -69,10 +59,7 @@ fun PlaylistActionsSheet(
         return
     }
 
-    WandaSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ) { animatedDismiss ->
+    CoverTintedSheet(artworkUrl = playlist.coverArtUrl, onDismissRequest = onDismiss) { animatedDismiss ->
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -80,48 +67,25 @@ fun PlaylistActionsSheet(
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = 32.dp)
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
-            ) {
-                Artwork(
-                    url = playlist.coverArtUrl,
-                    contentDescription = null,
-                    sizeDp = 52.dp,
-                    shape = MaterialTheme.shapes.small,
-                    modifier = Modifier.size(52.dp)
-                )
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = playlist.name,
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Clip,
-                        modifier = Modifier.scrollingTitle()
-                    )
-                    Text(
-                        text = listOfNotNull(
-                            stringResource(playlist.source.nameRes),
-                            playlist.songCount.takeIf { it > 0 }
-                                ?.let { pluralStringResource(R.plurals.collection_track_count, it, it) }
-                        ).joinToString(" • "),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Clip
-                    )
-                }
-            }
+            SheetHeader(
+                artworkUrl = playlist.coverArtUrl,
+                title = playlist.name,
+                subtitle = listOfNotNull(
+                    stringResource(playlist.source.nameRes),
+                    playlist.songCount.takeIf { it > 0 }
+                        ?.let { pluralStringResource(R.plurals.collection_track_count, it, it) }
+                ).joinToString(" · ")
+            )
 
             val play = stringResource(R.string.action_play)
             val playNext = stringResource(R.string.action_play_next)
             val addQueue = stringResource(R.string.common_add_queue)
             val addToPlaylist = stringResource(R.string.action_add_to_playlist)
+            val playlistCaption = stringResource(R.string.menu_caption_playlist)
+            val queueCaption = stringResource(R.string.menu_caption_queue)
             val share = stringResource(R.string.action_share)
             val delete = stringResource(R.string.common_delete_playlist)
             ActionButtonGroup(
-                modifier = Modifier.padding(top = 8.dp),
                 actions = buildList {
                     add(
                         MenuAction(Icons.Rounded.PlayArrow, play, ActionEmphasis.PRIMARY) {
@@ -137,14 +101,16 @@ fun PlaylistActionsSheet(
                         add(MenuAction(Icons.Rounded.Share, share, ActionEmphasis.ICON) { it(); animatedDismiss() })
                     }
                     onAddToPlaylist?.let {
+                        val icon = Icons.Rounded.LibraryAdd
                         add(
-                            MenuAction(Icons.Rounded.LibraryAdd, addToPlaylist, ActionEmphasis.ICON) {
+                            MenuAction(icon, addToPlaylist, ActionEmphasis.ICON, caption = playlistCaption) {
                                 it(); animatedDismiss()
                             }
                         )
                     }
+                    val queue = Icons.AutoMirrored.Rounded.QueueMusic
                     add(
-                        MenuAction(Icons.AutoMirrored.Rounded.QueueMusic, addQueue) {
+                        MenuAction(queue, addQueue, ActionEmphasis.ICON, caption = queueCaption) {
                             onAddToQueue(); animatedDismiss()
                         }
                     )
