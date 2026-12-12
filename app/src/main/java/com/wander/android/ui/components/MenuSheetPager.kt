@@ -4,11 +4,14 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.unit.Constraints
 
@@ -26,6 +29,10 @@ import androidx.compose.ui.unit.Constraints
  * page once under unbounded height, outside the pager's own bounded pass, so the probe measurement
  * never feeds back into itself. The pager then animates to whichever page is current as the user
  * swipes, rather than jumping straight to the new size.
+ *
+ * Each page keeps its natural height inside the pager and is clipped rather than squeezed while
+ * the pager is shorter than it: the page beside the current one stays composed, and a squeezed
+ * buttons page shrank its auto-sized labels and kept them small once it was back.
  */
 @Composable
 internal fun MenuSheetPager(
@@ -48,8 +55,10 @@ internal fun MenuSheetPager(
             HorizontalPager(
                 state = state,
                 beyondViewportPageCount = 1,
-                modifier = Modifier.fillMaxWidth().height(animatedHeight)
-            ) { index -> page(index) }
+                modifier = Modifier.fillMaxWidth().height(animatedHeight).clipToBounds()
+            ) { index ->
+                Box(Modifier.wrapContentHeight(Alignment.Top, unbounded = true)) { page(index) }
+            }
         }.first().measure(unbounded)
 
         layout(pagerPlaceable.width, pagerPlaceable.height) {
