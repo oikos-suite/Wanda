@@ -6,16 +6,19 @@ import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.SheetState
+import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.util.lerp
@@ -47,6 +50,8 @@ fun WandaSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
     sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    /** A colour to glow at the sheet's top, under everything on it; see [sheetGlow]. */
+    glow: Color? = null,
     content: @Composable ColumnScope.(animatedDismiss: () -> Unit) -> Unit
 ) {
     val scope = rememberCoroutineScope()
@@ -58,12 +63,17 @@ fun WandaSheet(
         scope.launch { sheetState.hide() }.invokeOnCompletion { onDismissRequest() }
     }
 
+    // Matches `QueueDrawer`'s own surface color, so the contextual menu opened from the player
+    // doesn't read as a different, mismatched layer over the same screen.
+    val container = MaterialTheme.colorScheme.surfaceContainerLow
+    val shape = BottomSheetDefaults.ExpandedShape
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState = sheetState,
-        // Matches `QueueDrawer`'s own surface color, so the contextual menu opened from the player
-        // doesn't read as a different, mismatched layer over the same screen.
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        shape = shape,
+        // With a glow, [sheetGlow] draws the surface under it instead.
+        containerColor = if (glow == null) container else Color.Transparent,
+        contentColor = contentColorFor(container),
         // The handler below takes the back gesture instead, so the sheet can report its progress.
         properties = ModalBottomSheetProperties(shouldDismissOnBackPress = false),
         modifier = modifier.graphicsLayer {
@@ -71,7 +81,7 @@ fun WandaSheet(
             scaleX = scale
             scaleY = scale
             transformOrigin = TransformOrigin(0.5f, 1f)
-        }
+        }.then(if (glow == null) Modifier else Modifier.sheetGlow(container, glow, shape))
     ) {
         PredictiveBackHandler(enabled = true) { progress ->
             // Whether a finger drove this back at all: a back key or the three-button bar completes

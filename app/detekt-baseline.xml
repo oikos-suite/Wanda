@@ -41,7 +41,7 @@
     <ID>CyclomaticComplexMethod:MediaStoreScanner.kt:MediaStoreScanner$suspend fun scan: MediaStoreScan</ID>
     <ID>CyclomaticComplexMethod:MediaStoreWriter.kt:MediaStoreWriter$suspend fun write: WriteResult</ID>
     <ID>CyclomaticComplexMethod:MicRecorder.kt:MicRecorder$@SuppressLint("MissingPermission") private fun capture: Flow&lt;FloatArray&gt;</ID>
-    <ID>CyclomaticComplexMethod:NowPlayingMenuDrawer.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun NowPlayingMenuDrawer</ID>
+    <ID>CyclomaticComplexMethod:NowPlayingMenuDrawer.kt:@Composable internal fun NowPlayingMenuDrawer</ID>
     <ID>CyclomaticComplexMethod:NowPlayingScreen.kt:@Composable internal fun NowPlayingScreen</ID>
     <ID>CyclomaticComplexMethod:P2PServer.kt:P2PServer$private suspend fun serve</ID>
     <ID>CyclomaticComplexMethod:PcmDecoder.kt:PcmDecoder$private fun decodeTrack: FloatArray?</ID>
@@ -100,7 +100,7 @@
     <ID>FunctionNaming:AgroPairingForm.kt:@Composable internal fun AgroPairingForm</ID>
     <ID>FunctionNaming:AgroPairingResult.kt:@Composable internal fun AgroPairedMessage</ID>
     <ID>FunctionNaming:AgroPairingResult.kt:@Composable internal fun AgroRegisteredMessage</ID>
-    <ID>FunctionNaming:AlbumActionsSheet.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun AlbumActionsSheet</ID>
+    <ID>FunctionNaming:AlbumActionsSheet.kt:@Composable fun AlbumActionsSheet</ID>
     <ID>FunctionNaming:AlbumCard.kt:@OptIn(ExperimentalFoundationApi::class) @Composable fun AlbumCard</ID>
     <ID>FunctionNaming:AlbumHero.kt:@Composable internal fun AlbumHero</ID>
     <ID>FunctionNaming:AlbumScreen.kt:@Composable fun AlbumScreen</ID>
@@ -378,7 +378,7 @@
     <ID>FunctionNaming:NavidromeQualityRow.kt:@Composable internal fun NavidromeQualityRow</ID>
     <ID>FunctionNaming:NetworkStateDialog.kt:@Composable fun NetworkStateDialog</ID>
     <ID>FunctionNaming:NewPlaylistSheet.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable internal fun NewPlaylistSheet</ID>
-    <ID>FunctionNaming:NowPlayingMenuDrawer.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun NowPlayingMenuDrawer</ID>
+    <ID>FunctionNaming:NowPlayingMenuDrawer.kt:@Composable internal fun NowPlayingMenuDrawer</ID>
     <ID>FunctionNaming:NowPlayingScreen.kt:@Composable internal fun NowPlayingScreen</ID>
     <ID>FunctionNaming:NowPlayingWidgetContent.kt:@Composable internal fun NowPlayingWidgetContent</ID>
     <ID>FunctionNaming:NowPlayingWidgetContent.kt:@Composable private fun Artwork</ID>
@@ -424,7 +424,7 @@
     <ID>FunctionNaming:PlayerSkeleton.kt:@Composable private fun MockTrackText</ID>
     <ID>FunctionNaming:PlayerSkeleton.kt:@Composable private fun SeekBarSkeleton</ID>
     <ID>FunctionNaming:PlayerTopBar.kt:@Composable internal fun PlayerTopBar</ID>
-    <ID>FunctionNaming:PlaylistActionsSheet.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun PlaylistActionsSheet</ID>
+    <ID>FunctionNaming:PlaylistActionsSheet.kt:@Composable fun PlaylistActionsSheet</ID>
     <ID>FunctionNaming:PlaylistCollaborationSheet.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun PlaylistCollaborationSheet</ID>
     <ID>FunctionNaming:PlaylistDetailsDialog.kt:@Composable internal fun PlaylistDetailsDialog</ID>
     <ID>FunctionNaming:PlaylistFileButton.kt:@Composable internal fun PlaylistFileButton</ID>
@@ -650,7 +650,7 @@
     <ID>FunctionNaming:TabReselection.kt:@Composable internal fun ReselectEffect</ID>
     <ID>FunctionNaming:TabSelection.kt:@Composable internal fun TrackTabOwner</ID>
     <ID>FunctionNaming:Theme.kt:@Composable fun WanderTheme</ID>
-    <ID>FunctionNaming:TrackActionsSheet.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun TrackActionsSheet</ID>
+    <ID>FunctionNaming:TrackActionsSheet.kt:@Composable fun TrackActionsSheet</ID>
     <ID>FunctionNaming:TrackCarouselCard.kt:@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3ExpressiveApi::class) @Composable internal fun CarouselItemScope.TrackCarouselCard</ID>
     <ID>FunctionNaming:TrackDownloadBadge.kt:@Composable internal fun TrackDownloadBadge</ID>
     <ID>FunctionNaming:TrackInfoPage.kt:@Composable internal fun TrackInfoPage</ID>
@@ -688,7 +688,6 @@
     <ID>FunctionNaming:YouTubeLoginScreen.kt:@SuppressLint("SetJavaScriptEnabled") @Composable fun YouTubeLoginScreen</ID>
     <ID>LongMethod:AboutTab.kt:internal fun LazyListScope.aboutTab</ID>
     <ID>LongMethod:AccessStep.kt:@Composable internal fun AccessStep</ID>
-    <ID>LongMethod:ActionButtonGroup.kt:@Composable private fun RowScope.ActionButton</ID>
     <ID>LongMethod:ActivityScreen.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable internal fun ActivityScreen</ID>
     <ID>LongMethod:AgroLiveMessageParser.kt:AgroLiveMessageParser$fun parse: AgroLiveMessage?</ID>
     <ID>LongMethod:AgroPairingDialog.kt:@Composable internal fun AgroPairingDialog</ID>
@@ -751,7 +750,7 @@
     <ID>LongMethod:MyProfileScreen.kt:@Composable internal fun MyProfileScreen</ID>
     <ID>LongMethod:NavidromeLoginScreen.kt:@Composable fun NavidromeLoginScreen</ID>
     <ID>LongMethod:NewPlaylistSheet.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable internal fun NewPlaylistSheet</ID>
-    <ID>LongMethod:NowPlayingMenuDrawer.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun NowPlayingMenuDrawer</ID>
+    <ID>LongMethod:NowPlayingMenuDrawer.kt:@Composable internal fun NowPlayingMenuDrawer</ID>
     <ID>LongMethod:NowPlayingScreen.kt:@Composable internal fun NowPlayingScreen</ID>
     <ID>LongMethod:OffGridScreen.kt:@Composable internal fun OffGridScreen</ID>
     <ID>LongMethod:P2PServer.kt:P2PServer$private suspend fun serve</ID>
@@ -764,7 +763,7 @@
     <ID>LongMethod:PlayerSeekBar.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable private fun PlayerSeekBarInternal</ID>
     <ID>LongMethod:PlayerSheet.kt:@Composable fun PlayerSheet</ID>
     <ID>LongMethod:PlayerSheetContent.kt:@Composable fun PlayerSheetContent</ID>
-    <ID>LongMethod:PlaylistActionsSheet.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun PlaylistActionsSheet</ID>
+    <ID>LongMethod:PlaylistActionsSheet.kt:@Composable fun PlaylistActionsSheet</ID>
     <ID>LongMethod:PlaylistImportHeroCard.kt:@Composable internal fun PlaylistImportHeroCard</ID>
     <ID>LongMethod:PlaylistImportScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun PlaylistImportScreen</ID>
     <ID>LongMethod:PlaylistScreen.kt:@Composable fun PlaylistScreen</ID>
@@ -803,7 +802,7 @@
     <ID>LongMethod:SyncOfferSheet.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun SyncOfferSheet</ID>
     <ID>LongMethod:SyncTab.kt:internal fun LazyListScope.syncTab</ID>
     <ID>LongMethod:SyncedLyricsView.kt:@Composable fun SyncedLyricsView</ID>
-    <ID>LongMethod:TrackActionsSheet.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun TrackActionsSheet</ID>
+    <ID>LongMethod:TrackActionsSheet.kt:@Composable fun TrackActionsSheet</ID>
     <ID>LongMethod:TrackRow.kt:@OptIn(ExperimentalFoundationApi::class) @Composable fun TrackRow</ID>
     <ID>LongMethod:UserSearchSheet.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun UserSearchSheet</ID>
     <ID>LongMethod:WanderApp.kt:@Composable fun WanderApp</ID>
@@ -834,7 +833,6 @@
     <ID>MagicNumber:AboutTab.kt:3</ID>
     <ID>MagicNumber:AboutTab.kt:4</ID>
     <ID>MagicNumber:AboutTab.kt:5</ID>
-    <ID>MagicNumber:ActionButtonGroup.kt:4</ID>
     <ID>MagicNumber:ActualAudioFormat.kt:ActualAudioFormat.Companion$1000</ID>
     <ID>MagicNumber:ActualAudioFormat.kt:ActualAudioFormat.Companion$16</ID>
     <ID>MagicNumber:ActualAudioFormat.kt:ActualAudioFormat.Companion$24</ID>
@@ -1202,13 +1200,6 @@
     <ID>MaxLineLength:AgroSessionApi.kt:AgroSessionApi$serverUsername</ID>
     <ID>MaxLineLength:AgroVaultApi.kt:AgroVaultApi$sections = b.objects("sections").map { VaultSection(it.str("name").orEmpty(), it.long("count").toInt()) }</ID>
     <ID>MaxLineLength:AgroVaultApi.kt:AgroVaultApi$secureStorage.agroVaultKey == null &amp;&amp; !graphQl.serverSupports(KEY_CAPABILITY) -&gt; VaultAccess.KEYLESS_SERVER_TOO_OLD</ID>
-    <ID>MaxLineLength:AlbumActionsSheet.kt:add(MenuAction(Icons.AutoMirrored.Rounded.PlaylistAdd, "Play next", ActionEmphasis.SECONDARY) { onPlayNext(); animatedDismiss() })</ID>
-    <ID>MaxLineLength:AlbumActionsSheet.kt:add(MenuAction(Icons.AutoMirrored.Rounded.QueueMusic, "Queue") { onAddToQueue(); animatedDismiss() })</ID>
-    <ID>MaxLineLength:AlbumActionsSheet.kt:add(MenuAction(Icons.Rounded.PlayArrow, "Play", ActionEmphasis.PRIMARY) { onPlay(); animatedDismiss() })</ID>
-    <ID>MaxLineLength:AlbumActionsSheet.kt:onAddToPlaylist?.let { add(MenuAction(Icons.Rounded.LibraryAdd, "Add to playlist", ActionEmphasis.ICON) { it(); animatedDismiss() }) }</ID>
-    <ID>MaxLineLength:AlbumActionsSheet.kt:onDownload?.let { add(MenuAction(Icons.Rounded.Download, "Download", ActionEmphasis.ICON) { it(); animatedDismiss() }) }</ID>
-    <ID>MaxLineLength:AlbumActionsSheet.kt:onGoToArtist?.let { add(MenuAction(Icons.Rounded.Person, album.artist) { it(); animatedDismiss() }) }</ID>
-    <ID>MaxLineLength:AlbumActionsSheet.kt:onShare?.let { add(MenuAction(Icons.Rounded.Share, "Share", ActionEmphasis.ICON) { it(); animatedDismiss() }) }</ID>
     <ID>MaxLineLength:AlbumHero.kt:contentDescription = stringResource(if (isShared) R.string.playlist_shared_on_agro else R.string.action_share)</ID>
     <ID>MaxLineLength:AppModule.kt:AppModule$@Provides</ID>
     <ID>MaxLineLength:AppModule.kt:AppModule$@Provides fun provideAnnouncedReleaseDao: com.wander.android.core.database.dao.AnnouncedReleaseDao</ID>
@@ -1463,7 +1454,6 @@
     <ID>MaxLineLength:MusicRepository.kt:MusicRepository$suspend fun refreshAlbums</ID>
     <ID>MaxLineLength:NavidromeHomeFeed.kt:NavidromeHomeFeed$RecommendedShelf(SHELF_TOP_ARTISTS, context.getString(R.string.navidrome_shelf_top_artists), songs.unified())</ID>
     <ID>MaxLineLength:NavidromeLyrics.kt:NavidromeLyrics$is SubsonicServerException, is ContentConvertException, is NoTransformationFoundException -&gt; emptySet()</ID>
-    <ID>MaxLineLength:NowPlayingMenuDrawer.kt:MenuAction</ID>
     <ID>MaxLineLength:OfflinePredictor.kt:OfflinePredictor$scores.merge(it.id, RECENTLY_ADDED_BONUS * decay(now - it.addedTimestamp, ADDED_HALF_LIFE_DAYS), Double::plus)</ID>
     <ID>MaxLineLength:OrderedChoiceSheet.kt:*</ID>
     <ID>MaxLineLength:OrderedChoiceSheet.kt:Surface</ID>
@@ -1818,7 +1808,7 @@
     <ID>ReturnCount:SourceReachability.kt:SourceReachability$fun isReachable: Boolean</ID>
     <ID>ReturnCount:SourceScrobbleOutbox.kt:SourceScrobbleOutbox$private suspend fun drain: Boolean</ID>
     <ID>ReturnCount:SyncedLyricsView.kt:@Composable fun SyncedLyricsView</ID>
-    <ID>ReturnCount:TrackActionsSheet.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun TrackActionsSheet</ID>
+    <ID>ReturnCount:TrackActionsSheet.kt:@Composable fun TrackActionsSheet</ID>
     <ID>ReturnCount:TrackDeduplicator.kt:TrackDeduplicator$fun deduplicate: List&lt;UnifiedTrack&gt;</ID>
     <ID>ReturnCount:TrackDeduplicator.kt:TrackDeduplicator$fun isSameRecording: Boolean</ID>
     <ID>ReturnCount:TrackErrorRecovery.kt:TrackErrorRecovery$fun refreshExpiredStream: Boolean</ID>

@@ -4,6 +4,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -11,6 +12,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.luminance
 
 /**
@@ -23,29 +25,40 @@ import androidx.compose.ui.graphics.luminance
  */
 @Composable
 internal fun Modifier.topWash(color: Color, scrolled: () -> Float): Modifier {
+    val wash by animatedWash(color)
+    return drawBehind { drawTopWash(wash, scrolled()) }
+}
+
+/**
+ * [color] at the glow's strength for the theme, a new colour blending in on the slow effects
+ * spring. A transparent [color] fades the glow out.
+ */
+@Composable
+internal fun animatedWash(color: Color): State<Color> {
     val background = MaterialTheme.colorScheme.background
     val strength = if (background.luminance() < HALF) DARK_STRENGTH else LIGHT_STRENGTH
-    val wash by animateColorAsState(
-        targetValue = color.copy(alpha = strength),
+    return animateColorAsState(
+        targetValue = color.copy(alpha = color.alpha * strength),
         animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
         label = "topWash"
     )
-    return drawBehind {
-        val radius = size.width * REACH
-        val shift = scrolled()
-        if (shift >= radius) return@drawBehind
-        drawRect(
-            brush = Brush.radialGradient(
-                colorStops = arrayOf(
-                    0f to wash,
-                    MID_STOP to wash.copy(alpha = wash.alpha * MID_FADE),
-                    1f to Color.Transparent
-                ),
-                center = Offset(size.width / 2f, -radius * LIFT - shift),
-                radius = radius
-            )
+}
+
+/** The glow of [topWash], [shift] pixels above where it sits at the top of the page. */
+internal fun DrawScope.drawTopWash(wash: Color, shift: Float) {
+    val radius = size.width * REACH
+    if (shift >= radius) return
+    drawRect(
+        brush = Brush.radialGradient(
+            colorStops = arrayOf(
+                0f to wash,
+                MID_STOP to wash.copy(alpha = wash.alpha * MID_FADE),
+                1f to Color.Transparent
+            ),
+            center = Offset(size.width / 2f, -radius * LIFT - shift),
+            radius = radius
         )
-    }
+    )
 }
 
 /**

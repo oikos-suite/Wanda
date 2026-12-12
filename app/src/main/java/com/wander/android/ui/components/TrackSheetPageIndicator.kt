@@ -1,6 +1,7 @@
 package com.wander.android.ui.components
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,7 +23,8 @@ internal const val MenuSheetPageCount = 2
 internal const val MenuSheetInfoPageIndex = 1
 
 /**
- * Animated page dots indicator for track sheets with multiple pages.
+ * Which page of a track sheet is showing: the current one a stretched pill in the primary colour,
+ * the other a dot, the pill sliding across on a spring as the page turns.
  */
 @Composable
 internal fun MenuSheetPageIndicator(
@@ -32,20 +34,30 @@ internal fun MenuSheetPageIndicator(
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = modifier) {
         repeat(pageCount) { index ->
+            val current = index == currentPage
+            val width by animateDpAsState(
+                targetValue = if (current) PillWidth else DotSize,
+                animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+                label = "menuSheetPagePill"
+            )
             val color by animateColorAsState(
-                targetValue = if (index == currentPage) {
-                    MaterialTheme.colorScheme.onSurface
+                targetValue = if (current) {
+                    MaterialTheme.colorScheme.primary
                 } else {
                     MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
                 },
+                animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
                 label = "menuSheetPageDot"
             )
             Box(
                 modifier = Modifier
-                    .size(6.dp)
+                    .size(width = width, height = DotSize)
                     .clip(CircleShape)
                     .background(color)
             )
         }
     }
 }
+
+private val DotSize = 8.dp
+private val PillWidth = 22.dp

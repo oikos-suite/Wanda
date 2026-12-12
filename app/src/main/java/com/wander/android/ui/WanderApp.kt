@@ -28,6 +28,7 @@ import com.wander.android.ui.components.BackdropBlurController
 import com.wander.android.ui.components.LocalBackBlurEnabled
 import com.wander.android.ui.components.LocalBackdropBlur
 import com.wander.android.ui.components.LocalDownloadMarks
+import com.wander.android.ui.components.LocalMenuCoverTint
 import com.wander.android.ui.components.LocalOfflinePlayback
 import com.wander.android.ui.components.SharedArtworkLayout
 import com.wander.android.ui.components.TrackDownloadViewModel
@@ -155,7 +156,8 @@ fun WanderApp(
             LocalDownloadMarks provides downloadMarks,
             LocalBackBlurEnabled provides isBackBlurEnabled,
             LocalBackdropBlur provides backdropBlur,
-            LocalTabReselection provides tabReselection
+            LocalTabReselection provides tabReselection,
+            LocalMenuCoverTint provides isCoverArtThemeEnabled
         ) {
             Box(
                 modifier = Modifier

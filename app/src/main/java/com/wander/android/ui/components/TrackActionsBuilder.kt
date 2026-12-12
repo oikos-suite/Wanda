@@ -9,8 +9,6 @@ import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.LibraryAdd
 import androidx.compose.material.icons.rounded.Person
@@ -18,6 +16,7 @@ import androidx.compose.material.icons.rounded.Radio
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import com.wander.android.R
 import com.wander.android.data.model.UnifiedTrack
@@ -28,14 +27,12 @@ import com.wander.android.ui.screens.social.JamUiState
 /** What the sheet knows about the track and session when it builds its actions. */
 internal class TrackActionState(
     val playable: Boolean,
-    val liked: Boolean,
     val hasDropFriends: Boolean,
     val jamState: JamUiState
 )
 
 /** Text for the actions whose labels depend on a string resource. */
 internal class TrackActionLabels(
-    val like: String,
     val removeFromQueue: String,
     val download: String,
     val removeDownload: String,
@@ -44,7 +41,8 @@ internal class TrackActionLabels(
     val moveDown: String,
     val openAlbum: String,
     val select: String,
-    val names: TrackActionNames
+    val names: TrackActionNames,
+    val captions: TrackActionCaptions
 )
 
 /** The labels that never change with the track's state; see [trackActionNames]. */
@@ -54,6 +52,7 @@ internal class TrackActionNames(
     val addToPlaylist: String,
     val radio: String,
     val artist: String,
+    val album: String,
     val share: String,
     val suggest: String,
     val jam: String
@@ -64,8 +63,9 @@ internal fun trackActionNames() = TrackActionNames(
     playNext = stringResource(R.string.action_play_next),
     queue = stringResource(R.string.action_queue),
     addToPlaylist = stringResource(R.string.action_add_to_playlist),
-    radio = stringResource(R.string.menu_radio),
+    radio = stringResource(R.string.track_action_radio),
     artist = stringResource(R.string.track_info_artist),
+    album = stringResource(R.string.track_info_album),
     share = stringResource(R.string.action_share),
     suggest = stringResource(R.string.jam_action_suggest),
     jam = stringResource(R.string.action_jam)
@@ -75,7 +75,6 @@ internal fun trackActionNames() = TrackActionNames(
 internal class TrackActionCallbacks(
     val onPlayNext: () -> Unit,
     val onAddToQueue: () -> Unit,
-    val onToggleLike: (() -> Unit)?,
     val onShare: (() -> Unit)?,
     val onAddToPlaylist: (() -> Unit)?,
     val onStartRadio: (() -> Unit)?,
@@ -97,7 +96,6 @@ internal class TrackActionCallbacks(
 
 /** The sheet's own state changes an action can trigger. */
 internal class TrackActionSheetFlow(
-    val onToggleLikedState: () -> Unit,
     val onPickFriend: () -> Unit,
     val onChooseShare: () -> Unit,
     val animatedDismiss: () -> Unit
@@ -117,6 +115,7 @@ internal fun buildTrackActionsList(
 ): List<MenuAction> = buildList {
     val dismiss = sheet.animatedDismiss
     val names = labels.names
+    val captions = labels.captions
     if (state.playable) {
         add(
             MenuAction(Icons.AutoMirrored.Rounded.PlaylistAdd, names.playNext, ActionEmphasis.PRIMARY) {
@@ -129,10 +128,9 @@ internal fun buildTrackActionsList(
             }
         )
     }
-    addLikeAction(state, labels, callbacks, sheet)
     addShareAction(state, names, callbacks, sheet)
     callbacks.onAddToPlaylist?.let {
-        add(MenuAction(Icons.Rounded.LibraryAdd, names.addToPlaylist, ActionEmphasis.ICON) { it(); dismiss() })
+        add(quick(Icons.Rounded.LibraryAdd, names.addToPlaylist, captions.playlist) { it(); dismiss() })
     }
     // Not gated on playability either: offline is exactly when a missing download is noticed, and
     // the request waits for the network rather than failing for want of it.
@@ -145,28 +143,27 @@ internal fun buildTrackActionsList(
     }
     // Not gated on playability: the album page is there to look at whether or not the track
     // would play right now.
-    val albumId = track.albumId?.takeIf { it.isNotBlank() }
-    if (albumId != null) {
-        callbacks.onOpenAlbum?.let { open ->
-            add(MenuAction(Icons.Rounded.Album, labels.openAlbum) { open(albumId); dismiss() })
-        }
-    }
+    callbacks.onOpenAlbum?.let { addAlbumAction(track, labels, it, dismiss) }
     addJamAction(track, state, names, suggestToJam, dismiss)
     callbacks.onSelect?.let {
-        add(MenuAction(Icons.Rounded.CheckCircle, labels.select, ActionEmphasis.ICON) { it(); dismiss() })
+        add(quick(Icons.Rounded.CheckCircle, labels.select, captions.select) { it(); dismiss() })
     }
     // These ask first, and the confirmation closes the sheet; see `TrackActionsSheet`.
     callbacks.onResetProgress?.let {
-        add(MenuAction(Icons.Rounded.RestartAlt, labels.resetProgress, ActionEmphasis.ICON) { it() })
+        add(quick(Icons.Rounded.RestartAlt, labels.resetProgress, captions.reset) { it() })
     }
     callbacks.onMoveUp?.let {
-        add(MenuAction(Icons.Rounded.ArrowUpward, labels.moveUp, ActionEmphasis.ICON) { it(); dismiss() })
+        add(quick(Icons.Rounded.ArrowUpward, labels.moveUp, captions.moveUp) { it(); dismiss() })
     }
     callbacks.onMoveDown?.let {
-        add(MenuAction(Icons.Rounded.ArrowDownward, labels.moveDown, ActionEmphasis.ICON) { it(); dismiss() })
+        add(quick(Icons.Rounded.ArrowDownward, labels.moveDown, captions.moveDown) { it(); dismiss() })
     }
     callbacks.onRemove?.let {
-        add(MenuAction(Icons.Rounded.Delete, labels.removeFromQueue, ActionEmphasis.DANGER) { it(); dismiss() })
+        add(
+            MenuAction(Icons.Rounded.Delete, labels.removeFromQueue, ActionEmphasis.DANGER, caption = captions.remove) {
+                it(); dismiss()
+            }
+        )
     }
     callbacks.onRemoveDownload?.let { remove ->
         add(
@@ -179,8 +176,8 @@ internal fun buildTrackActionsList(
 }
 
 /**
- * "Artist", or one action per name when the credit lists several — opening a page for "A, B & C"
- * found nobody. Where the split may have broken one act's name apart, the whole credit stays first.
+ * "Artist" over the name, once per name when the credit lists several — opening a page for "A, B &
+ * C" found nobody. Where the split may have broken one act's name apart, the whole credit stays first.
  */
 private fun MutableList<MenuAction>.addArtistActions(
     credit: String,
@@ -190,36 +187,33 @@ private fun MutableList<MenuAction>.addArtistActions(
 ) {
     val options = ArtistCredits.choices(credit)
     if (options.size <= 1) {
-        add(MenuAction(Icons.Rounded.Person, artistLabel) { open(credit); dismiss() })
+        add(MenuAction(Icons.Rounded.Person, artistLabel, detail = credit) { open(credit); dismiss() })
         return
     }
     options.take(MAX_ARTIST_ACTIONS).forEach { name ->
-        add(MenuAction(Icons.Rounded.Person, name) { open(name); dismiss() })
+        add(MenuAction(Icons.Rounded.Person, artistLabel, detail = name) { open(name); dismiss() })
     }
 }
 
+/** "Album" over its name; a track whose album has no name still has a page to go to, if it has an id. */
+private fun MutableList<MenuAction>.addAlbumAction(
+    track: UnifiedTrack,
+    labels: TrackActionLabels,
+    open: (String) -> Unit,
+    dismiss: () -> Unit
+) {
+    val albumId = track.albumId?.takeIf { it.isNotBlank() } ?: return
+    val album = track.album?.takeIf { it.isNotBlank() }
+    val label = if (album == null) labels.openAlbum else labels.names.album
+    add(MenuAction(Icons.Rounded.Album, label, detail = album) { open(albumId); dismiss() })
+}
+
+/** A quick action: [icon] over [caption], read aloud as [label]. */
+private fun quick(icon: ImageVector, label: String, caption: String, run: () -> Unit) =
+    MenuAction(icon, label, ActionEmphasis.ICON, caption = caption, onClick = run)
+
 /** Past this many the action sheet stops being a menu and becomes a list of names. */
 internal const val MAX_ARTIST_ACTIONS = 4
-
-private fun MutableList<MenuAction>.addLikeAction(
-    state: TrackActionState,
-    labels: TrackActionLabels,
-    callbacks: TrackActionCallbacks,
-    sheet: TrackActionSheetFlow
-) {
-    val toggleLike = callbacks.onToggleLike ?: return
-    add(
-        MenuAction(
-            icon = if (state.liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-            label = labels.like,
-            emphasis = ActionEmphasis.ICON,
-            selected = state.liked
-        ) {
-            sheet.onToggleLikedState()
-            toggleLike()
-        }
-    )
-}
 
 private fun MutableList<MenuAction>.addShareAction(
     state: TrackActionState,

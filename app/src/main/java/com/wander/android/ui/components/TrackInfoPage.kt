@@ -114,8 +114,9 @@ private fun InfoRow(
     value: String,
     shape: Shape
 ) {
+    // The same surface and primary icons as the list on the buttons page, so the two pages match.
     Surface(
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
         shape = shape,
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -130,7 +131,7 @@ private fun InfoRow(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(24.dp)
             )
             Text(

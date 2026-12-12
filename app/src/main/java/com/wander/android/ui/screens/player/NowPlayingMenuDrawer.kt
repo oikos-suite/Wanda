@@ -18,8 +18,6 @@ import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.Equalizer
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.LibraryAdd
 import androidx.compose.material.icons.rounded.Person
@@ -28,8 +26,6 @@ import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Translate
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -37,18 +33,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.wander.android.ui.components.WandaSheet
 import com.wander.android.R
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.data.repository.ArtistCredits
 import com.wander.android.ui.components.ActionButtonGroup
 import com.wander.android.ui.components.ActionEmphasis
+import com.wander.android.ui.components.CoverTintedSheet
 import com.wander.android.ui.components.MAX_ARTIST_ACTIONS
 import com.wander.android.ui.components.MenuAction
 import com.wander.android.ui.components.MenuSheetInfoPageIndex
 import com.wander.android.ui.components.MenuSheetPageCount
 import com.wander.android.ui.components.MenuSheetPageIndicator
 import com.wander.android.ui.components.MenuSheetPager
+import com.wander.android.ui.components.SheetLike
 import com.wander.android.ui.components.TrackInfoPage
 import com.wander.android.ui.components.TrackSheetHeader
 
@@ -56,7 +53,6 @@ import com.wander.android.ui.components.TrackSheetHeader
  * Contextual menu drawer for the Now Playing screen, replacing the former top-right queue button.
  * Unifies access to the queue, playlist actions, radio mode, speed/pitch adjustments, and track actions.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun NowPlayingMenuDrawer(
     track: UnifiedTrack,
@@ -88,10 +84,7 @@ internal fun NowPlayingMenuDrawer(
 ) {
     // The panel is documented as started for a result; nothing in that result is needed here.
     val equalizerLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {}
-    WandaSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ) { animatedDismiss ->
+    CoverTintedSheet(artworkUrl = track.artworkUrl, onDismissRequest = onDismiss) { animatedDismiss ->
         val pagerState = rememberPagerState(pageCount = { MenuSheetPageCount })
 
         // No overscroll on this outer scroll: it wraps `MenuSheetPager`'s `HorizontalPager`, and
@@ -107,7 +100,7 @@ internal fun NowPlayingMenuDrawer(
                     .navigationBarsPadding()
                     .padding(bottom = 32.dp)
             ) {
-                TrackSheetHeader(track)
+                TrackSheetHeader(track, like = SheetLike(isLiked, onToggleLike))
 
                 val queueLabel = if (queueSize > 0) {
                     "${stringResource(R.string.action_queue)} ($queueSize)"
@@ -123,7 +116,10 @@ internal fun NowPlayingMenuDrawer(
                     audioLanguage = stringResource(R.string.action_audio_language),
                     jam = stringResource(R.string.action_add_to_jam),
                     share = stringResource(R.string.action_share),
-                    like = stringResource(R.string.menu_like),
+                    artist = stringResource(R.string.track_info_artist),
+                    album = stringResource(R.string.track_info_album),
+                    playlistCaption = stringResource(R.string.menu_caption_playlist),
+                    timerCaption = stringResource(R.string.menu_caption_timer),
                     sleepTimer = stringResource(R.string.sleep_timer),
                     equalizer = stringResource(R.string.player_equalizer),
                     chapters = stringResource(R.string.chapters_title),
@@ -142,14 +138,6 @@ internal fun NowPlayingMenuDrawer(
                             onToggleRadio()
                         }
                     )
-                    add(
-                        MenuAction(
-                            if (isLiked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                            strings.like,
-                            ActionEmphasis.ICON,
-                            selected = isLiked
-                        ) { onToggleLike() }
-                    )
                     if (canShare && onShare != null) {
                         add(
                             MenuAction(Icons.Rounded.Share, strings.share, ActionEmphasis.ICON) {
@@ -159,7 +147,12 @@ internal fun NowPlayingMenuDrawer(
                     }
                     if (canAddToPlaylist) {
                         add(
-                            MenuAction(Icons.Rounded.LibraryAdd, strings.addToPlaylist, ActionEmphasis.ICON) {
+                            MenuAction(
+                                Icons.Rounded.LibraryAdd,
+                                strings.addToPlaylist,
+                                ActionEmphasis.ICON,
+                                caption = strings.playlistCaption
+                            ) {
                                 onAddToPlaylist(); animatedDismiss()
                             }
                         )
@@ -170,7 +163,13 @@ internal fun NowPlayingMenuDrawer(
                         }
                     )
                     add(
-                        MenuAction(Icons.Rounded.Bedtime, strings.sleepTimer, ActionEmphasis.ICON, selected = isSleepTimerOn) {
+                        MenuAction(
+                            Icons.Rounded.Bedtime,
+                            strings.sleepTimer,
+                            ActionEmphasis.ICON,
+                            selected = isSleepTimerOn,
+                            caption = strings.timerCaption
+                        ) {
                             onOpenSleepTimer(); animatedDismiss()
                         }
                     )
@@ -206,12 +205,20 @@ internal fun NowPlayingMenuDrawer(
                     // One entry per credited artist: "A, B & C" is nobody's page.
                     onOpenArtist?.let { open ->
                         ArtistCredits.choices(track.artist).take(MAX_ARTIST_ACTIONS).forEach { name ->
-                            add(MenuAction(Icons.Rounded.Person, name) { open(name); animatedDismiss() })
+                            add(
+                                MenuAction(Icons.Rounded.Person, strings.artist, detail = name) {
+                                    open(name); animatedDismiss()
+                                }
+                            )
                         }
                     }
                     onOpenAlbum?.let { open ->
                         track.album?.takeIf { it.isNotBlank() }?.let { album ->
-                            add(MenuAction(Icons.Rounded.Album, album) { open(); animatedDismiss() })
+                            add(
+                                MenuAction(Icons.Rounded.Album, strings.album, detail = album) {
+                                    open(); animatedDismiss()
+                                }
+                            )
                         }
                     }
                     if (canSwitchSource && onOpenSourcePicker != null) {
@@ -233,10 +240,7 @@ internal fun NowPlayingMenuDrawer(
 
                 // Swipe right off the buttons for the same "Info" page `TrackActionsSheet` opens with —
                 // this is the current track's own equivalent of that same long-press menu.
-                MenuSheetPager(
-                    state = pagerState,
-                    modifier = Modifier.padding(top = 8.dp)
-                ) { page ->
+                MenuSheetPager(state = pagerState) { page ->
                     if (page == MenuSheetInfoPageIndex) {
                         TrackInfoPage(track)
                     } else {
@@ -249,7 +253,7 @@ internal fun NowPlayingMenuDrawer(
                     currentPage = pagerState.currentPage,
                     modifier = Modifier
                         .align(Alignment.CenterHorizontally)
-                        .padding(top = 4.dp)
+                        .padding(top = 12.dp)
                 )
             }
         }
@@ -265,7 +269,10 @@ private class MenuStrings(
     val audioLanguage: String,
     val jam: String,
     val share: String,
-    val like: String,
+    val artist: String,
+    val album: String,
+    val playlistCaption: String,
+    val timerCaption: String,
     val sleepTimer: String,
     val equalizer: String,
     val chapters: String,

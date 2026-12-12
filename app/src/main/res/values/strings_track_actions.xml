@@ -36,4 +36,15 @@
     <string name="swipe_unliked">“%1$s” removed from liked</string>
     <string name="swipe_like_failed">Couldn’t change whether “%1$s” is liked</string>
     <string name="swipe_add_to_playlist">Add to a playlist</string>
+
+    <!-- Track menu: the radio row, and short words under the icons of quick actions -->
+    <string name="track_action_radio">Radio from this track</string>
+    <string name="menu_caption_playlist">Playlist</string>
+    <string name="menu_caption_select">Select</string>
+    <string name="menu_caption_move_up">Up</string>
+    <string name="menu_caption_move_down">Down</string>
+    <string name="menu_caption_remove">Remove</string>
+    <string name="menu_caption_reset">Reset</string>
+    <string name="menu_caption_timer">Timer</string>
+    <string name="menu_caption_queue">Queue</string>
 </resources>
