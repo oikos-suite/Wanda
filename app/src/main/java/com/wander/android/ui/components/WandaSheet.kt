@@ -67,6 +67,7 @@ fun WandaSheet(
     // doesn't read as a different, mismatched layer over the same screen.
     val container = MaterialTheme.colorScheme.surfaceContainerLow
     val shape = BottomSheetDefaults.ExpandedShape
+    val glowing = glow?.let { Modifier.sheetGlow(container, it, shape) { sheetState.requireOffset() } } ?: Modifier
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState = sheetState,
@@ -81,7 +82,7 @@ fun WandaSheet(
             scaleX = scale
             scaleY = scale
             transformOrigin = TransformOrigin(0.5f, 1f)
-        }.then(if (glow == null) Modifier else Modifier.sheetGlow(container, glow, shape))
+        }.then(glowing)
     ) {
         PredictiveBackHandler(enabled = true) { progress ->
             // Whether a finger drove this back at all: a back key or the three-button bar completes
