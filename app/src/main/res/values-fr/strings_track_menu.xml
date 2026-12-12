@@ -3,26 +3,28 @@
     <!-- Long-press track menu. The short tile for adding the track to a playlist. -->
     <string name="track_menu_playlist">Playlist</string>
     <!-- Long-press track menu: the fold that holds the less frequent actions. -->
-    <string name="track_menu_more">Plus</string>
-    <string name="track_menu_all">Tout</string>
+    <string name="track_menu_more">More</string>
+    <string name="track_menu_all">Everything</string>
     <!-- Read out by a screen reader for a fold in the track menu. -->
-    <string name="track_menu_expanded">Déplié</string>
-    <string name="track_menu_collapsed">Replié</string>
+    <string name="track_menu_expanded">Expanded</string>
+    <string name="track_menu_collapsed">Collapsed</string>
     <!-- Long-press track menu: opens the track's details in place. -->
-    <string name="track_menu_info">Infos du titre</string>
+    <string name="track_menu_info">Track info</string>
     <!-- Second lines under the folded actions, saying what each will do. -->
-    <string name="track_menu_download_detail">Pour l\'écouter sans connexion</string>
-    <string name="track_menu_radio_detail">À partir de ce titre</string>
-    <string name="track_menu_share_link_or_friend">Un lien, ou à un ami</string>
-    <string name="track_menu_share_link">Sous forme de lien</string>
-    <string name="track_menu_share_friend">À un ami</string>
-    <string name="track_menu_select_detail">Pour tout faire d\'un coup</string>
-    <string name="track_menu_reset_detail">L\'épisode reprend au début</string>
-    <string name="track_menu_remove_download_detail">Libère de la place sur ce téléphone</string>
-    <string name="track_menu_on">Activé</string>
-    <string name="track_menu_off">Désactivé</string>
-    <string name="album_menu_download_detail">Tous les titres, pour écouter sans connexion</string>
-    <string name="album_menu_share_detail">Un lien vers l\'album</string>
-    <string name="playlist_menu_share_detail">Un lien vers la playlist</string>
-    <string name="playlist_menu_delete_detail">Demande d\'abord, sans retour possible</string>
+    <string name="track_menu_download_detail">To listen without a connection</string>
+    <string name="track_menu_radio_detail">Starting from this track</string>
+    <string name="track_menu_share_link_or_friend">A link, or to a friend</string>
+    <string name="track_menu_share_link">As a link</string>
+    <string name="track_menu_share_friend">To a friend</string>
+    <string name="track_menu_select_detail">To act on them all at once</string>
+    <string name="track_menu_reset_detail">The episode starts over</string>
+    <string name="track_menu_remove_download_detail">Frees space on this phone</string>
+    <!-- A tile that is a setting (radio, sleep timer) says whether it is on, for screen readers. -->
+    <string name="track_menu_on">On</string>
+    <string name="track_menu_off">Off</string>
+    <!-- Long-press album and playlist menus: the second line under an action folded under "More". -->
+    <string name="album_menu_download_detail">Every track, to listen without a connection</string>
+    <string name="album_menu_share_detail">A link to the album</string>
+    <string name="playlist_menu_share_detail">A link to the playlist</string>
+    <string name="playlist_menu_delete_detail">Asks first; this cannot be undone</string>
 </resources>
