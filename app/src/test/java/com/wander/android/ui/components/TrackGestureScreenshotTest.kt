@@ -1,6 +1,7 @@
 package com.wander.android.ui.components
 
 import androidx.activity.ComponentActivity
+import androidx.annotation.StringRes
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -76,17 +77,23 @@ class TrackGestureScreenshotTest {
         film.frame(LONG_PRESS + SETTLE)
         film.up()
         film.frame(HOLD)
-        val label = RuntimeEnvironment.getApplication().getString(R.string.action_play_next)
-        val actions = checkNotNull(dialogTextBounds(label)) { "No \"$label\" in the sheet" }
-        val start = Offset(width * 0.85f, actions.center.y)
-        film.down(start)
-        film.slide(Offset(width * 0.15f, start.y), frames = 10)
-        film.up()
+        film.swipeAcross(sheetLine(R.string.action_play_next), from = 0.85f, to = 0.15f, width = width)
         film.frame(SETTLE * 2)
-        film.down(Offset(width * 0.15f, start.y))
-        film.slide(start, frames = 10)
-        film.up()
+        // The details page is shorter, so the sheet sits lower: aim at a line of it on the way back.
+        film.swipeAcross(sheetLine(R.string.track_info_duration), from = 0.15f, to = 0.85f, width = width)
         film.frame(SETTLE * 2)
+    }
+
+    /** How high, in the window, the open sheet shows the string [label]. */
+    private fun sheetLine(@StringRes label: Int): Float {
+        val text = RuntimeEnvironment.getApplication().getString(label)
+        return checkNotNull(dialogTextBounds(text)) { "No \"$text\" in the sheet" }.center.y
+    }
+
+    private fun GestureFilm.swipeAcross(y: Float, from: Float, to: Float, width: Float) {
+        down(Offset(width * from, y))
+        slide(Offset(width * to, y), frames = 10)
+        up()
     }
 
     private fun film(name: String, rowIndex: Int = SWIPE_ROW, script: (GestureFilm, Rect, Float) -> Unit) {
