@@ -4,9 +4,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.MutableState
@@ -15,7 +17,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.wander.android.R
 import com.wander.android.data.model.SourceType
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.selection.RowSwipeActions
@@ -24,9 +28,10 @@ import com.wander.android.ui.screens.social.JamUiState
 import com.wander.android.ui.theme.WanderTheme
 
 /**
- * A list of real track rows, each in its real swipe, with the real long-press arc over whichever
- * one is held — what the gesture screenshots film. The rows' actions do nothing, since only how
- * they look is filmed; the page around them is a plain title, not a whole screen.
+ * A playlist's real track rows, each in its real swipe, with the real long-press menu over
+ * whichever one is held, offering what a playlist's does — what the gesture screenshots film. The
+ * rows' actions do nothing, since only how they look is filmed; the page around them is a plain
+ * title, not a whole screen.
  */
 @Composable
 internal fun GestureShotPage(
@@ -48,7 +53,7 @@ internal fun GestureShotPage(
                         GestureShotTracks.forEach { track -> ShotRow(track, held, rows) }
                     }
                 }
-                held.value?.let { track -> ShotMenu(track) { held.value = null } }
+                held.value?.let { track -> ShotMenu(track, inPlaylist = true) { held.value = null } }
             }
         }
     }
@@ -67,37 +72,47 @@ private fun ShotRow(track: UnifiedTrack, held: MutableState<UnifiedTrack?>, rows
     }
 }
 
-/** The menu a long press opens on these rows, as `TrackActionsSheet` builds it for a swiping row. */
+/**
+ * The menu a long press opens, as `TrackActionsSheet` opens it: the bubble over the lifted row,
+ * whose "More" brings up the sheet, or the sheet at once when no row was lifted. [inPlaylist] adds
+ * what a playlist's rows offer: moving the track and taking it out.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ShotMenu(track: UnifiedTrack, onClosed: () -> Unit) {
+internal fun ShotMenu(track: UnifiedTrack, inPlaylist: Boolean = false, onClosed: () -> Unit) {
     val opening = rememberMenuOpening(track.menuKey)
-    val pressed = opening.pressed ?: return
-    val text = trackMenuText(removeLabel = null)
-    TrackMenuLift(
-        row = pressed,
-        liked = false,
-        onToggleLike = {},
-        menu = { dismiss ->
-            buildTrackMenu(
-                track = track,
-                state = TrackActionState(
-                    playable = true,
-                    hasDropFriends = false,
-                    jamState = JamUiState(),
-                    rowSwipes = pressed.swipes
-                ),
-                text = text,
-                callbacks = ShotCallbacks,
-                suggestToJam = {},
-                sheet = TrackActionSheetFlow(onPickFriend = {}, onChooseShare = {}, animatedDismiss = dismiss)
-            )
-        },
-        onMore = {},
-        onClosed = onClosed
-    )
+    val text = trackMenuText(removeLabel = stringResource(R.string.action_remove_from_playlist).takeIf { inPlaylist })
+    val menuFor: (() -> Unit) -> TrackMenu = { dismiss ->
+        buildTrackMenu(
+            track = track,
+            state = TrackActionState(playable = true, hasDropFriends = false, jamState = JamUiState()),
+            text = text,
+            callbacks = shotCallbacks(inPlaylist),
+            suggestToJam = {},
+            sheet = TrackActionSheetFlow(onPickFriend = {}, onChooseShare = {}, animatedDismiss = dismiss)
+        )
+    }
+    val pressed = opening.pressed
+    if (opening.bubble && pressed != null) {
+        TrackMenuBubble(
+            row = pressed,
+            liked = false,
+            onToggleLike = {},
+            menu = menuFor,
+            onMore = opening::more,
+            onClosed = { opening.bubbleClosed(onClosed) }
+        )
+    }
+    if (!opening.sheet) return
+    WandaSheet(
+        onDismissRequest = onClosed,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ) { dismiss ->
+        TrackMenuSheetBody(menu = menuFor(dismiss), track = track, liked = false, onToggleLike = {})
+    }
 }
 
-internal val ShotCallbacks = TrackActionCallbacks(
+private fun shotCallbacks(inPlaylist: Boolean) = TrackActionCallbacks(
     onPlayNext = {},
     onAddToQueue = {},
     onShare = {},
@@ -105,11 +120,13 @@ internal val ShotCallbacks = TrackActionCallbacks(
     onStartRadio = {},
     onOpenArtist = {},
     onOpenAlbum = {},
-    onRemove = null,
+    onRemove = {}.takeIf { inPlaylist },
     onDownload = {},
     onRemoveDownload = null,
     confirmsRemoveDownload = false,
-    onResetProgress = null
+    onResetProgress = null,
+    onMoveUp = {}.takeIf { inPlaylist },
+    onMoveDown = {}.takeIf { inPlaylist }
 )
 
 internal val GestureShotTracks = listOf(
@@ -133,5 +150,6 @@ private fun shotTrack(id: String, title: String, artist: String, album: String, 
     albumId = "al_$id",
     artistId = "ar_$id",
     durationMs = durationMs,
-    streamUri = "https://example.invalid/$id"
+    streamUri = "https://example.invalid/$id",
+    artworkUrl = shotCover(id)
 )

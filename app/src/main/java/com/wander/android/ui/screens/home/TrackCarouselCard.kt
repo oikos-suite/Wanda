@@ -1,7 +1,8 @@
 package com.wander.android.ui.screens.home
 
-import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,25 +14,25 @@ import androidx.compose.material3.carousel.CarouselItemScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.wander.android.R
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.Artwork
 import com.wander.android.ui.components.isPlayableNow
 import com.wander.android.ui.components.scrollingTitle
-import com.wander.android.ui.components.trackCardPress
 
 /**
  * One masked carousel item: artwork under a scrim, title over it, and optionally the artist.
  * Shared by every carousel shelf on Home so they read as one family.
  */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun CarouselItemScope.TrackCarouselCard(
     track: UnifiedTrack,
@@ -41,31 +42,17 @@ internal fun CarouselItemScope.TrackCarouselCard(
     showArtist: Boolean = false,
     enabled: Boolean = track.isPlayableNow()
 ) {
-    val shape = MaterialTheme.shapes.extraLarge
-    CarouselCardFace(
-        track = track,
-        artworkSize = artworkSize,
-        showArtist = showArtist,
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .maskClip(shape)
-            // Lifted whole, at the item's full size: the copy rises out of the carousel unmasked.
-            .trackCardPress(
-                track = track,
-                interactionSource = null,
-                pressScale = { 1f },
+            .maskClip(MaterialTheme.shapes.extraLarge)
+            .combinedClickable(
                 onClick = { if (enabled) onPlay() },
-                onLongPress = onLongPress,
-                indication = LocalIndication.current
-            ) { CarouselCardFace(track, artworkSize, showArtist, Modifier.fillMaxSize().clip(shape)) }
+                onLongClickLabel = stringResource(R.string.common_more_options),
+                onLongClick = onLongPress
+            )
             .graphicsLayer { alpha = if (enabled) 1f else DisabledAlpha }
-    )
-}
-
-/** What a carousel item shows, its title over the cover: the copy a long press lifts too. */
-@Composable
-private fun CarouselCardFace(track: UnifiedTrack, artworkSize: Dp, showArtist: Boolean, modifier: Modifier) {
-    Box(modifier = modifier) {
+    ) {
         Artwork(
             url = track.artworkUrl,
             contentDescription = track.title,
