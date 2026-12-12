@@ -16,8 +16,8 @@ import com.wander.android.data.model.nameRes
 
 /**
  * What you can do with a playlist, on a long press: the same menu as a track's and an album's. A
- * long press on a playlist's row lifts it and fans its arc out first ([TrackMenuLift]); "Everything"
- * there, or opening it from anywhere else, brings up the sheet, where deleting waits under "More".
+ * long press on a playlist's row lifts it into the bubble first ([TrackMenuBubble]); "More" there,
+ * or opening it from anywhere else, brings up the sheet, where deleting waits under "More".
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -64,14 +64,14 @@ fun PlaylistActionsSheet(
     )
     val menuFor = { dismiss: () -> Unit -> buildCollectionMenu(actions, text, artist = null, dismiss = dismiss) }
     val pressed = opening.pressed
-    if (opening.arc && pressed != null) {
-        TrackMenuLift(
+    if (opening.bubble && pressed != null) {
+        TrackMenuBubble(
             row = pressed,
             liked = false,
             onToggleLike = null,
             menu = menuFor,
             onMore = opening::more,
-            onClosed = { opening.arcClosed(onDismiss) }
+            onClosed = { opening.bubbleClosed(onDismiss) }
         )
     }
     if (!opening.sheet) return

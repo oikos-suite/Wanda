@@ -8,8 +8,10 @@ import com.wander.android.core.database.KeystoreRobolectricRunner
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.GestureFilm
 import com.wander.android.ui.components.TrackMenuAnchor
+import com.wander.android.ui.components.forgetShotCovers
 import com.wander.android.ui.components.setFilmedContent
 import java.io.File
+import org.junit.After
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -27,6 +29,9 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class HomeHoldScreenshotTest {
     private val out = File("build/gesture-shots")
+
+    @After
+    fun forgetCovers() = forgetShotCovers()
 
     @Test
     fun holdAPagerRow() = film("home-pager-row", HomeHoldPlace.PAGER_ROW) { bounds, _ ->

@@ -1,5 +1,7 @@
 package com.wander.android.ui.screens.home
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -18,10 +20,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.wander.android.R
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.Artwork
 import com.wander.android.ui.components.isPlayableNow
@@ -29,7 +32,6 @@ import com.wander.android.ui.components.rememberPressScale
 import com.wander.android.ui.components.rememberShelfArtworkShape
 import com.wander.android.ui.components.rememberShelfEntranceScale
 import com.wander.android.ui.components.scrollingTitle
-import com.wander.android.ui.components.trackCardPress
 
 /**
  * Two even rows, scrolling sideways. For "Discover" — unranked, mixed-provenance suggestions where
@@ -71,6 +73,7 @@ internal fun DiscoverMasonryShelf(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun MasonryCard(
     track: UnifiedTrack,
@@ -84,28 +87,21 @@ private fun MasonryCard(
     val scale by rememberPressScale(interactionSource, label = "masonryCardPress")
     val entranceScale = rememberShelfEntranceScale(index)
     val artworkShape = rememberShelfArtworkShape(isPressed)
+    val artworkSize = RegularArtworkSize
 
-    MasonryCardFace(
-        track = track,
-        artworkShape = artworkShape,
+    Column(
         modifier = Modifier
+            .width(CardWidth)
             .scale(scale * entranceScale)
             .graphicsLayer { alpha = if (enabled) 1f else DisabledAlpha }
-            .trackCardPress(
-                track = track,
+            .combinedClickable(
                 interactionSource = interactionSource,
-                pressScale = { scale * entranceScale },
+                indication = null,
                 onClick = { if (enabled) onPlay() },
-                onLongPress = onLongPress
-            ) { MasonryCardFace(track, rememberShelfArtworkShape(isPressed = false)) }
-    )
-}
-
-/** What a masonry card shows: the cover over its title and artist, the copy a long press lifts too. */
-@Composable
-private fun MasonryCardFace(track: UnifiedTrack, artworkShape: Shape, modifier: Modifier = Modifier) {
-    val artworkSize = RegularArtworkSize
-    Column(modifier = modifier.width(CardWidth)) {
+                onLongClickLabel = stringResource(R.string.common_more_options),
+                onLongClick = onLongPress
+            )
+    ) {
         Artwork(
             url = track.artworkUrl,
             contentDescription = track.title,

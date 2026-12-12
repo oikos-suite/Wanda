@@ -10,10 +10,8 @@ import androidx.compose.material.icons.rounded.LibraryAdd
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -34,8 +32,7 @@ import com.wander.android.ui.components.isPlayableNow
  * first step plays it next and the second adds it to the end of the queue; toward the start the
  * first likes it (or unlikes it) and the second opens the add-to-playlist picker. Each step ticks
  * as the pull passes into it, and every one but the picker confirms with a snackbar that offers to
- * undo it, since the row itself springs back unchanged. What the swipe offers, the row's long-press
- * arc leaves out, but for playing next ([LocalRowSwipes]).
+ * undo it, since the row itself springs back unchanged.
  *
  * The queue side needs a track that would play right now; liking and adding to a playlist do not.
  * The picker is the screen's own: every screen with these rows hosts `AddToPlaylistHost`, and the
@@ -113,17 +110,9 @@ internal fun TrackSwipeSteps(
             val steps = if (side == SwipeSide.START) looks.take(2) else looks.drop(2).take(end.size)
             SwipeStepHint(side, step, progress, steps)
         },
-        content = {
-            CompositionLocalProvider(LocalRowSwipes provides enabled) { TrackDetailsSlide(track, content) }
-        }
+        content = { TrackDetailsSlide(track, content) }
     )
 }
-
-/**
- * Whether the row being composed already offers playing next, queueing, liking and adding to a
- * playlist by swiping, so its long-press arc can give that room to everything else.
- */
-internal val LocalRowSwipes = staticCompositionLocalOf { false }
 
 /** One step of a row's swipe as the pull draws it: what it does, in which colours and shape. */
 @Immutable

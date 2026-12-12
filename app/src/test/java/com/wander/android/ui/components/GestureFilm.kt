@@ -1,11 +1,17 @@
 package com.wander.android.ui.components
 
 import android.app.Activity
+import android.app.Dialog
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.view.InputDevice
 import android.view.MotionEvent
+import android.view.PixelCopy
+import android.view.View
+import android.view.Window
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.BroadcastFrameClock
 import androidx.compose.runtime.Composable
@@ -23,9 +29,10 @@ import org.robolectric.shadows.ShadowLooper
 /**
  * Films one finger on [activity], whose content was set with [setFilmedContent]: each [frame]
  * advances the clock by [FRAME_MS], hands Compose one frame at that time on [clock], and saves the
- * screen, the activity's window with any dialog window drawn over it, as a numbered PNG in [dir].
- * The finger's events go to the activity's window, as on a phone, where a touch that started
- * there stays there even once a dialog opens over it.
+ * screen, the activity's window with any dialog window over it, as a numbered PNG in [dir]. Each
+ * window is taken as the phone's renderer draws it ([capture]), blur and shadows included.
+ * Each touch goes to the window on top when it starts, as on a phone: the activity's, or a dialog's
+ * once one is open, and it stays with that window until it lifts, even if a dialog opens meanwhile.
  */
 internal class GestureFilm(
     private val activity: Activity,
@@ -35,6 +42,7 @@ internal class GestureFilm(
     private var count = 0
     private var downAt = 0L
     private var at = Offset.Zero
+    private var target: View = activity.window.decorView
 
     init {
         dir.mkdirs()
@@ -58,7 +66,15 @@ internal class GestureFilm(
     fun down(point: Offset) {
         downAt = SystemClock.uptimeMillis()
         at = point
+        target = openDialog()?.window?.decorView ?: activity.window.decorView
         send(MotionEvent.ACTION_DOWN)
+    }
+
+    /** A quick tap at [point]: down, one frame, up. */
+    fun tap(point: Offset) {
+        down(point)
+        frame()
+        up()
     }
 
     /** Moves the finger to [to] in [frames] even steps, a frame each. */
@@ -91,22 +107,41 @@ internal class GestureFilm(
             downAt, SystemClock.uptimeMillis(), action, 1, arrayOf(properties), arrayOf(coords),
             0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0
         )
-        activity.window.decorView.dispatchTouchEvent(event)
+        target.dispatchTouchEvent(event)
         event.recycle()
     }
 
     private fun save() {
-        val screen = activity.window.decorView
-        val bitmap = Bitmap.createBitmap(screen.width, screen.height, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        screen.draw(canvas)
-        ShadowDialog.getLatestDialog()?.takeIf { it.isShowing }?.window?.decorView?.draw(canvas)
+        val bitmap = capture(activity.window)
+        openDialog()?.window?.let { dialog ->
+            val over = capture(dialog)
+            Canvas(bitmap).drawBitmap(over, 0f, 0f, null)
+            over.recycle()
+        }
         File(dir, "%03d.png".format(count++)).outputStream().use {
             bitmap.compress(Bitmap.CompressFormat.PNG, PNG_QUALITY, it)
         }
         bitmap.recycle()
     }
+
+    /**
+     * [window] through PixelCopy, which Robolectric renders on the platform's hardware pipeline:
+     * render effects, such as the blur behind a menu, and shadows come out as on a phone, where
+     * drawing the view into a bitmap leaves them out.
+     */
+    private fun capture(window: Window): Bitmap {
+        val view = window.decorView
+        val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        var result: Int? = null
+        PixelCopy.request(window, bitmap, { result = it }, Handler(Looper.getMainLooper()))
+        ShadowLooper.idleMainLooper()
+        check(result == PixelCopy.SUCCESS) { "Could not capture the window: $result" }
+        return bitmap
+    }
 }
+
+/** The dialog on top of the screen, if one is showing. */
+internal fun openDialog(): Dialog? = ShadowDialog.getLatestDialog()?.takeIf { it.isShowing }
 
 /**
  * Sets [content] on [activity] in a composition that keeps film time. Robolectric's own drives
@@ -121,6 +156,7 @@ internal fun setFilmedContent(activity: ComponentActivity, content: @Composable 
     val recomposer = Recomposer(context)
     CoroutineScope(context).launch { recomposer.runRecomposeAndApplyChanges() }
     val view = ComposeView(activity).apply { setParentCompositionContext(recomposer) }
+    installShotCovers(activity)
     activity.setContentView(view)
     view.setContent(content)
     return clock
