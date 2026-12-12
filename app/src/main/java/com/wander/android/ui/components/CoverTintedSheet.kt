@@ -6,9 +6,11 @@ import androidx.compose.material3.SheetState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.lerp
 import com.wander.android.ui.theme.CoverTintedTheme
 import com.wander.android.ui.theme.LocalDarkTheme
 import com.wander.android.ui.theme.rememberCoverSeedColor
+import com.wander.android.ui.theme.untintedColorScheme
 
 /** Whether menus take their colours from the cover they are about: the cover colours setting. */
 internal val LocalMenuCoverTint = staticCompositionLocalOf { false }
@@ -37,12 +39,19 @@ internal fun CoverTintedSheet(
         // Inherited: an AMOLED app keeps its black sheet under the tint.
         amoled = false
     ) {
+        // Darker and quieter than the tinted surfaces on it: the untinted surface with a hint of
+        // the cover, so the glow at the top carries the colour and the buttons stand out.
+        val base = untintedColorScheme().surfaceContainerLow
         WandaSheet(
             onDismissRequest = onDismissRequest,
             sheetState = sheetState,
+            containerColor = seed?.let { lerp(base, it.copy(alpha = 1f), SURFACE_HINT) } ?: base,
             // Until the cover's colour is known, and for a cover with none, the theme's own glows.
             glow = seed ?: MaterialTheme.colorScheme.primary,
             content = content
         )
     }
 }
+
+/** How much of the cover's colour the sheet's own surface takes. */
+private const val SURFACE_HINT = 0.05f
