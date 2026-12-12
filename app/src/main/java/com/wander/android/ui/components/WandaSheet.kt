@@ -50,6 +50,11 @@ fun WandaSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
     sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    /**
+     * Matches `QueueDrawer`'s own surface color by default, so the contextual menu opened from the
+     * player doesn't read as a different, mismatched layer over the same screen.
+     */
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
     /** A colour to glow at the sheet's top, under everything on it; see [sheetGlow]. */
     glow: Color? = null,
     content: @Composable ColumnScope.(animatedDismiss: () -> Unit) -> Unit
@@ -63,18 +68,15 @@ fun WandaSheet(
         scope.launch { sheetState.hide() }.invokeOnCompletion { onDismissRequest() }
     }
 
-    // Matches `QueueDrawer`'s own surface color, so the contextual menu opened from the player
-    // doesn't read as a different, mismatched layer over the same screen.
-    val container = MaterialTheme.colorScheme.surfaceContainerLow
     val shape = BottomSheetDefaults.ExpandedShape
-    val glowing = glow?.let { Modifier.sheetGlow(container, it, shape) { sheetState.requireOffset() } } ?: Modifier
+    val glowing = glow?.let { Modifier.sheetGlow(containerColor, it, shape) { sheetState.requireOffset() } } ?: Modifier
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState = sheetState,
         shape = shape,
         // With a glow, [sheetGlow] draws the surface under it instead.
-        containerColor = if (glow == null) container else Color.Transparent,
-        contentColor = contentColorFor(container),
+        containerColor = if (glow == null) containerColor else Color.Transparent,
+        contentColor = contentColorFor(containerColor),
         // The handler below takes the back gesture instead, so the sheet can report its progress.
         properties = ModalBottomSheetProperties(shouldDismissOnBackPress = false),
         modifier = modifier.graphicsLayer {
