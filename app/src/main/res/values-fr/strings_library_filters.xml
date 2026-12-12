@@ -1,25 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="library_filter_liked">Aimés</string>
-    <string name="library_filter_offline">Hors ligne</string>
-    <string name="library_filter_most_played">Plus écoutés</string>
-    <string name="library_filter_recent">Récents</string>
-    <string name="library_filter_followed">Suivis</string>
-    <string name="library_filter_in_progress">En cours</string>
-    <string name="library_filter_unplayed">Non écoutés</string>
-
-    <string name="library_source_chip_all">Toutes</string>
-    <string name="library_source_all">Toutes les sources</string>
-
-    <string name="library_sort_name">Nom</string>
-
+    <!-- The Library's filter chips, on the row under the sections. Liked and Offline narrow Tracks and combine. -->
+    <string name="library_filter_liked">Liked</string>
+    <string name="library_filter_offline">Offline</string>
+    <!-- Order chips: the list is re-ordered rather than narrowed, and each row says why it is where it is. -->
+    <string name="library_filter_most_played">Most played</string>
+    <!-- Recently played, not recently added. -->
+    <string name="library_filter_recent">Recent</string>
+    <!-- Artists: only the ones this account follows. -->
+    <string name="library_filter_followed">Followed</string>
+    <!-- Podcasts: episodes by listening state. -->
+    <string name="library_filter_in_progress">In progress</string>
+    <string name="library_filter_unplayed">Unplayed</string>
+    <!-- The source chip leading the filter row, and its menu's first item. -->
+    <string name="library_source_chip_all">All</string>
+    <string name="library_source_all">All sources</string>
+    <!-- The Artists sort button's alphabetical order. -->
+    <string name="library_sort_name">Name</string>
+    <!-- How many items a Library list holds, at the start of the line above it. -->
     <plurals name="library_count_albums">
         <item quantity="one">%d album</item>
         <item quantity="other">%d albums</item>
     </plurals>
     <plurals name="library_count_artists">
-        <item quantity="one">%d artiste</item>
-        <item quantity="other">%d artistes</item>
+        <item quantity="one">%d artist</item>
+        <item quantity="other">%d artists</item>
     </plurals>
     <plurals name="library_count_genres">
         <item quantity="one">%d genre</item>
@@ -29,12 +34,12 @@
         <item quantity="one">%d playlist</item>
         <item quantity="other">%d playlists</item>
     </plurals>
-
+    <!-- Leads a row's second line under Most played: why the row is where it is. -->
     <plurals name="library_reason_plays">
-        <item quantity="one">%d écoute</item>
-        <item quantity="other">%d écoutes</item>
+        <item quantity="one">%d play</item>
+        <item quantity="other">%d plays</item>
     </plurals>
-
-    <string name="library_albums_offline_empty_title">Aucun album hors ligne</string>
-    <string name="library_albums_offline_empty_message">Téléchargez un album depuis son menu pour le garder sur cet appareil.</string>
+    <!-- Albums with Offline on and nothing downloaded. -->
+    <string name="library_albums_offline_empty_title">No albums offline</string>
+    <string name="library_albums_offline_empty_message">Download an album from its menu to keep it on this device.</string>
 </resources>

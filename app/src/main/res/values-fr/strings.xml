@@ -18,7 +18,7 @@
     <string name="action_unlike">Retirer des favoris</string>
     <string name="action_share">Partager</string>
     <string name="action_share_track">Partager un lien vers ce son</string>
-    <string name="action_queue">File d\'attente</string>
+    <string name="action_queue">Queue</string>
     <string name="action_clear_queue">Vider la file</string>
     <string name="action_play_next">Jouer après</string>
     <string name="action_add_to_queue">Ajouter à la file</string>
@@ -47,9 +47,9 @@
     <string name="track_info_status_liked">Aimé</string>
     <string name="track_info_status_downloaded">Téléchargé</string>
     <string name="track_info_status_cached">Disponible hors ligne</string>
-    <string name="track_details_on_phone">Sur le téléphone</string>
-    <string name="track_details_streamed">En streaming</string>
-    <string name="track_not_on_phone">Pas sur le téléphone</string>
+    <string name="track_details_on_phone">On this phone</string>
+    <string name="track_details_streamed">Streamed</string>
+    <string name="track_not_on_phone">Not on this phone</string>
     <string name="track_info_disc_track">Disque %1$d, piste %2$d</string>
     <string name="track_info_track_number">Piste %1$d</string>
     <string name="action_speed_and_pitch">Vitesse &amp; hauteur</string>
@@ -194,7 +194,7 @@
     <string name="artist_show_all">Show all</string>
     <string name="artist_show_less">Show less</string>
     <!-- Home -->
-    <string name="home_connect_navidrome_youtube_music_settings">Connecter Subsonic ou YouTube Music dans les paramètres, ou donner l\'accès aux musiques sur cet appareil.</string>
+    <string name="home_connect_navidrome_youtube_music_settings">Connect Subsonic or YouTube Music in Settings, or grant access to music stored on this device.</string>
     <string name="home_nothing_here_yet">Rien ici pour l\'instant</string>
     <string name="home_nothing_play_yet">Rien à jouer pour l\'instant</string>
     <string name="home_edit_title">Personnaliser la page d\'accueil</string>
@@ -280,18 +280,18 @@
         <item quantity="other">%1$d plays</item>
     </plurals>
     <string name="home_sessions_other_devices">Sessions sur d\'autres appareils</string>
-    <string name="home_status_local_server">Pas d\'internet · Navidrome répond sur ce réseau</string>
-    <string name="home_status_no_connection">Pas d\'internet</string>
-    <string name="home_status_offline_mode">Mode hors ligne</string>
+    <string name="home_status_local_server">No internet · Navidrome still answers on this network</string>
+    <string name="home_status_no_connection">No internet</string>
+    <string name="home_status_offline_mode">Offline mode</string>
     <plurals name="home_status_playable">
-        <item quantity="one">%1$d titre jouable sans internet</item>
-        <item quantity="other">%1$d titres jouables sans internet</item>
+        <item quantity="one">%1$d song plays without internet</item>
+        <item quantity="other">%1$d songs play without internet</item>
     </plurals>
-    <string name="home_status_playable_where">Téléchargés ou sur ce téléphone</string>
-    <string name="home_status_play">Lire</string>
-    <string name="home_status_play_description">Lire au hasard les titres du téléphone</string>
-    <string name="home_rail_artist_new">%1$s, nouvelle sortie</string>
-    <string name="home_rail_new_release">Nouvelle sortie</string>
+    <string name="home_status_playable_where">Downloaded or on this phone</string>
+    <string name="home_status_play">Play</string>
+    <string name="home_status_play_description">Shuffle the songs on this phone</string>
+    <string name="home_rail_artist_new">%1$s, new release</string>
+    <string name="home_rail_new_release">New release</string>
     <!-- Importer -->
     <string name="importer_edit_title">Éditer le titre</string>
     <string name="importer_import_playlist">Importer une playlist</string>
@@ -364,8 +364,8 @@
     <string name="shared_playlist_access_editor">Vous pouvez modifier</string>
     <string name="shared_playlist_access_contributor">Vous pouvez ajouter des pistes</string>
     <string name="shared_playlist_access_viewer">Affichage seul</string>
-    <string name="library_playlists_add">Ajouter</string>
-    <string name="library_playlists_shared">Partagées avec moi</string>
+    <string name="library_playlists_add">Add</string>
+    <string name="library_playlists_shared">On me l\'a fait parvenir</string>
     <string name="shared_with_me_by">par \@%1$s</string>
     <string name="shared_with_me_in_library">Dans votre bibliothèque</string>
     <string name="shared_with_me_blend">Mélange</string>
@@ -470,7 +470,7 @@
     <string name="library_recent">Récent</string>
     <string name="library_shuffle_all">Tout mélanger</string>
     <!-- Sign-in -->
-    <string name="login_connect_navidrome">Connecter Subsonic</string>
+    <string name="login_connect_navidrome">Connect Subsonic</string>
     <string name="login_music_example_com">music.exemple.com</string>
     <string name="login_password">Mot de passe</string>
     <string name="login_password_stored_android_keystore_only">Votre mot de passe est stocké dans le trousseau de clefs Android et n\'est envoyé qu\'à votre propre serveur sous forme de hash salé.</string>
@@ -522,7 +522,7 @@
     <string name="queue_waiting_room_votes">En attente de votes de la salle</string>
     <!-- Search -->
     <string name="search_matched_lyrics">Correspondance par paroles</string>
-    <string name="search_navidrome_youtube_music_music_device">Subsonic, YouTube Music and musiques sur cet appareil dans une liste unifiée.</string>
+    <string name="search_navidrome_youtube_music_music_device">Subsonic, YouTube Music and music on this device, in one list.</string>
     <string name="search_no_matches">Aucune correspondance</string>
     <string name="search_search_everything_once">Tout rechercher à la fois</string>
     <string name="search_songs">Musiques</string>
@@ -617,6 +617,8 @@
     <string name="settings_paused_nothing_being_measured_until">En pause. Rien n\'est mesuré jusqu\'à ce que vous ne le permettiez.</string>
     <string name="settings_playlist_imported">Playlist importée ! 🎉</string>
     <string name="settings_query_lrclib_when_no_local_or_server_lyrics">Interroger LRCLIB lorsqu\'aucune parole n\'est trouvée, ni localement ni sur le serveur</string>
+    <string name="settings_radio_artwork_lookup">Radio song covers</string>
+    <string name="settings_radio_artwork_lookup_subtitle">When your own library has no cover for the song a radio station is playing, look it up in Deezer\'s public catalogue. No account needed</string>
     <string name="settings_query_musicbrainz_for_accurate_artist_id">Interroger MusicBrainz pour identifier un artiste à l\'aide de son identifiant unique, plutôt qu\'à partir de son nom uniquement</string>
     <string name="settings_re_check_model">Revérifier le modèle</string>
     <string name="settings_ready_next_track">Préparer la prochaine piste</string>
@@ -653,12 +655,12 @@
     <string name="settings_share_example_com">partage.exemple.com</string>
     <string name="settings_share_links">Partager des liens</string>
     <string name="settings_share_my_listening_stats">Partager mon historique d\'écoute</string>
-    <string name="settings_share_navidrome_address_between_devices">Partager l\'adresse Subsonic entre les appareils.</string>
+    <string name="settings_share_navidrome_address_between_devices">Share the Subsonic address between devices.</string>
     <string name="settings_sharing_paused_incognito">Partage désactivé par le mode incognito</string>
     <string name="settings_show_what_i_m_playing">Montrer ce que j\'écoute</string>
     <string name="settings_sign_out_deezer">Vous souhaitez vous déconnecter de Deezer ?</string>
     <string name="settings_deezer_streaming_stops_until">La lecture en streaming sur Deezer sera interrompue jusqu\'à ce que vous vous reconnectiez. Les titres déjà téléchargés resteront disponibles.</string>
-    <string name="settings_sign_out_navidrome">Se déconnecter de Subsonic ?</string>
+    <string name="settings_sign_out_navidrome">Sign out of Subsonic?</string>
     <string name="settings_sign_out_youtube_music">Se déconnecter de YouTube Music ?</string>
     <string name="settings_signs_out_every_source_erases">Se déconnecter de toutes les sources et supprimer les secrets ?</string>
     <string name="settings_some_servers_let_anyone_hold">Certains serveurs autorisent les utilisateurs mais nécessitent l\'approbation. D\'autres ont besoin d\'un code.</string>
@@ -668,7 +670,7 @@
     <string name="settings_sweep_active_word_one_letter">Surligne le mot actif lettre par lettre dans un style de karaoké. Désactivé surligne la ligne active.</string>
     <string name="settings_sync_now">Synchroniser maintenant</string>
     <string name="settings_sync_summary_peer">Partage direct entre pairs.</string>
-    <string name="settings_sync_summary_navidrome">Archivé sur Subsonic.</string>
+    <string name="settings_sync_summary_navidrome">Archived to Subsonic.</string>
     <string name="settings_sync_summary_agro">Archivé sur le serveur Agro.</string>
     <string name="settings_sync_count_device">%1$d sur cet appareil</string>
     <string name="settings_sync_count_server">%1$d sur le serveur</string>
@@ -838,7 +840,7 @@
     <string name="queue_from">%1$s · depuis @%2$s</string>
     <string name="queue_members_tap_open_jam">%1$s membres · Cliquez pour ouvrir la jam</string>
     <string name="queue_removed">%1$s retiré</string>
-    <string name="player_dismissed">Lecture mise en pause</string>
+    <string name="player_dismissed">Playback paused</string>
     <string name="queue_reorder">Réorganiser %1$s</string>
     <string name="queue_now_playing">En cours de lecture</string>
     <string name="queue_section_up_next">À suivre</string>
@@ -991,7 +993,7 @@
     <string name="cloud_backup_accounts">Inclure les connexions</string>
     <string name="cloud_backup_accounts_sub">Hors ligne : après la restauration, vous devez vous reconnecter à vos sources.</string>
     <string name="cloud_backup_accounts_confirm_title">Faut-il inclure les données de connexion dans les sauvegardes sur le cloud ?</string>
-    <string name="cloud_backup_accounts_confirm_message">Votre mot de passe Subsonic ainsi que vos sessions YouTube et Deezer seraient conservés sur Agro, verrouillés comme le reste. Votre phrase de passe serait alors la seule protection dont ils disposeraient si quelqu\'un venait à copier la base de données du serveur.</string>
+    <string name="cloud_backup_accounts_confirm_message">Your Subsonic password and YouTube and Deezer sessions would be kept on Agro, sealed like the rest. Your passphrase is then all that protects them if someone copies the server\'s database.</string>
     <string name="cloud_backup_accounts_confirm">Ajoutez-les</string>
     <string name="cloud_backup_restore">Restauration à partir d\'Agro</string>
     <string name="cloud_backup_restore_sub">Importez une sauvegarde depuis n\'importe lequel de vos appareils vers celui-ci.</string>
@@ -1099,7 +1101,7 @@
     <string name="settings_category_external">Externe</string>
     <string name="settings_category_privacy">Confidentialité</string>
     <string name="settings_category_about">À propos</string>
-    <string name="settings_category_sub_navidrome_youtube_music_local_files">Subsonic, YouTube Music et vos fichiers locaux</string>
+    <string name="settings_category_sub_navidrome_youtube_music_local_files">Subsonic, YouTube Music and your local files</string>
     <string name="settings_category_sub_devices_library_syncing_what_gets">Appareils, synchronisation de la bibliothèque et ce qui est partagé</string>
     <string name="settings_category_sub_change_theme_colours_app">Changer le thème et les couleurs de l\'app</string>
     <string name="settings_category_sub_offline_mode_downloads_cache">Mode hors ligne, téléchargements et cache</string>
@@ -1135,7 +1137,7 @@
     <string name="fp_section_on_device_sub">Fichiers locaux. Ne coûtent rien; rouge signifie un problème de format.</string>
     <!-- Transport badge, spoken descriptions -->
     <string name="transport_spoken_device">Lecture depuis cet appareil. Rien ne quitte ce téléphone.</string>
-    <string name="transport_spoken_navidrome">Streamé depuis votre serveur Subsonic.</string>
+    <string name="transport_spoken_navidrome">Streamed from your own Subsonic server.</string>
     <string name="transport_spoken_stream">Correspondance et streamé depuis YouTube Music. Utilise quelques données.</string>
     <string name="transport_spoken_lan">Streamé directement depuis les autres appareils sur votre réseau local, chiffré.</string>
     <string name="transport_spoken_offgrid">Streamé de téléphone à téléphone via un lien radio direct, aucun réseau impliqué, chiffré.</string>
@@ -1143,20 +1145,20 @@
     <string name="transport_spoken_finding">Recherche de la source optimale.</string>
     <!-- Agro Replay -->
     <string name="replay_title">Agro Replay</string>
-    <string name="replay_choose_year">Choisis l\'année</string>
-    <string name="replay_pause">Mettre l\'histoire en pause</string>
-    <string name="replay_resume">Reprendre l\'histoire</string>
-    <string name="replay_close">Fermer Replay</string>
+    <string name="replay_choose_year">Choisissez l\'année</string>
+    <string name="replay_pause">Mettre l\'article en pause</string>
+    <string name="replay_resume">Reprendre l\'article</string>
+    <string name="replay_close">Fermer la rediffusion</string>
     <string name="replay_share">Partager cette carte</string>
-    <string name="replay_share_chooser">Partage ta carte Replay</string>
+    <string name="replay_share_chooser">Partagez votre carte Replay</string>
     <string name="replay_share_failed">Impossible de créer l\'image à partager</string>
     <!-- Printed at the bottom of a shared Replay card. %1$d is the year, %2$s the app name. -->
     <string name="replay_share_footer">Agro Replay %1$d · %2$s</string>
-    <string name="replay_error_load">Impossible de lire cette année</string>
-    <string name="replay_error_old_server">Ce serveur Agro est trop ancien pour Replay. Mets Agro à jour, puis réessaie.</string>
-    <string name="replay_error_save">Le récap n\'a pas pu être enregistré</string>
-    <string name="replay_error_tidy">Le rangement a échoué. Rien n\'a été supprimé.</string>
-    <string name="replay_settings_subtitle">Ton année d\'écoute, une carte à la fois</string>
+    <string name="replay_error_load">Cette année-là, on ne pouvait pas la lire</string>
+    <string name="replay_error_old_server">This Agro server is too old for Replay. Update Agro, then try again.</string>
+    <string name="replay_error_save">Le récapitulatif n\'a pas pu être enregistré</string>
+    <string name="replay_error_tidy">Le nettoyage a échoué. Rien n\'a été supprimé.</string>
+    <string name="replay_settings_subtitle">Votre année d\'écoute, une carte à la fois</string>
     <plurals name="backup_restored_settings">
         <item quantity="one">%1$d Paramètre rétabli.</item>
         <item quantity="other">%1$d restauration des paramètres.</item>
@@ -1175,7 +1177,7 @@
     <string name="backup_section_settings">Paramètres</string>
     <string name="backup_section_settings_detail">Apparence, lecture, confidentialité et toutes les autres préférences</string>
     <string name="backup_section_accounts">Connexions</string>
-    <string name="backup_section_accounts_detail">Comptes Subsonic, YouTube Music et Agro</string>
+    <string name="backup_section_accounts_detail">Subsonic, YouTube Music and Agro accounts</string>
     <string name="backup_section_history">Historique d\'écoute</string>
     <string name="backup_section_history_detail">Toutes vos parties et vos rediffusions enregistrées</string>
     <string name="backup_section_library">Bibliothèque</string>
@@ -1185,54 +1187,54 @@
     <string name="backup_section_episodes">Avancement du podcast</string>
     <string name="backup_section_episodes_detail">Où vous en étiez à la fin de chaque épisode</string>
     <string name="backup_exported_verified">Sauvegarde créée et vérifiée : elle a été relue et chaque élément a été vérifié. Conservez-la dans un endroit sûr.</string>
-    <string name="replay_offer_title">Ton %1$d est prêt</string>
-    <string name="replay_offer_subtitle">Une année d\'écoute, une carte à la fois</string>
+    <string name="replay_offer_title">Votre %1$d est prêt</string>
+    <string name="replay_offer_subtitle">Une année à l\'écoute, une carte à la fois</string>
     <string name="replay_offer_open">Ouvrir</string>
     <string name="replay_offer_later">Plus tard</string>
     <string name="replay_offer_never">Ne plus afficher</string>
-    <string name="replay_offer_settings_hint">Tu peux l\'ouvrir à tout moment dans Réglages › À propos.</string>
+    <string name="replay_offer_settings_hint">Vous pouvez l\'ouvrir à tout moment dans Réglages › À propos.</string>
     <string name="replay_intro_kicker">Agro Replay</string>
-    <string name="replay_intro_scope_fleet">Tout ce que tu as écouté, sur tous les appareils de ton compte Agro.</string>
-    <string name="replay_intro_scope_device">Tout ce que tu as écouté sur cet appareil.</string>
-    <string name="replay_silence_headline">Aucune écoute en %1$d</string>
-    <string name="replay_silence_body">Rien n\'a été écouté cette année-là. Reviens en décembre prochain.</string>
-    <string name="replay_minutes_headline">Ton temps d\'écoute</string>
+    <string name="replay_intro_scope_fleet">Tout ce à quoi vous avez joué, sur tous les appareils associés à votre compte Agro.</string>
+    <string name="replay_intro_scope_device">Tout ce à quoi vous avez joué sur cet appareil.</string>
+    <string name="replay_silence_headline">Rien n\'a été diffusé %1$d</string>
+    <string name="replay_silence_body">Il n\'y a eu aucun match cette année-là. Revenez en décembre prochain.</string>
+    <string name="replay_minutes_headline">Your listening time</string>
     <plurals name="replay_minutes_detail">
-        <item quantity="one">sur %1$d écoute</item>
-        <item quantity="other">sur %1$d écoutes</item>
+        <item quantity="one">sur %1$d lire</item>
+        <item quantity="other">sur l\'ensemble des pièces de « %1$d»</item>
     </plurals>
-    <string name="replay_song_kicker">Ton titre n°1</string>
-    <string name="replay_genres_kicker">Ton genre préféré</string>
+    <string name="replay_song_kicker">Your top song</string>
+    <string name="replay_genres_kicker">Your top genre</string>
     <plurals name="replay_circle_headline">
         <item quantity="one">Juste toi cette année</item>
         <item quantity="other">%1$d d\'entre vous cette année</item>
     </plurals>
     <string name="replay_circle_anthem">Votre hymne</string>
     <string name="replay_circle_anthem_value">%1$s · %2$s</string>
-    <string name="replay_circle_trendsetter">Arrivé·e en premier</string>
+    <string name="replay_circle_trendsetter">J\'y suis arrivé le premier</string>
     <plurals name="replay_circle_trendsetter_value">
-        <item quantity="one">%1$s, sur %2$d titre</item>
-        <item quantity="other">%1$s, sur %2$d titres</item>
+        <item quantity="one">%1$s, sur le morceau « %2$d»</item>
+        <item quantity="other">%1$s, sur les morceaux d\' %2$d</item>
     </plurals>
-    <string name="replay_circle_closest">Goûts les plus proches</string>
-    <string name="replay_circle_closest_value">%1$s, %2$d %% en commun</string>
-    <string name="replay_outro_headline">Garder %1$d</string>
-    <string name="replay_outro_body">Enregistre ce récap et il restera, quoi qu\'il arrive aux écoutes derrière lui.</string>
-    <string name="replay_outro_saved">Enregistré. Tu peux rouvrir cette année à tout moment depuis les Réglages.</string>
+    <string name="replay_circle_closest">Saveur la plus proche</string>
+    <string name="replay_circle_closest_value">%1$s, %2$d%% chevauchement</string>
+    <string name="replay_outro_headline">Conserver %1$d</string>
+    <string name="replay_outro_body">Enregistrez ce résumé et il restera en place, quoi qu\'il arrive aux pièces qui le précèdent.</string>
+    <string name="replay_outro_saved">Enregistré. Vous pouvez réafficher cette année à tout moment depuis les Paramètres.</string>
     <plurals name="replay_outro_purged">
-        <item quantity="one">Enregistré, et %1$d ancienne écoute a été oubliée.</item>
-        <item quantity="other">Enregistré, et %1$d anciennes écoutes ont été oubliées.</item>
+        <item quantity="one">Sauvegardé, et %1$d l\'ancienne pièce tomba dans l\'oubli.</item>
+        <item quantity="other">Elles ont été conservées, tandis que les pièces plus anciennes de %1$d ont été oubliées.</item>
     </plurals>
-    <string name="replay_outro_save">Enregistrer ce récap</string>
-    <string name="replay_outro_save_and_tidy">Enregistrer et faire le ménage</string>
+    <string name="replay_outro_save">Enregistrer ce résumé</string>
+    <string name="replay_outro_save_and_tidy">Enregistrer et mettre de l\'ordre</string>
     <string name="replay_outro_close">Fermer</string>
     <plurals name="replay_purge_label">
-        <item quantity="one">Oublier aussi %1$d écoute d\'avant %2$d</item>
-        <item quantity="other">Oublier aussi %1$d écoutes d\'avant %2$d</item>
+        <item quantity="one">Oubliez aussi « %1$d », la chanson d\'avant. %2$d</item>
+        <item quantity="other">Oubliez aussi les morceaux d\' %1$d datant d\'avant %2$d</item>
     </plurals>
-    <string name="replay_purge_explainer">Tes récaps enregistrés, tes totaux et le nombre d\'écoutes de chaque titre restent. Ce qui part, c\'est la trace de quel titre tu as écouté à quelle minute. Un effet de bord : sans ces écoutes, plus d\'artistes te sembleront nouveaux l\'an prochain.</string>
-    <string name="replay_purge_confirm_question">Oublier ces écoutes ? C\'est définitif.</string>
-    <string name="replay_purge_confirm_action">Oui, les oublier</string>
+    <string name="replay_purge_explainer">Vos résumés enregistrés, vos totaux cumulés et le nombre d\'écoutes de chaque titre sont conservés. Ce qui disparaît, c\'est l\'historique indiquant quelle chanson vous avez écoutée à quelle minute. Conséquence : sans ces données, vous aurez l\'impression de découvrir davantage d\'artistes l\'année prochaine.</string>
+    <string name="replay_purge_confirm_question">Oublier ces actions ? On ne peut pas revenir en arrière.</string>
+    <string name="replay_purge_confirm_action">Oui, oublie-les</string>
     <!-- Digital Sovereignty & About -->
     <string name="settings_made_in_france_title">Fabriqué avec ❤️ en France</string>
     <string name="settings_made_in_france_subtitle">Souveraineté numérique &amp; EUPL-1.2</string>
@@ -1402,7 +1404,7 @@
     <string name="debug_format">Format : %1$s · %2$d kbps</string>
     <string name="debug_route_download">fichier téléchargé</string>
     <string name="debug_route_local_copy">copie locale de ce même enregistrement</string>
-    <string name="debug_route_navidrome">Serveur Subsonic</string>
+    <string name="debug_route_navidrome">Subsonic server</string>
     <string name="debug_route_source">la source propre au morceau</string>
     <string name="debug_route_ephemeral">flux ponctuel (entre pairs)</string>
     <string name="debug_route_podcast">épisode de podcast</string>
@@ -1411,26 +1413,19 @@
     <string name="debug_gain_album">album gain</string>
     <string name="debug_gain_none">Loudness: no ReplayGain tags · volume ×%1$.2f (pre-amp only)</string>
     <string name="debug_gain_off">Loudness: levelling off</string>
-    <plurals name="selection_playing_next">
-        <item quantity="one">%d titre à suivre</item>
-        <item quantity="other">%d titres à suivre</item>
-    </plurals>
-    <plurals name="selection_added_to_queue">
-        <item quantity="one">%d titre ajouté à la file d\'attente</item>
-        <item quantity="other">%d titres ajoutés à la file d\'attente</item>
-    </plurals>
-
-    <!-- Notifications sociales. -->
-    <string name="notif_self_name">Vous</string>
-    <string name="notif_drop_note">« %1$s »</string>
-    <string name="notif_drop_public">Un ami vous a envoyé un morceau</string>
-    <string name="notif_action_play">Lire</string>
-    <string name="notif_action_love">J\'adore</string>
-    <string name="notif_action_mark_read">Marquer comme lu</string>
-    <string name="notif_action_accept">Accepter</string>
-    <string name="notif_action_decline">Refuser</string>
-    <string name="notif_drop_not_found">Impossible de trouver « %1$s » dans votre bibliothèque ou sur YouTube Music.</string>
-    <string name="notif_drop_play_failed">Impossible de lancer la lecture.</string>
-    <string name="notif_drop_love_failed">Impossible d\'envoyer votre réaction.</string>
-    <string name="notif_friend_answer_failed">Impossible de répondre à la demande d\'ami.</string>
+    <!-- The account itself, as the conversation names it beside a reaction sent from the shade. -->
+    <string name="notif_self_name">You</string>
+    <!-- A friend's note under the track they sent, in the language's own quotation marks. -->
+    <string name="notif_drop_note">“%1$s”</string>
+    <!-- All the lock screen says about a drop: it names nobody. -->
+    <string name="notif_drop_public">A friend sent you a track</string>
+    <string name="notif_action_play">Play</string>
+    <string name="notif_action_love">Love it</string>
+    <string name="notif_action_mark_read">Mark as read</string>
+    <string name="notif_action_accept">Accept</string>
+    <string name="notif_action_decline">Decline</string>
+    <string name="notif_drop_not_found">Couldn\'t find “%1$s” in your library or on YouTube Music.</string>
+    <string name="notif_drop_play_failed">Couldn\'t start playback.</string>
+    <string name="notif_drop_love_failed">Couldn\'t send your reaction.</string>
+    <string name="notif_friend_answer_failed">Couldn\'t answer the friend request.</string>
 </resources>
