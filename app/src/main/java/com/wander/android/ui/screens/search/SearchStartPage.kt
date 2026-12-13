@@ -3,7 +3,6 @@ package com.wander.android.ui.screens.search
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,13 +10,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.DeleteSweep
+import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Shuffle
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,10 +25,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.data.repository.MoodPreset
+import com.wander.android.ui.components.ActionEmphasis
+import com.wander.android.ui.components.ConnectedGroup
+import com.wander.android.ui.components.ConnectedSize
+import com.wander.android.ui.components.MenuAction
+import com.wander.android.ui.components.PillButton
+import com.wander.android.ui.components.pageGlow
 
 /**
- * What Search shows under an empty field: the last few searches as chips, then the mood radios
- * and "Surprise me", the radio with no mood at all.
+ * What Search shows under an empty field: the last few searches as grouped rows, then the mood
+ * radios and "Surprise me", the radio with no mood at all, beside the radio of liked songs.
  *
  * Each tile starts a radio drawn from every connected source — see `MoodRadioRepository`. This is
  * the app's one place to start a radio from nothing; Home's radio button used to be the other.
@@ -45,11 +51,14 @@ internal fun SearchStartPage(
     onClearSearches: () -> Unit,
     onPlayMood: (MoodPreset) -> Unit,
     onSurprise: () -> Unit,
+    onLikedRadio: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val listState = rememberLazyListState()
     LazyColumn(
+        state = listState,
         contentPadding = contentPadding,
-        modifier = modifier.fillMaxSize()
+        modifier = modifier.fillMaxSize().pageGlow(listState)
     ) {
         if (recentSearches.isNotEmpty()) {
             recentSearchesSection(recentSearches, onSearch, onRemoveSearch, onClearSearches)
@@ -81,23 +90,39 @@ internal fun SearchStartPage(
             )
         }
         item(key = "surprise", contentType = "surprise") {
-            FilledTonalButton(
-                onClick = onSurprise,
-                enabled = !isSurprising,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-                    .padding(top = 8.dp)
-            ) {
-                Icon(Icons.Rounded.Shuffle, contentDescription = null)
-                val label = if (isSurprising) R.string.home_radio_starting else R.string.home_radio_surprise_me
-                Text(text = stringResource(label), modifier = Modifier.padding(start = 8.dp))
-            }
+            SurpriseGroup(isSurprising, onSurprise, onLikedRadio)
         }
     }
 }
 
-/** The "Recent searches" title with its Clear all, then the searches as wrapping chips. */
+/** "Surprise me" with the radio of liked songs beside it, as the album pages' Play + Shuffle group. */
+@Composable
+private fun SurpriseGroup(isSurprising: Boolean, onSurprise: () -> Unit, onLikedRadio: () -> Unit) {
+    val surprise = MenuAction(
+        icon = Icons.Rounded.Shuffle,
+        label = stringResource(if (isSurprising) R.string.home_radio_starting else R.string.home_radio_surprise_me),
+        emphasis = ActionEmphasis.PRIMARY,
+        onClick = onSurprise
+    )
+    val liked = MenuAction(
+        icon = Icons.Rounded.Favorite,
+        label = stringResource(R.string.search_liked_radio),
+        emphasis = ActionEmphasis.SECONDARY,
+        onClick = onLikedRadio
+    )
+    ConnectedGroup(
+        actions = listOf(surprise, liked),
+        size = ConnectedSize.HERO,
+        weights = listOf(SURPRISE_WEIGHT, 1f),
+        // The radio of liked songs is the narrow segment: its label is read aloud, not shown.
+        text = { if (it === liked) "" else it.label },
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 16.dp, end = 16.dp, top = 12.dp)
+    )
+}
+
+/** The "Recent searches" title with its Clear all pill, then the searches as grouped rows. */
 private fun LazyListScope.recentSearchesSection(
     queries: List<String>,
     onSearch: (String) -> Unit,
@@ -110,31 +135,25 @@ private fun LazyListScope.recentSearchesSection(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 20.dp, end = 8.dp, top = 4.dp)
+                .padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 10.dp)
         ) {
             SectionTitle(R.string.search_recent_title)
-            TextButton(onClick = onClearAll) {
-                Text(stringResource(R.string.search_recent_clear_all))
-            }
+            PillButton(
+                text = stringResource(R.string.search_recent_clear_all),
+                onClick = onClearAll,
+                icon = Icons.Rounded.DeleteSweep
+            )
         }
     }
-    item(key = "recent_chips", contentType = "recent_chips") {
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp)
-                .animateItem()
-        ) {
-            queries.forEach { query ->
-                RecentSearchChip(
-                    query = query,
-                    onSelect = { onSearch(query) },
-                    onRemove = { onRemove(query) }
-                )
-            }
-        }
+    itemsIndexed(queries, key = { _, query -> "recent_$query" }, contentType = { _, _ -> "recent" }) { index, query ->
+        RecentSearchRow(
+            query = query,
+            index = index,
+            count = queries.size,
+            onSelect = { onSearch(query) },
+            onRemove = { onRemove(query) },
+            modifier = Modifier.animateItem()
+        )
     }
 }
 
@@ -145,7 +164,9 @@ private fun SectionTitle(
 ) {
     Text(
         text = stringResource(title),
-        style = MaterialTheme.typography.titleMedium,
+        style = MaterialTheme.typography.titleLarge,
         modifier = modifier
     )
 }
+
+private const val SURPRISE_WEIGHT = 2.6f

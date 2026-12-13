@@ -782,14 +782,21 @@
     <string name="stats_most_active_day">Jour le plus actif</string>
     <string name="stats_nothing_played_period_yet">Rien n\'a été joué durant cette période.</string>
     <string name="stats_nothing_yet">Rien n\'a été joué pour le moment.</string>
-    <string name="stats_songs_played">Musiques jouées</string>
+    <string name="stats_songs_played_in">Titres joués, %1$s</string>
+    <string name="stats_scope_fleet_short">Tous les appareils</string>
+    <string name="stats_scope_fleet_detail">Compté sur votre compte Agro</string>
+    <string name="stats_scope_device_short">Cet appareil uniquement</string>
+    <string name="stats_scope_device_detail">Associez-le à Agro pour regrouper vos appareils</string>
+    <string name="stats_listened_time_value">%1$s d\'écoute</string>
+    <string name="stats_plays_per_day_value">%1$s écoutes par jour en moyenne</string>
+    <string name="stats_period_week">7 derniers jours</string>
+    <string name="stats_period_month">30 derniers jours</string>
+    <string name="stats_period_year">12 derniers mois</string>
+    <string name="stats_period_all">Depuis toujours</string>
     <string name="stats_top_song">Musiques favorites</string>
     <string name="stats_vs_previous_period">vs période précédente</string>
-    <string name="stats_quick_facts">En bref</string>
     <string name="stats_your_own_clock">Votre propre horloge</string>
     <string name="stats_by_device">Par appareil</string>
-    <string name="stats_total_listened_time">Durée totale d\'écoute</string>
-    <string name="stats_average_per_day">Moyenne journalière</string>
     <!-- Shown in place of a figure that cannot be worked out, e.g. an all-time average from an older Agro server. -->
     <string name="stats_value_unknown">–</string>
     <string name="stats_artists">Artistes</string>
@@ -797,14 +804,11 @@
     <string name="stats_tab_artists">Artistes</string>
     <string name="stats_tab_albums">Albums</string>
     <string name="stats_tab_tracks">Titres</string>
-    <string name="stats_scope_fleet">Tous les appareils associés à votre compte Agro</string>
-    <string name="stats_scope_device">Cet appareil uniquement. Associez-le à Agro pour regrouper vos appareils</string>
     <!-- %1$s is a play count. -->
     <string name="stats_plays_count">%1$s pièces</string>
     <!-- The busiest day tile. %1$s is the play count, %2$s the day. -->
     <string name="stats_busiest_day_value">%1$s pièces · %2$s</string>
     <!-- Under the average-per-day number. -->
-    <string name="stats_plays_word">pièces</string>
     <!-- A change against the previous period. %1$d is a percentage; the sign is part of it. -->
     <string name="stats_change_up">+%1$d%%</string>
     <string name="stats_change_down">%1$d%%</string>
@@ -1299,7 +1303,11 @@
     <string name="podcasts_manage">Abonnements</string>
     <string name="podcasts_inbox_empty">Tu es à jour.</string>
     <string name="podcasts_empty_action">Ajouter un podcast</string>
-    <string name="podcasts_subscriptions_title">Abonnements aux podcasts</string>
+    <string name="podcasts_title">Podcasts</string>
+    <plurals name="podcasts_subscription_count">
+        <item quantity="one">%1$d abonnement</item>
+        <item quantity="other">%1$d abonnements</item>
+    </plurals>
     <string name="podcasts_subscriptions_empty_title">Aucun abonnement pour l\'instant</string>
     <string name="podcasts_subscriptions_empty_message">Ajoutez une adresse de flux ou importez un fichier OPML depuis une autre application de podcasts.</string>
     <string name="podcasts_add">Ajouter un podcast</string>

@@ -1,12 +1,12 @@
 package com.wander.android.ui.screens.settings
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -17,21 +17,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.foundation.LocalIndication
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.ui.components.NoIndication
 import com.wander.android.ui.components.headerInset
 import com.wander.android.ui.components.nestedListInset
-import com.wander.android.ui.components.sheetGlow
+import com.wander.android.ui.components.pageGlow
 
 /**
  * One page of settings — the rows that used to be one tab of the pager.
@@ -127,24 +123,3 @@ internal fun SettingsCategoryScreen(
         }
     }
 }
-
-/**
- * The menus' soft glow at the top of the page, moving up with the first rows as the list scrolls
- * and gone once they are, so it never stays pinned behind the bar. Read at draw time, so a scroll
- * only redraws it.
- */
-@Composable
-private fun Modifier.pageGlow(listState: LazyListState): Modifier {
-    val reach = with(LocalDensity.current) { GlowReach.toPx() }
-    return sheetGlow(MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.primary, RectangleShape) {
-        val scrolled = if (listState.firstVisibleItemIndex == 0) {
-            listState.firstVisibleItemScrollOffset.toFloat()
-        } else {
-            reach
-        }
-        -scrolled.coerceAtMost(reach)
-    }
-}
-
-/** How far the glow reaches down the page: once the list has scrolled this far, it has gone. */
-private val GlowReach = 200.dp

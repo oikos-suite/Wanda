@@ -808,14 +808,21 @@
     <string name="stats_most_active_day">Most active day</string>
     <string name="stats_nothing_played_period_yet">Nothing played in this period yet.</string>
     <string name="stats_nothing_yet">Nothing yet.</string>
-    <string name="stats_songs_played">Songs played</string>
+    <string name="stats_songs_played_in">Songs played, %1$s</string>
+    <string name="stats_scope_fleet_short">Every device</string>
+    <string name="stats_scope_fleet_detail">Counted on your Agro account</string>
+    <string name="stats_scope_device_short">This device only</string>
+    <string name="stats_scope_device_detail">Pair with Agro to combine your devices</string>
+    <string name="stats_listened_time_value">%1$s listened</string>
+    <string name="stats_plays_per_day_value">%1$s plays a day on average</string>
+    <string name="stats_period_week">Last 7 days</string>
+    <string name="stats_period_month">Last 30 days</string>
+    <string name="stats_period_year">Last 12 months</string>
+    <string name="stats_period_all">All time</string>
     <string name="stats_top_song">Top song</string>
     <string name="stats_vs_previous_period">vs previous period</string>
-    <string name="stats_quick_facts">Quick facts</string>
     <string name="stats_your_own_clock">Your own clock</string>
     <string name="stats_by_device">By device</string>
-    <string name="stats_total_listened_time">Total listened time</string>
-    <string name="stats_average_per_day">Average per day</string>
     <!-- Shown in place of a figure that cannot be worked out, e.g. an all-time average from an older Agro server. -->
     <string name="stats_value_unknown">–</string>
     <string name="stats_artists">Artists</string>
@@ -823,14 +830,11 @@
     <string name="stats_tab_artists">Artists</string>
     <string name="stats_tab_albums">Albums</string>
     <string name="stats_tab_tracks">Tracks</string>
-    <string name="stats_scope_fleet">Every device on your Agro account</string>
-    <string name="stats_scope_device">This device only. Pair with Agro to combine your devices</string>
     <!-- %1$s is a play count. -->
     <string name="stats_plays_count">%1$s plays</string>
     <!-- The busiest day tile. %1$s is the play count, %2$s the day. -->
     <string name="stats_busiest_day_value">%1$s plays · %2$s</string>
     <!-- Under the average-per-day number. -->
-    <string name="stats_plays_word">plays</string>
     <!-- A change against the previous period. %1$d is a percentage; the sign is part of it. -->
     <string name="stats_change_up">+%1$d%%</string>
     <string name="stats_change_down">%1$d%%</string>
@@ -1348,7 +1352,11 @@
     <string name="podcasts_manage">Subscriptions</string>
     <string name="podcasts_inbox_empty">You\'re all caught up.</string>
     <string name="podcasts_empty_action">Add a podcast</string>
-    <string name="podcasts_subscriptions_title">Podcast subscriptions</string>
+    <string name="podcasts_title">Podcasts</string>
+    <plurals name="podcasts_subscription_count">
+        <item quantity="one">%1$d subscription</item>
+        <item quantity="other">%1$d subscriptions</item>
+    </plurals>
     <string name="podcasts_subscriptions_empty_title">No subscriptions yet</string>
     <string name="podcasts_subscriptions_empty_message">Add a feed address, or import an OPML file from another podcast app.</string>
     <string name="podcasts_add">Add podcast</string>

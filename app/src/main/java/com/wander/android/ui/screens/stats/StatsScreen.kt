@@ -59,8 +59,14 @@ fun StatsScreen(
         item(key = "hero") {
             StatsHero(
                 topSong = state.report?.topSong,
-                period = state.window.period,
-                onPeriod = viewModel::setPeriod,
+                controls = StatsHeroControls(
+                    period = state.window.period,
+                    onPeriod = viewModel::setPeriod,
+                    pageable = state.report?.isPageable == true,
+                    isLatest = state.window.isLatest,
+                    onEarlier = viewModel::showEarlier,
+                    onLater = viewModel::showLater
+                ),
                 onBack = onBack,
                 topInset = PaddingValues(top = contentPadding.calculateTopPadding())
             )
@@ -97,9 +103,7 @@ fun StatsScreen(
                 windowLabel = report.window.label(now, zone),
                 dayLabel = { millis -> formatDay(millis, zone) },
                 // The window's bound is exclusive, and for the open-ended "all" window it is simply now.
-                lastDayMillis = if (report.window.isLatest) now else report.window.bounds(now, zone).last - DAY_MS,
-                onEarlier = viewModel::showEarlier,
-                onLater = viewModel::showLater
+                lastDayMillis = if (report.window.isLatest) now else report.window.bounds(now, zone).last - DAY_MS
             )
         }
     }
@@ -109,14 +113,10 @@ private fun LazyListScope.reportBody(
     report: ListeningReport,
     windowLabel: String,
     dayLabel: (Long) -> String,
-    lastDayMillis: Long,
-    onEarlier: () -> Unit,
-    onLater: () -> Unit
+    lastDayMillis: Long
 ) {
-    item(key = "summary") { SummaryCard(report, windowLabel, onEarlier, onLater) }
-
-    item(key = "facts_header") { StatsSectionTitle(stringResource(R.string.stats_quick_facts)) }
-    item(key = "facts") { QuickFactTiles(report) }
+    item(key = "summary") { SummaryCard(report, windowLabel) }
+    item(key = "facts") { SummaryFacts(report) }
     if (report.busiestDay != null || report.artists != null) {
         item(key = "more_facts") { MoreFacts(report, dayLabel) }
     }

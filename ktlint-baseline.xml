@@ -2352,8 +2352,8 @@
         <error line="27" column="121" source="standard:max-line-length" />
         <error line="38" column="121" source="standard:max-line-length" />
         <error line="42" column="121" source="standard:max-line-length" />
-        <error line="74" column="121" source="standard:max-line-length" />
-        <error line="77" column="121" source="standard:max-line-length" />
+        <error line="68" column="121" source="standard:max-line-length" />
+        <error line="71" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/theme/Type.kt">
         <error line="29" column="121" source="standard:max-line-length" />
