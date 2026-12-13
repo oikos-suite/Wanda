@@ -30,7 +30,8 @@ import androidx.compose.ui.unit.lerp
  *
  * [restCorner] replaces all four resting corners, for a segment whose shape says something on its
  * own, like play going squarer while music plays; a change to it animates. [interactionSource] is
- * for a caller that reads the press itself, such as hold-to-seek on skip.
+ * for a caller that reads the press itself, such as hold-to-seek on skip. [joinedTop] keeps the top
+ * corners at the inner corner, pressed or not, for a group that hangs from a card above it.
  */
 @Composable
 internal fun RowScope.ConnectedSegment(
@@ -45,6 +46,7 @@ internal fun RowScope.ConnectedSegment(
     enabled: Boolean = true,
     restCorner: Dp? = null,
     interactionSource: MutableInteractionSource? = null,
+    joinedTop: Boolean = false,
     body: @Composable () -> Unit
 ) {
     val interaction = interactionSource ?: remember { MutableInteractionSource() }
@@ -69,6 +71,8 @@ internal fun RowScope.ConnectedSegment(
     )
     val start = lerp(restStart, outerCorner, round)
     val end = lerp(restEnd, outerCorner, round)
+    val topStart = if (joinedTop) InnerCorner else start
+    val topEnd = if (joinedTop) InnerCorner else end
     val effects = MaterialTheme.motionScheme.defaultEffectsSpec<Color>()
     val shownContainer by animateColorAsState(container, effects, label = "segmentContainer")
     val shownContent by animateColorAsState(content, effects, label = "segmentContent")
@@ -77,7 +81,7 @@ internal fun RowScope.ConnectedSegment(
         onClick = onClick,
         enabled = enabled,
         interactionSource = interaction,
-        shape = RoundedCornerShape(topStart = start, bottomStart = start, topEnd = end, bottomEnd = end),
+        shape = RoundedCornerShape(topStart = topStart, bottomStart = start, topEnd = topEnd, bottomEnd = end),
         color = shownContainer,
         contentColor = shownContent,
         modifier = modifier

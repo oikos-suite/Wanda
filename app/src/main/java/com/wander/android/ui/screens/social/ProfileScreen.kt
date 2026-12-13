@@ -62,8 +62,6 @@ internal fun ProfileScreen(
     // One Box, like the artist page: the list runs under the bar, which turns opaque and takes the
     // name once the hero's own copy of it scrolls up to meet it.
     Box(modifier = Modifier.fillMaxSize()) {
-        ProfileBackdrop(username = state.username, modifier = Modifier.align(Alignment.TopEnd))
-
         LazyColumn(
             state = listState,
             contentPadding = PaddingValues(
@@ -93,7 +91,11 @@ internal fun ProfileScreen(
             }
 
             item(key = "header") {
-                ProfileHero(profile, titleModifier = Modifier.collapsingTitleSource(titleState))
+                ProfileHero(
+                    profile = profile,
+                    glowRise = topInset + CompactHeroBarHeight,
+                    titleModifier = Modifier.collapsingTitleSource(titleState)
+                )
             }
 
             item(key = "action") {
@@ -103,7 +105,9 @@ internal fun ProfileScreen(
                     onOpenActivity = onOpenActivity,
                     onAddFriend = viewModel::sendRequest,
                     onAccept = viewModel::accept,
-                    onDecline = viewModel::remove
+                    onDecline = viewModel::remove,
+                    onRemove = viewModel::remove,
+                    onBlock = viewModel::block
                 )
             }
 
@@ -160,9 +164,7 @@ internal fun ProfileScreen(
             heroTitleMaxLines = ProfileNameMaxLines,
             topInset = topInset,
             modifier = Modifier.align(Alignment.TopStart)
-        ) {
-            state.profile?.let { ProfileOverflow(it, onRemove = viewModel::remove, onBlock = viewModel::block) }
-        }
+        )
     }
 }
 

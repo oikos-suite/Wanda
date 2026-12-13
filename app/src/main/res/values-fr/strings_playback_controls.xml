@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Sleep timer -->
-    <string name="sleep_timer_custom">Custom…</string>
-    <string name="sleep_timer_start">Start timer</string>
+    <string name="sleep_timer_custom">Personnalisé…</string>
+    <string name="sleep_timer_start">Lancer la minuterie</string>
     <plurals name="sleep_timer_extend">
         <item quantity="one">+%d minute</item>
         <item quantity="other">+%d minutes</item>
     </plurals>
-    <string name="sleep_timer_chip_until_end">Until the end</string>
-    <string name="sleep_timer_chip_description">Sleep timer on</string>
+    <string name="sleep_timer_chip_until_end">Jusqu’à la fin</string>
+    <string name="sleep_timer_chip_description">Minuterie de veille activée</string>
     <!-- Now playing menu -->
-    <string name="player_equalizer">Equalizer</string>
+    <string name="player_equalizer">Égaliseur</string>
     <!-- Full-screen lyrics timing correction. %1$+.1f is the offset in seconds, signed: "+0.5 s". -->
     <string name="lyrics_offset_value">%1$+.1f s</string>
-    <string name="lyrics_offset_earlier">Show lyrics earlier</string>
-    <string name="lyrics_offset_later">Show lyrics later</string>
+    <string name="lyrics_offset_earlier">Afficher les paroles plus tôt</string>
+    <string name="lyrics_offset_later">Afficher les paroles plus tard</string>
 </resources>

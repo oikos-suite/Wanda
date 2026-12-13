@@ -1,5 +1,6 @@
 package com.wander.android.ui.screens.settings
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -16,7 +17,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.foundation.LocalIndication
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
@@ -27,6 +27,7 @@ import com.wander.android.R
 import com.wander.android.ui.components.NoIndication
 import com.wander.android.ui.components.headerInset
 import com.wander.android.ui.components.nestedListInset
+import com.wander.android.ui.components.pageGlow
 
 /**
  * One page of settings — the rows that used to be one tab of the pager.
@@ -77,7 +78,7 @@ internal fun SettingsCategoryScreen(
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     ScrollToItemOnce(listState, focusKey)
 
-    Column(modifier = Modifier.fillMaxSize().padding(contentPadding.headerInset())) {
+    Column(modifier = Modifier.fillMaxSize().pageGlow(listState).padding(contentPadding.headerInset())) {
         TopAppBar(
             title = {
                 Text(

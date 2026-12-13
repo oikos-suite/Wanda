@@ -459,11 +459,11 @@
     <string name="importer_playlist_title">Playlist Title</string>
     <string name="importer_reading">Reading...</string>
     <string name="importer_reading_playlist_tracks">Reading playlist tracks...</string>
-    <string name="importer_step_x_of_y">Step %1$d of %2$d</string>
+    <string name="importer_step_x_of_y">step %1$d of %2$d</string>
     <string name="importer_try_again">Try Again</string>
-    <string name="importer_step_platform_label">Choose a platform</string>
-    <string name="importer_step_connect_label">Connect</string>
-    <string name="importer_step_tracks_label">Select tracks</string>
+    <string name="importer_step_platform_label">Platform</string>
+    <string name="importer_step_connect_label">Playlist</string>
+    <string name="importer_step_tracks_label">Tracks</string>
     <string name="importer_step_import_label">Import</string>
     <string name="importer_platform_signed_out_title">Not signed in to %1$s</string>
     <string name="importer_no_playlists_found">Couldn\'t find any playlists on your %1$s account.</string>
@@ -589,6 +589,8 @@
     <string name="settings_device_stops_appearing_other_devices">This device stops appearing to your other devices and can no longer pick up their sessions. You will need the server address and passphrase to pair again.</string>
     <string name="settings_domain">Domain</string>
     <string name="settings_download_liked_tracks_now">Download liked tracks now</string>
+    <string name="settings_download_liked_short">Download liked</string>
+    <string name="settings_clear_cache_short">Clear cache</string>
     <string name="settings_dynamic_cover_art_theme">Dynamic cover art theme</string>
     <string name="settings_export_everything">Export everything</string>
     <string name="settings_external_libraries_links">External libraries &amp; links</string>
@@ -612,7 +614,6 @@
     <string name="settings_invite_code_optional">Invite code (optional)</string>
     <string name="settings_kept_apart">Kept apart</string>
     <string name="settings_let_people_find_me">Let people find me</string>
-    <string name="settings_let_these_merge_again">Let these merge again</string>
     <string name="settings_lets_wanda_recognise_songs_build">Lets Wanda recognise your songs and build radios from how they sound. Otherwise this happens on Wi-Fi while charging.</string>
     <string name="settings_letter_letter_lyrics">Letter-by-letter lyrics</string>
     <string name="settings_letters_digits_dots_dashes_underscores">Letters, digits, dots, dashes and underscores. Up to 32.</string>
@@ -623,16 +624,13 @@
     <string name="settings_measure_over_mobile_data">Measure over mobile data</string>
     <string name="settings_measuring_streamed_song_reads_about">Measuring a streamed song reads about a minute of it. On Wi-Fi that is free, which is why this is off by default.</string>
     <string name="settings_new_music_from_artists_follow">New music from artists you follow</string>
-    <string name="settings_not_same_recording_rest_group">Not the same recording as the rest of this group</string>
     <string name="settings_nothing_else_signed_other_devices">Nothing else is signed in. This is the device you\'re holding, and other devices on this Agro account show up here instead.</string>
-    <string name="settings_nothing_has_been_written_what">Nothing has been written. This is what the migration would do.</string>
     <string name="settings_nothing_send_no_music_files">Nothing to send. No music files are stored on this device.</string>
     <string name="settings_musicbrainz_lookup">Accurate artist identification</string>
     <string name="settings_offline_mode">Offline mode</string>
     <string name="settings_online_lyrics_lookup">Online lyrics lookup</string>
     <string name="settings_only_play_what_already_device">Only play what is already on this device. Wanda offers to turn this on and off as your connection changes.</string>
     <string name="settings_open">Open</string>
-    <string name="settings_otherwise_happens_wi_fi_while">Otherwise this happens on Wi-Fi while charging</string>
     <string name="settings_p2p_device_sync">P2P Device Sync</string>
     <string name="settings_passphrase">Passphrase</string>
     <string name="settings_passphrase_device_token">Passphrase or Device Token</string>
@@ -687,7 +685,6 @@
     <string name="settings_sign_out_youtube_music">Sign out of YouTube Music?</string>
     <string name="settings_signs_out_every_source_erases">Signs out of every source and erases stored secrets</string>
     <string name="settings_some_servers_let_anyone_hold">Some servers let anyone in and hold new accounts for approval. Others need a code.</string>
-    <string name="settings_song_recognisable_once_has_neural">A song is recognisable once it has a neural fingerprint (see Recognition model above). Green below is done, blue is being measured now, red is neither.</string>
     <string name="settings_stop_recording_plays_stop_telling">Stop recording plays, and stop telling anyone what you are listening to. Everything below is off while this is on.</string>
     <string name="settings_subtly_tint_app_colours_from">Subtly tint the app with colours from the album cover</string>
     <string name="settings_sweep_active_word_one_letter">Sweep the active word in one letter at a time, karaoke-style. Off highlights the whole line as it\'s sung.</string>
@@ -783,7 +780,7 @@
     <string name="social_rejoin">Rejoin</string>
     <string name="social_remove_friend">Remove friend</string>
     <string name="social_remove_me">Remove for me</string>
-    <string name="social_share_jam_link">Share jam link</string>
+    <string name="social_share_jam_link">Share link</string>
     <string name="social_share_music_someone_beside_over">Share music with someone beside you, over Bluetooth and Wi-Fi Direct. No router, no mobile data, no server. You are only findable while this screen is open.</string>
     <string name="social_share_off_grid">Share off-grid</string>
     <string name="social_start_jam">Start a jam</string>
@@ -807,14 +804,21 @@
     <string name="stats_most_active_day">Most active day</string>
     <string name="stats_nothing_played_period_yet">Nothing played in this period yet.</string>
     <string name="stats_nothing_yet">Nothing yet.</string>
-    <string name="stats_songs_played">Songs played</string>
+    <string name="stats_songs_played_in">Songs played, %1$s</string>
+    <string name="stats_scope_fleet_short">Every device</string>
+    <string name="stats_scope_fleet_detail">Counted on your Agro account</string>
+    <string name="stats_scope_device_short">This device only</string>
+    <string name="stats_scope_device_detail">Pair with Agro to combine your devices</string>
+    <string name="stats_listened_time_value">%1$s listened</string>
+    <string name="stats_plays_per_day_value">%1$s plays a day on average</string>
+    <string name="stats_period_week">Last 7 days</string>
+    <string name="stats_period_month">Last 30 days</string>
+    <string name="stats_period_year">Last 12 months</string>
+    <string name="stats_period_all">All time</string>
     <string name="stats_top_song">Top song</string>
     <string name="stats_vs_previous_period">vs previous period</string>
-    <string name="stats_quick_facts">Quick facts</string>
     <string name="stats_your_own_clock">Your own clock</string>
     <string name="stats_by_device">By device</string>
-    <string name="stats_total_listened_time">Total listened time</string>
-    <string name="stats_average_per_day">Average per day</string>
     <!-- Shown in place of a figure that cannot be worked out, e.g. an all-time average from an older Agro server. -->
     <string name="stats_value_unknown">–</string>
     <string name="stats_artists">Artists</string>
@@ -822,14 +826,11 @@
     <string name="stats_tab_artists">Artists</string>
     <string name="stats_tab_albums">Albums</string>
     <string name="stats_tab_tracks">Tracks</string>
-    <string name="stats_scope_fleet">Every device on your Agro account</string>
-    <string name="stats_scope_device">This device only. Pair with Agro to combine your devices</string>
     <!-- %1$s is a play count. -->
     <string name="stats_plays_count">%1$s plays</string>
     <!-- The busiest day tile. %1$s is the play count, %2$s the day. -->
     <string name="stats_busiest_day_value">%1$s plays · %2$s</string>
     <!-- Under the average-per-day number. -->
-    <string name="stats_plays_word">plays</string>
     <!-- A change against the previous period. %1$d is a percentage; the sign is part of it. -->
     <string name="stats_change_up">+%1$d%%</string>
     <string name="stats_change_down">%1$d%%</string>
@@ -873,11 +874,8 @@
     <string name="queue_tracks">%1$s of %2$s tracks</string>
     <string name="queue_voted">Voted (%1$s)</string>
     <string name="search_nothing_found_connected_sources">Nothing found for \\"%1$s\\" in your connected sources.</string>
-    <string name="settings_measuring_now">Measuring \\"%1$s\\" now</string>
     <string name="settings_now_exists">“%1$s” now exists on %2$s.</string>
-    <string name="settings_of">%1$s · %2$s of %3$s</string>
     <string name="settings_plays_would_combine">%1$s plays would combine</string>
-    <string name="settings_recognisable">%1$s of %2$s recognisable</string>
     <string name="settings_signed_as">Signed in as %1$s.</string>
     <string name="social_first_discover_circle_s_top">First to discover %1$s of the circle\'s top tracks before anyone else</string>
     <string name="social_more_go">%1$s · %2$s more to go</string>
@@ -1160,8 +1158,6 @@
     <string name="mix_sub_library_still_unheard">In your library, still unheard</string>
 
     <!-- Fingerprint sections -->
-    <string name="fp_section_external">External</string>
-    <string name="fp_section_navidrome">Subsonic</string>
     <string name="fp_section_on_device">On this device</string>
     <string name="fp_section_external_sub">YouTube Music. Measuring one fetches about a minute of audio from a third party, so these are the slowest to fill in and the likeliest to fail outright.</string>
     <string name="fp_section_navidrome_sub">Your own server. Measuring one downloads about a minute of it, so these fill in over Wi-Fi.</string>
@@ -1347,7 +1343,11 @@
     <string name="podcasts_manage">Subscriptions</string>
     <string name="podcasts_inbox_empty">You\'re all caught up.</string>
     <string name="podcasts_empty_action">Add a podcast</string>
-    <string name="podcasts_subscriptions_title">Podcast subscriptions</string>
+    <string name="podcasts_title">Podcasts</string>
+    <plurals name="podcasts_subscription_count">
+        <item quantity="one">%1$d subscription</item>
+        <item quantity="other">%1$d subscriptions</item>
+    </plurals>
     <string name="podcasts_subscriptions_empty_title">No subscriptions yet</string>
     <string name="podcasts_subscriptions_empty_message">Add a feed address, or import an OPML file from another podcast app.</string>
     <string name="podcasts_add">Add podcast</string>
@@ -1398,8 +1398,8 @@
     <string name="podcasts_subscribed">Subscribed</string>
 
     <plurals name="jam_member_count">
-        <item quantity="one">%1$d member in room</item>
-        <item quantity="other">%1$d members in room</item>
+        <item quantity="one">%1$d in the room</item>
+        <item quantity="other">%1$d in the room</item>
     </plurals>
     <plurals name="jam_song_count">
         <item quantity="one">%1$d song</item>

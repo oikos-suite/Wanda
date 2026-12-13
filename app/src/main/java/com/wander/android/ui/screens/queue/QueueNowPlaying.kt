@@ -8,9 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -23,88 +21,48 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.data.model.UnifiedTrack
-import com.wander.android.ui.components.Artwork
-import com.wander.android.ui.components.player.MorphArtworkSize
 import com.wander.android.ui.components.player.TurningCookiePlayButton
 import com.wander.android.ui.theme.heroOverline
 
 /**
- * The top of the queue drawer: a strip of the playing track's cover that fades into the drawer's
- * own [surfaceColor], so the cover and the list under it read as one surface — the player folded
- * up rather than a second panel stacked on it. What is playing is written on the fade, with the
- * same turning play button the player has.
- *
- * The text takes the surface's own content colours rather than a fixed white: it sits on the part
- * of the gradient that is mostly [surfaceColor], which is light in a light theme. Only the handle,
- * drawn on the raw cover, is a fixed light tint — there is no theme role for "on an arbitrary
- * picture".
- *
- * @param menu the round options button, top right; nothing is drawn when the queue has no options.
+ * The top of the queue drawer: the handle, then what is playing with the same turning play button
+ * the player has. The drawer's soft cover glow is drawn behind it by [QueueDrawerBody], the way the
+ * menus carry theirs, rather than a strip of the cover itself.
  */
 @Composable
-internal fun QueueCoverStrip(
+internal fun QueueNowPlaying(
     track: UnifiedTrack?,
     isPlaying: Boolean,
     isBuffering: Boolean,
     onTogglePlay: () -> Unit,
     onLongPressTrack: (() -> Unit)?,
-    surfaceColor: Color,
-    height: Dp,
-    menu: @Composable () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val fade = remember(surfaceColor) {
-        Brush.verticalGradient(
-            FADE_START to surfaceColor.copy(alpha = 0f),
-            FADE_MID to surfaceColor.copy(alpha = 0.55f),
-            FADE_DEEP to surfaceColor.copy(alpha = 0.9f),
-            1f to surfaceColor
-        )
-    }
-    Box(modifier = modifier.fillMaxWidth().height(height)) {
-        Artwork(
-            url = track?.artworkUrl,
-            contentDescription = null,
-            // The player's own request size, so the strip is served from the cover it already loaded.
-            sizeDp = MorphArtworkSize,
-            shape = RectangleShape,
-            modifier = Modifier.fillMaxSize()
-        )
-        Box(modifier = Modifier.fillMaxSize().background(fade))
-
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Horizontal))
+    ) {
         Box(
             modifier = Modifier
-                .fillMaxSize()
-                .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Horizontal))
-        ) {
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = 12.dp)
-                    .size(width = 36.dp, height = 4.dp)
-                    .background(HandleColor, CircleShape)
+                .align(Alignment.CenterHorizontally)
+                .padding(top = 12.dp)
+                .size(width = 32.dp, height = 4.dp)
+                .background(MaterialTheme.colorScheme.outline, CircleShape)
+        )
+        if (track != null) {
+            NowPlayingLine(
+                track = track,
+                isPlaying = isPlaying,
+                isBuffering = isBuffering,
+                onTogglePlay = onTogglePlay,
+                onLongPressTrack = onLongPressTrack
             )
-            Box(modifier = Modifier.align(Alignment.TopEnd).padding(top = 16.dp, end = 12.dp)) { menu() }
-
-            if (track != null) {
-                NowPlayingLine(
-                    track = track,
-                    isPlaying = isPlaying,
-                    isBuffering = isBuffering,
-                    onTogglePlay = onTogglePlay,
-                    onLongPressTrack = onLongPressTrack,
-                    modifier = Modifier.align(Alignment.BottomStart)
-                )
-            }
         }
     }
 }
@@ -131,10 +89,10 @@ private fun NowPlayingLine(
         )
     } ?: Modifier
     Row(
-        verticalAlignment = Alignment.Bottom,
+        verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = 24.dp, end = 20.dp, bottom = 16.dp)
+            .padding(start = 24.dp, end = 20.dp, top = 24.dp, bottom = 20.dp)
     ) {
         Column(
             modifier = Modifier
@@ -176,14 +134,6 @@ private fun NowPlayingLine(
         )
     }
 }
-
-/** Where the cover starts to fade, and how deep it is by two points on the way down. */
-private const val FADE_START = 0.14f
-private const val FADE_MID = 0.45f
-private const val FADE_DEEP = 0.8f
-
-/** Light on the cover, as the system's own handles are on media. */
-private val HandleColor = Color.White.copy(alpha = 0.75f)
 
 private val PlayButtonSize = 64.dp
 private val PlayIconSize = 28.dp

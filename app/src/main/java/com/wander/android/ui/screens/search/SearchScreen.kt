@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
@@ -148,7 +147,8 @@ fun SearchScreen(
                         onRemoveSearch = historyViewModel::remove,
                         onClearSearches = historyViewModel::clear,
                         onPlayMood = moodViewModel::playMood,
-                        onSurprise = moodViewModel::playSurprise
+                        onSurprise = moodViewModel::playSurprise,
+                        onLikedRadio = moodViewModel::playLikedRadio
                     )
 
                     !state.hasQuery -> EmptyState(

@@ -28,6 +28,7 @@ import com.wander.android.core.permissions.rememberLocalNetworkGate
 import com.wander.android.ui.components.ScrollToTopOnReselect
 import com.wander.android.ui.components.SkeletonRow
 import com.wander.android.ui.components.listInset
+import com.wander.android.ui.components.pageGlow
 
 /**
  * Who you follow, who is asking to follow you, and what everyone is playing.
@@ -77,7 +78,8 @@ internal fun SocialScreen(
         )
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    val listState = rememberLazyListState()
+    Column(modifier = Modifier.fillMaxSize().pageGlow(listState)) {
         SocialHeader(
             state = state,
             contentPadding = contentPadding,
@@ -99,7 +101,6 @@ internal fun SocialScreen(
             return
         }
 
-        val listState = rememberLazyListState()
         ScrollToTopOnReselect(listState)
 
         // Asking near the end rather than at it, so the next page is usually already there by the
@@ -139,6 +140,7 @@ internal fun SocialScreen(
                     }
                 )
             }
+            activityRow(unread = unread, onOpenActivity = onOpenActivity)
 
             item(key = "jam") {
                 JamCard(
@@ -187,8 +189,6 @@ internal fun SocialScreen(
                 onOpenProfile = onOpenProfile
             )
 
-            activityRow(unread = unread, onOpenActivity = onOpenActivity)
-
             if (state.feed.isNotEmpty()) {
                 item(key = "feed_header") { SectionTitle(stringResource(R.string.social_lately)) }
                 items(
@@ -197,8 +197,9 @@ internal fun SocialScreen(
                 ) { index ->
                     FeedItemCard(
                         item = state.feed[index],
-                        onOpenProfile = onOpenProfile,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                        index = index,
+                        count = state.feed.size,
+                        onOpenProfile = onOpenProfile
                     )
                 }
                 if (state.feedLoadingMore) {

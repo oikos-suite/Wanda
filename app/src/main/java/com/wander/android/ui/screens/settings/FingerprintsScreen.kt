@@ -2,54 +2,44 @@ package com.wander.android.ui.screens.settings
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wander.android.R
+import com.wander.android.core.audio.fingerprint.EmbeddingModelManager
+import com.wander.android.data.model.SourceType
+import com.wander.android.ui.components.SectionOverline
+import com.wander.android.ui.components.SubPageHeader
 import com.wander.android.ui.components.TrackRow
 import com.wander.android.ui.components.headerInset
 import com.wander.android.ui.components.nestedListInset
+import com.wander.android.ui.components.pageGlow
 
 /**
- * What the fingerprint indexer has measured, track by track.
+ * What the fingerprint indexer has measured, for someone asking why a hum did not find their song.
  *
- * The screen exists to answer one question — "why can't Wanda find this song when I hum it?" — so
- * it leads with what is *unmeasured* and what is being worked on, and leaves the finished majority
- * at the bottom where it is available but not in the way.
- *
- * Header matches [SettingsCategoryScreen]'s own: a pinned, always-small [TopAppBar] with the title
- * next to the back arrow, rather than this screen's previous hand-rolled `Row` that never reacted
- * to scrolling either way.
+ * The page answers in three steps, each one a tap deeper: how much of the library is recognisable
+ * (the summary card, with pause and the rules of when to measure joined under it), how far each
+ * source has got (one grouped row per source with its own bar), and, once a source is opened, which
+ * of its songs are still missing and why that source fills in as it does.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun FingerprintsScreen(
     contentPadding: PaddingValues,
@@ -57,31 +47,13 @@ internal fun FingerprintsScreen(
     viewModel: FingerprintsViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    val onMobileData by viewModel.measuresOnMobileData.collectAsStateWithLifecycle()
+    val listState = rememberLazyListState()
+    // The source whose songs are listed below the groups, by name so it survives rotation.
+    var opened by rememberSaveable { mutableStateOf<SourceType?>(null) }
 
-    Column(modifier = Modifier.fillMaxSize().padding(contentPadding.headerInset())) {
-        TopAppBar(
-            title = {
-                Text(
-                    text = stringResource(R.string.settings_fingerprints),
-                    style = MaterialTheme.typography.titleLarge
-                )
-            },
-            navigationIcon = {
-                IconButton(onClick = onBack) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = stringResource(R.string.common_back)
-                    )
-                }
-            },
-            windowInsets = WindowInsets(0, 0, 0, 0),
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = Color.Transparent,
-                scrolledContainerColor = Color.Transparent
-            ),
-            scrollBehavior = scrollBehavior
-        )
+    Column(modifier = Modifier.fillMaxSize().pageGlow(listState).padding(contentPadding.headerInset())) {
+        SubPageHeader(title = stringResource(R.string.settings_fingerprints), onBack = onBack)
 
         if (state.isLoading) {
             LoadingIndicator(modifier = Modifier.padding(24.dp))
@@ -89,134 +61,77 @@ internal fun FingerprintsScreen(
         }
 
         LazyColumn(
+            state = listState,
             contentPadding = contentPadding.nestedListInset(),
-            modifier = Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection)
+            modifier = Modifier.fillMaxSize()
         ) {
-            item(key = "summary") { Summary(state, viewModel::setPaused) }
-            item(key = "model") {
-                RecognitionModelRow(
-                    state.recognitionModel,
-                    embedded = state.embedded,
-                    total = state.total,
-                    onDownload = viewModel::downloadRecognitionModel,
-                    onVerify = viewModel::verifyRecognitionModel
+            item(key = "summary") {
+                FingerprintSummary(
+                    state = state,
+                    onPausedChange = viewModel::setPaused,
+                    rules = MeasureRules(
+                        onMobileData = onMobileData,
+                        onMobileDataChange = viewModel::setMeasuresOnMobileData,
+                        // Only once the model is there; until then its own card offers the download.
+                        onRecheckModel = viewModel::verifyRecognitionModel.takeIf {
+                            state.recognitionModel == EmbeddingModelManager.State.Ready
+                        }
+                    )
                 )
             }
-
-            state.sections.forEach { section ->
-                item(key = "header_${section.title}") {
-                    SectionHeader(section, Modifier.padding(top = 20.dp))
-                }
-                items(section.rows, key = { it.track.id }) { row ->
-                    TrackRow(
-                        track = row.track,
-                        onPlay = {},
-                        // Not playable from here: this is a report, and a tap that started music
-                        // while someone is auditing their index would be a surprise.
-                        enabled = false,
-                        fingerprintStatus = row.status,
-                        modifier = Modifier.animateItem()
-                    )
+            // News only: once the model is downloaded and checked there is nothing to say about it.
+            if (state.recognitionModel != EmbeddingModelManager.State.Ready) {
+                item(key = "model") {
+                    RecognitionModelRow(state.recognitionModel, viewModel::downloadRecognitionModel)
                 }
             }
+            sources(state.sections, opened) { source -> opened = source.takeIf { it != opened } }
+            state.sections.firstOrNull { it.source == opened }?.let { openedSongs(it) }
         }
     }
 }
 
-@Composable
-private fun Summary(state: FingerprintsUiState, onPausedChange: (Boolean) -> Unit) {
-    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) {
-        Text(
-            text = stringResource(R.string.settings_recognisable, state.embedded, state.total),
-            style = MaterialTheme.typography.titleMedium
+/** The "Par source" overline and one grouped row per source; a tap opens or closes its songs. */
+private fun LazyListScope.sources(
+    sections: List<FingerprintSection>,
+    opened: SourceType?,
+    onToggle: (SourceType) -> Unit
+) {
+    if (sections.isEmpty()) return
+    item(key = "by_source") { SectionOverline(stringResource(R.string.fp_by_source)) }
+    itemsIndexed(sections, key = { _, section -> "source_${section.source.name}" }) { index, section ->
+        FingerprintSourceRow(
+            section = section,
+            index = index,
+            count = sections.size,
+            opened = section.source == opened,
+            onClick = { onToggle(section.source) }
         )
-        Text(
-            // Recognition now runs on the neural fingerprint, not the landmark index. The rows
-            // below still show landmark/contour state during the changeover; green there is a
-            // track the old path also covers.
-            text = stringResource(R.string.settings_song_recognisable_once_has_neural),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 4.dp)
-        )
-        if (state.total > 0) {
-            // Wavy while there is a track being measured, flat when there is not.
-            //
-            // The wave is not decoration here — it is the difference between "this is moving" and
-            // "this is where it stopped". A determinate bar at 40% looks identical whether the
-            // indexer is working or was killed an hour ago, and that ambiguity is the whole
-            // question someone opens this screen with.
-            LinearWavyProgressIndicator(
-                progress = { state.embedded.toFloat() / state.total },
-                // Flat the moment measuring is paused, without waiting for the run to unwind. A
-                // wave still rolling under a button that says "Resume" is the screen contradicting
-                // itself about the one thing it is here to report.
-                amplitude = { if (state.processing != null && !state.isPaused) 1f else 0f },
-                modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
-            )
-        }
-        // A button rather than a switch, because this is an action taken on something happening
-        // right now — "stop that" — not a preference that describes how the app should behave.
-        FilledTonalButton(
-            onClick = { onPausedChange(!state.isPaused) },
-            shapes = ButtonDefaults.shapes(),
-            modifier = Modifier.padding(top = 12.dp)
-        ) {
-            Text(
-                stringResource(
-                    if (state.isPaused) R.string.fp_resume_measuring else R.string.fp_pause_measuring
-                )
-            )
-        }
+    }
+}
 
-        // Why a count can stop moving with work left: these are backed off, not forgotten.
-        if (state.failed > 0) {
+/** An opened source: why it fills in as it does, then its songs, the unmeasured first. */
+private fun LazyListScope.openedSongs(section: FingerprintSection) {
+    item(key = "opened_${section.source.name}") {
+        Column(modifier = Modifier.animateItem()) {
+            SectionOverline(stringResource(section.title))
             Text(
-                text = pluralStringResource(R.plurals.fp_failed_count, state.failed, state.failed),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(top = 8.dp)
-            )
-        }
-
-        if (state.isPaused) {
-            Text(
-                text = stringResource(R.string.settings_paused_nothing_being_measured_until),
+                text = stringResource(section.detail),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 8.dp)
-            )
-        }
-
-        state.processing?.takeIf { !state.isPaused }?.let {
-            Text(
-                text = stringResource(R.string.settings_measuring_now, it.track.title),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.primary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 8.dp)
+                modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp)
             )
         }
     }
-}
-
-@Composable
-private fun SectionHeader(section: FingerprintSection, modifier: Modifier = Modifier) {
-    Column(modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp)) {
-        Text(
-            // The count belongs in the heading, not in a badge: "3 of 812" is the answer someone
-            // opened this screen to get, per group.
-            text = stringResource(R.string.settings_of, stringResource(section.title), section.indexed, section.rows.size),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary
-        )
-        Text(
-            text = stringResource(section.subtitle),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 2.dp)
+    items(section.rows, key = { it.track.id }) { row ->
+        TrackRow(
+            track = row.track,
+            onPlay = {},
+            // Not playable from here: this is a report, and a tap that started music
+            // while someone is auditing their index would be a surprise.
+            enabled = false,
+            fingerprintStatus = row.status,
+            modifier = Modifier.animateItem()
         )
     }
 }

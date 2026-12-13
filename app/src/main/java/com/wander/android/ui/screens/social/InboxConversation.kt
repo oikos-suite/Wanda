@@ -11,9 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.wander.android.R
 import com.wander.android.data.sources.agro.AgroDrop
 import com.wander.android.ui.components.listInset
 
@@ -23,6 +21,7 @@ internal fun InboxConversation(
     state: InboxUiState,
     contentPadding: PaddingValues,
     onPlay: (AgroDrop) -> Unit,
+    onQueue: (AgroDrop) -> Unit,
     onReact: (AgroDrop, String) -> Unit,
     onRemove: (String) -> Unit
 ) {
@@ -36,7 +35,7 @@ internal fun InboxConversation(
 
     LazyColumn(
         contentPadding = contentPadding.listInset(),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
         items(
@@ -49,15 +48,10 @@ internal fun InboxConversation(
             ConversationDropMessage(
                 drop = drop,
                 incoming = incoming,
-                // Your own messages are signed "You" and wear your own picture. They used to read
-                // "You → theirname", which is the routing information of a mail client, not how a
-                // person reads their own half of a conversation.
-                senderName = if (incoming) state.nameOf(drop.fromUser) else stringResource(R.string.inbox_sender_you),
-                avatarSeed = if (incoming) drop.fromUser else state.me,
-                avatarUrl = if (incoming) state.avatarOf(drop.fromUser) else state.myAvatarUrl,
                 isResolving = state.resolving == drop.id,
                 onPlay = { onPlay(drop) },
-                onLongPress = { acting = drop.id }
+                onQueue = { onQueue(drop) },
+                onMore = { acting = drop.id }
             )
         }
     }

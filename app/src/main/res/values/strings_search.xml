@@ -37,6 +37,8 @@
     <string name="search_mood_radio_hint">Plays from all your sources</string>
     <!-- Content description of one mood tile. %1$s is the mood's name. -->
     <string name="search_mood_radio_start">Start %1$s radio</string>
+    <!-- Beside "Surprise me": a radio started from the liked songs, shuffled. Read aloud; the button shows a heart. -->
+    <string name="search_liked_radio">Radio of my liked songs</string>
 
     <!-- Every source the search asked failed to answer, and nothing on the device matched. -->
     <string name="search_failed_title">Search didn\'t go through</string>

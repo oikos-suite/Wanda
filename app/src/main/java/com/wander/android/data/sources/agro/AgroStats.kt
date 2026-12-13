@@ -3,11 +3,11 @@ package com.wander.android.data.sources.agro
 import androidx.compose.runtime.Immutable
 
 /** How far back a statistics query reaches. The names are what the server expects on the wire. */
-enum class StatsPeriod(val wireName: String, val label: String) {
-    WEEK("WEEK", "Last 7 days"),
-    MONTH("MONTH", "Last 30 days"),
-    YEAR("YEAR", "Last 12 months"),
-    ALL("ALL", "All time")
+enum class StatsPeriod(val wireName: String) {
+    WEEK("WEEK"),
+    MONTH("MONTH"),
+    YEAR("YEAR"),
+    ALL("ALL")
 }
 
 /** A named total: an artist, an album, a track, a device. */

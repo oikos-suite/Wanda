@@ -2,6 +2,7 @@ package com.wander.android.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -14,20 +15,25 @@ import androidx.compose.ui.unit.dp
 /**
  * A detail page's actions under its title, as the long-press menu's connected group: one row, the
  * first action (play) wide and labelled, the others icon segments beside it. The album, playlist
- * and artist pages all open on it.
+ * and artist pages all open on it, and so does a person's profile, which ends the row on [trailing].
  *
  * It used to be two rows of tall stadiums, 104 dp and 80 dp, which pushed the first song below the
  * fold on most phones; one 64 dp row says the same and lets the list start right under it.
  */
 @Composable
-internal fun HeroConnectedRow(actions: List<MenuAction>, modifier: Modifier = Modifier) {
+internal fun HeroConnectedRow(
+    actions: List<MenuAction>,
+    modifier: Modifier = Modifier,
+    trailing: (@Composable RowScope.() -> Unit)? = null
+) {
     ConnectedGroup(
         actions = actions,
         size = ConnectedSize.HERO,
         weights = actions.mapIndexed { index, _ -> if (index == 0) HERO_PRIMARY_WEIGHT else 1f },
         // Only the wide one has room for its word; the rest read their labels aloud.
         text = { action -> if (action === actions.first()) action.label else "" },
-        modifier = modifier.fillMaxWidth().padding(horizontal = HeroRowInset).padding(top = HeroRowTop)
+        modifier = modifier.fillMaxWidth().padding(horizontal = HeroRowInset).padding(top = HeroRowTop),
+        trailing = trailing
     )
 }
 

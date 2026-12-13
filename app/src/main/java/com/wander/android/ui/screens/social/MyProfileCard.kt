@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material3.Icon
@@ -26,7 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wander.android.R
 import com.wander.android.ui.components.CuteAvatar
-import com.wander.android.ui.components.PersonShape
+import com.wander.android.ui.components.groupedItemShape
 
 /**
  * You, as one card at the top of the roster.
@@ -47,7 +46,8 @@ internal fun MyProfileCard(
 ) {
     Surface(
         onClick = onOpenMyProfile,
-        shape = RoundedCornerShape(28.dp),
+        // The top of a group: the Activity row sits under it.
+        shape = groupedItemShape(0, 2),
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp)
     ) {
@@ -60,7 +60,7 @@ internal fun MyProfileCard(
                 seed = myUsername,
                 avatarUrl = myAvatarUrl,
                 size = 64.dp,
-                shape = PersonShape
+                shape = CircleShape
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(

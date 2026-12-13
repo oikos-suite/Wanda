@@ -36,7 +36,7 @@ import androidx.compose.ui.unit.sp
  * Every one of these already exists in `WandaLightScheme`/`WandaDarkScheme`
  * ([com.wander.android.ui.theme.WandaLightScheme]): this is a palette choice, not a new colour.
  */
-internal enum class HeroActionTint { PRIMARY_SOLID, PRIMARY_CONTAINER, SECONDARY_CONTAINER, TERTIARY_CONTAINER, NEUTRAL }
+internal enum class HeroActionTint { PRIMARY_SOLID, PRIMARY_CONTAINER, NEUTRAL }
 
 @Composable
 private fun HeroActionTint.colors(): Pair<Color, Color> {
@@ -47,14 +47,12 @@ private fun HeroActionTint.colors(): Pair<Color, Color> {
         // switched on: a solid `primary` pill there would fight the hero for the same emphasis.
         HeroActionTint.PRIMARY_SOLID -> scheme.primary to scheme.onPrimary
         HeroActionTint.PRIMARY_CONTAINER -> scheme.primaryContainer to scheme.onPrimaryContainer
-        HeroActionTint.SECONDARY_CONTAINER -> scheme.secondaryContainer to scheme.onSecondaryContainer
-        HeroActionTint.TERTIARY_CONTAINER -> scheme.tertiaryContainer to scheme.onTertiaryContainer
         HeroActionTint.NEUTRAL -> scheme.surfaceContainerHighest to scheme.onSurface
     }
 }
 
 /**
- * One button in a row of big stadium actions — Home's edit bar and a profile's actions use it.
+ * One button in a row of big stadium actions — Home's edit bar uses it.
  *
  * Each button is `Modifier.weight(...)` rather than a fixed size, the identical mechanism
  * `ActionButtonGroup` already uses for every context menu in the app: a button's *own* press state
@@ -80,7 +78,7 @@ internal fun RowScope.HeroActionButton(
     iconSize: Dp,
     rowHeight: Dp,
     tint: HeroActionTint = HeroActionTint.NEUTRAL,
-    /** Drawn after the icon, for a button whose action an icon alone would not name — see `ProfileActions`. */
+    /** Drawn after the icon, for a button whose action an icon alone would not name — see `HomeEditBar`. */
     label: String? = null
 ) {
     val interaction = remember { MutableInteractionSource() }

@@ -79,7 +79,7 @@ private fun QueueMetaText(text: String, color: Color = MaterialTheme.colorScheme
         text = text,
         style = MaterialTheme.typography.bodyMedium,
         color = color,
-        textAlign = TextAlign.End,
+        textAlign = TextAlign.Start,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis
     )

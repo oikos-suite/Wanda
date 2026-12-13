@@ -4,22 +4,16 @@ import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -28,8 +22,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
@@ -42,10 +34,12 @@ import androidx.compose.ui.unit.sp
 import com.wander.android.R
 import com.wander.android.data.sources.agro.Jam
 import com.wander.android.data.sources.agro.JamMode
+import com.wander.android.ui.components.ActionEmphasis
+import com.wander.android.ui.components.ConnectedGroup
+import com.wander.android.ui.components.ConnectedSize
 import com.wander.android.ui.components.ConnectedToggleGroup
 import com.wander.android.ui.components.CuteAvatar
-import com.wander.android.ui.components.PersonShape
-import com.wander.android.ui.theme.buttonSmall
+import com.wander.android.ui.components.MenuAction
 import com.wander.android.ui.theme.joinCode
 import kotlinx.coroutines.launch
 
@@ -86,95 +80,73 @@ internal fun JamRoomCard(jam: Jam, isRadioEnabled: Boolean, viewModel: JamViewMo
 private fun CodeRow(code: String, onShare: () -> Unit) {
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = stringResource(R.string.jam_join_code_overline),
-                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.8.sp),
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Text(
-                text = code,
-                style = MaterialTheme.typography.joinCode,
-                maxLines = 1,
-                modifier = Modifier.padding(top = 4.dp)
-            )
-        }
-        RoundAction(
-            onClick = onShare,
-            shape = CircleShape,
-            container = MaterialTheme.colorScheme.surfaceContainerHighest,
-            content = MaterialTheme.colorScheme.onSurface
-        ) { Icon(Icons.Rounded.Share, stringResource(R.string.social_share_jam_link), Modifier.size(22.dp)) }
-        RoundAction(
-            onClick = { scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(code, code))) } },
-            shape = RoundedCornerShape(16.dp),
-            container = MaterialTheme.colorScheme.primary,
-            content = MaterialTheme.colorScheme.onPrimary
-        ) { Icon(Icons.Rounded.ContentCopy, stringResource(R.string.social_copy_join_code)) }
+    Column {
+        Text(
+            text = stringResource(R.string.jam_join_code_overline),
+            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp),
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text = code,
+            style = MaterialTheme.typography.joinCode,
+            maxLines = 1,
+            modifier = Modifier.padding(top = 2.dp, bottom = 12.dp)
+        )
+        val shareLink = stringResource(R.string.social_share_jam_link)
+        val copy = stringResource(R.string.social_copy_join_code)
+        ConnectedGroup(
+            actions = listOf(
+                MenuAction(Icons.Rounded.Share, shareLink, ActionEmphasis.PRIMARY, onClick = onShare),
+                MenuAction(Icons.Rounded.ContentCopy, copy, ActionEmphasis.SECONDARY) {
+                    scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(code, code))) }
+                }
+            ),
+            size = ConnectedSize.FOOT,
+            weights = listOf(SHARE_WEIGHT, 1f),
+            text = { if (it.emphasis == ActionEmphasis.PRIMARY) it.label else "" },
+            modifier = Modifier.fillMaxWidth()
+        )
     }
 }
 
-@Composable
-private fun RoundAction(
-    onClick: () -> Unit,
-    shape: Shape,
-    container: Color,
-    content: Color,
-    icon: @Composable () -> Unit
-) {
-    Surface(onClick = onClick, shape = shape, color = container, contentColor = content, modifier = Modifier.size(48.dp)) {
-        Box(contentAlignment = Alignment.Center) { icon() }
-    }
-}
-
+/** Who is here, as one link row: their faces, their names, how many, and inviting more at the end. */
 @Composable
 private fun MembersPanel(members: List<String>, onInvite: () -> Unit) {
+    val card = MaterialTheme.colorScheme.surfaceContainer
     Surface(
+        onClick = onInvite,
         shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh
     ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 10.dp, top = 10.dp, bottom = 10.dp)
+            modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 12.dp)
         ) {
-            Row(horizontalArrangement = Arrangement.spacedBy((-10).dp)) {
-                members.take(MAX_FACES).forEach { CuteAvatar(seed = it, size = 40.dp, shape = PersonShape) }
+            Row(horizontalArrangement = Arrangement.spacedBy(FACE_OVERLAP.dp)) {
+                members.take(MAX_FACES).forEach { member ->
+                    // Ringed in the card's colour, so overlapping faces stay apart.
+                    CuteAvatar(seed = member, size = 40.dp, showBorder = true, borderColor = card)
+                }
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = pluralStringResource(R.plurals.jam_member_count, members.size, members.size),
-                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                )
-                Text(
                     text = members.joinToString(", "),
-                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-            }
-            FilledTonalButton(
-                onClick = onInvite,
-                shape = CircleShape,
-                contentPadding = PaddingValues(start = 12.dp, end = 14.dp),
-                colors = ButtonDefaults.filledTonalButtonColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                ),
-                modifier = Modifier.height(40.dp)
-            ) {
-                Icon(Icons.Rounded.PersonAdd, contentDescription = null, modifier = Modifier.size(18.dp))
                 Text(
-                    text = stringResource(R.string.jam_invite),
-                    style = MaterialTheme.typography.buttonSmall,
-                    modifier = Modifier.padding(start = 6.dp)
+                    text = pluralStringResource(R.plurals.jam_member_count, members.size, members.size),
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+            Icon(
+                Icons.Rounded.PersonAdd,
+                contentDescription = stringResource(R.string.jam_invite),
+                tint = MaterialTheme.colorScheme.primary
+            )
         }
     }
 }
@@ -222,3 +194,9 @@ internal fun shareJam(context: Context, shareUrl: String?, code: String) {
 }
 
 private const val MAX_FACES = 3
+
+/** Share is the code row's reason to exist: it takes most of the width. */
+private const val SHARE_WEIGHT = 2.4f
+
+/** How far each face slides under the one before it, in dp. */
+private const val FACE_OVERLAP = -8

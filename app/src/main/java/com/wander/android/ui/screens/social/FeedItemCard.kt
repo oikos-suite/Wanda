@@ -1,22 +1,21 @@
 package com.wander.android.ui.screens.social
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.LocalFireDepartment
-import androidx.compose.material.icons.rounded.Stars
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.rounded.MilitaryTech
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -24,11 +23,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wander.android.data.sources.agro.AgroFeedItem
 import com.wander.android.ui.components.CuteAvatar
+import com.wander.android.ui.components.groupedListItem
 import com.wander.android.ui.components.scrollingTitle
 
 /**
@@ -46,63 +45,64 @@ import com.wander.android.ui.components.scrollingTitle
 @Composable
 internal fun FeedItemCard(
     item: AgroFeedItem,
-    onOpenProfile: (String) -> Unit = {},
-    modifier: Modifier = Modifier
+    index: Int,
+    count: Int,
+    onOpenProfile: (String) -> Unit = {}
 ) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        shape = MaterialTheme.shapes.medium,
-        onClick = { onOpenProfile(item.username) },
-        modifier = modifier.fillMaxWidth()
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .groupedListItem(index, count)
+            .clickable { onOpenProfile(item.username) }
+            .heightIn(min = 64.dp)
+            .padding(start = 10.dp, end = 12.dp, top = 8.dp, bottom = 8.dp)
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(14.dp)
-        ) {
-            val (badgeIcon, badgeColor) = when (item.kind) {
-                "ON_REPEAT" -> Icons.Rounded.LocalFireDepartment to MaterialTheme.colorScheme.error
-                "NEW_FAVOURITE" -> Icons.Rounded.Favorite to MaterialTheme.colorScheme.tertiary
-                else -> Icons.Rounded.Stars to MaterialTheme.colorScheme.primary
-            }
-
-            Box {
-                CuteAvatar(seed = item.username, size = 40.dp)
-                Surface(
-                    color = badgeColor,
-                    contentColor = MaterialTheme.colorScheme.surface,
-                    shape = CircleShape,
-                    // Nudged off the avatar's edge so the badge reads as attached to it rather
-                    // than as a second, unrelated dot floating beside it.
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .offset(x = 4.dp, y = 4.dp)
-                        .size(18.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(badgeIcon, contentDescription = null, modifier = Modifier.size(11.dp))
-                    }
-                }
-            }
-
-            Spacer(Modifier.width(14.dp))
-
-            Column(modifier = Modifier.weight(1f)) {
+        Box {
+            CuteAvatar(seed = item.username, size = 44.dp)
+            KindBadge(item.kind, Modifier.align(Alignment.BottomEnd))
+        }
+        Spacer(Modifier.width(14.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = item.summary,
+                style = MaterialTheme.typography.bodyLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (!item.title.isNullOrBlank()) {
                 Text(
-                    text = item.summary,
+                    text = "${item.title} · ${item.artist}",
                     style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Clip,
+                    modifier = Modifier.scrollingTitle()
                 )
-                if (!item.title.isNullOrBlank()) {
-                    Text(
-                        text = "${item.title} · ${item.artist}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Clip,
-                        modifier = Modifier.scrollingTitle()
-                    )
-                }
             }
+        }
+    }
+}
+
+/**
+ * What kind of thing happened, riding on the avatar's corner. Nudged off its edge so the badge
+ * reads as attached to it rather than as a second, unrelated dot floating beside it.
+ */
+@Composable
+private fun KindBadge(kind: String, modifier: Modifier) {
+    val icon = when (kind) {
+        "ON_REPEAT" -> Icons.Rounded.LocalFireDepartment
+        "NEW_FAVOURITE" -> Icons.Rounded.Favorite
+        else -> Icons.Rounded.MilitaryTech
+    }
+    Surface(
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        shape = CircleShape,
+        modifier = modifier.offset(x = 4.dp, y = 4.dp).size(20.dp)
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(13.dp))
         }
     }
 }

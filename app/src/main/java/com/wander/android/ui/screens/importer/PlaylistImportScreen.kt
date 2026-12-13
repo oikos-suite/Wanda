@@ -8,18 +8,12 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -28,10 +22,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -42,6 +34,7 @@ import com.wander.android.data.importer.ImportProgress
 import com.wander.android.ui.components.backMorph
 import com.wander.android.ui.components.rememberLastLive
 import com.wander.android.ui.components.rememberPredictiveBack
+import com.wander.android.ui.components.staticPageGlow
 
 /**
  * Step 1 picks a platform, step 2 gets a playlist (a share link for every platform; YouTube alone
@@ -57,7 +50,6 @@ private enum class ImporterStage(val step: Int, val labelRes: Int) {
     PROGRESS(4, R.string.importer_step_import_label)
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlaylistImportScreen(
     onBack: () -> Unit,
@@ -116,28 +108,17 @@ fun PlaylistImportScreen(
 
     Scaffold(
         topBar = {
-            Column {
-                TopAppBar(
-                    title = { Text(stringResource(R.string.importer_import_playlist), fontWeight = FontWeight.Bold) },
-                    navigationIcon = {
-                        IconButton(onClick = handleBack) {
-                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.common_back))
-                        }
-                    }
-                )
-                Text(
-                    text = stringResource(
-                        R.string.importer_step_x_of_y,
-                        currentStage.step,
-                        ImporterStage.entries.size
-                    ) + " · " + stringResource(currentStage.labelRes),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
-                )
-            }
-        }
+            ImportStepHeader(
+                step = currentStage.step,
+                stepCount = ImporterStage.entries.size,
+                label = currentStage.labelRes,
+                onBack = handleBack
+            )
+        },
+        containerColor = Color.Transparent,
+        // The insets go on the whole screen, header included, since the header no longer pads for them.
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        modifier = Modifier.staticPageGlow().safeDrawingPadding()
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize().padding(padding)) {
             AnimatedContent(

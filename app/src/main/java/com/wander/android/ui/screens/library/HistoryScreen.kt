@@ -3,18 +3,12 @@ package com.wander.android.ui.screens.library
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,10 +29,13 @@ import com.wander.android.R
 import com.wander.android.data.model.HistoryTrack
 import com.wander.android.ui.components.AddToPlaylistHost
 import com.wander.android.ui.components.EmptyState
+import com.wander.android.ui.components.HeaderActions
 import com.wander.android.ui.components.SkeletonRow
+import com.wander.android.ui.components.SubPageHeader
 import com.wander.android.ui.components.TrackDetailsHost
 import com.wander.android.ui.components.headerInset
 import com.wander.android.ui.components.nestedListInset
+import com.wander.android.ui.components.pageGlow
 import com.wander.android.ui.components.rememberShelfEntranceScale
 import com.wander.android.ui.components.selection.TrackSelectionBar
 import com.wander.android.ui.components.selection.TrackSelectionState
@@ -80,9 +77,11 @@ internal fun HistoryScreen(
         ) { actionsFor = null }
     }
 
+    val listState = rememberLazyListState()
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .pageGlow(listState)
             .padding(contentPadding.headerInset())
     ) {
         // The header gives way to the selection's bar while one runs; the Column already clears
@@ -94,16 +93,12 @@ internal fun HistoryScreen(
             extraActions = historySelectionActions(viewModel)
         )
         if (!selection.isActive) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(end = 8.dp)) {
-                IconButton(onClick = onBack, modifier = Modifier.padding(start = 4.dp)) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.common_back))
-                }
-                Text(
-                    stringResource(R.string.library_history),
-                    style = MaterialTheme.typography.headlineLarge,
-                    modifier = Modifier.weight(1f)
-                )
-                if (plays.itemCount > 0) HistoryClearButton(onClear = viewModel::clearAll)
+            val headerActions = historyHeaderActions(
+                onSelect = { plays.peek(0)?.let { selection.toggle(it.selectionItem()) } },
+                onClear = viewModel::clearAll
+            )
+            SubPageHeader(title = stringResource(R.string.library_history), onBack = onBack) {
+                if (plays.itemCount > 0) HeaderActions(headerActions)
             }
         }
 
@@ -112,6 +107,7 @@ internal fun HistoryScreen(
         } else {
             TrackDetailsHost {
                 LazyColumn(
+                    state = listState,
                     contentPadding = contentPadding.nestedListInset(),
                     modifier = Modifier.fillMaxSize()
                 ) {

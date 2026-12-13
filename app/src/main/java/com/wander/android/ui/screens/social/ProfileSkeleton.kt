@@ -7,8 +7,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.wander.android.ui.components.HeroActionRow
-import com.wander.android.ui.components.HeroActionSkeleton
+import com.wander.android.ui.components.HeroConnectedSkeleton
 import com.wander.android.ui.components.PersonShape
 import com.wander.android.ui.components.SkeletonBox
 import com.wander.android.ui.components.SkeletonLine
@@ -18,7 +17,7 @@ import com.wander.android.ui.components.SkeletonLine
  *
  * This screen used to say "Loading…" in body text in the top-left corner, which is the smallest
  * possible acknowledgement that anything is happening. Laid out as the real page instead — avatar,
- * name, handle, bio, the action button — so nothing moves when the content replaces it.
+ * name, handle, bio, the action row — so nothing moves when the content replaces it.
  */
 @Composable
 internal fun ProfileSkeleton() {
@@ -31,12 +30,6 @@ internal fun ProfileSkeleton() {
             SkeletonLine(widthFraction = 0.85f, height = 14.dp, modifier = Modifier.padding(top = 12.dp))
             SkeletonLine(widthFraction = 0.65f, height = 14.dp, modifier = Modifier.padding(top = 6.dp))
         }
-        // [ProfileActions]' row, at its 16 dp inset rather than the hero's 24.
-        HeroActionRow(
-            height = ProfileActionHeight + ProfileActionTopGap,
-            modifier = Modifier.padding(top = ProfileActionTopGap)
-        ) {
-            HeroActionSkeleton(weight = 1f)
-        }
+        HeroConnectedSkeleton(count = PROFILE_ACTION_COUNT)
     }
 }

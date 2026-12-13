@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
@@ -19,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -31,6 +33,7 @@ import com.wander.android.ui.components.headerInset
 import com.wander.android.ui.components.selection.SelectedTrack
 import com.wander.android.ui.components.selection.TrackSelectionBar
 import com.wander.android.ui.components.selection.rememberTrackSelectionState
+import com.wander.android.ui.components.sheetGlow
 import com.wander.android.ui.navigation.InterceptReselect
 
 @Composable
@@ -118,6 +121,13 @@ fun LibraryScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                // The menus' soft glow behind the title and tabs, which stay put while the lists
+                // under them scroll.
+                .sheetGlow(
+                    container = MaterialTheme.colorScheme.background,
+                    glow = MaterialTheme.colorScheme.primary,
+                    shape = RectangleShape
+                ) { 0f }
                 // Top inset here rather than on the lists, so the title and tabs clear the status bar.
                 .padding(contentPadding.headerInset())
         ) {

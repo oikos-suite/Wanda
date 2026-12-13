@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="queue_next_tab_history">Historique</string>
+    <plurals name="queue_next_time_left">
+        <item quantity="one">%1$d min · fin à %2$s</item>
+        <item quantity="many">%1$d min · fin à %2$s</item>
+        <item quantity="other">%1$d min · fin à %2$s</item>
+    </plurals>
+    <plurals name="queue_next_played_count">
+        <item quantity="one">%1$d écouté</item>
+        <item quantity="many">%1$d écoutés</item>
+        <item quantity="other">%1$d écoutés</item>
+    </plurals>
+    <string name="queue_next_play_again">Réécouter %1$s</string>
+    <string name="queue_next_then_radio_from">Puis la radio de %1$s</string>
+    <string name="queue_next_then_radio">Puis la radio</string>
+    <string name="queue_next_then_silence">Puis le silence</string>
+    <string name="queue_next_radio_switch">Continuer avec de la musique similaire à la fin de la file</string>
+    <string name="queue_next_history_empty">Rien n’a encore été lu</string>
+</resources>

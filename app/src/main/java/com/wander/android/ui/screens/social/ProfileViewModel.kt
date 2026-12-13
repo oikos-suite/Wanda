@@ -29,7 +29,6 @@ import javax.inject.Inject
  */
 @Immutable
 internal data class ProfileUiState(
-    val username: String = "",
     val profile: AgroProfile? = null,
     val nowPlaying: AgroFriendNowPlaying? = null,
     val tasteMatch: AgroTasteMatch? = null,
@@ -52,7 +51,7 @@ internal class ProfileViewModel @Inject constructor(
     private val username: String =
         URLDecoder.decode(savedStateHandle.get<String>("username").orEmpty(), "UTF-8")
 
-    private val _state = MutableStateFlow(ProfileUiState(username = username))
+    private val _state = MutableStateFlow(ProfileUiState())
     val state: StateFlow<ProfileUiState> = _state.asStateFlow()
 
     init {
