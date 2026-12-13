@@ -1315,8 +1315,8 @@
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/artist/ArtistHero.kt">
-        <error line="142" column="20" source="standard:property-naming" />
-        <error line="145" column="20" source="standard:property-naming" />
+        <error line="143" column="20" source="standard:property-naming" />
+        <error line="146" column="20" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/artist/ArtistPageSections.kt">
         <error line="3" column="1" source="standard:import-ordering" />

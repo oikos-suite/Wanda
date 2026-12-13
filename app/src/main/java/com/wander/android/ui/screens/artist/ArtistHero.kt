@@ -139,6 +139,7 @@ internal fun ArtistHero(
     }
 }
 
+/** A shade taller than the shared default: a head-and-shoulders shot needs the extra height. */
 internal const val PortraitAspect = 0.86f
 
 /** Shared with the page's collapsing bar, which must wrap the name exactly as the hero does. */
