@@ -15,12 +15,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wander.android.data.model.UnifiedTrack
-import com.wander.android.ui.components.LikeButton
+import com.wander.android.ui.components.SheetLike
+import com.wander.android.ui.components.SheetLikeButton
 import com.wander.android.ui.components.scrollingTitle
 
 /**
  * The head of the controls panel: the title big and left-aligned, the artist (in the primary
- * colour, the way to their page) and the album under it, and the like heart on the right.
+ * colour, the way to their page) and the album under it, and on the right the round heart the
+ * long-press menu wears in its header.
  *
  * [shown] can run ahead of [current] while the cover carousel is mid-swipe, so the text follows the
  * gesture; the heart always belongs to [current], the track it would actually like.
@@ -57,11 +59,10 @@ internal fun PlayerTitleBlock(
                 ArtistAlbumLine(track, onOpenArtist.takeIf { artistLinked }, onOpenAlbum)
             }
         }
-        LikeButton(
-            isLiked = isLiked,
-            onToggle = { onToggleLike(current) },
-            size = HeartSize,
-            modifier = Modifier.padding(start = 12.dp)
+        SheetLikeButton(
+            like = SheetLike(liked = isLiked, onToggle = { onToggleLike(current) }),
+            offContainer = MaterialTheme.colorScheme.surfaceContainerHighest,
+            modifier = Modifier.padding(start = 12.dp, top = 4.dp)
         )
     }
 }
@@ -110,5 +111,3 @@ private fun ArtistAlbumLine(
         }
     }
 }
-
-private val HeartSize = 30.dp
