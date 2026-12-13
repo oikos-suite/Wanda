@@ -29,7 +29,7 @@ import com.wander.android.ui.components.PersonShape
 import com.wander.android.ui.components.rememberPressScale
 
 /**
- * An artist followed, in the cookie Home's rail gives faces, with a "New" pill on its corner while
+ * An artist followed, as a cookie-shaped face with a "New" pill on its corner while
  * they have a release you have not opened.
  */
 @Composable
