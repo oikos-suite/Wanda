@@ -252,7 +252,6 @@
     <ID>FunctionNaming:ImmersiveHero.kt:@Composable fun HeroOverline</ID>
     <ID>FunctionNaming:ImmersiveHero.kt:@Composable fun ImmersiveHero</ID>
     <ID>FunctionNaming:ImmersiveHeroSkeleton.kt:@Composable internal fun ImmersiveHeroSkeleton</ID>
-    <ID>FunctionNaming:ImmersiveHeroSkeleton.kt:@Composable internal fun RowScope.HeroActionSkeleton</ID>
     <ID>FunctionNaming:ImmersivePlayerLayout.kt:@Composable internal fun ImmersivePlayerLayout</ID>
     <ID>FunctionNaming:ImportBackupAction.kt:@Composable internal fun ImportBackupAction</ID>
     <ID>FunctionNaming:ImportDirectLinkContent.kt:@Composable fun ImportDirectLinkContent</ID>
@@ -455,12 +454,9 @@
     <ID>FunctionNaming:PodcastSubscriptionsScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun PodcastSubscriptionsScreen</ID>
     <ID>FunctionNaming:PredictiveBackState.kt:@Composable fun PredictiveBack</ID>
     <ID>FunctionNaming:ProfileActions.kt:@Composable internal fun ProfileActions</ID>
-    <ID>FunctionNaming:ProfileActions.kt:@Composable private fun RowScope.WideButton</ID>
-    <ID>FunctionNaming:ProfileHero.kt:@Composable internal fun ProfileBackdrop</ID>
     <ID>FunctionNaming:ProfileHero.kt:@Composable internal fun ProfileHero</ID>
     <ID>FunctionNaming:ProfileListeningCard.kt:@Composable internal fun ProfileListeningCard</ID>
     <ID>FunctionNaming:ProfileListeningCard.kt:@Composable private fun ListeningLabel</ID>
-    <ID>FunctionNaming:ProfileOverflow.kt:@Composable internal fun ProfileOverflow</ID>
     <ID>FunctionNaming:ProfileOverflow.kt:@Composable private fun MenuEntry</ID>
     <ID>FunctionNaming:ProfileScreen.kt:@Composable internal fun ProfileScreen</ID>
     <ID>FunctionNaming:ProfileSkeleton.kt:@Composable internal fun ProfileSkeleton</ID>
@@ -1515,7 +1511,6 @@
     <ID>MaxLineLength:PodcastSubscriptionsScreen.kt:snackbar.showSnackbar(context.getString(message.res, *message.args.toTypedArray()), withDismissAction = true)</ID>
     <ID>MaxLineLength:PodcastSubscriptionsViewModel.kt:PodcastSubscriptionsViewModel$if (summary.failed == 0) say(R.string.podcasts_refreshed) else say(R.string.podcasts_refresh_failed, summary.failed)</ID>
     <ID>MaxLineLength:PressMorph.kt:internal</ID>
-    <ID>MaxLineLength:ProfileActions.kt:HeroActionRow</ID>
     <ID>MaxLineLength:ProfileStats.kt:StatFigure(plays.toString(), stringResource(R.string.social_plays), MaterialTheme.colorScheme.onPrimaryContainer)</ID>
     <ID>MaxLineLength:QueueDrawer.kt:itemGenerations = itemGenerations + (entry.track.id to (itemGenerations[entry.track.id] ?: 0) + 1)</ID>
     <ID>MaxLineLength:QueueUpNext.kt:QueuePlayedToggle(count = played.size, expanded = expanded, onToggle = onToggle, modifier = Modifier.animateItem())</ID>
@@ -2034,7 +2029,6 @@
     <ID>TopLevelPropertyNaming:PlaylistFilterField.kt:/** Playlists shorter than this are read at a glance and get no filter field. */ internal const val PlaylistFilterMinTracks = 20</ID>
     <ID>TopLevelPropertyNaming:PressMorph.kt:/** * How long a touch on a list item holds before it shows it is pressed — the same beat a click waits * before showing its own press feedback. In a list, a finger that lands to scroll should not make * every row it crosses round off and shrink. */ internal const val ListPressDelayMillis = 100L</ID>
     <ID>TopLevelPropertyNaming:PressMorph.kt:/** How far a pressed row's content shrinks. The same as the cards and track rows shrink on their own. */ private const val PressedScale = 0.94f</ID>
-    <ID>TopLevelPropertyNaming:ProfileActions.kt:/** Invite to jam beside the Activity button: about the split the old fixed 56 dp square left. */ private const val InviteWeight = 3.5f</ID>
     <ID>TopLevelPropertyNaming:ProfileHero.kt:/** Shared with the page's collapsing bar, which must wrap the name exactly as the hero does. */ internal const val ProfileNameMaxLines = 2</ID>
     <ID>TopLevelPropertyNaming:QueueDrawerState.kt:/** How dark the player gets behind a fully open drawer. */ internal const val ScrimAlpha = 0.4f</ID>
     <ID>TopLevelPropertyNaming:QueueDrawerState.kt:/** How far down a full back swipe pulls the drawer before it commits. */ internal const val BackPeek = 0.35f</ID>

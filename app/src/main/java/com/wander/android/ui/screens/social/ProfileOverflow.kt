@@ -1,21 +1,18 @@
 package com.wander.android.ui.screens.social
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Block
-import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.PersonRemove
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Text
@@ -27,6 +24,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
@@ -35,6 +34,8 @@ import com.wander.android.R
 import com.wander.android.data.sources.agro.AgroProfile
 import com.wander.android.data.sources.agro.FriendState
 import com.wander.android.ui.components.ConfirmRequest
+import com.wander.android.ui.components.ConnectedSegment
+import com.wander.android.ui.components.ConnectedSize
 import com.wander.android.ui.components.rememberConfirmState
 
 /**
@@ -43,11 +44,11 @@ import com.wander.android.ui.components.rememberConfirmState
  * Both used to sit as buttons under the name, at the same level as adding someone — an unfriend a
  * stray tap away from the thing you came to the page to do. In the overflow they are one deliberate
  * step further off, and each still asks first: both end something the other person has to agree to
- * again, and blocking also hides you from them. It sits at the trailing end of the page's
- * collapsing bar.
+ * again, and blocking also hides you from them. It is the last segment of the page's connected
+ * action row, a neutral one, with its menu dropping from it.
  */
 @Composable
-internal fun ProfileOverflow(profile: AgroProfile, onRemove: () -> Unit, onBlock: () -> Unit) {
+internal fun RowScope.ProfileMoreSegment(profile: AgroProfile, onRemove: () -> Unit, onBlock: () -> Unit) {
     var open by remember { mutableStateOf(false) }
     val confirm = rememberConfirmState()
     val name = profile.displayName?.takeIf { it.isNotBlank() } ?: "@${profile.username}"
@@ -64,16 +65,18 @@ internal fun ProfileOverflow(profile: AgroProfile, onRemove: () -> Unit, onBlock
         onConfirm = onBlock
     )
 
-    Box {
-        IconButton(
-            onClick = { open = true },
-            modifier = Modifier.background(
-                if (open) MaterialTheme.colorScheme.surfaceContainerHighest else Color.Transparent,
-                CircleShape
-            )
-        ) {
-            Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.social_profile_more))
-        }
+    val scheme = MaterialTheme.colorScheme
+    val more = stringResource(R.string.social_profile_more)
+    ConnectedSegment(
+        onClick = { open = true },
+        container = if (open) scheme.surfaceContainerHighest else scheme.surfaceContainerHigh,
+        content = scheme.onSurface,
+        outerCorner = ConnectedSize.HERO.outerCorner,
+        first = false,
+        last = true,
+        modifier = Modifier.semantics { contentDescription = more }
+    ) {
+        Icon(Icons.Rounded.MoreHoriz, contentDescription = null)
         DropdownMenu(
             expanded = open,
             onDismissRequest = { open = false },

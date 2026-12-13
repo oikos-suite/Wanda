@@ -23,12 +23,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.wander.android.R
 import com.wander.android.data.sources.agro.AgroFriendNowPlaying
 import com.wander.android.data.sources.agro.AgroProfile
 import com.wander.android.data.sources.agro.FriendState
 import com.wander.android.ui.components.Artwork
+import com.wander.android.ui.components.groupedItemShape
 import com.wander.android.ui.theme.extraColors
 
 /**
@@ -53,7 +53,7 @@ internal fun ProfileListeningCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = 16.dp, end = 16.dp, top = 16.dp)
-            .background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(28.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh, groupedItemShape(0, 1))
             .padding(12.dp)
     ) {
         if (now != null) {
@@ -65,7 +65,7 @@ internal fun ProfileListeningCard(
                 modifier = Modifier.size(56.dp)
             )
         } else {
-            EmblemIcon(container = MaterialTheme.colorScheme.surfaceContainerHigh, size = 56.dp) {
+            EmblemIcon(container = MaterialTheme.colorScheme.surfaceContainerHighest, size = 56.dp) {
                 Icon(Icons.Rounded.MusicOff, contentDescription = null, tint = MaterialTheme.colorScheme.outline)
             }
         }
@@ -113,11 +113,9 @@ private fun ListeningLabel(live: Boolean) {
     ) {
         if (live) Box(Modifier.size(6.dp).background(MaterialTheme.extraColors.liveDot, CircleShape))
         Text(
-            text = stringResource(R.string.common_listening).uppercase(),
-            style = MaterialTheme.typography.labelMedium.copy(
-                fontWeight = FontWeight.SemiBold,
-                letterSpacing = 0.4.sp
-            ),
+            // The overline of the menu's link rows, so the card reads as one of them.
+            text = stringResource(R.string.common_listening),
+            style = MaterialTheme.typography.labelMedium,
             color = color
         )
     }

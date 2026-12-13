@@ -26,7 +26,8 @@ import androidx.compose.ui.unit.sp
  * [actions] joined into one M3 Expressive connected group: a hair apart, round on the group's two
  * outer ends and nearly square where neighbours meet. Pressing one widens it on a spring while its
  * neighbours give way, and its inner corners round off, so the group answers the finger as one.
- * [weights] gives each its share of the width before any press.
+ * [weights] gives each its share of the width before any press. [trailing] ends the group with a
+ * segment of the caller's own, one that holds more than a click, such as a menu anchored to it.
  */
 @Composable
 internal fun ConnectedGroup(
@@ -34,13 +35,15 @@ internal fun ConnectedGroup(
     size: ConnectedSize,
     modifier: Modifier = Modifier,
     weights: List<Float> = actions.map { 1f },
-    text: (MenuAction) -> String = { it.label }
+    text: (MenuAction) -> String = { it.label },
+    trailing: (@Composable RowScope.() -> Unit)? = null
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(ConnectedGap), modifier = modifier.height(size.height)) {
         actions.forEachIndexed { index, action ->
-            val ends = Ends(first = index == 0, last = index == actions.lastIndex)
+            val ends = Ends(first = index == 0, last = index == actions.lastIndex && trailing == null)
             ConnectedButton(action, text(action), size, weights[index], ends)
         }
+        trailing?.invoke(this)
     }
 }
 
