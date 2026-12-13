@@ -21,19 +21,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
+import com.wander.android.ui.components.ActionEmphasis
 import com.wander.android.ui.components.ArtistMonogram
 import com.wander.android.ui.components.Artwork
-import com.wander.android.ui.components.HeroActionButton
-import com.wander.android.ui.components.HeroActionIconSize
-import com.wander.android.ui.components.HeroActionRow
-import com.wander.android.ui.components.HeroActionTint
+import com.wander.android.ui.components.HeroConnectedRow
 import com.wander.android.ui.components.HeroOverline
 import com.wander.android.ui.components.ImmersiveHero
-import com.wander.android.ui.components.HeroPlayIconSize
-import com.wander.android.ui.components.HeroPlayWeight
-import com.wander.android.ui.components.HeroSecondaryRowHeight
-import com.wander.android.ui.components.HeroTransportRowHeight
+import com.wander.android.ui.components.MenuAction
 import com.wander.android.ui.theme.heroTitle
+import com.wander.android.ui.theme.rememberCoverSeedColor
 
 /**
  * The top of an artist page: their portrait edge to edge, their name over it, and the things you
@@ -72,6 +68,7 @@ internal fun ArtistHero(
     Column(modifier = modifier.fillMaxWidth()) {
         ImmersiveHero(
             aspect = PortraitAspect,
+            glow = rememberCoverSeedColor(imageUrl) ?: MaterialTheme.colorScheme.primary,
             backdrop = {
                 // A portrait or a letter, and nothing in between.
                 //
@@ -114,73 +111,31 @@ internal fun ArtistHero(
         // Two rows rather than one: transport (radio/play/shuffle) is what you reach for first,
         // and shared its row with share/follow only because there had never been anywhere else to
         // put them. See [HeroActionButton] for the weight mechanism the buttons share.
-        HeroActionRow(height = HeroTransportRowHeight, modifier = Modifier.padding(top = 18.dp)) {
-            HeroActionButton(
-                onClick = onRadio,
-                contentDescription = stringResource(R.string.artist_start_radio),
-                icon = Icons.Rounded.Podcasts,
-                baseWeight = 1f,
-                iconSize = HeroActionIconSize,
-                rowHeight = HeroTransportRowHeight,
-                tint = HeroActionTint.TERTIARY_CONTAINER
-            )
-            HeroActionButton(
-                onClick = onPlay,
-                contentDescription = stringResource(R.string.action_play),
-                icon = Icons.Rounded.PlayArrow,
-                baseWeight = HeroPlayWeight,
-                iconSize = HeroPlayIconSize,
-                rowHeight = HeroTransportRowHeight,
-                tint = HeroActionTint.PRIMARY_SOLID
-            )
-            HeroActionButton(
-                onClick = onShuffle,
-                contentDescription = stringResource(R.string.action_shuffle),
-                icon = Icons.Rounded.Shuffle,
-                baseWeight = 1f,
-                iconSize = HeroActionIconSize,
-                rowHeight = HeroTransportRowHeight,
-                tint = HeroActionTint.SECONDARY_CONTAINER
-            )
-        }
-
-        if (onShare != null || isFollowing != null) {
-            HeroActionRow(
-                height = HeroSecondaryRowHeight,
-                modifier = Modifier.padding(top = 14.dp, bottom = 4.dp)
-            ) {
-                onShare?.let { share ->
-                    HeroActionButton(
-                        onClick = share,
-                        contentDescription = stringResource(R.string.action_share),
-                        icon = Icons.Rounded.Share,
-                        baseWeight = 1f,
-                        iconSize = HeroActionIconSize,
-                        rowHeight = HeroSecondaryRowHeight,
-                        tint = HeroActionTint.TERTIARY_CONTAINER
-                    )
-                }
-                if (isFollowing != null) {
-                    HeroActionButton(
-                        onClick = onToggleFollow,
-                        contentDescription = if (isFollowing) {
+        HeroConnectedRow(
+            actions = listOfNotNull(
+                MenuAction(
+                    Icons.Rounded.PlayArrow,
+                    stringResource(R.string.action_play),
+                    ActionEmphasis.PRIMARY,
+                    onClick = onPlay
+                ),
+                MenuAction(Icons.Rounded.Podcasts, stringResource(R.string.artist_start_radio), onClick = onRadio),
+                MenuAction(Icons.Rounded.Shuffle, stringResource(R.string.action_shuffle), onClick = onShuffle),
+                isFollowing?.let { following ->
+                    MenuAction(
+                        icon = if (following) Icons.Rounded.NotificationsActive else Icons.Rounded.NotificationAdd,
+                        label = if (following) {
                             stringResource(R.string.artist_stop_following, name)
                         } else {
                             stringResource(R.string.artist_follow_for_new_releases, name)
                         },
-                        icon = if (isFollowing) {
-                            Icons.Rounded.NotificationsActive
-                        } else {
-                            Icons.Rounded.NotificationAdd
-                        },
-                        baseWeight = 1f,
-                        iconSize = HeroActionIconSize,
-                        rowHeight = HeroSecondaryRowHeight,
-                        tint = if (isFollowing) HeroActionTint.PRIMARY_CONTAINER else HeroActionTint.NEUTRAL
+                        selected = following,
+                        onClick = onToggleFollow
                     )
-                }
-            }
-        }
+                },
+                onShare?.let { MenuAction(Icons.Rounded.Share, stringResource(R.string.action_share), onClick = it) }
+            )
+        )
     }
 }
 

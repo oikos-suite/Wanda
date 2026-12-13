@@ -849,7 +849,6 @@
     <string name="welcome_welcome_wanda">Welcome to Wanda</string>
 
     <!-- Strings that take values at runtime -->
-    <string name="album_more_from">More from %1$s</string>
     <string name="artist_nothing_by">Nothing by %1$s</string>
     <string name="common_container">%1$sContainer</string>
     <string name="common_content">%1$sContent</string>

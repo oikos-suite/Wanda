@@ -3,6 +3,7 @@ package com.wander.android.ui.screens.artist
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -11,17 +12,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.wander.android.ui.components.HeroActionRow
-import com.wander.android.ui.components.HeroActionSkeleton
-import com.wander.android.ui.components.HeroPlayWeight
-import com.wander.android.ui.components.HeroSecondaryRowHeight
-import com.wander.android.ui.components.HeroTransportRowHeight
+import com.wander.android.ui.components.HeroConnectedSkeleton
 import com.wander.android.ui.components.ImmersiveHeroSkeleton
 import com.wander.android.ui.components.SkeletonBox
 import com.wander.android.ui.components.SkeletonLine
@@ -85,24 +81,16 @@ internal fun ArtistSkeleton(contentPadding: PaddingValues, modifier: Modifier = 
 }
 
 /**
- * Matches `ArtistHero` exactly — same portrait aspect, same two full-width weighted control rows —
+ * Matches `ArtistHero` exactly — same portrait aspect, same connected row of actions —
  * so the hero is the one part of the page that does not move at all when the real data arrives.
  */
 @Composable
 private fun HeroSkeleton() {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         ImmersiveHeroSkeleton(aspect = PortraitAspect)
-        HeroActionRow(height = HeroTransportRowHeight, modifier = Modifier.padding(top = 18.dp)) {
-            HeroActionSkeleton(weight = 1f)
-            HeroActionSkeleton(weight = HeroPlayWeight)
-            HeroActionSkeleton(weight = 1f)
-        }
-        HeroActionRow(
-            height = HeroSecondaryRowHeight,
-            modifier = Modifier.padding(top = 14.dp, bottom = 4.dp)
-        ) {
-            HeroActionSkeleton(weight = 1f)
-            HeroActionSkeleton(weight = 1f)
-        }
+        HeroConnectedSkeleton(count = ARTIST_ACTION_COUNT)
     }
 }
+
+/** Play, radio, shuffle, follow and share: what an artist page shows once it has loaded. */
+private const val ARTIST_ACTION_COUNT = 5

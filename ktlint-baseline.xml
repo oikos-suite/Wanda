@@ -1096,10 +1096,6 @@
     <file name="app/src/main/java/com/wander/android/ui/components/HeroActionButton.kt">
         <error line="39" column="121" source="standard:max-line-length" />
         <error line="140" column="19" source="standard:property-naming" />
-        <error line="185" column="20" source="standard:property-naming" />
-    </file>
-    <file name="app/src/main/java/com/wander/android/ui/components/ImmersiveHero.kt">
-        <error line="165" column="11" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/components/LikeButton.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -1309,13 +1305,8 @@
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/album/AlbumHero.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-        <error line="136" column="121" source="standard:max-line-length" />
-        <error line="185" column="20" source="standard:property-naming" />
-        <error line="188" column="20" source="standard:property-naming" />
-    </file>
-    <file name="app/src/main/java/com/wander/android/ui/screens/album/AlbumScreen.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="150" column="20" source="standard:property-naming" />
+        <error line="153" column="20" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/artist/ArtistBio.kt">
         <error line="69" column="19" source="standard:property-naming" />
@@ -1324,9 +1315,8 @@
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/artist/ArtistHero.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-        <error line="188" column="20" source="standard:property-naming" />
-        <error line="191" column="20" source="standard:property-naming" />
+        <error line="143" column="20" source="standard:property-naming" />
+        <error line="146" column="20" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/artist/ArtistPageSections.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -1336,9 +1326,6 @@
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/artist/ArtistScreen.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-    </file>
-    <file name="app/src/main/java/com/wander/android/ui/screens/artist/ArtistSkeleton.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/artist/ArtistViewModel.kt">
@@ -1768,10 +1755,6 @@
         <error line="253" column="19" source="standard:property-naming" />
         <error line="256" column="19" source="standard:property-naming" />
         <error line="262" column="19" source="standard:property-naming" />
-    </file>
-    <file name="app/src/main/java/com/wander/android/ui/screens/player/PlayerControls.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-        <error line="216" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/player/PlayerSeekBar.kt">
         <error line="3" column="1" source="standard:import-ordering" />

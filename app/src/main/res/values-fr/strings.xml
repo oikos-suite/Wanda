@@ -821,7 +821,6 @@
     <string name="welcome_song_recognition">Reconnaissance de musique</string>
     <string name="welcome_welcome_wanda">Bienvenue sur Wanda</string>
     <!-- Strings that take values at runtime -->
-    <string name="album_more_from">Plus de %1$s</string>
     <string name="artist_nothing_by">Rien de %1$s</string>
     <string name="common_container">%1$sConteneur</string>
     <string name="common_content">%1$sContenu</string>

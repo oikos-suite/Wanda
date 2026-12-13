@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,6 +30,8 @@ import com.wander.android.data.repository.artistIdFor
 import com.wander.android.ui.components.AddToPlaylistHost
 import com.wander.android.ui.components.CompactHeroTopBar
 import com.wander.android.ui.components.EmptyState
+import com.wander.android.ui.components.MenuAction
+import com.wander.android.ui.components.MenuLinkGroup
 import com.wander.android.ui.components.TrackActionsSheet
 import com.wander.android.ui.components.TrackDetailsHost
 import com.wander.android.ui.components.TrackRow
@@ -170,13 +174,21 @@ fun AlbumScreen(
                             }
                         }
 
-                        // The artist name is a way *out* of this page, into the rest of their work.
+                        // The artist is a way *out* of this page, into the rest of their work: the
+                        // long-press menu's link row, "Artist" over their name.
                         item(key = "artist-link", contentType = "artist-link") {
                             val artist = album?.artist ?: tracks.firstOrNull()?.artist
                             if (!artist.isNullOrBlank()) {
-                                ArtistLinkRow(
-                                    artist = artist,
-                                    onClick = { onOpenArtist(artist, album?.artistId) }
+                                MenuLinkGroup(
+                                    actions = listOf(
+                                        MenuAction(
+                                            icon = Icons.Rounded.Person,
+                                            label = stringResource(R.string.hero_overline_artist),
+                                            detail = artist,
+                                            onClick = { onOpenArtist(artist, album?.artistId) }
+                                        )
+                                    ),
+                                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
                                 )
                             }
                         }
