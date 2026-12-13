@@ -1,23 +1,38 @@
 package com.wander.android.ui.components
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
+import androidx.compose.material.icons.automirrored.rounded.QueueMusic
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.LibraryAdd
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.data.model.UnifiedAlbum
 
 /**
- * What you can do with a record, on a long press: the same menu as a track's and a playlist's, so
- * that a user who has learned one has learned them all. A long press on an album's card or row
- * lifts it and fans its arc out first ([TrackMenuLift]); "Everything" there, or opening it from
- * anywhere else, brings up the sheet.
+ * What you can do with a record, on a long press.
+ *
+ * The same shape as [PlaylistActionsSheet] deliberately: these are the same gesture on two kinds of
+ * collection, and a user who has learned one should not have to learn the other.
  *
  * Every action is optional and absent when the screen cannot do it, rather than present and
  * disabled — a greyed-out row asks the user to work out why, and the answer is usually "this
  * backend does not do that", which is not something they can act on.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AlbumActionsSheet(
     album: UnifiedAlbum,
@@ -28,56 +43,69 @@ fun AlbumActionsSheet(
     onAddToPlaylist: (() -> Unit)? = null,
     onDownload: (() -> Unit)? = null,
     onGoToArtist: (() -> Unit)? = null,
-    /**
-     * Always offered when present, unlike a track's share. An album link describes the record
-     * rather than naming a server, so it works from a source that cannot mint links at all — the
-     * local library included. See `ShareRepository.shareAlbum`.
-     */
     onShare: (() -> Unit)? = null
 ) {
-    val opening = rememberMenuOpening(album.menuKey)
-    val text = albumMenuText()
-    val actions = CollectionActions(
-        onPlay = onPlay,
-        onPlayNext = onPlayNext,
-        onAddToQueue = onAddToQueue,
-        onAddToPlaylist = onAddToPlaylist,
-        onDownload = onDownload,
-        onShare = onShare,
-        onOpenArtist = onGoToArtist
-    )
-    val menuFor = { dismiss: () -> Unit -> buildCollectionMenu(actions, text, album.artist, dismiss) }
-    val pressed = opening.pressed
-    if (opening.arc && pressed != null) {
-        TrackMenuLift(
-            row = pressed,
-            liked = false,
-            onToggleLike = null,
-            menu = menuFor,
-            onMore = opening::more,
-            onClosed = { opening.arcClosed(onDismiss) }
-        )
-    }
-    if (!opening.sheet) return
-
-    val count = album.songCount.takeIf { it > 0 }
-        ?.let { pluralStringResource(R.plurals.collection_track_count, it, it) }
-    WandaSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ) { animatedDismiss ->
-        val menu = menuFor(animatedDismiss)
-        MenuSheetBody(menu, info = null) {
-            MenuHeader(
+    CoverTintedSheet(artworkUrl = album.coverArtUrl, onDismissRequest = onDismiss) { animatedDismiss ->
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = 32.dp)
+        ) {
+            val tracks = album.songCount.takeIf { it > 0 }
+                ?.let { pluralStringResource(R.plurals.collection_track_count, it, it) }
+            SheetHeader(
                 artworkUrl = album.coverArtUrl,
                 title = album.title,
-                links = menu.links,
-                // The artist as text only when there is no chip for them; the year and size after.
-                lead = album.artist.takeIf { it.isNotBlank() && menu.links.isEmpty() },
-                trail = listOfNotNull(album.year?.takeIf { it > 0 }?.toString(), count)
-                    .joinToString(" · ")
-                    .ifEmpty { null }
+                // "Radiohead · 2000 · 10 tracks", dropping whatever the source did not fill in.
+                subtitle = listOfNotNull(
+                    album.artist.takeIf { it.isNotBlank() },
+                    album.year?.takeIf { it > 0 }?.toString(),
+                    tracks
+                ).joinToString(" · ")
             )
+
+            val play = stringResource(R.string.action_play)
+            val playNext = stringResource(R.string.action_play_next)
+            val share = stringResource(R.string.action_share)
+            val download = stringResource(R.string.track_action_download)
+            val addToPlaylist = stringResource(R.string.action_add_to_playlist)
+            val playlistCaption = stringResource(R.string.menu_caption_playlist)
+            val addQueue = stringResource(R.string.common_add_queue)
+            val queueCaption = stringResource(R.string.menu_caption_queue)
+            val artist = stringResource(R.string.track_info_artist)
+
+            // Every action closes the sheet after it runs.
+            fun action(
+                icon: ImageVector,
+                label: String,
+                emphasis: ActionEmphasis,
+                caption: String? = null,
+                detail: String? = null,
+                run: () -> Unit
+            ) = MenuAction(icon, label, emphasis, caption = caption, detail = detail) {
+                run(); animatedDismiss()
+            }
+            val actions = buildList {
+                add(action(Icons.Rounded.PlayArrow, play, ActionEmphasis.PRIMARY, run = onPlay))
+                val next = Icons.AutoMirrored.Rounded.PlaylistAdd
+                add(action(next, playNext, ActionEmphasis.SECONDARY, run = onPlayNext))
+                // Always offered when present, unlike a track's share. An album link describes
+                // the record rather than naming a server, so it works from a source that cannot
+                // mint links at all — the local library included. See `ShareRepository.shareAlbum`.
+                onShare?.let { add(action(Icons.Rounded.Share, share, ActionEmphasis.ICON, run = it)) }
+                onDownload?.let { add(action(Icons.Rounded.Download, download, ActionEmphasis.ICON, run = it)) }
+                onAddToPlaylist?.let {
+                    add(action(Icons.Rounded.LibraryAdd, addToPlaylist, ActionEmphasis.ICON, playlistCaption, run = it))
+                }
+                val queue = Icons.AutoMirrored.Rounded.QueueMusic
+                add(action(queue, addQueue, ActionEmphasis.ICON, queueCaption, run = onAddToQueue))
+                onGoToArtist?.let {
+                    add(action(Icons.Rounded.Person, artist, ActionEmphasis.TONAL, detail = album.artist, run = it))
+                }
+            }
+            ActionButtonGroup(actions)
         }
     }
 }

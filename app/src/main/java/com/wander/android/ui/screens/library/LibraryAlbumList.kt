@@ -23,7 +23,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -37,11 +36,8 @@ import com.wander.android.ui.components.HERO_ARTWORK_CORNER
 import com.wander.android.ui.components.ScrollToTopOnReselect
 import com.wander.android.ui.components.albumArtKey
 import com.wander.android.ui.components.groupedListItem
-import com.wander.android.ui.components.liftable
-import com.wander.android.ui.components.menuKey
 import com.wander.android.ui.components.nestedListInset
 import com.wander.android.ui.components.rememberPressScale
-import com.wander.android.ui.components.rememberRowLift
 import com.wander.android.ui.components.rememberShelfArtworkShape
 import com.wander.android.ui.components.rememberShelfEntranceScale
 import com.wander.android.ui.components.scrollingTitle
@@ -124,52 +120,27 @@ private fun AlbumRow(
     val isPressed by interactionSource.collectIsPressedAsState()
     val pressScale by rememberPressScale(interactionSource, label = "albumRowPress")
     val entranceScale = rememberShelfEntranceScale(index)
-    // The long-press menu lifts this very row out of the list; see `TrackMenuAnchor`.
-    val lift = rememberRowLift(album.menuKey)
-    AlbumRowFace(
-        album = album,
-        artworkShape = rememberShelfArtworkShape(isPressed),
-        sharedKey = albumArtKey(album.id),
-        more = { LibraryMoreButton(onMore) },
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
             .scale(pressScale * entranceScale)
-            .liftable(lift)
             .combinedClickable(
                 interactionSource = interactionSource,
                 indication = null,
                 onClick = onClick,
                 onLongClickLabel = stringResource(R.string.common_more_options),
-                onLongClick = {
-                    lift.report(pressScale * entranceScale) {
-                        AlbumRowFace(album, rememberShelfArtworkShape(isPressed = false), more = { LibraryMoreGlyph() })
-                    }
-                    onMore()
-                }
+                onLongClick = onMore
             )
-    )
-}
-
-/** What an [AlbumRow] shows, and the copy of it a long press lifts. */
-@Composable
-private fun AlbumRowFace(
-    album: UnifiedAlbum,
-    artworkShape: Shape,
-    more: @Composable () -> Unit,
-    modifier: Modifier = Modifier,
-    sharedKey: String? = null
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp)
+            .padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp)
     ) {
         Artwork(
             url = album.coverArtUrl,
             contentDescription = null,
             sizeDp = 52.dp,
-            shape = artworkShape,
+            shape = rememberShelfArtworkShape(isPressed),
             modifier = Modifier
-                .sharedArtwork(sharedKey, CARD_ARTWORK_CORNER, HERO_ARTWORK_CORNER)
+                .sharedArtwork(albumArtKey(album.id), CARD_ARTWORK_CORNER, HERO_ARTWORK_CORNER)
                 .size(52.dp)
         )
         Column(modifier = Modifier.weight(1f).padding(horizontal = 12.dp)) {
@@ -188,7 +159,7 @@ private fun AlbumRowFace(
                 overflow = TextOverflow.Ellipsis
             )
         }
-        more()
+        LibraryMoreButton(onMore)
     }
 }
 

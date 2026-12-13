@@ -7,9 +7,10 @@ import androidx.compose.ui.geometry.Rect
 import com.wander.android.core.database.KeystoreRobolectricRunner
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.GestureFilm
-import com.wander.android.ui.components.TrackMenuAnchor
+import com.wander.android.ui.components.forgetShotCovers
 import com.wander.android.ui.components.setFilmedContent
 import java.io.File
+import org.junit.After
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -27,6 +28,9 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class HomeHoldScreenshotTest {
     private val out = File("build/gesture-shots")
+
+    @After
+    fun forgetCovers() = forgetShotCovers()
 
     @Test
     fun holdAPagerRow() = film("home-pager-row", HomeHoldPlace.PAGER_ROW) { bounds, _ ->
@@ -46,7 +50,7 @@ class HomeHoldScreenshotTest {
         Offset(bounds.left + LARGE_CARD_MIDDLE * DENSITY, bounds.top + LARGE_CARD_MIDDLE * DENSITY)
     }
 
-    /** Held, then carried off: past the menu, the cover comes away for a bridge. */
+    /** Held, then carried off: the cover comes away for a bridge, and the sheet stays shut. */
     @Test
     fun holdACardThenCarryIt() = film("home-card-carry", HomeHoldPlace.CARD, carry = true) { bounds, _ ->
         bounds.center
@@ -68,7 +72,7 @@ class HomeHoldScreenshotTest {
         val held = mutableStateOf<UnifiedTrack?>(null)
         val places = mutableMapOf<HomeHoldPlace, Rect>()
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
-        val clock = setFilmedContent(activity) { HomeHoldShotPage(held, places, TrackMenuAnchor(), startAt) }
+        val clock = setFilmedContent(activity) { HomeHoldShotPage(held, places, startAt) }
         val film = GestureFilm(activity, clock, File(out, name))
         film.settle(SETTLE)
         val bounds = checkNotNull(places[place]) { "$place was not laid out" }

@@ -34,7 +34,6 @@ import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.data.repository.FingerprintStatus
-import com.wander.android.ui.components.selection.LocalRowSwipes
 import com.wander.android.ui.components.selection.SelectedArtworkMark
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -95,10 +94,6 @@ fun TrackRow(
     // this row or one shaped like it, so they all answer a press the same way.
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
-    // The long-press menu lifts this very row out of the list; see `TrackMenuAnchor`.
-    val lift = rememberRowLift(track.menuKey)
-    // A row that swipes for the everyday actions leaves most of them out of its arc.
-    val swipes = LocalRowSwipes.current
     val pressScale by rememberPressScale(interactionSource, label = "trackRowPress")
     val artworkShape = rememberShelfArtworkShape(isPressed)
     val rowBackground by animateColorAsState(
@@ -119,7 +114,6 @@ fun TrackRow(
             .fillMaxWidth()
             .scale(pressScale)
             .padding(horizontal = 8.dp, vertical = 2.dp)
-            .liftable(lift)
             .background(rowBackground, MaterialTheme.shapes.medium)
             // Long press stays live while the tap does not: the actions sheet is still useful on
             // an unplayable track — it is where "download" and "add to playlist" live.
@@ -128,12 +122,7 @@ fun TrackRow(
                 indication = null,
                 onClick = { if (enabled || selected != null) onPlay() },
                 onLongClickLabel = stringResource(R.string.common_more_options),
-                onLongClick = onLongPress?.let { open ->
-                    {
-                        lift.report(pressScale, swipes) { LiftedRow(track, reason) }
-                        open()
-                    }
-                }
+                onLongClick = onLongPress
             )
             .then(if (selected != null) Modifier.semantics { this.selected = selected == true } else Modifier)
             .padding(horizontal = 8.dp, vertical = 6.dp)
@@ -193,7 +182,7 @@ fun TrackRow(
                 }
                 TrackDownloadBadge(track)
                 Text(
-                    text = reasonedLine(reason, track.rowSubtitle()),
+                    text = reasonedLine(reason, track.subtitle()),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -234,8 +223,8 @@ fun TrackRow(
 /** Material's disabled-content opacity. */
 private const val DisabledAlpha = 0.38f
 
-/** "Artist · Album · 3:41", skipping whatever the source did not provide. Lifted copies show it too. */
-internal fun UnifiedTrack.rowSubtitle(): String = listOfNotNull(
+/** "Artist · Album · 3:41", skipping whatever the source did not provide. */
+private fun UnifiedTrack.subtitle(): String = listOfNotNull(
     artist.takeIf { it.isNotBlank() },
     album?.takeIf { it.isNotBlank() },
     durationFormatted.takeIf { durationMs > 0 }

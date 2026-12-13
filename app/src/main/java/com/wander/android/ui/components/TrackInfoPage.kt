@@ -43,14 +43,13 @@ private data class InfoItem(
 )
 
 /**
- * A track's details: the second page of the player's menu (`NowPlayingMenuDrawer`), and folded
- * under "More" in the long-press menu (`TrackMenuMore`).
+ * The second page of a track's contextual menu — see `TrackActionsSheet`'s own pager.
  *
  * Grouped into one continuous surface using [groupedItemShape] and [GroupedItemGap] — the same
  * grouped-card idiom Settings and lists across the app use.
  *
- * The title is deliberately omitted here: it already sits in the sheet's header above, so
- * repeating it would waste vertical space.
+ * The title is deliberately omitted here: it already sits in the sheet's header right above this
+ * pager, so repeating it would waste vertical space.
  */
 @Composable
 internal fun TrackInfoPage(track: UnifiedTrack, modifier: Modifier = Modifier) {
@@ -115,8 +114,9 @@ private fun InfoRow(
     value: String,
     shape: Shape
 ) {
+    // The same surface and primary icons as the list on the buttons page, so the two pages match.
     Surface(
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
         shape = shape,
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -131,7 +131,7 @@ private fun InfoRow(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(24.dp)
             )
             Text(

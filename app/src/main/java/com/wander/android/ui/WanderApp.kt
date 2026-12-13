@@ -28,11 +28,10 @@ import com.wander.android.ui.components.BackdropBlurController
 import com.wander.android.ui.components.LocalBackBlurEnabled
 import com.wander.android.ui.components.LocalBackdropBlur
 import com.wander.android.ui.components.LocalDownloadMarks
+import com.wander.android.ui.components.LocalMenuCoverTint
 import com.wander.android.ui.components.LocalOfflinePlayback
-import com.wander.android.ui.components.LocalTrackMenuAnchor
 import com.wander.android.ui.components.SharedArtworkLayout
 import com.wander.android.ui.components.TrackDownloadViewModel
-import com.wander.android.ui.components.TrackMenuAnchor
 import com.wander.android.ui.components.attachedBarOf
 import com.wander.android.ui.components.backdropBlur
 import com.wander.android.ui.components.dockSpec
@@ -139,7 +138,6 @@ fun WanderApp(
     val isBackBlurEnabled by viewModel.isBackBlurEnabled.collectAsStateWithLifecycle()
     val backdropBlur = remember { BackdropBlurController() }
     val tabReselection = remember { TabReselection() }
-    val trackMenuAnchor = remember { TrackMenuAnchor() }
     TrackTabOwner(navController, tabReselection)
     val shellCoverSeed = if (isCoverArtThemeEnabled) {
         rememberCoverSeedColor(playback.shownTrack?.artworkUrl)
@@ -159,7 +157,7 @@ fun WanderApp(
             LocalBackBlurEnabled provides isBackBlurEnabled,
             LocalBackdropBlur provides backdropBlur,
             LocalTabReselection provides tabReselection,
-            LocalTrackMenuAnchor provides trackMenuAnchor
+            LocalMenuCoverTint provides isCoverArtThemeEnabled
         ) {
             Box(
                 modifier = Modifier
