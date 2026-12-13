@@ -12,7 +12,6 @@
         <item quantity="other">%1$d played</item>
     </plurals>
     <!-- Spoken label of the round button on the queue drawer's cover that opens "Save as playlist" and "Clear queue". -->
-    <string name="queue_next_options">Queue options</string>
     <!-- Spoken label of the button on a played track that plays it again; %1$s is the track's title. -->
     <string name="queue_next_play_again">Play %1$s again</string>
     <!-- Under the last upcoming track, with radio on; %1$s is the artist playing now. -->

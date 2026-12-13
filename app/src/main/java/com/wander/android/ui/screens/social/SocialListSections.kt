@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -16,8 +15,11 @@ import com.wander.android.R
 import com.wander.android.data.sources.agro.AgroFriendNowPlaying
 import com.wander.android.data.sources.agro.AgroProfile
 import com.wander.android.ui.components.CuteAvatar
+import com.wander.android.ui.components.GroupedItemGap
 import com.wander.android.ui.components.PersonShape
+import com.wander.android.ui.components.RoundBadge
 import com.wander.android.ui.components.SegmentGap
+import com.wander.android.ui.components.groupedItemShape
 import com.wander.android.ui.components.segmentedShape
 import com.wander.android.ui.theme.extraColors
 
@@ -82,11 +84,11 @@ internal fun LazyListScope.requestSection(
     }
 }
 
-/** The way into Activity, which says how much is waiting there when anything is. */
+/** The way into Activity, under your own card as the second row of its group; says how much is waiting. */
 internal fun LazyListScope.activityRow(unread: Int, onOpenActivity: () -> Unit) {
     item(key = "activity") {
         GroupedListItem(
-            shape = segmentedShape(0, 1),
+            shape = groupedItemShape(1, 2),
             headline = stringResource(R.string.common_activity),
             supporting = if (unread > 0) {
                 pluralStringResource(R.plurals.social_unread_count, unread, unread)
@@ -95,15 +97,14 @@ internal fun LazyListScope.activityRow(unread: Int, onOpenActivity: () -> Unit) 
             },
             onClick = onOpenActivity,
             leading = {
-                EmblemIcon(container = MaterialTheme.colorScheme.tertiaryContainer) {
-                    Icon(
-                        imageVector = Icons.Rounded.AutoAwesome,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onTertiaryContainer
-                    )
-                }
+                RoundBadge(
+                    icon = Icons.Rounded.AutoAwesome,
+                    size = 36.dp,
+                    container = MaterialTheme.colorScheme.tertiaryContainer,
+                    content = MaterialTheme.colorScheme.onTertiaryContainer
+                )
             },
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp)
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = GroupedItemGap)
         )
     }
 }

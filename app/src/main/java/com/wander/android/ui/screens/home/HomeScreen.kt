@@ -202,7 +202,8 @@ fun HomeScreen(
                                         onOpenSessions = { showSessionSheet = true },
                                         onOpenSettings = onOpenSettings,
                                         onOpenArtist = onOpenArtist,
-                                        pastActions = pastActions
+                                        pastActions = pastActions,
+                                        glowRise = contentPadding.calculateTopPadding()
                                     )
                                 }
                             }

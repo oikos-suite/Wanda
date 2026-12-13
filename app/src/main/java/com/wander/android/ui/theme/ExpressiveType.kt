@@ -44,12 +44,6 @@ internal val Typography.displayStat: TextStyle
 internal val Typography.displayStatHuge: TextStyle
     get() = displayStat.copy(fontSize = 88.sp, lineHeight = 0.85.em, letterSpacing = (-3).sp)
 
-internal val Typography.displayStatMid: TextStyle
-    get() = displayStat.copy(fontSize = 56.sp)
-
-internal val Typography.displayStatTime: TextStyle
-    get() = displayStat.copy(fontSize = 38.sp, lineHeight = 0.95.em, letterSpacing = (-1).sp)
-
 /** Every section header and card title on these screens. */
 internal val Typography.sectionTitle: TextStyle
     get() = headlineSmall.copy(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold)

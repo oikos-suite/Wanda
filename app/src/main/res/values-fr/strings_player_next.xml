@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_next_up_label">À suivre</string>
+    <string name="player_next_up_track">%1$s · %2$s</string>
+    <string name="player_next_up_description">Ouvrir la file. À suivre : %1$s par %2$s</string>
+    <string name="player_next_up_description_title_only">Ouvrir la file. À suivre : %1$s</string>
+    <string name="player_next_up_radio">La radio choisit la suite</string>
+    <string name="player_next_up_end">Fin de la file</string>
+    <string name="player_next_up_fallback_description">Ouvrir la file. %1$s</string>
+    <string name="player_lyrics_full_screen">Ouvrir les paroles en plein écran</string>
+</resources>

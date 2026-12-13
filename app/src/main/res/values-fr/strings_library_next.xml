@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_open_search">Rechercher</string>
+    <string name="library_view_list">Affichage en liste</string>
+    <string name="library_view_grid">Affichage en grille</string>
+    <string name="library_jump_to_letter">Aller à %1$s</string>
+</resources>

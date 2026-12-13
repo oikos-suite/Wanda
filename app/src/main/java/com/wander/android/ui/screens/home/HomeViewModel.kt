@@ -241,6 +241,9 @@ class HomeViewModel @Inject constructor(
 
     fun playMix(mix: SmartMix) = playerConnection.play(mix.tracks)
 
+    /** A shelf's own tracks in a random order — Quick picks' shuffle. */
+    fun playShuffled(tracks: List<UnifiedTrack>) = playerConnection.play(tracks.shuffled())
+
     fun playNext(track: UnifiedTrack) = playerConnection.playNext(listOf(track))
 
     fun addToQueue(track: UnifiedTrack) = playerConnection.addToQueue(listOf(track))

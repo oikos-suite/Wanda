@@ -4,17 +4,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -27,8 +22,9 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.wander.android.ui.components.ActionEmphasis
 import com.wander.android.ui.components.EmblemShape
-import com.wander.android.ui.theme.buttonSmall
+import com.wander.android.ui.components.PillButton
 import com.wander.android.ui.theme.listSupporting
 import com.wander.android.ui.theme.listTitle
 
@@ -92,21 +88,10 @@ internal fun ListChevron() {
     )
 }
 
-/** The small tonal pill at the end of a row: Join, Accept, Cancel. */
+/** The small filled pill at the end of a row: Join, Accept, Cancel. */
 @Composable
 internal fun RowActionButton(label: String, onClick: () -> Unit) {
-    Button(
-        onClick = onClick,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-        ),
-        contentPadding = PaddingValues(horizontal = 16.dp),
-        shape = CircleShape,
-        modifier = Modifier.height(40.dp)
-    ) {
-        Text(label, style = MaterialTheme.typography.buttonSmall)
-    }
+    PillButton(text = label, onClick = onClick, emphasis = ActionEmphasis.PRIMARY)
 }
 
 /** A grouped list's 48dp leading icon, in the shape the app keeps for things that are not people. */

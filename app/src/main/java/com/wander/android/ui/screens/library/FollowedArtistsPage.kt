@@ -1,9 +1,11 @@
 package com.wander.android.ui.screens.library
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -24,7 +26,6 @@ import com.wander.android.R
 import com.wander.android.ui.components.EmptyState
 import com.wander.android.ui.components.ScrollToTopOnReselect
 import com.wander.android.ui.components.nestedListInset
-import com.wander.android.ui.screens.artist.RelatedArtistCard
 
 /**
  * Artists with Followed on: every artist this account follows, as round portraits, under the
@@ -42,9 +43,17 @@ internal fun FollowedArtistsPage(
     LaunchedEffect(Unit) { viewModel.refresh() }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        val loaded = (state as? FollowedArtistsState.Loaded)?.artists
-        header(loaded?.let { pluralStringResource(R.plurals.library_count_artists, it.size, it.size) })
-        FollowedArtists(state, contentPadding, onOpenArtist, viewModel::refresh)
+        val loaded = state as? FollowedArtistsState.Loaded
+        header(loaded?.let { followedSummary(it) })
+        FollowedArtists(
+            state = state,
+            contentPadding = contentPadding,
+            onOpenArtist = { followed ->
+                viewModel.onOpened(followed)
+                onOpenArtist(followed.artist.name, followed.artist.id.ifBlank { null })
+            },
+            onRetry = viewModel::refresh
+        )
     }
 }
 
@@ -52,7 +61,7 @@ internal fun FollowedArtistsPage(
 private fun FollowedArtists(
     state: FollowedArtistsState,
     contentPadding: PaddingValues,
-    onOpenArtist: (String, String?) -> Unit,
+    onOpenArtist: (FollowedArtist) -> Unit,
     onRetry: () -> Unit
 ) {
     when (val current = state) {
@@ -86,24 +95,32 @@ private fun FollowedArtists(
             ScrollToTopOnReselect(gridState)
             LazyVerticalGrid(
                 state = gridState,
-                columns = GridCells.Adaptive(minSize = 112.dp),
+                columns = GridCells.Fixed(GRID_COLUMNS),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 contentPadding = contentPadding.nestedListInset(),
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)
             ) {
-                items(current.artists, key = { "followed-${it.name}" }) { artist ->
-                    Box(contentAlignment = Alignment.Center) {
-                        RelatedArtistCard(
-                            artist = artist,
-                            onClick = { onOpenArtist(artist.name, artist.id.ifBlank { null }) }
-                        )
-                    }
+                items(current.artists, key = { "followed-${it.artist.name}" }) { followed ->
+                    FollowedArtistCard(followed, onClick = { onOpenArtist(followed) })
                 }
             }
         }
     }
 }
 
+/** "12 artists followed", with " · 2 recent releases" when any are new. */
+@Composable
+private fun followedSummary(loaded: FollowedArtistsState.Loaded): String {
+    val count = loaded.artists.size
+    val followed = pluralStringResource(R.plurals.library_followed_count, count, count)
+    if (loaded.fresh == 0) return followed
+    return followed + " · " + pluralStringResource(R.plurals.library_followed_fresh, loaded.fresh, loaded.fresh)
+}
+
 @Composable
 private fun Centered(content: @Composable () -> Unit) {
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { content() }
 }
+
+private const val GRID_COLUMNS = 3

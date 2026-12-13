@@ -9,6 +9,17 @@
     <string name="library_filter_recent">Recent</string>
     <!-- Artists: only the ones this account follows. -->
     <string name="library_filter_followed">Followed</string>
+    <!-- The other half of the Artists pair: every artist in the library, against those followed -->
+    <string name="library_filter_all_artists">Library</string>
+    <string name="library_followed_new">New</string>
+    <plurals name="library_followed_count">
+        <item quantity="one">%d artist followed</item>
+        <item quantity="other">%d artists followed</item>
+    </plurals>
+    <plurals name="library_followed_fresh">
+        <item quantity="one">%d recent release</item>
+        <item quantity="other">%d recent releases</item>
+    </plurals>
     <!-- Podcasts: episodes by listening state. -->
     <string name="library_filter_in_progress">In progress</string>
     <string name="library_filter_unplayed">Unplayed</string>

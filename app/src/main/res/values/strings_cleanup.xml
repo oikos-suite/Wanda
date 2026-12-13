@@ -47,6 +47,8 @@
 
     <!-- Welcome: the button on a source card that is not set up yet -->
     <string name="welcome_grant_access">Grant access</string>
+    <!-- Short label of the first setup step's skip button; read aloud as welcome_skip_setup. -->
+    <string name="welcome_skip">Skip</string>
     <string name="welcome_sign_in">Sign in</string>
     <!-- Artist page: expands a shelf the backend only sent a sample of -->
     <string name="artist_see_all">See all</string>

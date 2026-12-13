@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
@@ -24,19 +25,21 @@ internal const val MenuSheetInfoPageIndex = 1
 
 /**
  * Which page of a track sheet is showing: the current one a stretched pill in the primary colour,
- * the other a dot, the pill sliding across on a spring as the page turns.
+ * the other a dot, the pill sliding across on a spring as the page turns. Setup's steps use it too,
+ * with a longer pill.
  */
 @Composable
 internal fun MenuSheetPageIndicator(
     pageCount: Int,
     currentPage: Int,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    pillWidth: Dp = PillWidth
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = modifier) {
         repeat(pageCount) { index ->
             val current = index == currentPage
             val width by animateDpAsState(
-                targetValue = if (current) PillWidth else DotSize,
+                targetValue = if (current) pillWidth else DotSize,
                 animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
                 label = "menuSheetPagePill"
             )

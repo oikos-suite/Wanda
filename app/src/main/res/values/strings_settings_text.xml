@@ -77,4 +77,12 @@
         <item quantity="one">%1$d worth checking</item>
         <item quantity="other">%1$d worth checking</item>
     </plurals>
+    <!-- Duplicates page: under the title. -->
+    <string name="merge_nothing_written_yet">Nothing is written yet</string>
+    <!-- Pill on a rendition: keep it apart from the rest of its group. -->
+    <string name="merge_split">Separate</string>
+    <!-- Pill on a kept-apart pair: let the matcher merge them again. -->
+    <string name="merge_rejoin">Rejoin</string>
+    <!-- Group head line. %1$s artist, %2$s what would happen or why to check. -->
+    <string name="merge_group_line">%1$s · %2$s</string>
 </resources>

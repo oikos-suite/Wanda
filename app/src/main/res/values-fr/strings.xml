@@ -5,7 +5,7 @@
     <string name="nav_library">Bibliothèque</string>
     <string name="nav_settings">Paramètres</string>
     <string name="nav_friends">Amis</string>
-    <string name="nav_history">History</string>
+    <string name="nav_history">Historique</string>
     <string name="nav_stats">Stats</string>
     <!-- Player & Transport Controls -->
     <string name="action_play">Jouer</string>
@@ -102,7 +102,7 @@
     <string name="common_add_queue">Ajouter à la file</string>
     <string name="common_all">Tout</string>
     <string name="common_another_app_may_using_microphone">Une autre application utilise peut-être le micro.</string>
-    <string name="common_next">Prochain</string>
+    <string name="common_next">Suivant</string>
     <string name="common_back">Retour</string>
     <string name="common_cancel">Annuler</string>
     <string name="common_change_audio_language">Changer la langue de l\'audio</string>
@@ -170,7 +170,7 @@
     <string name="common_send_friend">Envoyer à un ami</string>
     <string name="common_share_link">Partager un lien</string>
     <string name="common_sign_out">Déconnexion</string>
-    <string name="common_stream">Stream</string>
+    <string name="common_stream">Streaming</string>
     <string name="common_today">Aujourd\'hui</string>
     <string name="common_try_again">Réessayer</string>
     <string name="common_yesterday">Hier</string>
@@ -191,9 +191,9 @@
     <string name="artist_stop_following">Ne plus suivre %1$s</string>
     <string name="artist_top_songs">Musiques à la une</string>
     <string name="artist_episodes">Épisodes</string>
-    <string name="artist_in_your_library">In your library</string>
-    <string name="artist_show_all">Show all</string>
-    <string name="artist_show_less">Show less</string>
+    <string name="artist_in_your_library">Dans votre bibliothèque</string>
+    <string name="artist_show_all">Tout afficher</string>
+    <string name="artist_show_less">Afficher moins</string>
     <!-- Home -->
     <string name="home_connect_navidrome_youtube_music_settings">Connecter Subsonic ou YouTube Music dans les paramètres, ou donner l\'accès aux musiques sur cet appareil.</string>
     <string name="home_nothing_here_yet">Rien ici pour l\'instant</string>
@@ -203,14 +203,14 @@
     <string name="home_edit_reset">Réinitialiser</string>
     <string name="home_shelf_layout">Mise en page</string>
     <string name="home_shelf_length">Longueur</string>
-    <string name="home_shelf_sources">Only from</string>
+    <string name="home_shelf_sources">Seulement depuis</string>
     <string name="home_shelf_default">Par défaut</string>
     <string name="home_style_carousel">Carrousel</string>
-    <string name="home_style_cards">Cards</string>
-    <string name="home_style_spotlight">Spotlight</string>
-    <string name="home_style_mosaic">Mosaic</string>
+    <string name="home_style_cards">Cartes</string>
+    <string name="home_style_spotlight">À la une</string>
+    <string name="home_style_mosaic">Mosaïque</string>
     <string name="home_style_pages">Pages</string>
-    <string name="home_style_use_default">Use the default layout</string>
+    <string name="home_style_use_default">Utiliser la disposition par défaut</string>
     <string name="home_style_list">Liste</string>
     <string name="home_style_grid">Grille</string>
     <string name="home_shelf_add">Ajouter une étagère</string>
@@ -221,11 +221,11 @@
     <string name="home_shelf_categories">Catégories</string>
     <string name="home_shelf_languages">Langues</string>
     <string name="home_shelf_empty">Rien à afficher pour l\'instant. Appuyez ici pour configurer.</string>
-    <string name="home_shelf_empty_friends">No songs from friends yet. Once a friend sends you one it shows up here.</string>
-    <string name="home_shelf_empty_categories">Tap to choose the categories this shelf is made of.</string>
+    <string name="home_shelf_empty_friends">Aucun titre d’amis pour l’instant. Dès qu’un ami vous en envoie un, il apparaît ici.</string>
+    <string name="home_shelf_empty_categories">Touchez pour choisir les catégories de cette étagère.</string>
     <string name="shelf_genre">Rayon « Genres »</string>
     <string name="shelf_genre_summary">Choisissez les catégories qui vous intéressent, y compris la musique chrétienne</string>
-    <string name="shelf_christian">Christian</string>
+    <string name="shelf_christian">Chrétien</string>
     <string name="language_portuguese">Portugais</string>
     <string name="language_english">Anglais</string>
     <string name="language_french">Français</string>
@@ -239,31 +239,31 @@
     <string name="shelf_late_night_summary">Ce que tu écoutes une fois la nuit tombée</string>
     <string name="shelf_random">Sélection aléatoire</string>
     <string name="shelf_random_summary">À chaque fois, une sélection différente tirée de votre bibliothèque</string>
-    <string name="shelf_friends">From your friends</string>
-    <string name="shelf_friends_summary">Songs your friends sent you, ready to play</string>
-    <string name="shelf_popular_agro">Popular on Agro</string>
-    <string name="shelf_popular_agro_summary">What everyone on your Agro server is playing, from songs you have</string>
-    <string name="shelf_youtube_music">YouTube Music picks</string>
-    <string name="shelf_youtube_music_summary">A mix of what YouTube Music\'s front page offers</string>
-    <string name="problem_agro_not_paired">Agro is not set up. Pair this device in Settings under Connections.</string>
-    <string name="problem_agro_unreachable">Your Agro server did not answer. It may be offline or need updating.</string>
-    <string name="problem_agro_no_data">Agro has no popularity data yet. It fills in as people play.</string>
-    <string name="problem_agro_nothing_in_library">Agro has popular songs, but none of them are in your library.</string>
-    <string name="problem_youtube_not_connected">YouTube Music is not connected. Sign in under Settings, Connections.</string>
-    <string name="problem_youtube_unreachable">YouTube Music did not answer. Try again in a moment.</string>
-    <string name="problem_youtube_no_shelves">YouTube Music answered, but with no shelves.</string>
+    <string name="shelf_friends">De vos amis</string>
+    <string name="shelf_friends_summary">Les titres que vos amis vous ont envoyés, prêts à écouter</string>
+    <string name="shelf_popular_agro">Populaire sur Agro</string>
+    <string name="shelf_popular_agro_summary">Ce que tout le monde écoute sur votre serveur Agro, parmi vos titres</string>
+    <string name="shelf_youtube_music">Sélection YouTube Music</string>
+    <string name="shelf_youtube_music_summary">Un mélange de ce que propose l’accueil de YouTube Music</string>
+    <string name="problem_agro_not_paired">Agro n’est pas configuré. Associez cet appareil dans Réglages, Connexions.</string>
+    <string name="problem_agro_unreachable">Votre serveur Agro n’a pas répondu. Il est peut-être hors ligne ou à mettre à jour.</string>
+    <string name="problem_agro_no_data">Agro n’a pas encore de données de popularité. Elles arrivent à mesure que les gens écoutent.</string>
+    <string name="problem_agro_nothing_in_library">Agro a des titres populaires, mais aucun n’est dans votre bibliothèque.</string>
+    <string name="problem_youtube_not_connected">YouTube Music n’est pas connecté. Connectez-vous dans Réglages, Connexions.</string>
+    <string name="problem_youtube_unreachable">YouTube Music n’a pas répondu. Réessayez dans un instant.</string>
+    <string name="problem_youtube_no_shelves">YouTube Music a répondu, mais sans aucune étagère.</string>
     <string name="origin_youtube_music">YouTube Music</string>
     <string name="origin_agro">Agro</string>
-    <string name="origin_friends">Friends</string>
-    <string name="settings_section_home">Home</string>
+    <string name="origin_friends">Amis</string>
+    <string name="settings_section_home">Accueil</string>
     <string name="settings_customize_home">Customize Home</string>
-    <string name="settings_customize_home_sub">Rearrange, add and remove shelves, and choose how each looks</string>
+    <string name="settings_customize_home_sub">Réorganisez, ajoutez et retirez des étagères, et choisissez leur apparence</string>
     <string name="settings_section_navigation">Navigation</string>
-    <string name="settings_dock_title">Bottom bar</string>
-    <string name="settings_dock_none">Search only</string>
-    <string name="settings_dock_hint">Pick up to %1$d shortcuts to sit beside search. Hold one to change its order.</string>
-    <string name="settings_library_sections">Library sections</string>
-    <string name="settings_library_sections_hint">Choose the sections the Library shows. Hold one to change its order.</string>
+    <string name="settings_dock_title">Barre du bas</string>
+    <string name="settings_dock_none">Recherche seule</string>
+    <string name="settings_dock_hint">Choisissez jusqu’à %1$d raccourcis à côté de la recherche. Maintenez-en un pour changer l’ordre.</string>
+    <string name="settings_library_sections">Sections de la bibliothèque</string>
+    <string name="settings_library_sections_hint">Choisissez les sections affichées dans la bibliothèque. Maintenez-en une pour changer l’ordre.</string>
     <string name="home_shelf_edit">Modifier %1$s</string>
     <string name="home_shelf_move_up">Remonter</string>
     <string name="home_shelf_move_down">Descendre</string>
@@ -274,11 +274,11 @@
     <string name="home_edit_reset_title">Réinitialiser la page d\'accueil ?</string>
     <string name="home_edit_reset_message">Chaque étagère retrouve son ordre et sa disposition par défaut, et les étagères que vous avez ajoutées sont supprimées.</string>
     <string name="home_edit_reset_confirm">Réinitialiser</string>
-    <string name="home_edit_suggestion">Nothing played from %1$s lately. Remove or replace them?</string>
-    <string name="home_shelf_rarely_used">Rarely used</string>
+    <string name="home_edit_suggestion">Rien écouté depuis %1$s ces derniers temps. Les retirer ou les remplacer ?</string>
+    <string name="home_shelf_rarely_used">Peu utilisée</string>
     <plurals name="home_shelf_plays">
-        <item quantity="one">%1$d play</item>
-        <item quantity="other">%1$d plays</item>
+        <item quantity="one">%1$d écoute</item>
+        <item quantity="other">%1$d écoutes</item>
     </plurals>
     <string name="home_sessions_other_devices">Sessions sur d\'autres appareils</string>
     <string name="home_status_local_server">Pas d\'internet · Navidrome répond sur ce réseau</string>
@@ -304,13 +304,13 @@
     <string name="playlist_visibility_public_desc">Toute personne connectée à votre serveur Agro peut l\'ouvrir et le retrouver dans ses listes de lecture.</string>
     <string name="playlist_visibility_private">Juste moi</string>
     <string name="playlist_visibility_private_desc">Vous seul pouvez l\'ouvrir, par exemple sur vos autres appareils.</string>
-    <string name="link_agro_pair_title">Pair with this Agro server?</string>
-    <string name="link_agro_pair_message">A link wants to connect Wanda to %1$s as %2$s. Your library, listening activity and backups will go to that server. Only continue if you scanned or opened this yourself.</string>
-    <string name="link_agro_pair_confirm">Pair</string>
+    <string name="link_agro_pair_title">Associer ce serveur Agro ?</string>
+    <string name="link_agro_pair_message">Un lien veut connecter Wanda à %1$s en tant que %2$s. Votre bibliothèque, votre activité d’écoute et vos sauvegardes iront sur ce serveur. Continuez seulement si vous avez scanné ou ouvert ce lien vous-même.</string>
+    <string name="link_agro_pair_confirm">Associer</string>
     <string name="link_friend_title">Add a friend?</string>
-    <string name="link_friend_message">A link wants to redeem the friend code %1$s. Friends can see what you listen to. Only continue if you got this code from someone you know.</string>
+    <string name="link_friend_message">Un lien veut utiliser le code ami %1$s. Vos amis voient ce que vous écoutez. Continuez seulement si ce code vient de quelqu’un que vous connaissez.</string>
     <string name="link_friend_confirm">Add friend</string>
-    <string name="link_agro_pair_invalid">That Agro pairing link is not valid.</string>
+    <string name="link_agro_pair_invalid">Ce lien d’association Agro n’est pas valide.</string>
     <string name="link_playlist_needs_agro">Cette playlist se trouve sur un serveur Agro. Associez-la dans les Paramètres pour l\'ouvrir.</string>
     <string name="link_playlist_agro_failed">Impossible d\'ouvrir cette playlist : %1$s</string>
     <string name="link_playlist_invalid">Le lien vers cette playlist est corrompu ou trop long pour s\'ouvrir.</string>
@@ -445,12 +445,12 @@
     <string name="importer_playlist_title">Titre de la playlsit</string>
     <string name="importer_reading">Lecture...</string>
     <string name="importer_reading_playlist_tracks">Lecture des pistes de la playlist...</string>
-    <string name="importer_step_x_of_y">Étape %1$d sur %2$d</string>
+    <string name="importer_step_x_of_y">étape %1$d sur %2$d</string>
     <string name="importer_try_again">Réessayer</string>
-    <string name="importer_step_platform_label">Choisissez une plateforme</string>
-    <string name="importer_step_connect_label">Se connecter</string>
-    <string name="importer_step_tracks_label">Sélectionner des titres</string>
-    <string name="importer_step_import_label">Importer</string>
+    <string name="importer_step_platform_label">Plateforme</string>
+    <string name="importer_step_connect_label">Playlist</string>
+    <string name="importer_step_tracks_label">Titres</string>
+    <string name="importer_step_import_label">Import</string>
     <string name="importer_platform_signed_out_title">Vous n\'êtes pas connecté à %1$s</string>
     <string name="importer_no_playlists_found">Nous n\'avons trouvé aucune playlist sur votre compte %1$s.</string>
     <string name="importer_youtube_signed_out_desc">Connectez-vous pour parcourir vos propres playlists, ou collez le lien d\'une playlist ci-dessous.</string>
@@ -555,8 +555,8 @@
     <string name="settings_back_settings">Retour aux paramètres</string>
     <string name="settings_check_again">Vérifier à nouveau</string>
     <string name="settings_check_updates_launch">Vérifier les mises à jour au lancement</string>
-    <string name="settings_checks_every_few_hours_wi">Notifies you when a followed artist releases something new. Checks every few hours on Wi-Fi.</string>
-    <string name="settings_release_notifications_blocked">Notifications are blocked for Wanda. Allow them in system settings to hear about new releases.</string>
+    <string name="settings_checks_every_few_hours_wi">Vous prévient quand un artiste suivi sort quelque chose. Vérifie toutes les quelques heures en Wi-Fi.</string>
+    <string name="settings_release_notifications_blocked">Les notifications de Wanda sont bloquées. Autorisez-les dans les réglages du système pour être prévenu des sorties.</string>
     <string name="settings_clear_streaming_cache">Nettoyer le cache de streaming</string>
     <string name="settings_connect_directly_paste_links_from">Se connecter directement ou coller un lien Spotify, Deezer, YouTube Music, Apple Music, and des fichiers textuels pour sélectionner et importer des playlists.</string>
     <string name="settings_contribute_u201cpopular_agro_u201d">Contribuer aux statistiques d\'Agro</string>
@@ -567,6 +567,8 @@
     <string name="settings_device_stops_appearing_other_devices">Cet appareil cesse d\'apparaître sur vos autres appareils and ne peut plus être sélectionné pour continuer une session. Vous devrez réappareiller cet appareil au serveur.</string>
     <string name="settings_domain">Domaine</string>
     <string name="settings_download_liked_tracks_now">Télécharger les pistes favorites maintenant</string>
+    <string name="settings_download_liked_short">Télécharger les favoris</string>
+    <string name="settings_clear_cache_short">Vider le cache</string>
     <string name="settings_dynamic_cover_art_theme">Thème de pochette dynamique</string>
     <string name="settings_export_everything">Tout exporter</string>
     <string name="settings_external_libraries_links">Bibliothèques externes &amp; liens</string>
@@ -585,12 +587,11 @@
     <string name="settings_import_from_backup">Importer depuis une backup</string>
     <string name="settings_import_playlists">Importer des playlists</string>
     <string name="settings_improve_agro">Améliorer avec Agro</string>
-    <string name="settings_incognito">Incognito</string>
+    <string name="settings_incognito">Navigation privée</string>
     <string name="settings_incognito_so_none_being_shared">Le mode incognito est activé, votre activité n\'est pas partagée. Vos choix sont sauvegardés si vous désactivez l\'option.</string>
     <string name="settings_invite_code_optional">Code d\'invitation (optionnel)</string>
-    <string name="settings_kept_apart">Gardé à part</string>
+    <string name="settings_kept_apart">Gardés à part</string>
     <string name="settings_let_people_find_me">Laisser les personnes me trouver</string>
-    <string name="settings_let_these_merge_again">Autoriser à nouveau la fusion</string>
     <string name="settings_lets_wanda_recognise_songs_build">Laisser Wanda reconnaître vos pistes and créer des radios harmoniques. Sinon, uniquement en Wi-Fi durant le chargement.</string>
     <string name="settings_letter_letter_lyrics">Paroles lettre par lettre</string>
     <string name="settings_letters_digits_dots_dashes_underscores">Lettres, chiffres, points, tirets et \"tiret du bas\". Jusqu\'à 32.</string>
@@ -601,21 +602,18 @@
     <string name="settings_measure_over_mobile_data">Mesurer avec les données mobiles</string>
     <string name="settings_measuring_streamed_song_reads_about">Mesurer une piste streamée lit environ une minute de cette dernière. Activé par défaut sur Wi-Fi.</string>
     <string name="settings_new_music_from_artists_follow">Nouvelle chanson d\'artistes que vous suivez</string>
-    <string name="settings_not_same_recording_rest_group">Enregistrement différent du reste du groupe</string>
     <string name="settings_nothing_else_signed_other_devices">Aucun autre appareil n\'est connecté. Il s\'agit de l\'appareil que vous tenez en main ; les autres appareils associés à ce compte Agro s\'affichent ici à la place.</string>
-    <string name="settings_nothing_has_been_written_what">Rien n\'a été affecté. Voici ce que la migration ferait.</string>
     <string name="settings_nothing_send_no_music_files">Rien à envoyer. Aucun fichier musical n\'est stocké sur cet appareil.</string>
     <string name="settings_musicbrainz_lookup">Identification précise de l\'artiste</string>
     <string name="settings_offline_mode">Mode hors ligne</string>
     <string name="settings_online_lyrics_lookup">Recherche de paroles en ligne</string>
     <string name="settings_only_play_what_already_device">Ne joue que ce qui est déjà sur cet appareil. Wanda propose de l\'activer automatiquement quand votre connexion change.</string>
     <string name="settings_open">Ouvrir</string>
-    <string name="settings_otherwise_happens_wi_fi_while">Autrement cela arrive sur Wi-Fi lors du chargement</string>
     <string name="settings_p2p_device_sync">Synchronisation des appareils en pair à pair</string>
     <string name="settings_passphrase">Phrase d\'authentification</string>
     <string name="settings_passphrase_device_token">Phrase d\'authentification ou jeton d\'appareil</string>
     <string name="settings_paused_incognito">Mis en pause par le mode incognito</string>
-    <string name="settings_paused_nothing_being_measured_until">En pause. Rien n\'est mesuré jusqu\'à ce que vous ne le permettiez.</string>
+    <string name="settings_paused_nothing_being_measured_until">En pause. Rien n\'est mesuré tant que vous ne reprenez pas.</string>
     <string name="settings_playlist_imported">Playlist importée ! 🎉</string>
     <string name="settings_query_lrclib_when_no_local_or_server_lyrics">Interroger LRCLIB lorsqu\'aucune parole n\'est trouvée, ni localement ni sur le serveur</string>
     <string name="settings_query_musicbrainz_for_accurate_artist_id">Interroger MusicBrainz pour identifier un artiste à l\'aide de son identifiant unique, plutôt qu\'à partir de son nom uniquement</string>
@@ -663,7 +661,6 @@
     <string name="settings_sign_out_youtube_music">Se déconnecter de YouTube Music ?</string>
     <string name="settings_signs_out_every_source_erases">Se déconnecter de toutes les sources et supprimer les secrets ?</string>
     <string name="settings_some_servers_let_anyone_hold">Certains serveurs autorisent les utilisateurs mais nécessitent l\'approbation. D\'autres ont besoin d\'un code.</string>
-    <string name="settings_song_recognisable_once_has_neural">Une chanson est reconnaissable une fois qu\'il a une empreinte acoustique (voir le modèle de reconnaissance ci-dessus). Ci-bas, vert pour calculé, bleu pour mesure en cours et rouge pour non calculé.</string>
     <string name="settings_stop_recording_plays_stop_telling">Arrêter l\'enregistrement des écoutes et cesse de communiquer aux autres ce que vous écoutez. Toutes les options ci-bas sont désactivées quand cette option est activée.</string>
     <string name="settings_subtly_tint_app_colours_from">Change subtilement la teinte en fonction de la couleur de la pochette</string>
     <string name="settings_sweep_active_word_one_letter">Surligne le mot actif lettre par lettre dans un style de karaoké. Désactivé surligne la ligne active.</string>
@@ -708,7 +705,7 @@
     <string name="social_anyone_adds">Ajout libre</string>
     <string name="social_approved">Vous avez approuvé ceci</string>
     <string name="social_artists_both_play">Artistes en commun</string>
-    <string name="social_auto_blends_room_s_music">Mix musical de vos goûts quand la file est vide.</string>
+    <string name="social_auto_blends_room_s_music">Mélange la musique de la salle quand la file est vide.</string>
     <string name="social_being_findable_needs_bluetooth_peripheral">Permettre d\'être découvert via Bluetooth, certains téléphones n\'ont pas cette fonction. Vous pouvez toujours écouter via Wi-Fi ou via votre serveur.</string>
     <string name="social_bio">Bio</string>
     <string name="social_block">Bloquer</string>
@@ -731,12 +728,12 @@
     <string name="social_how_appear">Comment vous apparaissez</string>
     <string name="social_jam_radio">Radio de Jam</string>
     <string name="social_join">Rejoindre</string>
-    <string name="social_lately_circle">Récémment dans votre cercle</string>
+    <string name="social_lately_circle">Récemment dans votre cercle</string>
     <string name="social_linked">Lié</string>
     <string name="social_looking_phones_nearby">Recherche de téléphones à proximité...</string>
     <string name="social_my_listening">Mon écoute</string>
     <string name="social_new_code">Nouveau code</string>
-    <string name="social_new_from">Nouveautés de %1$s</string>
+    <string name="social_new_from">Nouveau de %1$s</string>
     <string name="social_no_conversations_yet">Aucune conversation actuellement</string>
     <string name="social_nobody_name_listed_people_only">Personne ne porte ce nom. Les utilisateurs apparaissent ici uniquement s\'ils l\'ont autorisé dans les paramètres.</string>
     <string name="social_nobody_yet_tap_add_button">Personne pour l\'instant. Appuie sur le bouton « Ajouter » pour rechercher des personnes par nom d\'utilisateur. Tu n\'apparaîtras dans leurs résultats de recherche que si tu t\'es rendu(e) visible dans les « Paramètres », sous « Confidentialité ».</string>
@@ -758,8 +755,8 @@
     <string name="social_rejoin">Rejoindre</string>
     <string name="social_remove_friend">Retirer un ami</string>
     <string name="social_remove_me">Retirer pour moi</string>
-    <string name="social_share_jam_link">Envoyer un lien d\'invitation pour la jam</string>
-    <string name="social_share_music_someone_beside_over">Partager de la musique avec d\'autres personnes, via Bluetooth et Wi-Fi Direct. Pas de routeur, pas de données mobiles, pas de serveur. Vous n\'êtes trouvable que lorsque cet écran est ouvert.</string>
+    <string name="social_share_jam_link">Partager le lien</string>
+    <string name="social_share_music_someone_beside_over">Partagez de la musique avec les gens autour de vous, par Bluetooth et Wi-Fi Direct. Pas de routeur, pas de données mobiles, pas de serveur. Vous n\'êtes découvrable que tant que cet écran est ouvert.</string>
     <string name="social_share_off_grid">Partager hors-réseau</string>
     <string name="social_start_jam">Démarrer une jam</string>
     <string name="social_starts_need_most_name_not">Cela correspond au début d\'un nom ; saisissez donc la majeure partie de celui-ci, et pas seulement un fragment.</string>
@@ -781,14 +778,21 @@
     <string name="stats_most_active_day">Jour le plus actif</string>
     <string name="stats_nothing_played_period_yet">Rien n\'a été joué durant cette période.</string>
     <string name="stats_nothing_yet">Rien n\'a été joué pour le moment.</string>
-    <string name="stats_songs_played">Musiques jouées</string>
-    <string name="stats_top_song">Musiques favorites</string>
+    <string name="stats_songs_played_in">Titres joués, %1$s</string>
+    <string name="stats_scope_fleet_short">Tous les appareils</string>
+    <string name="stats_scope_fleet_detail">Compté sur votre compte Agro</string>
+    <string name="stats_scope_device_short">Cet appareil uniquement</string>
+    <string name="stats_scope_device_detail">Associez-le à Agro pour regrouper vos appareils</string>
+    <string name="stats_listened_time_value">%1$s d\'écoute</string>
+    <string name="stats_plays_per_day_value">%1$s écoutes par jour en moyenne</string>
+    <string name="stats_period_week">7 derniers jours</string>
+    <string name="stats_period_month">30 derniers jours</string>
+    <string name="stats_period_year">12 derniers mois</string>
+    <string name="stats_period_all">Depuis toujours</string>
+    <string name="stats_top_song">Top titre</string>
     <string name="stats_vs_previous_period">vs période précédente</string>
-    <string name="stats_quick_facts">En bref</string>
     <string name="stats_your_own_clock">Votre propre horloge</string>
     <string name="stats_by_device">Par appareil</string>
-    <string name="stats_total_listened_time">Durée totale d\'écoute</string>
-    <string name="stats_average_per_day">Moyenne journalière</string>
     <!-- Shown in place of a figure that cannot be worked out, e.g. an all-time average from an older Agro server. -->
     <string name="stats_value_unknown">–</string>
     <string name="stats_artists">Artistes</string>
@@ -796,14 +800,11 @@
     <string name="stats_tab_artists">Artistes</string>
     <string name="stats_tab_albums">Albums</string>
     <string name="stats_tab_tracks">Titres</string>
-    <string name="stats_scope_fleet">Tous les appareils associés à votre compte Agro</string>
-    <string name="stats_scope_device">Cet appareil uniquement. Associez-le à Agro pour regrouper vos appareils</string>
     <!-- %1$s is a play count. -->
     <string name="stats_plays_count">%1$s pièces</string>
     <!-- The busiest day tile. %1$s is the play count, %2$s the day. -->
     <string name="stats_busiest_day_value">%1$s pièces · %2$s</string>
     <!-- Under the average-per-day number. -->
-    <string name="stats_plays_word">pièces</string>
     <!-- A change against the previous period. %1$d is a percentage; the sign is part of it. -->
     <string name="stats_change_up">+%1$d%%</string>
     <string name="stats_change_down">%1$d%%</string>
@@ -814,10 +815,10 @@
     <string name="welcome_gestures">Gestes</string>
     <string name="welcome_hold_phone_speaker_wanda_names">Approchez votre téléphone d\'un haut-parleur et Wanda vous dira le titre de la chanson en cours de lecture.</string>
     <string name="welcome_one_library_one_queue_one">Une bibliothèque, une file d\'attente, un lecteur.</string>
-    <string name="welcome_own_subsonic_compatible_server_full">Votre propre serveur compatible avec Subsonic à qualité maximale.</string>
+    <string name="welcome_own_subsonic_compatible_server_full">Votre serveur compatible Subsonic, toute votre bibliothèque.</string>
     <string name="welcome_player_mostly_gestures_fewer_buttons">Le jeu repose principalement sur des gestes. Les voici tous.</string>
-    <string name="welcome_plays_offline_costs_nothing_needs">Joue hors ligne, ne coûte rien, aucun compte.</string>
-    <string name="welcome_signs_through_own_session_cookie">Connexion via votre propre session; le cookie ne quitte jamais votre appareil.</string>
+    <string name="welcome_plays_offline_costs_nothing_needs">Hors ligne, gratuit, demande l\'accès aux fichiers.</string>
+    <string name="welcome_signs_through_own_session_cookie">Passe par votre propre session, rien ne transite ailleurs.</string>
     <string name="welcome_song_recognition">Reconnaissance de musique</string>
     <string name="welcome_welcome_wanda">Bienvenue sur Wanda</string>
     <!-- Strings that take values at runtime -->
@@ -845,17 +846,14 @@
     <string name="queue_tracks">%1$s des %2$s pistes</string>
     <string name="queue_voted">Voté (%1$s)</string>
     <string name="search_nothing_found_connected_sources">Rien n\'a été trouvé pour \"%1$s\" dans vos sources connectées.</string>
-    <string name="settings_measuring_now">Mesure \"%1$s\" actuellement</string>
     <string name="settings_now_exists">\"%1$s\" existe maintenant sur %2$s.</string>
-    <string name="settings_of">%1$s · %2$s de %3$s</string>
-    <string name="settings_plays_would_combine">%1$s écoutes seraient combinées</string>
-    <string name="settings_recognisable">%1$s sur %2$s reconnaissables</string>
+    <string name="settings_plays_would_combine">%1$s écoutes seraient réunies</string>
     <string name="settings_signed_as">Connecté en tant que %1$s.</string>
     <string name="social_first_discover_circle_s_top">Premier à découvrir %1$s dans les pistes populaires du cercle avant tout le monde</string>
     <string name="social_more_go">%1$s - %2$s restants</string>
     <string name="social_plays_2">%1$s écoutes</string>
     <string name="social_s_jam">Jam de %1$s</string>
-    <string name="social_shown_instead_username_leave_it">Montrés à la place de votre nom d\'utilisateur. Laisser vite pour être @%1$s.</string>
+    <string name="social_shown_instead_username_leave_it">Affiché à la place de votre pseudo. Laissez vide pour rester @%1$s.</string>
     <string name="social_voted_skip">Vous avez voté pour passer - %1$s/%2$s</string>
     <string name="social_listening_now">En cours d\'écoute</string>
     <string name="social_all_friends">Tous les amis</string>
@@ -885,24 +883,24 @@
     <string name="social_keeps_stats_private">%1$s garde ses statistiques confidentielles.</string>
     <!-- %1$s is the taste-match score, 0 to 100. -->
     <string name="social_percent_in_common">%1$s%% en commun</string>
-    <string name="jam_collapse">Fermer le couvercle</string>
-    <string name="jam_end">Fin de l\'encombrement</string>
-    <string name="jam_quit">Sortir de l\'embouteillage</string>
-    <string name="jam_end_confirm_title">Mettre fin aux embouteillages pour tout le monde ?</string>
+    <string name="jam_collapse">Réduire la Jam</string>
+    <string name="jam_end">Terminer</string>
+    <string name="jam_quit">Quitter</string>
+    <string name="jam_end_confirm_title">Terminer la Jam pour tout le monde ?</string>
     <string name="jam_end_confirm_message">Toutes les personnes présentes dans la salle sont renvoyées vers leur propre musique, et le code de connexion cesse de fonctionner.</string>
-    <string name="jam_everyone_is_hearing">TOUT LE MONDE EN PARLE</string>
-    <string name="jam_between_tracks">ENTRE DEUX PISTES</string>
+    <string name="jam_everyone_is_hearing">TOUT LE MONDE ÉCOUTE</string>
+    <string name="jam_between_tracks">ENTRE DEUX TITRES</string>
     <!-- %1$s is the track the room is playing that this device cannot find. -->
-    <string name="jam_unresolvable">Tu n\'as pas «%1$s». La salle est toujours en train de le diffuser.</string>
+    <string name="jam_unresolvable">Vous n\'avez pas « %1$s ». La salle continue de l\'écouter.</string>
     <!-- Next to the skip button. %1$d is votes so far, %2$d how many are needed. -->
     <string name="jam_skip_votes">%1$d/%2$d</string>
-    <string name="jam_join_code_overline">CODE D\'INSCRIPTION</string>
+    <string name="jam_join_code_overline">CODE POUR REJOINDRE</string>
     <string name="jam_invite">Inviter</string>
-    <string name="jam_anyone_can_add">Toute personne présente dans la salle peut ajouter des chansons.</string>
-    <string name="jam_open_to_friends_on">Les amis peuvent s\'inscrire sans code.</string>
-    <string name="jam_open_to_friends_off">Seules les personnes à qui vous communiquez le code peuvent rejoindre le groupe.</string>
+    <string name="jam_anyone_can_add">Tout le monde dans la salle peut ajouter des titres.</string>
+    <string name="jam_open_to_friends_on">Vos amis peuvent rejoindre sans code.</string>
+    <string name="jam_open_to_friends_off">Seules les personnes à qui vous donnez le code peuvent rejoindre.</string>
     <string name="jam_up_next">À suivre</string>
-    <string name="jam_waiting_on_room">En attente d\'une chambre</string>
+    <string name="jam_waiting_on_room">En attente de la salle</string>
     <!-- %1$s is the jam link. -->
     <string name="jam_share_text_link">Rejoins-moi pour une session musicale sur Wanda ! %1$s</string>
     <!-- %1$s is the join code. -->
@@ -1072,17 +1070,17 @@
     <string name="circle_match_label">match</string>
     <!-- Welcome / onboarding -->
     <string name="welcome_skip_setup">Ignorer la configuration initiale</string>
-    <string name="welcome_start_listening">Démarrer l\'écoute</string>
+    <string name="welcome_start_listening">Commencer à écouter</string>
     <!-- Settings categories and welcome gestures -->
     <string name="welcome_gesture_swipe_up_queue">Glisser vers le haut pour la file</string>
     <string name="welcome_gesture_hold_cover_speed_pitch">Maintenir la pochette pour changer la vitesse &amp; la hauteur</string>
     <string name="welcome_gesture_tap_cover_lyrics">Toucher la pochette pour ouvrir les paroles</string>
-    <string name="welcome_gesture_swipe_cover_skip">Glisser sur la pochette pour passer à la prochaine musique</string>
+    <string name="welcome_gesture_swipe_cover_skip">Glisser sur la pochette pour changer de titre</string>
     <string name="welcome_gesture_swipe_down_tuck_away">Glisser vers le bas pour minimiser l\'écran</string>
     <string name="welcome_gesture_detail_from_anywhere_player_no_handle">Depuis n\'importe quel endroit du lecteur.</string>
-    <string name="welcome_gesture_detail_press_hold_artwork_slow_track">Cliquer et maintenir la pochette pour ralentir ou paramétrer la hauteur.</string>
-    <string name="welcome_gesture_detail_tap_again_bring_artwork_back">Cliquer à nouveau pour rafficher la pochette.</string>
-    <string name="welcome_gesture_detail_left_next_track_right_previous">Gauche pour la prochaine piste, droite pour la précédente.</string>
+    <string name="welcome_gesture_detail_press_hold_artwork_slow_track">Maintenez la pochette pour ralentir ou changer la hauteur.</string>
+    <string name="welcome_gesture_detail_tap_again_bring_artwork_back">Touchez à nouveau pour revenir à la pochette.</string>
+    <string name="welcome_gesture_detail_left_next_track_right_previous">Vers la gauche pour le titre suivant, vers la droite pour le précédent.</string>
     <string name="welcome_gesture_detail_player_shrinks_strip_above_tabs">Le lecteur se réduit à la bande située au-dessus des onglets et continue la lecture.</string>
     <!-- Fake track/lyrics content for the gestures step's illustration — never real user data -->
     <string name="welcome_gesture_mock_track_title">L\'heure dorée</string>
@@ -1113,12 +1111,12 @@
     <string name="notif_new_releases">%1$s nouvelles sorties</string>
     <string name="notif_release_channel">New releases</string>
     <string name="notif_release_new">New: %1$s</string>
-    <string name="notif_release_something_new">Something new is out</string>
+    <string name="notif_release_something_new">Du nouveau est sorti</string>
     <string name="notif_releases_from_one">From %1$s</string>
     <string name="notif_releases_from_two">From %1$s and %2$s</string>
     <plurals name="notif_releases_from_many">
-        <item quantity="one">From %1$s, %2$s and %3$d more</item>
-        <item quantity="other">From %1$s, %2$s and %3$d more</item>
+        <item quantity="one">De %1$s, %2$s et %3$d autre</item>
+        <item quantity="other">De %1$s, %2$s et %3$d autres</item>
     </plurals>
     <string name="mix_radio">Votre Radio</string>
     <string name="mix_forgotten_favourites">Favoris oubliés</string>
@@ -1127,8 +1125,6 @@
     <string name="mix_sub_loved_once_not_heard_lately">Anciens favoris</string>
     <string name="mix_sub_library_still_unheard">Pépites cachées</string>
     <!-- Fingerprint sections -->
-    <string name="fp_section_external">Externe</string>
-    <string name="fp_section_navidrome">Subsonic</string>
     <string name="fp_section_on_device">Sur cet appareil</string>
     <string name="fp_section_external_sub">YouTube Music. La mesure prend environ une minute d\'audio depuis une source externe et peut échouer.</string>
     <string name="fp_section_navidrome_sub">Votre propre serveur. Une mesure prend environ une minute.</string>
@@ -1243,12 +1239,12 @@
     <string name="library_tab_albums">Albums</string>
     <string name="library_tab_playlists">Listes de lecture</string>
     <string name="library_tab_podcasts">Podcasts</string>
-    <string name="library_followed_empty_title">No followed artists yet</string>
-    <string name="library_followed_empty_message">Tap Follow on an artist\'s page to see them here and hear about their new releases.</string>
-    <string name="library_followed_not_paired_title">Follows need an Agro server</string>
-    <string name="library_followed_not_paired_message">Pair an Agro server in Settings to follow artists.</string>
-    <string name="library_followed_failed_title">Couldn\'t load followed artists</string>
-    <string name="library_followed_failed_message">Your Agro server didn\'t answer. Check your connection and try again.</string>
+    <string name="library_followed_empty_title">Aucun artiste suivi</string>
+    <string name="library_followed_empty_message">Touchez Suivre sur la page d’un artiste pour le retrouver ici et être prévenu de ses sorties.</string>
+    <string name="library_followed_not_paired_title">Suivre demande un serveur Agro</string>
+    <string name="library_followed_not_paired_message">Associez un serveur Agro dans les réglages pour suivre des artistes.</string>
+    <string name="library_followed_failed_title">Impossible de charger les artistes suivis</string>
+    <string name="library_followed_failed_message">Votre serveur Agro n’a pas répondu. Vérifiez votre connexion et réessayez.</string>
     <!-- Podcasts -->
     <string name="continue_listening">Continuer à écouter</string>
     <string name="home_your_episodes">Vos épisodes</string>
@@ -1261,19 +1257,19 @@
     <string name="player_forward_30">Avancer de 30 secondes</string>
     <string name="settings_skip_silence">Ignorer les silences dans les podcasts</string>
     <string name="settings_skip_silence_summary">Réduit les pauses entre les intervenants. La musique n\'est jamais affectée.</string>
-    <string name="settings_section_loudness">Volume levelling</string>
-    <string name="settings_loudness_title">Even out loudness</string>
-    <string name="settings_loudness_summary">Uses ReplayGain tags so a loud track doesn\'t jump out of a mixed queue. It only turns tracks down, never up.</string>
-    <string name="settings_loudness_mode_off">Off</string>
-    <string name="settings_loudness_mode_track">Track</string>
+    <string name="settings_section_loudness">Égalisation du volume</string>
+    <string name="settings_loudness_title">Uniformiser le volume</string>
+    <string name="settings_loudness_summary">Utilise les balises ReplayGain pour qu’un titre fort ne ressorte pas d’une file mélangée. Ne fait que baisser, jamais monter.</string>
+    <string name="settings_loudness_mode_off">Désactivé</string>
+    <string name="settings_loudness_mode_track">Titre</string>
     <string name="settings_loudness_mode_album">Album</string>
     <string name="settings_loudness_mode_auto">Auto</string>
-    <string name="settings_loudness_hint_off">Every track plays at the volume it was mastered at.</string>
-    <string name="settings_loudness_hint_track">Each track is levelled on its own.</string>
-    <string name="settings_loudness_hint_album">Albums keep their own quiet and loud moments.</string>
-    <string name="settings_loudness_hint_auto">Album levels while an album plays in order, track levels in a mixed queue.</string>
+    <string name="settings_loudness_hint_off">Chaque titre est lu au volume de son mastering.</string>
+    <string name="settings_loudness_hint_track">Chaque titre est égalisé séparément.</string>
+    <string name="settings_loudness_hint_album">Les albums gardent leurs passages calmes et forts.</string>
+    <string name="settings_loudness_hint_auto">Par album quand un album est lu dans l’ordre, par titre dans une file mélangée.</string>
     <string name="settings_loudness_preamp">Pre-amp: %1$d dB</string>
-    <string name="settings_loudness_preamp_hint">Lower it to leave room for quiet tracks: everything louder comes down further, so they stop sounding quieter.</string>
+    <string name="settings_loudness_preamp_hint">Baissez-le pour laisser de la place aux titres calmes : tout ce qui est plus fort baisse davantage, et ils ne paraissent plus plus faibles.</string>
     <string name="sleep_timer">Minuterie de mise en veille</string>
     <plurals name="sleep_timer_minutes">
         <item quantity="one">%d minute</item>
@@ -1298,7 +1294,11 @@
     <string name="podcasts_manage">Abonnements</string>
     <string name="podcasts_inbox_empty">Tu es à jour.</string>
     <string name="podcasts_empty_action">Ajouter un podcast</string>
-    <string name="podcasts_subscriptions_title">Abonnements aux podcasts</string>
+    <string name="podcasts_title">Podcasts</string>
+    <plurals name="podcasts_subscription_count">
+        <item quantity="one">%1$d abonnement</item>
+        <item quantity="other">%1$d abonnements</item>
+    </plurals>
     <string name="podcasts_subscriptions_empty_title">Aucun abonnement pour l\'instant</string>
     <string name="podcasts_subscriptions_empty_message">Ajoutez une adresse de flux ou importez un fichier OPML depuis une autre application de podcasts.</string>
     <string name="podcasts_add">Ajouter un podcast</string>
@@ -1346,8 +1346,8 @@
     <string name="podcasts_search_failed">La recherche a échoué : %1$s</string>
     <string name="podcasts_subscribed">Abonné</string>
     <plurals name="jam_member_count">
-        <item quantity="one">%1$d membre présent dans la salle</item>
-        <item quantity="other">%1$d membres présents dans la salle</item>
+        <item quantity="one">%1$d dans la salle</item>
+        <item quantity="other">%1$d dans la salle</item>
     </plurals>
     <plurals name="jam_song_count">
         <item quantity="one">%1$d chanson</item>
@@ -1407,10 +1407,10 @@
     <string name="debug_route_ephemeral">flux ponctuel (entre pairs)</string>
     <string name="debug_route_podcast">épisode de podcast</string>
     <string name="debug_gain">Loudness: %1$+.1f dB (%2$s) · volume ×%3$.2f</string>
-    <string name="debug_gain_track">track gain</string>
-    <string name="debug_gain_album">album gain</string>
-    <string name="debug_gain_none">Loudness: no ReplayGain tags · volume ×%1$.2f (pre-amp only)</string>
-    <string name="debug_gain_off">Loudness: levelling off</string>
+    <string name="debug_gain_track">gain du titre</string>
+    <string name="debug_gain_album">gain de l’album</string>
+    <string name="debug_gain_none">Volume : pas de balises ReplayGain · volume ×%1$.2f (pré-ampli seul)</string>
+    <string name="debug_gain_off">Volume : égalisation désactivée</string>
     <plurals name="selection_playing_next">
         <item quantity="one">%d titre à suivre</item>
         <item quantity="other">%d titres à suivre</item>
@@ -1433,4 +1433,6 @@
     <string name="notif_drop_play_failed">Impossible de lancer la lecture.</string>
     <string name="notif_drop_love_failed">Impossible d\'envoyer votre réaction.</string>
     <string name="notif_friend_answer_failed">Impossible de répondre à la demande d\'ami.</string>
+    <string name="settings_radio_artwork_lookup">Pochettes des titres radio</string>
+    <string name="settings_radio_artwork_lookup_subtitle">Quand votre bibliothèque n\'a pas de pochette pour le titre que joue une radio, la chercher dans le catalogue public de Deezer. Aucun compte requis</string>
 </resources>

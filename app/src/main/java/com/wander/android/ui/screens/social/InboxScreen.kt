@@ -1,38 +1,32 @@
 package com.wander.android.ui.screens.social
 
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material3.Badge
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wander.android.R
-import com.wander.android.ui.components.WandaNoticeHost
 import com.wander.android.ui.components.BackLayers
 import com.wander.android.ui.components.EmptyState
-import com.wander.android.ui.components.rememberLastLive
+import com.wander.android.ui.components.WandaNoticeHost
 import com.wander.android.ui.components.headerInset
+import com.wander.android.ui.components.rememberLastLive
+import com.wander.android.ui.components.staticPageGlow
+import kotlinx.coroutines.launch
 
 /**
  * Songs friends handed you, and the ones you handed out, presented as a conversation feed.
@@ -80,49 +74,25 @@ internal fun InboxScreen(
         }
     }
 
+    val queuedMessage = stringResource(R.string.swipe_added_to_queue)
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+
     Box(modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .padding(contentPadding.headerInset())
-                    .padding(start = 8.dp, end = 20.dp, top = 8.dp, bottom = 4.dp)
-                    .fillMaxWidth()
-            ) {
-                IconButton(
-                    // Back closes the open thread first. Leaving the screen from inside one
-                    // would make the list unreachable without opening the inbox again.
-                    onClick = { if (state.openWith != null) viewModel.closeThread() else onBack() }
-                ) {
-                    Icon(
-                        Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription =
-                            stringResource(R.string.common_back)
-                    )
-                }
-                Text(
-                    text = state.openWith?.let { state.nameOf(it) } ?: "Messages",
-                    style = MaterialTheme.typography.headlineMedium,
-                    modifier = Modifier.weight(1f).padding(start = 4.dp)
-                )
-                // Only inside a thread, and only one that is sealed throughout. A padlock over a
-                // conversation whose older half is in the clear would be a claim this app cannot
-                // make — the boundary line inside says it accurately instead.
-                if (state.openWith != null && isFullySealed(state.conversation)) {
-                    EncryptedThreadLock(modifier = Modifier.padding(end = 8.dp))
-                }
-                if (state.unread > 0) {
-                    Badge(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    ) {
-                        Text(
-                            text = if (state.unread > 99) "99+" else "${state.unread} new",
-                            modifier = Modifier.padding(horizontal = 4.dp)
-                        )
+        Column(modifier = Modifier.fillMaxSize().staticPageGlow()) {
+            InboxHeader(
+                state = state,
+                // Back closes the open thread first. Leaving the screen from inside one would make
+                // the list unreachable without opening the inbox again.
+                onBack = { if (state.openWith != null) viewModel.closeThread() else onBack() },
+                onShowUnread = {
+                    val first = state.threads.indexOfFirst { drop ->
+                        (state.unreadByFriend[state.counterpart(drop).lowercase()] ?: 0) > 0
                     }
-                }
-            }
+                    if (first >= 0) scope.launch { listState.animateScrollToItem(first) }
+                },
+                modifier = Modifier.padding(contentPadding.headerInset())
+            )
 
             // The thread opens over the list, which stays composed underneath: a back swipe shrinks
             // the thread into a card and shows the list coming forward behind it.
@@ -142,6 +112,7 @@ internal fun InboxScreen(
                         else -> InboxThreadList(
                             state = state,
                             contentPadding = contentPadding,
+                            listState = listState,
                             onOpenThread = viewModel::openThread
                         )
                     }
@@ -153,6 +124,7 @@ internal fun InboxScreen(
                     state = shown,
                     contentPadding = contentPadding,
                     onPlay = viewModel::play,
+                    onQueue = { drop -> viewModel.enqueue(drop, queuedMessage.format(drop.trackTitle)) },
                     onReact = viewModel::react,
                     onRemove = viewModel::remove
                 )

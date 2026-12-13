@@ -1,11 +1,10 @@
 package com.wander.android.ui.screens.settings
 
 import android.text.format.Formatter
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CloudOff
-import androidx.compose.material.icons.rounded.DeleteSweep
-import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.MobiledataOff
 import androidx.compose.material.icons.rounded.PauseCircle
@@ -128,39 +127,30 @@ internal fun LazyListScope.playbackStorageTab(
 
     item(key = "sec_storage") { SettingsSection(stringResource(R.string.settings_section_storage)) }
     item(key = "storage") {
-        GroupedCard(
-            items = listOf<@Composable () -> Unit>(
-                {
-                    SettingsRow(
-                        modifier = Modifier.scale(rememberShelfEntranceScale(5)),
-                        title = stringResource(R.string.settings_download_liked_tracks_now),
-                        subtitle = stringResource(R.string.settings_otherwise_happens_wi_fi_while),
-                        onClick = actions.onDownloadLiked,
-                        icon = Icons.Rounded.Download
-                    )
-                },
-                {
-                    SettingsToggle(
-                        modifier = Modifier.scale(rememberShelfEntranceScale(5)),
-                        title = stringResource(R.string.settings_pause_downloads),
-                        subtitle = stringResource(R.string.settings_pause_downloads_sub),
-                        checked = state.downloadingPaused,
-                        onCheckedChange = actions.onDownloadingPausedChange,
-                        icon = Icons.Rounded.PauseCircle
-                    )
-                },
-                {
-                    SettingsRow(
-                        modifier = Modifier.scale(rememberShelfEntranceScale(6)),
-                        title = stringResource(R.string.settings_clear_streaming_cache),
-                        subtitle = stringResource(R.string.settings_cache_in_use, formatBytes(state.cacheBytes)),
-                        onClick = actions.onClearCache,
-                        icon = Icons.Rounded.DeleteSweep
-                    )
-                },
-                { StreamCacheSizeRow(modifier = Modifier.scale(rememberShelfEntranceScale(6))) }
+        // One item, so search lands on the rows and the actions under them together.
+        Column {
+            GroupedCard(
+                items = listOf<@Composable () -> Unit>(
+                    {
+                        SettingsToggle(
+                            modifier = Modifier.scale(rememberShelfEntranceScale(5)),
+                            title = stringResource(R.string.settings_pause_downloads),
+                            subtitle = stringResource(R.string.settings_pause_downloads_sub),
+                            checked = state.downloadingPaused,
+                            onCheckedChange = actions.onDownloadingPausedChange,
+                            icon = Icons.Rounded.PauseCircle
+                        )
+                    },
+                    { StreamCacheSizeRow(modifier = Modifier.scale(rememberShelfEntranceScale(6))) }
+                )
             )
-        )
+            StorageActions(
+                cacheInUse = stringResource(R.string.settings_cache_in_use, formatBytes(state.cacheBytes)),
+                onDownloadLiked = actions.onDownloadLiked,
+                onClearCache = actions.onClearCache,
+                modifier = Modifier.scale(rememberShelfEntranceScale(6))
+            )
+        }
     }
 
     item(key = "storage_butler") {

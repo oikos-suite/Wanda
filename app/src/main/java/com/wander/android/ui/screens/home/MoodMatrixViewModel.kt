@@ -3,6 +3,7 @@ package com.wander.android.ui.screens.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.wander.android.core.playback.PlayerConnection
+import com.wander.android.data.repository.HomeShelfRepository
 import com.wander.android.data.repository.InstantRadioRepository
 import com.wander.android.data.repository.MoodPreset
 import com.wander.android.data.repository.MoodRadioRepository
@@ -31,6 +32,7 @@ data class MoodMatrixUiState(
 class MoodMatrixViewModel @Inject constructor(
     private val moodRadioRepository: MoodRadioRepository,
     private val instantRadio: InstantRadioRepository,
+    private val homeShelves: HomeShelfRepository,
     private val playerConnection: PlayerConnection
 ) : ViewModel() {
 
@@ -61,7 +63,21 @@ class MoodMatrixViewModel @Inject constructor(
         }
     }
 
+    /** Search's "radio of my favourites": the liked songs in a new order, then a radio onwards from them. */
+    fun playLikedRadio() {
+        viewModelScope.launch {
+            val liked = homeShelves.getLikedTracks(limit = LIKED_SAMPLE).shuffled().take(QUEUE_LIMIT)
+            if (liked.isEmpty()) {
+                playerConnection.notifyNoStation()
+                return@launch
+            }
+            playerConnection.play(liked)
+            playerConnection.setRadioMode(true)
+        }
+    }
+
     private companion object {
         const val QUEUE_LIMIT = 30
+        const val LIKED_SAMPLE = 200
     }
 }

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_update_failed_http">%1$s · GitHub refused the update check (HTTP %2$d). Tap to try again later.</string>
-    <string name="settings_update_failed_parse">%1$s · GitHub\'s latest release couldn\'t be read. Tap to try again.</string>
+    <string name="settings_update_failed_http">%1$s · GitHub a refusé la vérification des mises à jour (HTTP %2$d). Touchez pour réessayer plus tard.</string>
+    <string name="settings_update_failed_parse">%1$s · La dernière version sur GitHub n’a pas pu être lue. Touchez pour réessayer.</string>
 </resources>

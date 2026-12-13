@@ -2,38 +2,28 @@ package com.wander.android.ui.screens.social
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wander.android.R
 import com.wander.android.core.permissions.rememberNearbyGate
+import com.wander.android.ui.components.SectionOverline
+import com.wander.android.ui.components.SubPageHeader
 import com.wander.android.ui.components.headerInset
 import com.wander.android.ui.components.listInset
 import com.wander.android.ui.components.rememberHaptics
+import com.wander.android.ui.components.staticPageGlow
 
 /**
  * Handing music to the phone next to you, with no network of any kind.
@@ -52,23 +42,12 @@ internal fun OffGridScreen(
 
     DisposableEffect(Unit) { onDispose { viewModel.onScreenLeft() } }
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .padding(contentPadding.headerInset())
-                .padding(start = 8.dp, end = 24.dp, top = 8.dp, bottom = 8.dp)
-        ) {
-            IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.common_back))
-            }
-            Text(
-                text = stringResource(R.string.common_off_grid),
-                style = MaterialTheme.typography.displaySmall,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(start = 4.dp)
-            )
-        }
+    Column(modifier = Modifier.fillMaxSize().staticPageGlow()) {
+        SubPageHeader(
+            title = stringResource(R.string.common_off_grid),
+            onBack = onBack,
+            modifier = Modifier.padding(contentPadding.headerInset())
+        )
 
         if (!state.isSupported) {
             UnsupportedNotice()
@@ -83,68 +62,60 @@ internal fun OffGridScreen(
 
             state.error?.let { message ->
                 item(key = "error") {
-                    Card(
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.errorContainer
-                        ),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp, vertical = 8.dp)
-                    ) {
-                        Text(
-                            text = stringResource(message),
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.padding(12.dp)
-                        )
-                    }
+                    Text(
+                        text = stringResource(message),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp)
+                    )
                 }
             }
 
             item(key = "toggle") {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)
-                ) {
-                    if (state.isAdvertising) {
-                        FilledTonalButton(
-                            onClick = viewModel::stop,
-                            shapes = ButtonDefaults.shapes()
-                        ) { Text(stringResource(R.string.social_stop_sharing)) }
-                    } else {
-                        Button(
-                            onClick = {
-                                haptics.confirmed()
-                                withNearby { viewModel.startSharing() }
-                            },
-                            shapes = ButtonDefaults.shapes()
-                        ) { Text(stringResource(R.string.social_findable)) }
-                    }
-                }
+                OffGridSharingToggle(
+                    isAdvertising = state.isAdvertising,
+                    onStart = {
+                        haptics.confirmed()
+                        withNearby { viewModel.startSharing() }
+                    },
+                    onStop = viewModel::stop
+                )
             }
 
             if (state.links.isNotEmpty()) {
-                item(key = "links_header") { SectionHeader(stringResource(R.string.common_connected)) }
-                items(state.links, key = { "link-${it.deviceId}" }) { link ->
-                    ConnectedRow(link = link, onDisconnect = viewModel::disconnect)
-                }
-                item(key = "listen_along") {
-                    ListenAlongRow(
-                        isFollowing = state.isFollowing,
-                        nowPlaying = state.followingNowPlaying,
-                        unresolvable = state.followingUnresolvable,
-                        onStart = viewModel::listenAlongOffGrid,
-                        onStop = viewModel::stopListenAlong
+                item(key = "links_header") { SectionOverline(stringResource(R.string.common_connected)) }
+                itemsIndexed(state.links, key = { _, link -> "link-${link.deviceId}" }) { index, link ->
+                    ConnectedRow(
+                        link = link,
+                        index = index,
+                        count = state.links.size,
+                        // Listening along follows whatever the linked phones play, so it rides on one row.
+                        listenAlong = if (index == 0) {
+                            OffGridListenAlong(
+                                isFollowing = state.isFollowing,
+                                nowPlaying = state.followingNowPlaying,
+                                unresolvable = state.followingUnresolvable,
+                                onStart = viewModel::listenAlongOffGrid,
+                                onStop = viewModel::stopListenAlong
+                            )
+                        } else {
+                            null
+                        },
+                        onDisconnect = viewModel::disconnect
                     )
                 }
             }
 
             if (state.isAdvertising) {
-                item(key = "peers_header") { SectionHeader(stringResource(R.string.offgrid_section_room)) }
+                item(key = "peers_header") { SectionOverline(stringResource(R.string.offgrid_section_room)) }
                 if (state.isSearching) {
                     item(key = "searching") { SearchingRow() }
                 }
-                items(state.peers, key = { it.beacon.deviceId }) { peer ->
+                itemsIndexed(state.peers, key = { _, peer -> peer.beacon.deviceId }) { index, peer ->
                     PeerRow(
                         peer = peer,
+                        index = index,
+                        count = state.peers.size,
                         isLinked = state.isLinkedTo(peer.beacon.deviceId),
                         isBusy = state.isConnecting,
                         onClick = { viewModel.connect(peer) }
