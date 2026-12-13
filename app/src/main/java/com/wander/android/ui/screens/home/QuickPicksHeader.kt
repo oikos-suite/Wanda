@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Shuffle
@@ -19,11 +20,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import kotlin.math.roundToInt
-import androidx.compose.ui.layout.layout
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -42,6 +42,7 @@ import com.wander.android.ui.components.ConnectedGroup
 import com.wander.android.ui.components.ConnectedSize
 import com.wander.android.ui.components.MenuAction
 import com.wander.android.ui.screens.home.bridge.bridgeEnd
+import kotlin.math.roundToInt
 
 /**
  * The one shelf on Home that gets a fully expressive treatment instead of [SectionTitle] — the
@@ -83,10 +84,10 @@ internal fun QuickPicksHeader(
                         onClick = onShuffle
                     )
                 ),
-                size = ConnectedSize.HERO,
+                size = ConnectedSize.ROW,
                 weights = listOf(PLAY_WEIGHT, 1f),
                 text = { if (it.emphasis == ActionEmphasis.PRIMARY) it.label else "" },
-                modifier = Modifier.fillMaxWidth().padding(top = 16.dp)
+                modifier = Modifier.fillMaxWidth().padding(top = 14.dp)
             )
         }
 
@@ -95,7 +96,7 @@ internal fun QuickPicksHeader(
                 tracks = tracks,
                 onPlay = onPlay,
                 onLongPress = onLongPress,
-                modifier = Modifier.padding(top = 20.dp)
+                modifier = Modifier.padding(top = 24.dp)
             )
         }
     }
@@ -117,7 +118,7 @@ private fun CoverCluster(
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         // Read here: the inner Box's scope cannot reach `maxWidth` implicitly.
         val width = maxWidth
-        val large = width * LargeCoverFraction
+        val large = width * LARGE_COVER_FRACTION
         val small = (width - large - ClusterGap * 2) / 2
         Box(modifier = Modifier.fillMaxWidth().height(large)) {
             ClusterSlots.take(tracks.size).forEachIndexed { index, slot ->
@@ -164,27 +165,26 @@ private fun ClusterCover(track: UnifiedTrack, shape: Shape, size: Dp, modifier: 
 }
 
 /**
- * The shelf's name set like a poster headline: [PosterFontFamily] at 64sp, one word per line,
- * leading and tracking pulled in until the lines nearly touch, in plain `onSurface` so it reads on
- * any wallpaper-derived scheme. Size and weight do the work.
+ * The shelf's name set like a poster headline: [PosterFontFamily] on one line, up to
+ * [TITLE_MAX_SIZE] and smaller when a translation runs long, in plain `onSurface` so it reads on
+ * any wallpaper-derived scheme. Weight does the work, not size: the page stays light.
  */
 @Composable
 private fun QuickPicksTitle(title: String, modifier: Modifier = Modifier) {
-    val style = MaterialTheme.typography.displayLarge.copy(
+    val style = MaterialTheme.typography.displayMedium.copy(
         fontFamily = PosterFontFamily,
         fontWeight = FontWeight.Black,
-        fontSize = 64.sp,
-        lineHeight = 0.86.em,
         letterSpacing = (-0.02).em
     )
 
     Box(modifier = modifier) {
         Text(
-            text = title.replaceFirst(" ", "\n"),
+            text = title,
             style = style,
             color = MaterialTheme.colorScheme.onSurface,
-            softWrap = false,
-            modifier = Modifier.stretchX(TitleStretch)
+            maxLines = 1,
+            autoSize = TextAutoSize.StepBased(minFontSize = TITLE_MIN_SIZE, maxFontSize = TITLE_MAX_SIZE),
+            modifier = Modifier.stretchX(TITLE_STRETCH)
         )
     }
 }
@@ -228,10 +228,13 @@ private const val PosterWeight = 750
 
 /**
  * How much wider the title is drawn than set. The bundled Google Sans Flex carries only the `wght`
- * and `ROND` axes — no `wdth` — so the extended look comes from scaling, pushed to a wide poster
- * stance (1.30x) that fits the shelf header beside the play button across standard screen widths.
+ * and `ROND` axes — no `wdth` — so the extended look comes from scaling.
  */
-private const val TitleStretch = 1.30f
+private const val TITLE_STRETCH = 1.15f
+
+/** The title's size on a phone where it fits, and the smallest a long translation shrinks it to. */
+private val TITLE_MAX_SIZE = 40.sp
+private val TITLE_MIN_SIZE = 26.sp
 
 /**
  * Draws the content [factor] times wider from its leading edge, and *measures* it that wide too —
@@ -257,7 +260,7 @@ private fun Modifier.stretchX(factor: Float): Modifier = this
     }
 
 /** Share of the width the centre cover takes; the two flanking covers split what is left. */
-private const val LargeCoverFraction = 0.5f
+private const val LARGE_COVER_FRACTION = 0.42f
 
 /** Clear space kept between neighbouring covers. */
 private val ClusterGap = 12.dp
