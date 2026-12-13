@@ -1,6 +1,5 @@
 package com.wander.android.ui.screens.player
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Column
@@ -24,12 +23,14 @@ import com.wander.android.core.playback.indexInPlayOrder
 import com.wander.android.core.playback.orderedIndices
 import com.wander.android.core.playback.playPosition
 import com.wander.android.data.model.UnifiedTrack
+import com.wander.android.ui.components.sheetGlow
 import com.wander.android.ui.screens.player.relief.ReliefSeekBar
 import com.wander.android.ui.screens.player.relief.rememberTrackRelief
 
 /**
  * The panel that holds everything you touch, overlapping the foot of the cover on its large rounded
- * top corners: title and like, the wavy seek bar, the transport row, and the next-up bar.
+ * top corners: title and like, the wavy seek bar, the transport group, and the next-up row, with
+ * the cover's colour glowing softly at its top edge.
  *
  * [translucent] is the immersive layout's version, where the cover runs on behind the panel and
  * shows through it; otherwise the panel is the solid surface the cover ends on.
@@ -57,7 +58,13 @@ internal fun PlayerControlsPanel(
             // Before the background, so the panel's surface fades in with its contents while the
             // sheet opens rather than standing solid over the cover that is still travelling.
             .graphicsLayer { alpha = contentAlpha() }
-            .background(if (translucent) surface.copy(alpha = TRANSLUCENT_ALPHA) else surface, PanelShape)
+            // The long-press menu's glow: the cover's colour, soft at the panel's top edge.
+            .sheetGlow(
+                container = if (translucent) surface.copy(alpha = TRANSLUCENT_ALPHA) else surface,
+                glow = MaterialTheme.colorScheme.primary,
+                shape = PanelShape,
+                top = { 0f }
+            )
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
             .padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 16.dp)
     ) {
@@ -86,7 +93,7 @@ internal fun PlayerControlsPanel(
         PlayerControls(
             state = state,
             connection = playerConnection,
-            modifier = Modifier.padding(top = 8.dp)
+            modifier = Modifier.padding(top = 16.dp)
         )
 
         UpNextBar(

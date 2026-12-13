@@ -1,9 +1,11 @@
 package com.wander.android.ui.screens.player
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -15,27 +17,28 @@ import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Radio
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.Artwork
+import com.wander.android.ui.components.pressShrink
+import com.wander.android.ui.components.rememberPressMorph
+import com.wander.android.ui.components.trackPress
 
 /**
- * The foot of the player: what plays next, and the way into the queue.
+ * The foot of the player: what plays next, and the way into the queue, as one of the long-press
+ * menu's link rows ("Next" over the song).
  *
  * Always drawn, so the panel never changes height between tracks. With nothing queued after this
  * song it says what happens instead — radio keeps going, or the queue simply ends — rather than
@@ -59,48 +62,48 @@ internal fun UpNextBar(
         next.artist.isBlank() -> stringResource(R.string.player_next_up_description_title_only, next.title)
         else -> stringResource(R.string.player_next_up_description, next.title, next.artist)
     }
-    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val morph = rememberPressMorph()
 
-    Surface(
-        onClick = onOpenQueue,
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-        contentColor = MaterialTheme.colorScheme.onSurface,
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
-            .height(BarHeight)
-            .semantics { contentDescription = description }
+            .height(RowHeight)
+            .trackPress(morph)
+            .clip(morph.shape(0, 1))
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .clickable(onClick = onOpenQueue)
+            .pressShrink(morph)
+            .semantics(mergeDescendants = true) { contentDescription = description }
+            .padding(start = 10.dp, end = 14.dp)
     ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxHeight().padding(start = 6.dp, end = 16.dp)
-        ) {
-            UpNextThumb(next, isRadioMode)
+        UpNextThumb(next, isRadioMode)
+        Column(modifier = Modifier.weight(1f).clearAndSetSemantics { }) {
+            if (next != null) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1
+                )
+            }
             Text(
-                text = buildAnnotatedString {
-                    // A muted "Next" in front of a track it names; a fallback line is a sentence of
-                    // its own, muted throughout, since it names nothing.
-                    if (next != null) {
-                        withStyle(SpanStyle(color = muted)) { append(label) }
-                        append("  ")
-                        withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(detail) }
-                    } else {
-                        withStyle(SpanStyle(color = muted)) { append(detail) }
-                    }
-                },
-                style = MaterialTheme.typography.bodyMedium,
+                text = detail,
+                style = MaterialTheme.typography.bodyLarge,
+                color = if (next != null) Color.Unspecified else MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                // The bar already says all of this, in one sentence, for a screen reader.
-                modifier = Modifier.weight(1f).clearAndSetSemantics { }
+                overflow = TextOverflow.Ellipsis
             )
-            Icon(Icons.Rounded.KeyboardArrowUp, contentDescription = null, tint = muted)
         }
+        Icon(
+            Icons.Rounded.KeyboardArrowUp,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
-/** The next track's cover, or — with none — what happens instead: radio, or the queue's end. */
 @Composable
 private fun UpNextThumb(next: UnifiedTrack?, isRadioMode: Boolean) {
     if (next != null) {
@@ -112,7 +115,13 @@ private fun UpNextThumb(next: UnifiedTrack?, isRadioMode: Boolean) {
             modifier = Modifier.size(ThumbSize)
         )
     } else {
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(ThumbSize)) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(ThumbSize)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+        ) {
             Icon(
                 imageVector = if (isRadioMode) Icons.Rounded.Radio else Icons.AutoMirrored.Rounded.QueueMusic,
                 contentDescription = null,
@@ -122,5 +131,5 @@ private fun UpNextThumb(next: UnifiedTrack?, isRadioMode: Boolean) {
     }
 }
 
-private val BarHeight = 52.dp
+private val RowHeight = 60.dp
 private val ThumbSize = 40.dp
