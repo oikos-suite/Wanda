@@ -121,4 +121,6 @@
     <string name="sync_route_direct">Direct Wi-Fi</string>
     <string name="sync_route_relay">Relay</string>
     <string name="sync_route_archive">Server archive</string>
+    <!-- Snackbar when a received song cannot be found to play; %1$s is its title. -->
+    <string name="inbox_drop_not_found">Couldn’t find “%1$s” in your library or on YouTube Music.</string>
 </resources>

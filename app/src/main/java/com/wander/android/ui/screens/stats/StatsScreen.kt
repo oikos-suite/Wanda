@@ -100,7 +100,7 @@ fun StatsScreen(
         state.report?.let { report ->
             reportBody(
                 report = report,
-                windowLabel = report.window.label(now, zone),
+                windowLabel = report.window.label(now, zone) ?: stringResource(R.string.stats_period_all),
                 dayLabel = { millis -> formatDay(millis, zone) },
                 // The window's bound is exclusive, and for the open-ended "all" window it is simply now.
                 lastDayMillis = if (report.window.isLatest) now else report.window.bounds(now, zone).last - DAY_MS

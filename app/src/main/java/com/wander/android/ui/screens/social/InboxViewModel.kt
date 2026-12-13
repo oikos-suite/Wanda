@@ -1,7 +1,9 @@
 package com.wander.android.ui.screens.social
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.wander.android.R
 import com.wander.android.core.notification.DropNotifier
 import com.wander.android.core.playback.PlayerConnection
 import com.wander.android.core.security.SecureStorage
@@ -11,6 +13,7 @@ import com.wander.android.data.repository.ListenAlongResolver
 import com.wander.android.data.repository.SocialRepository
 import com.wander.android.data.sources.agro.AgroDrop
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,7 +38,8 @@ internal class InboxViewModel @Inject constructor(
     private val playerConnection: PlayerConnection,
     private val social: SocialRepository,
     private val dropNotifier: DropNotifier,
-    secureStorage: SecureStorage
+    secureStorage: SecureStorage,
+    @ApplicationContext private val context: Context
 ) : ViewModel() {
 
     private val me: String = secureStorage.agroUsername
@@ -191,7 +195,7 @@ internal class InboxViewModel @Inject constructor(
             val resolved = resolver.resolve(drop.trackTitle, drop.artistName)
             _state.value = _state.value.copy(resolving = null)
             if (resolved == null) {
-                _messages.tryEmit("Couldn't find “${drop.trackTitle}” in your library or on YouTube Music.")
+                _messages.tryEmit(context.getString(R.string.inbox_drop_not_found, drop.trackTitle))
                 return@launch
             }
             use(resolved.track)

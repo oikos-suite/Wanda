@@ -53,9 +53,9 @@ data class StatsWindow(
         return (end - span)..end
     }
 
-    /** What this window is called on screen: `22 – 28 Aug 2026`, or the period's own name. */
-    fun label(now: Long, zone: ZoneId = ZoneId.systemDefault()): String {
-        if (period == StatsPeriod.ALL) return period.label
+    /** What this window is called on screen: `22 – 28 Aug 2026`; null for `ALL`, named from resources. */
+    fun label(now: Long, zone: ZoneId = ZoneId.systemDefault()): String? {
+        if (period == StatsPeriod.ALL) return null
         val bounds = bounds(now, zone)
         val first = Instant.ofEpochMilli(bounds.first).atZone(zone).toLocalDate()
         // The bound is exclusive: the last day *in* the window is the day before it.

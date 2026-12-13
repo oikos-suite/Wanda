@@ -2,14 +2,14 @@
 <resources>
     <!-- The package launcher shortcuts open. Not text: overridden for the .debug builds. -->
     <!-- Launcher shortcuts (long-press the app icon). Short labels: about 10 characters. -->
-    <string name="shortcut_search_short">Search</string>
-    <string name="shortcut_search_long">Search your music</string>
-    <string name="shortcut_shuffle_liked_short">Shuffle</string>
-    <string name="shortcut_shuffle_liked_long">Shuffle liked songs</string>
-    <string name="shortcut_downloads_short">Downloads</string>
-    <string name="shortcut_downloads_long">Open downloaded songs</string>
-    <string name="shortcut_recognize_short">Recognize</string>
+    <string name="shortcut_search_short">Rechercher</string>
+    <string name="shortcut_search_long">Rechercher dans votre musique</string>
+    <string name="shortcut_shuffle_liked_short">Aléatoire</string>
+    <string name="shortcut_shuffle_liked_long">Lire les titres aimés au hasard</string>
+    <string name="shortcut_downloads_short">Téléchargements</string>
+    <string name="shortcut_downloads_long">Ouvrir les titres téléchargés</string>
+    <string name="shortcut_recognize_short">Reconnaître</string>
     <string name="shortcut_recognize_long">Recognize a song</string>
     <!-- Snackbar when the Shuffle liked songs shortcut finds nothing liked. -->
-    <string name="shortcut_no_liked_songs">No liked songs to shuffle yet</string>
+    <string name="shortcut_no_liked_songs">Aucun titre aimé à mélanger pour l’instant</string>
 </resources>
