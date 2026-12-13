@@ -1,10 +1,12 @@
 package com.wander.android.ui.screens.queue
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -14,15 +16,18 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.unit.dp
 import com.wander.android.core.playback.PlaybackState
 import com.wander.android.core.playback.PlayerConnection
 import com.wander.android.core.playback.SleepTimerState
 import com.wander.android.data.model.UnifiedTrack
+import com.wander.android.ui.components.sheetGlow
+import com.wander.android.ui.theme.rememberCoverSeedColor
 
 /**
- * What the queue drawer holds: the playing track's cover strip, then the Up next and History tabs
- * and the list of whichever is picked. The host, [QueueDrawer], owns the gestures, the long-press
+ * What the queue drawer holds: what is playing under a soft glow of its cover, then the Up next and
+ * History tabs, the queue's own actions, and the list of whichever tab is picked. The host, [QueueDrawer], owns the gestures, the long-press
  * sheet and the undo snackbar; everything here is laid out on its surface.
  */
 @Composable
@@ -34,7 +39,6 @@ internal fun QueueDrawerBody(
     sleepTimer: SleepTimerState,
     onStopAfter: (UnifiedTrack?) -> Unit,
     surfaceColor: Color,
-    coverHeight: Dp,
     onMove: (from: Int, to: Int) -> Unit,
     onLongPress: (QueueEntry) -> Unit,
     onRemove: (QueueEntry) -> Unit
@@ -43,24 +47,15 @@ internal fun QueueDrawerBody(
     val current = entries.firstOrNull { it.role == QueueItemRole.CURRENT }
     val played = remember(entries) { entries.filter { it.role == QueueItemRole.PREVIOUS } }
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        QueueCoverStrip(
-            track = current?.track ?: state.currentTrack,
+    val track = current?.track ?: state.currentTrack
+    val glow = rememberCoverSeedColor(track?.artworkUrl) ?: MaterialTheme.colorScheme.primary
+    Column(modifier = Modifier.fillMaxSize().sheetGlow(surfaceColor, glow, RectangleShape) { 0f }) {
+        QueueNowPlaying(
+            track = track,
             isPlaying = state.isPlaying,
             isBuffering = state.isBuffering,
             onTogglePlay = { playerConnection.togglePlayPause() },
-            onLongPressTrack = current?.let { now -> { onLongPress(now) } },
-            surfaceColor = surfaceColor,
-            height = coverHeight,
-            menu = {
-                if (state.queue.isNotEmpty()) {
-                    QueueMoreMenu(
-                        queue = state.queue,
-                        canClear = !state.orderLocked,
-                        onClearQueue = { playerConnection.clearQueue() }
-                    )
-                }
-            }
+            onLongPressTrack = current?.let { now -> { onLongPress(now) } }
         )
 
         Column(modifier = Modifier.weight(1f).fillMaxWidth().navigationBarsPadding()) {
@@ -74,6 +69,14 @@ internal fun QueueDrawerBody(
                     }
                 }
             )
+            AnimatedVisibility(visible = tab == QueueTab.UP_NEXT && state.queue.isNotEmpty()) {
+                QueueActions(
+                    queue = state.queue,
+                    canClear = !state.orderLocked,
+                    onClearQueue = { playerConnection.clearQueue() },
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
+                )
+            }
             Crossfade(
                 targetState = tab,
                 animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),

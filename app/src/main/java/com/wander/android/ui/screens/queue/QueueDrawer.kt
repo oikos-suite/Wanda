@@ -149,8 +149,8 @@ internal fun QueueDrawer(
         )
 
         Surface(
-            // The surface clips to this shape, so the cover strip at the top of it takes the same
-            // rounded corners and needs none of its own.
+            // The surface clips to this shape, so the glow at the top of it takes the same rounded
+            // corners and needs none of its own.
             shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
             color = surfaceColor,
             shadowElevation = 8.dp,
@@ -177,7 +177,6 @@ internal fun QueueDrawer(
                     sleepTimer = sleepTimer,
                     onStopAfter = queueViewModel::setStopLine,
                     surfaceColor = surfaceColor,
-                    coverHeight = (drawerHeight * COVER_FRACTION).coerceIn(CoverMinHeight, CoverMaxHeight),
                     onMove = { from, to ->
                         playerConnection.moveInQueue(from, to)
                         haptics.settled()
@@ -194,11 +193,3 @@ internal fun QueueDrawer(
         }
     }
 }
-
-/**
- * The cover strip's share of the drawer, and the bounds on it: 280 dp on a phone held upright, as
- * designed, and never so short in landscape that the play button meets the options button.
- */
-private const val COVER_FRACTION = 0.4f
-private val CoverMinHeight = 168.dp
-private val CoverMaxHeight = 280.dp
