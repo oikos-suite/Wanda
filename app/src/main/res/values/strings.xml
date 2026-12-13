@@ -614,7 +614,6 @@
     <string name="settings_invite_code_optional">Invite code (optional)</string>
     <string name="settings_kept_apart">Kept apart</string>
     <string name="settings_let_people_find_me">Let people find me</string>
-    <string name="settings_let_these_merge_again">Let these merge again</string>
     <string name="settings_lets_wanda_recognise_songs_build">Lets Wanda recognise your songs and build radios from how they sound. Otherwise this happens on Wi-Fi while charging.</string>
     <string name="settings_letter_letter_lyrics">Letter-by-letter lyrics</string>
     <string name="settings_letters_digits_dots_dashes_underscores">Letters, digits, dots, dashes and underscores. Up to 32.</string>
@@ -625,9 +624,7 @@
     <string name="settings_measure_over_mobile_data">Measure over mobile data</string>
     <string name="settings_measuring_streamed_song_reads_about">Measuring a streamed song reads about a minute of it. On Wi-Fi that is free, which is why this is off by default.</string>
     <string name="settings_new_music_from_artists_follow">New music from artists you follow</string>
-    <string name="settings_not_same_recording_rest_group">Not the same recording as the rest of this group</string>
     <string name="settings_nothing_else_signed_other_devices">Nothing else is signed in. This is the device you\'re holding, and other devices on this Agro account show up here instead.</string>
-    <string name="settings_nothing_has_been_written_what">Nothing has been written. This is what the migration would do.</string>
     <string name="settings_nothing_send_no_music_files">Nothing to send. No music files are stored on this device.</string>
     <string name="settings_musicbrainz_lookup">Accurate artist identification</string>
     <string name="settings_offline_mode">Offline mode</string>

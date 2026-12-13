@@ -47,26 +47,34 @@
     <string name="backup_wrong_passphrase_or_damaged">wrong passphrase, or the file is damaged</string>
     <string name="backup_file_unreadable">the file could not be read</string>
     <!-- Duplicate merge preview. -->
-    <string name="merge_review_different_albums">Different albums: %1$s</string>
-    <string name="merge_review_lengths_differ">Lengths differ by %1$ds</string>
+    <string name="merge_review_different_albums">Albums différents : %1$s</string>
+    <string name="merge_review_lengths_differ">Durées différentes : %1$d s d’écart</string>
     <plurals name="merge_kept_apart">
-        <item quantity="one">%1$d pair kept apart</item>
-        <item quantity="other">%1$d pairs kept apart</item>
+        <item quantity="one">%1$d paire gardée à part</item>
+        <item quantity="other">%1$d paires gardées à part</item>
     </plurals>
     <plurals name="merge_rows_become_recordings">
-        <item quantity="one">%1$d row would become %2$d recordings</item>
-        <item quantity="other">%1$d rows would become %2$d recordings</item>
+        <item quantity="one">%1$d ligne deviendrait %2$d enregistrements</item>
+        <item quantity="other">%1$d lignes deviendraient %2$d enregistrements</item>
     </plurals>
     <plurals name="merge_rows_folded">
-        <item quantity="one">%1$d row folded together</item>
-        <item quantity="other">%1$d rows folded together</item>
+        <item quantity="one">%1$d ligne réunie</item>
+        <item quantity="other">%1$d lignes réunies</item>
     </plurals>
     <plurals name="merge_split_likes">
-        <item quantity="one">%1$d like currently split across copies</item>
-        <item quantity="other">%1$d likes currently split across copies</item>
+        <item quantity="one">%1$d j’aime partagé entre plusieurs copies</item>
+        <item quantity="other">%1$d j’aime partagés entre plusieurs copies</item>
     </plurals>
     <plurals name="merge_worth_checking">
-        <item quantity="one">%1$d worth checking</item>
-        <item quantity="other">%1$d worth checking</item>
+        <item quantity="one">%1$d à vérifier</item>
+        <item quantity="other">%1$d à vérifier</item>
     </plurals>
+    <!-- Duplicates page: under the title. -->
+    <string name="merge_nothing_written_yet">Rien n’est encore écrit</string>
+    <!-- Pill on a rendition: keep it apart from the rest of its group. -->
+    <string name="merge_split">Séparer</string>
+    <!-- Pill on a kept-apart pair: let the matcher merge them again. -->
+    <string name="merge_rejoin">Réunir</string>
+    <!-- Group head line. %1$s artist, %2$s what would happen or why to check. -->
+    <string name="merge_group_line">%1$s · %2$s</string>
 </resources>

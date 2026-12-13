@@ -590,9 +590,8 @@
     <string name="settings_incognito">Incognito</string>
     <string name="settings_incognito_so_none_being_shared">Le mode incognito est activé, votre activité n\'est pas partagée. Vos choix sont sauvegardés si vous désactivez l\'option.</string>
     <string name="settings_invite_code_optional">Code d\'invitation (optionnel)</string>
-    <string name="settings_kept_apart">Gardé à part</string>
+    <string name="settings_kept_apart">Gardés à part</string>
     <string name="settings_let_people_find_me">Laisser les personnes me trouver</string>
-    <string name="settings_let_these_merge_again">Autoriser à nouveau la fusion</string>
     <string name="settings_lets_wanda_recognise_songs_build">Laisser Wanda reconnaître vos pistes and créer des radios harmoniques. Sinon, uniquement en Wi-Fi durant le chargement.</string>
     <string name="settings_letter_letter_lyrics">Paroles lettre par lettre</string>
     <string name="settings_letters_digits_dots_dashes_underscores">Lettres, chiffres, points, tirets et \"tiret du bas\". Jusqu\'à 32.</string>
@@ -603,9 +602,7 @@
     <string name="settings_measure_over_mobile_data">Mesurer avec les données mobiles</string>
     <string name="settings_measuring_streamed_song_reads_about">Mesurer une piste streamée lit environ une minute de cette dernière. Activé par défaut sur Wi-Fi.</string>
     <string name="settings_new_music_from_artists_follow">Nouvelle chanson d\'artistes que vous suivez</string>
-    <string name="settings_not_same_recording_rest_group">Enregistrement différent du reste du groupe</string>
     <string name="settings_nothing_else_signed_other_devices">Aucun autre appareil n\'est connecté. Il s\'agit de l\'appareil que vous tenez en main ; les autres appareils associés à ce compte Agro s\'affichent ici à la place.</string>
-    <string name="settings_nothing_has_been_written_what">Rien n\'a été affecté. Voici ce que la migration ferait.</string>
     <string name="settings_nothing_send_no_music_files">Rien à envoyer. Aucun fichier musical n\'est stocké sur cet appareil.</string>
     <string name="settings_musicbrainz_lookup">Identification précise de l\'artiste</string>
     <string name="settings_offline_mode">Mode hors ligne</string>
@@ -850,7 +847,7 @@
     <string name="queue_voted">Voté (%1$s)</string>
     <string name="search_nothing_found_connected_sources">Rien n\'a été trouvé pour \"%1$s\" dans vos sources connectées.</string>
     <string name="settings_now_exists">\"%1$s\" existe maintenant sur %2$s.</string>
-    <string name="settings_plays_would_combine">%1$s écoutes seraient combinées</string>
+    <string name="settings_plays_would_combine">%1$s écoutes seraient réunies</string>
     <string name="settings_signed_as">Connecté en tant que %1$s.</string>
     <string name="social_first_discover_circle_s_top">Premier à découvrir %1$s dans les pistes populaires du cercle avant tout le monde</string>
     <string name="social_more_go">%1$s - %2$s restants</string>
