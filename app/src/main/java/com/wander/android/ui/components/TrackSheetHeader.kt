@@ -93,9 +93,16 @@ internal fun SheetHeader(
     }
 }
 
-/** A round heart: a neutral surface while off, filled with the primary container once liked. */
+/**
+ * A round heart: a neutral surface while off, filled with the primary container once liked. The
+ * player's title block wears it too, on [offContainer] one step up from its panel.
+ */
 @Composable
-private fun SheetLikeButton(like: SheetLike) {
+internal fun SheetLikeButton(
+    like: SheetLike,
+    modifier: Modifier = Modifier,
+    offContainer: Color = MaterialTheme.colorScheme.surfaceContainerHigh
+) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scheme = MaterialTheme.colorScheme
@@ -106,7 +113,7 @@ private fun SheetLikeButton(like: SheetLike) {
     )
     val effects = MaterialTheme.motionScheme.defaultEffectsSpec<Color>()
     val container by animateColorAsState(
-        if (like.liked) scheme.primaryContainer else scheme.surfaceContainerHigh,
+        if (like.liked) scheme.primaryContainer else offContainer,
         effects,
         label = "likeContainer"
     )
@@ -121,7 +128,7 @@ private fun SheetLikeButton(like: SheetLike) {
         shape = RoundedCornerShape(corner),
         color = container,
         contentColor = content,
-        modifier = Modifier
+        modifier = modifier
             .size(LikeSize)
             .instantPress(interaction)
     ) {

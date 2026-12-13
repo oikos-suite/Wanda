@@ -5,12 +5,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.CloudDone
 import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.LibraryAdd
 import androidx.compose.material.icons.rounded.FileUpload
+import androidx.compose.material.icons.rounded.LibraryAdd
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -21,17 +21,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
-import com.wander.android.ui.components.HeroActionButton
-import com.wander.android.ui.components.HeroActionIconSize
-import com.wander.android.ui.components.HeroActionRow
-import com.wander.android.ui.components.HeroActionTint
+import com.wander.android.ui.components.ActionEmphasis
+import com.wander.android.ui.components.HeroConnectedRow
 import com.wander.android.ui.components.HeroOverline
-import com.wander.android.ui.components.HeroPlayIconSize
-import com.wander.android.ui.components.HeroPlayWeight
-import com.wander.android.ui.components.HeroSecondaryRowHeight
-import com.wander.android.ui.components.HeroTransportRowHeight
 import com.wander.android.ui.components.ImmersiveHero
+import com.wander.android.ui.components.MenuAction
 import com.wander.android.ui.theme.heroTitle
+import com.wander.android.ui.theme.rememberCoverSeedColor
 
 /**
  * The top of an album or playlist page: the cover, at the size a cover is worth looking at.
@@ -80,7 +76,8 @@ internal fun AlbumHero(
             imageUrl = artworkUrl,
             contentDescription = title,
             aspect = CoverAspect,
-            sharedKey = sharedKey
+            sharedKey = sharedKey,
+            glow = rememberCoverSeedColor(artworkUrl) ?: MaterialTheme.colorScheme.primary
         ) {
             HeroOverline(overline)
             Text(
@@ -102,84 +99,52 @@ internal fun AlbumHero(
             }
         }
 
-        // The artist page's two rows, for the same reasons — see [HeroActionButton]. Transport
-        // first; sharing and the playlist-only actions below it, only when there are any.
-        HeroActionRow(height = HeroTransportRowHeight, modifier = Modifier.padding(top = 18.dp)) {
-            HeroActionButton(
-                onClick = onShuffle,
-                contentDescription = stringResource(R.string.action_shuffle),
-                icon = Icons.Rounded.Shuffle,
-                baseWeight = 1f,
-                iconSize = HeroActionIconSize,
-                rowHeight = HeroTransportRowHeight,
-                tint = HeroActionTint.SECONDARY_CONTAINER
+        HeroConnectedRow(
+            actions = albumHeroActions(
+                onPlay = onPlay,
+                onShuffle = onShuffle,
+                onShare = onShare,
+                isShared = isShared,
+                onConvert = onConvert,
+                onDownload = onDownload,
+                downloadLabel = downloadLabel,
+                onExport = onExport
             )
-            HeroActionButton(
-                onClick = onPlay,
-                contentDescription = stringResource(R.string.action_play),
-                icon = Icons.Rounded.PlayArrow,
-                baseWeight = HeroPlayWeight,
-                iconSize = HeroPlayIconSize,
-                rowHeight = HeroTransportRowHeight,
-                tint = HeroActionTint.PRIMARY_SOLID
-            )
-        }
-
-        if (onShare != null || onConvert != null || onExport != null || onDownload != null) {
-            HeroActionRow(
-                height = HeroSecondaryRowHeight,
-                modifier = Modifier.padding(top = 14.dp, bottom = 4.dp)
-            ) {
-                onShare?.let { share ->
-                    HeroActionButton(
-                        onClick = share,
-                        contentDescription = stringResource(if (isShared) R.string.playlist_shared_on_agro else R.string.action_share),
-                        icon = if (isShared) Icons.Rounded.CloudDone else Icons.Rounded.Share,
-                        baseWeight = 1f,
-                        iconSize = HeroActionIconSize,
-                        rowHeight = HeroSecondaryRowHeight,
-                        // Switched on reads like the artist page's Following: a container, never
-                        // solid, so it does not compete with Play.
-                        tint = if (isShared) HeroActionTint.PRIMARY_CONTAINER else HeroActionTint.TERTIARY_CONTAINER
-                    )
-                }
-                onConvert?.let { convert ->
-                    HeroActionButton(
-                        onClick = convert,
-                        contentDescription = stringResource(R.string.playlist_convert_action),
-                        icon = Icons.Rounded.LibraryAdd,
-                        baseWeight = 1f,
-                        iconSize = HeroActionIconSize,
-                        rowHeight = HeroSecondaryRowHeight,
-                        tint = HeroActionTint.SECONDARY_CONTAINER
-                    )
-                }
-                onDownload?.let { download ->
-                    HeroActionButton(
-                        onClick = download,
-                        contentDescription = stringResource(downloadLabel),
-                        icon = Icons.Rounded.Download,
-                        baseWeight = 1f,
-                        iconSize = HeroActionIconSize,
-                        rowHeight = HeroSecondaryRowHeight,
-                        tint = HeroActionTint.SECONDARY_CONTAINER
-                    )
-                }
-                onExport?.let { export ->
-                    HeroActionButton(
-                        onClick = export,
-                        contentDescription = stringResource(R.string.playlist_export_m3u),
-                        icon = Icons.Rounded.FileUpload,
-                        baseWeight = 1f,
-                        iconSize = HeroActionIconSize,
-                        rowHeight = HeroSecondaryRowHeight,
-                        tint = HeroActionTint.NEUTRAL
-                    )
-                }
-            }
-        }
+        )
     }
 }
+
+/**
+ * Play first, wide and labelled; then shuffle, and only the actions this record has. A share that
+ * is already on Agro reads as switched on, the same colour as the artist page's Following.
+ */
+@Composable
+private fun albumHeroActions(
+    onPlay: () -> Unit,
+    onShuffle: () -> Unit,
+    onShare: (() -> Unit)?,
+    isShared: Boolean,
+    onConvert: (() -> Unit)?,
+    onDownload: (() -> Unit)?,
+    @StringRes downloadLabel: Int,
+    onExport: (() -> Unit)?
+): List<MenuAction> = listOfNotNull(
+    MenuAction(Icons.Rounded.PlayArrow, stringResource(R.string.action_play), ActionEmphasis.PRIMARY, onClick = onPlay),
+    MenuAction(Icons.Rounded.Shuffle, stringResource(R.string.action_shuffle), onClick = onShuffle),
+    onShare?.let { share ->
+        MenuAction(
+            icon = if (isShared) Icons.Rounded.CloudDone else Icons.Rounded.Share,
+            label = stringResource(if (isShared) R.string.playlist_shared_on_agro else R.string.action_share),
+            selected = isShared.takeIf { it },
+            onClick = share
+        )
+    },
+    onConvert?.let { convert ->
+        MenuAction(Icons.Rounded.LibraryAdd, stringResource(R.string.playlist_convert_action), onClick = convert)
+    },
+    onDownload?.let { MenuAction(Icons.Rounded.Download, stringResource(downloadLabel), onClick = it) },
+    onExport?.let { MenuAction(Icons.Rounded.FileUpload, stringResource(R.string.playlist_export_m3u), onClick = it) }
+)
 
 /** Square, like the cover: the title sheet sits below it and only overlaps its foot. */
 internal const val CoverAspect = 1f
