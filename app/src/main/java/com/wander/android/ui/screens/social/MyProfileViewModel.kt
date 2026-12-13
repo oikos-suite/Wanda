@@ -8,11 +8,11 @@ import com.wander.android.core.security.SecureStorage
 import com.wander.android.data.repository.SocialRepository
 import com.wander.android.data.sources.agro.AgroProfile
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /**
  * Your own page.
@@ -28,7 +28,12 @@ internal data class MyProfileUiState(
     val isLoading: Boolean = false,
     val isSaving: Boolean = false,
     /** A @StringRes saying what went wrong, or null. Never an exception's own text. */
-    val error: Int? = null
+    val error: Int? = null,
+    val friendCount: Int = 0,
+    /** Whether the QR sheet is open; [friendCode] is null while one is being minted. */
+    val showingCode: Boolean = false,
+    val friendCode: String? = null,
+    val friendCodeError: Int? = null
 ) {
     val isPaired: Boolean get() = username.isNotBlank()
 }
@@ -44,6 +49,30 @@ internal class MyProfileViewModel @Inject constructor(
 
     init {
         if (_state.value.isPaired) load()
+        viewModelScope.launch {
+            repository.friends.collect { friends -> _state.value = _state.value.copy(friendCount = friends.size) }
+        }
+    }
+
+    /**
+     * Opens or closes the QR sheet. The panel inside mints a code as it appears and revokes it as it
+     * goes, so closing needs nothing more here.
+     */
+    fun showCode(showing: Boolean) {
+        _state.value = _state.value.copy(showingCode = showing, friendCode = null, friendCodeError = null)
+    }
+
+    fun refreshFriendCode() {
+        _state.value = _state.value.copy(friendCode = null, friendCodeError = null)
+        viewModelScope.launch {
+            repository.createFriendCode()
+                .onSuccess { minted -> _state.value = _state.value.copy(friendCode = minted.code) }
+                .onFailure { error -> _state.value = _state.value.copy(friendCodeError = error.userMessageRes()) }
+        }
+    }
+
+    fun revokeFriendCode() {
+        viewModelScope.launch { repository.revokeFriendCode() }
     }
 
     fun load() {

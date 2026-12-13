@@ -12,6 +12,16 @@
     <string name="activity_filter_releases">Releases</string>
     <!-- A new release row with neither a title nor an album name -->
     <string name="activity_release_something_new">Something new</string>
+    <plurals name="activity_new_count">
+        <item quantity="one">%d NEW</item>
+        <item quantity="other">%d NEW</item>
+    </plurals>
+    <string name="activity_section_shared">Shared with you</string>
+    <string name="activity_section_releases">Releases</string>
+    <string name="activity_section_circle">Circle</string>
+    <string name="activity_listen">Listen</string>
+    <!-- %1$s is the release's title -->
+    <string name="activity_release_not_found">Couldn\'t find “%1$s” in your library or on YouTube Music</string>
     <!-- Activity empty states, one per filter -->
     <string name="activity_empty_releases_unsupported">This Agro server is too old to know about artist subscriptions. Update the server to follow artists and see their releases here.</string>
     <string name="activity_empty_all">Nothing yet. Friends show up here once they share activity, or send you something.</string>
@@ -32,6 +42,7 @@
 
     <!-- Off-grid sharing rows -->
     <string name="offgrid_section_room">In the room</string>
+    <string name="offgrid_findable_on">Findable</string>
     <string name="offgrid_connected_encrypted">Connected, encrypted</string>
     <string name="offgrid_connected_to_you_encrypted">Connected to you, encrypted</string>
     <string name="offgrid_signal_here">Right here</string>
@@ -49,6 +60,11 @@
     <string name="profile_not_signed_in">Not signed in</string>
     <string name="profile_save">Save</string>
     <string name="profile_saving">Saving…</string>
+    <string name="profile_share">Share my profile</string>
+    <!-- %1$s is your username on the Agro server -->
+    <string name="profile_share_text">Add me on Wanda: @%1$s</string>
+    <!-- %1$s is your username, %2$s how many friends you have ("12 friends") -->
+    <string name="profile_handle_friends">@%1$s · %2$s</string>
 
     <!-- Friend search sheet -->
     <string name="social_my_code">My code</string>

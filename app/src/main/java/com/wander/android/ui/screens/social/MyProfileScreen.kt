@@ -1,25 +1,26 @@
 package com.wander.android.ui.screens.social
 
+import android.content.Context
+import android.content.Intent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.BarChart
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,13 +30,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wander.android.R
-import com.wander.android.ui.components.CuteAvatar
+import com.wander.android.ui.components.SectionOverline
+import com.wander.android.ui.components.SubPageHeader
 import com.wander.android.ui.components.headerInset
+import com.wander.android.ui.components.pageGlow
 
 /**
  * Your own page: who other people see, and the way into your listening statistics.
@@ -66,53 +70,34 @@ internal fun MyProfileScreen(
         bio = state.profile?.bio.orEmpty()
     }
 
+    val scroll = rememberScrollState()
+    val context = LocalContext.current
+    val shareText = stringResource(R.string.profile_share_text, state.username)
+    val shareTitle = stringResource(R.string.profile_share)
+    // Save shows only once something differs from what the server holds.
+    val changed = state.profile != null &&
+        (displayName != state.profile?.displayName.orEmpty() || bio != state.profile?.bio.orEmpty())
+
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .pageGlow(scroll)
             .padding(contentPadding.headerInset())
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(scroll)
             .padding(bottom = contentPadding.calculateBottomPadding())
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.common_back))
-            }
-            Text(text = stringResource(R.string.common_my_profile), style = MaterialTheme.typography.titleLarge)
-        }
-
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp)
-        ) {
-            CuteAvatar(
-                // Blank until paired, which is what draws the placeholder rather than a
-                // generated face for a name that is not yours. See `CuteAvatar`.
-                seed = state.username,
-                avatarUrl = state.profile?.avatarUrl,
-                size = 88.dp
-            )
-            Text(
-                text = state.profile?.name ?: state.username.ifBlank { stringResource(R.string.profile_not_signed_in) },
-                style = MaterialTheme.typography.headlineSmall
-            )
-            if (state.isPaired) {
-                Text(
-                    text = "@" + state.username,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-
-        FilledTonalButton(
-            onClick = onOpenStats,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
-            shapes = ButtonDefaults.shapes()
-        ) {
-            Icon(Icons.Rounded.BarChart, contentDescription = null)
-            Text(stringResource(R.string.social_my_listening), modifier = Modifier.padding(start = 8.dp))
-        }
+        SubPageHeader(
+            title = stringResource(R.string.common_my_profile),
+            onBack = onBack,
+            titleStyle = MaterialTheme.typography.titleLarge
+        )
+        MyProfileIdentity(state)
+        MyProfileActions(
+            paired = state.isPaired,
+            onOpenStats = onOpenStats,
+            onShowCode = { viewModel.showCode(true) },
+            onShare = { shareProfile(context, shareText, shareTitle) }
+        )
 
         if (!state.isPaired) {
             Text(
@@ -124,49 +109,68 @@ internal fun MyProfileScreen(
             return@Column
         }
 
-        Text(
-            text = stringResource(R.string.social_how_appear),
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 4.dp)
-        )
-
-        OutlinedTextField(
-            value = displayName,
-            onValueChange = { displayName = it },
-            label = { Text(stringResource(R.string.social_display_name)) },
-            supportingText = { Text(stringResource(R.string.social_shown_instead_username_leave_it, state.username)) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp)
-        )
-
-        OutlinedTextField(
-            value = bio,
-            onValueChange = { bio = it },
-            label = { Text(stringResource(R.string.social_bio)) },
-            minLines = 2,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp)
+        SectionOverline(stringResource(R.string.social_how_appear), padding = PaddingValues(20.dp, 26.dp, 20.dp, 10.dp))
+        MyProfileFields(
+            username = state.username,
+            displayName = displayName,
+            onDisplayName = { displayName = it },
+            bio = bio,
+            onBio = { bio = it }
         )
 
         state.error?.let { message ->
-            Card(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp)) {
-                Text(
-                    text = stringResource(message),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(12.dp)
-                )
-            }
+            Text(
+                text = stringResource(message),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
+            )
         }
 
-        Button(
-            onClick = { viewModel.save(displayName, bio) },
-            enabled = !state.isSaving,
-            modifier = Modifier
-                .align(Alignment.End)
-                .padding(horizontal = 20.dp, vertical = 12.dp),
-            shapes = ButtonDefaults.shapes()
-        ) {
-            Text(stringResource(if (state.isSaving) R.string.profile_saving else R.string.profile_save))
+        AnimatedVisibility(visible = changed || state.isSaving, enter = fadeIn(), exit = fadeOut()) {
+            SaveButton(saving = state.isSaving, onClick = { viewModel.save(displayName, bio) })
         }
     }
+
+    if (state.showingCode) {
+        MyProfileCodeSheet(
+            code = state.friendCode,
+            error = state.friendCodeError,
+            onRefresh = viewModel::refreshFriendCode,
+            onRevoke = viewModel::revokeFriendCode,
+            onDismiss = { viewModel.showCode(false) }
+        )
+    }
+}
+
+@Composable
+private fun SaveButton(saving: Boolean, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        enabled = !saving,
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.primary,
+        contentColor = MaterialTheme.colorScheme.onPrimary,
+        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp).height(56.dp)
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(22.dp))
+            Text(
+                text = stringResource(if (saving) R.string.profile_saving else R.string.profile_save),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(start = 8.dp)
+            )
+        }
+    }
+}
+
+private fun shareProfile(context: Context, text: String, title: String) {
+    val send = Intent(Intent.ACTION_SEND).apply {
+        putExtra(Intent.EXTRA_TEXT, text)
+        type = "text/plain"
+    }
+    context.startActivity(Intent.createChooser(send, title))
 }

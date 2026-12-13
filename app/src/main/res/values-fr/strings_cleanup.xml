@@ -28,7 +28,7 @@
     <!-- Track action sheet: suggesting a track to a Jam that votes on what plays next -->
     <string name="jam_action_suggest">Proposer</string>
     <!-- Social feed: a friend sent the user a track; %1$s is their username -->
-    <string name="drop_sent_you_a_song">\@%1$s sent you a song</string>
+    <string name="drop_sent_you_a_song">\@%1$s vous a envoyé un titre</string>
     <!-- Title of Android's share sheet for a link -->
     <string name="share_chooser_track">Share track</string>
     <string name="share_chooser_album">Share album</string>

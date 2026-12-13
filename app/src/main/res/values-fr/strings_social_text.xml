@@ -12,6 +12,16 @@
     <string name="activity_filter_releases">Sorties</string>
     <!-- A new release row with neither a title nor an album name -->
     <string name="activity_release_something_new">Une nouveauté</string>
+    <plurals name="activity_new_count">
+        <item quantity="one">%d NOUVEAUTÉ</item>
+        <item quantity="other">%d NOUVEAUTÉS</item>
+    </plurals>
+    <string name="activity_section_shared">Partagés avec vous</string>
+    <string name="activity_section_releases">Sorties</string>
+    <string name="activity_section_circle">Cercle</string>
+    <string name="activity_listen">Écouter</string>
+    <!-- %1$s is the release's title -->
+    <string name="activity_release_not_found">« %1$s » introuvable dans votre bibliothèque et sur YouTube Music</string>
     <!-- Activity empty states, one per filter -->
     <string name="activity_empty_releases_unsupported">Ce serveur Agro est trop ancien pour gérer les abonnements aux artistes. Mettez-le à jour pour suivre des artistes et voir leurs sorties ici.</string>
     <string name="activity_empty_all">Rien pour l\'instant. Vos amis apparaissent ici dès qu\'ils partagent leur activité ou vous envoient quelque chose.</string>
@@ -29,7 +39,8 @@
         <item quantity="other">%d nouveaux</item>
     </plurals>
     <!-- Off-grid sharing rows -->
-    <string name="offgrid_section_room">Dans la salle</string>
+    <string name="offgrid_section_room">Dans la pièce</string>
+    <string name="offgrid_findable_on">Découvrable</string>
     <string name="offgrid_connected_encrypted">Connecté, chiffré</string>
     <string name="offgrid_connected_to_you_encrypted">Connecté à vous, chiffré</string>
     <string name="offgrid_signal_here">Juste ici</string>
@@ -46,6 +57,11 @@
     <string name="profile_not_signed_in">Non connecté</string>
     <string name="profile_save">Enregistrer</string>
     <string name="profile_saving">Enregistrement…</string>
+    <string name="profile_share">Partager mon profil</string>
+    <!-- %1$s is your username on the Agro server -->
+    <string name="profile_share_text">Ajoutez-moi sur Wanda : @%1$s</string>
+    <!-- %1$s is your username, %2$s how many friends you have ("12 friends") -->
+    <string name="profile_handle_friends">@%1$s · %2$s</string>
     <!-- Friend search sheet -->
     <string name="social_my_code">Mon code</string>
     <string name="social_hide_my_code">Masquer mon code</string>

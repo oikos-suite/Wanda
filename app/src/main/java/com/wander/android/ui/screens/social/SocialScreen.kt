@@ -197,8 +197,9 @@ internal fun SocialScreen(
                 ) { index ->
                     FeedItemCard(
                         item = state.feed[index],
-                        onOpenProfile = onOpenProfile,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                        index = index,
+                        count = state.feed.size,
+                        onOpenProfile = onOpenProfile
                     )
                 }
                 if (state.feedLoadingMore) {

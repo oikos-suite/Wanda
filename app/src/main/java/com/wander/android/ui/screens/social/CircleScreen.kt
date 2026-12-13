@@ -5,18 +5,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -27,10 +20,10 @@ import com.wander.android.ui.components.ConnectedToggleGroup
 import com.wander.android.ui.components.CuteAvatar
 import com.wander.android.ui.components.EmptyState
 import com.wander.android.ui.components.LoadErrorState
-import com.wander.android.ui.components.PersonShape
+import com.wander.android.ui.components.SubPageHeader
 import com.wander.android.ui.components.headerInset
 import com.wander.android.ui.components.listInset
-import com.wander.android.ui.theme.screenTitle
+import com.wander.android.ui.components.staticPageGlow
 
 private val PERIODS = listOf("WEEK", "MONTH", "YEAR", "ALL")
 
@@ -46,7 +39,7 @@ internal fun CircleScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = Modifier.fillMaxSize().staticPageGlow()) {
         CircleTopBar(contentPadding, members = state.recap?.members.orEmpty(), onBack = onBack)
 
         ConnectedToggleGroup(
@@ -54,6 +47,7 @@ internal fun CircleScreen(
             selected = state.period,
             label = { stringResource(periodLabel(it)) },
             onSelect = viewModel::setPeriod,
+            uncheckedContainer = MaterialTheme.colorScheme.surfaceContainerHighest,
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
         )
 
@@ -90,7 +84,7 @@ internal fun CircleScreen(
             if (state.feed.isNotEmpty()) {
                 item(key = "feed_header") { SectionTitle(stringResource(R.string.social_lately_circle)) }
                 items(count = state.feed.size, key = { index -> "feed_$index" }) { index ->
-                    FeedItemCard(state.feed[index], modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+                    FeedItemCard(state.feed[index], index = index, count = state.feed.size)
                 }
             }
         }
@@ -99,24 +93,16 @@ internal fun CircleScreen(
 
 @Composable
 private fun CircleTopBar(contentPadding: PaddingValues, members: List<String>, onBack: () -> Unit) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .padding(contentPadding.headerInset())
-            .padding(start = 8.dp, end = 24.dp, top = 8.dp, bottom = 16.dp)
-            .fillMaxWidth()
+    val ring = MaterialTheme.colorScheme.surface
+    SubPageHeader(
+        title = stringResource(R.string.social_circle),
+        onBack = onBack,
+        modifier = Modifier.padding(contentPadding.headerInset())
     ) {
-        IconButton(onClick = onBack) {
-            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.common_back))
-        }
-        Text(
-            text = stringResource(R.string.social_circle),
-            style = MaterialTheme.typography.screenTitle,
-            modifier = Modifier.weight(1f)
-        )
         Row(horizontalArrangement = Arrangement.spacedBy((-6).dp)) {
-            members.take(MAX_FACES).forEach { CuteAvatar(seed = it, size = 32.dp, shape = PersonShape) }
+            members.take(MAX_FACES).forEach { member ->
+                CuteAvatar(seed = member, size = 32.dp, showBorder = true, borderColor = ring)
+            }
         }
     }
 }

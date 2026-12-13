@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
@@ -36,6 +37,7 @@ internal fun SubPageHeader(
     subtitle: String? = null,
     backIcon: ImageVector = Icons.AutoMirrored.Rounded.ArrowBack,
     backLabel: String = stringResource(R.string.common_back),
+    titleStyle: TextStyle = MaterialTheme.typography.headlineMedium,
     trailing: @Composable RowScope.() -> Unit = {}
 ) {
     Row(
@@ -49,7 +51,7 @@ internal fun SubPageHeader(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.headlineMedium,
+                style = titleStyle,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

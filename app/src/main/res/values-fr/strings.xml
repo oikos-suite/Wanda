@@ -737,7 +737,7 @@
     <string name="social_looking_phones_nearby">Recherche de téléphones à proximité...</string>
     <string name="social_my_listening">Mon écoute</string>
     <string name="social_new_code">Nouveau code</string>
-    <string name="social_new_from">Nouveautés de %1$s</string>
+    <string name="social_new_from">Nouveau de %1$s</string>
     <string name="social_no_conversations_yet">Aucune conversation actuellement</string>
     <string name="social_nobody_name_listed_people_only">Personne ne porte ce nom. Les utilisateurs apparaissent ici uniquement s\'ils l\'ont autorisé dans les paramètres.</string>
     <string name="social_nobody_yet_tap_add_button">Personne pour l\'instant. Appuie sur le bouton « Ajouter » pour rechercher des personnes par nom d\'utilisateur. Tu n\'apparaîtras dans leurs résultats de recherche que si tu t\'es rendu(e) visible dans les « Paramètres », sous « Confidentialité ».</string>
@@ -760,7 +760,7 @@
     <string name="social_remove_friend">Retirer un ami</string>
     <string name="social_remove_me">Retirer pour moi</string>
     <string name="social_share_jam_link">Partager le lien</string>
-    <string name="social_share_music_someone_beside_over">Partager de la musique avec d\'autres personnes, via Bluetooth et Wi-Fi Direct. Pas de routeur, pas de données mobiles, pas de serveur. Vous n\'êtes trouvable que lorsque cet écran est ouvert.</string>
+    <string name="social_share_music_someone_beside_over">Partagez de la musique avec les gens autour de vous, par Bluetooth et Wi-Fi Direct. Pas de routeur, pas de données mobiles, pas de serveur. Vous n\'êtes découvrable que tant que cet écran est ouvert.</string>
     <string name="social_share_off_grid">Partager hors-réseau</string>
     <string name="social_start_jam">Démarrer une jam</string>
     <string name="social_starts_need_most_name_not">Cela correspond au début d\'un nom ; saisissez donc la majeure partie de celui-ci, et pas seulement un fragment.</string>
@@ -860,7 +860,7 @@
     <string name="social_more_go">%1$s - %2$s restants</string>
     <string name="social_plays_2">%1$s écoutes</string>
     <string name="social_s_jam">Jam de %1$s</string>
-    <string name="social_shown_instead_username_leave_it">Montrés à la place de votre nom d\'utilisateur. Laisser vite pour être @%1$s.</string>
+    <string name="social_shown_instead_username_leave_it">Affiché à la place de votre pseudo. Laissez vide pour rester @%1$s.</string>
     <string name="social_voted_skip">Vous avez voté pour passer - %1$s/%2$s</string>
     <string name="social_listening_now">En cours d\'écoute</string>
     <string name="social_all_friends">Tous les amis</string>

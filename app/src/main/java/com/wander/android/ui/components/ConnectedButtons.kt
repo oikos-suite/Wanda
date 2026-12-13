@@ -82,7 +82,7 @@ private fun RowScope.ConnectedButton(
                 horizontalArrangement = Arrangement.Center,
                 modifier = Modifier.padding(horizontal = 12.dp)
             ) {
-                val hero = size == ConnectedSize.HERO
+                val hero = size == ConnectedSize.HERO || size == ConnectedSize.ROW
                 Icon(action.icon, contentDescription = null, modifier = Modifier.size(if (hero) 24.dp else 20.dp))
                 // An empty text leaves the icon alone, for a page's narrow segments beside a wide one.
                 if (text.isNotEmpty()) {
