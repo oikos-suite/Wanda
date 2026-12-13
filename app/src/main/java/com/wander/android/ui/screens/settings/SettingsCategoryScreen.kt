@@ -82,12 +82,7 @@ internal fun SettingsCategoryScreen(
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     ScrollToItemOnce(listState, focusKey)
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .pageGlow(listState)
-            .padding(contentPadding.headerInset())
-    ) {
+    Column(modifier = Modifier.fillMaxSize().pageGlow(listState).padding(contentPadding.headerInset())) {
         TopAppBar(
             title = {
                 Text(
