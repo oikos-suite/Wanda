@@ -11,7 +11,6 @@ import com.wander.android.core.database.dao.CanonicalMetadataDao
 import com.wander.android.core.database.dao.DropDao
 import com.wander.android.core.database.dao.FriendDao
 import com.wander.android.core.database.dao.HistoryDao
-import com.wander.android.core.database.dao.ListenedArtistDao
 import com.wander.android.core.database.dao.PastListeningDao
 import com.wander.android.core.database.dao.PlaylistDao
 import com.wander.android.core.database.dao.RecordingLinkDao
@@ -81,7 +80,6 @@ abstract class WanderDatabase : RoomDatabase() {
     abstract fun artistDao(): ArtistDao
     abstract fun historyDao(): HistoryDao
     abstract fun historyImportDao(): com.wander.android.core.database.dao.HistoryImportDao
-    abstract fun listenedArtistDao(): ListenedArtistDao
     abstract fun pastListeningDao(): PastListeningDao
     abstract fun trackReliefDao(): com.wander.android.core.database.dao.TrackReliefDao
     abstract fun replayRecapDao(): ReplayRecapDao

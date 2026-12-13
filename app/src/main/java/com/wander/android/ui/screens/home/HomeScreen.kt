@@ -39,8 +39,7 @@ import com.wander.android.ui.components.ScrollToTopOnReselect
 import com.wander.android.ui.components.SessionSheet
 import com.wander.android.ui.components.SourceFilterChips
 import com.wander.android.ui.components.TrackActionsSheet
-import com.wander.android.ui.components.rememberScrollFromTop
-import com.wander.android.ui.components.topWash
+import com.wander.android.ui.components.pageGlow
 import com.wander.android.ui.screens.home.bridge.HomeBridge
 import com.wander.android.ui.screens.home.customize.HomeEditBar
 import com.wander.android.ui.screens.home.customize.HomeEditorAddSheet
@@ -139,8 +138,9 @@ fun HomeScreen(
         )
     }
 
-    val washScroll = rememberScrollFromTop(listState)
-    Box(modifier = Modifier.fillMaxSize().topWash(MaterialTheme.colorScheme.primary, washScroll)) {
+    // One glow for the whole page, the menus' ellipse, drawn behind everything so no item's edge
+    // can cut it; it leaves with the list as it scrolls.
+    Box(modifier = Modifier.fillMaxSize().pageGlow(listState)) {
         when {
             state.isLoading -> LoadingIndicator(modifier = Modifier.align(Alignment.Center))
 
@@ -170,7 +170,7 @@ fun HomeScreen(
                     LazyColumn(
                         state = listState,
                         contentPadding = contentPadding,
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(SectionGap),
                         modifier = Modifier.fillMaxSize().then(
                             if (state.editing) Modifier.secondFingerScroll(listState) else Modifier
                         )
@@ -201,9 +201,7 @@ fun HomeScreen(
                                         hasSession = session != null,
                                         onOpenSessions = { showSessionSheet = true },
                                         onOpenSettings = onOpenSettings,
-                                        onOpenArtist = onOpenArtist,
-                                        pastActions = pastActions,
-                                        glowRise = contentPadding.calculateTopPadding()
+                                        pastActions = pastActions
                                     )
                                 }
                             }
@@ -248,3 +246,6 @@ fun HomeScreen(
         }
     }
 }
+
+/** Air between Home's shelves: enough that each reads on its own. */
+private val SectionGap = 28.dp
