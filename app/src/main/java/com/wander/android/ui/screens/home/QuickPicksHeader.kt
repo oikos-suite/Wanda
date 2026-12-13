@@ -5,7 +5,6 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -13,15 +12,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import kotlin.math.roundToInt
 import androidx.compose.ui.layout.layout
@@ -40,13 +36,17 @@ import androidx.compose.ui.unit.sp
 import androidx.graphics.shapes.RoundedPolygon
 import com.wander.android.R
 import com.wander.android.data.model.UnifiedTrack
+import com.wander.android.ui.components.ActionEmphasis
 import com.wander.android.ui.components.Artwork
+import com.wander.android.ui.components.ConnectedGroup
+import com.wander.android.ui.components.ConnectedSize
+import com.wander.android.ui.components.MenuAction
 import com.wander.android.ui.screens.home.bridge.bridgeEnd
 
 /**
  * The one shelf on Home that gets a fully expressive treatment instead of [SectionTitle] — the
  * lead shelf, so it reads as a small poster rather than a list label: a heavy display title
- * (see [QuickPicksTitle]), a large round play button beside it, and the first few covers underneath
+ * (see [QuickPicksTitle]), the connected play and shuffle pair under it, and the first few covers underneath
  * cut into Material shapes at different sizes, each one a way straight into that track.
  */
 @Composable
@@ -54,6 +54,7 @@ internal fun QuickPicksHeader(
     title: String,
     tracks: List<UnifiedTrack>,
     onPlay: (index: Int) -> Unit,
+    onShuffle: () -> Unit,
     onLongPress: (UnifiedTrack) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -62,27 +63,31 @@ internal fun QuickPicksHeader(
             .fillMaxWidth()
             .padding(horizontal = 20.dp, vertical = 12.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            QuickPicksTitle(title = title, modifier = Modifier.weight(1f))
+        QuickPicksTitle(title = title, modifier = Modifier.fillMaxWidth())
 
-            if (!LocalHomeEditing.current) {
-                FilledIconButton(
-                    onClick = { onPlay(0) },
-                    enabled = tracks.isNotEmpty(),
-                    shapes = IconButtonDefaults.shapes(),
-                    colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                    ),
-                    modifier = Modifier.size(PlayButtonSize)
-                ) {
-                    Icon(
+        if (!LocalHomeEditing.current && tracks.isNotEmpty()) {
+            // The album pages' connected pair rather than a lone round button: play the shelf, or
+            // the same tracks in a shuffled order.
+            ConnectedGroup(
+                actions = listOf(
+                    MenuAction(
                         Icons.Rounded.PlayArrow,
-                        contentDescription = stringResource(R.string.common_play_all),
-                        modifier = Modifier.size(40.dp)
+                        stringResource(R.string.common_play_all),
+                        ActionEmphasis.PRIMARY,
+                        onClick = { onPlay(0) }
+                    ),
+                    MenuAction(
+                        Icons.Rounded.Shuffle,
+                        stringResource(R.string.action_shuffle),
+                        ActionEmphasis.SECONDARY,
+                        onClick = onShuffle
                     )
-                }
-            }
+                ),
+                size = ConnectedSize.HERO,
+                weights = listOf(PLAY_WEIGHT, 1f),
+                text = { if (it.emphasis == ActionEmphasis.PRIMARY) it.label else "" },
+                modifier = Modifier.fillMaxWidth().padding(top = 16.dp)
+            )
         }
 
         if (tracks.isNotEmpty()) {
@@ -256,4 +261,6 @@ private const val LargeCoverFraction = 0.5f
 
 /** Clear space kept between neighbouring covers. */
 private val ClusterGap = 12.dp
-private val PlayButtonSize = 96.dp
+
+/** Play takes most of the pair: it is the one with a label. */
+private const val PLAY_WEIGHT = 2.2f

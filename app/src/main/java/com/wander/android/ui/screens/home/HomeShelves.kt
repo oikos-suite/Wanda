@@ -81,6 +81,10 @@ internal fun LazyListScope.homeSection(
                 title = section.title,
                 tracks = section.tracks,
                 onPlay = { index -> play(index) },
+                onShuffle = {
+                    viewModel.shelfUsage.record(section.id)
+                    viewModel.playShuffled(section.tracks)
+                },
                 onLongPress = onLongPress
             )
         } else {
