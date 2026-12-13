@@ -21,16 +21,6 @@ import com.wander.android.ui.components.HeaderActions
 import com.wander.android.ui.components.MenuAction
 import com.wander.android.ui.components.SubPageHeader
 
-/** What the subscriptions header can do; Refresh and the OPML pair live behind its "More". */
-internal class PodcastHeaderCallbacks(
-    val onBack: () -> Unit,
-    val onSearch: () -> Unit,
-    val onAdd: () -> Unit,
-    val onRefresh: () -> Unit,
-    val onImport: () -> Unit,
-    val onExport: () -> Unit
-)
-
 /**
  * "Podcasts" with how many are followed, and Search / Add / More as one connected group, the
  * header every pushed page now has. Refresh and OPML import and export fold into More.

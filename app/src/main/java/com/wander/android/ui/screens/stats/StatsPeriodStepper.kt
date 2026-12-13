@@ -48,8 +48,6 @@ internal fun StatsPeriodStepper(
     onLater: () -> Unit
 ) {
     var open by remember { mutableStateOf(false) }
-    val scheme = MaterialTheme.colorScheme
-    val corner = StepperHeight / 2
     Box {
         Row(
             horizontalArrangement = Arrangement.spacedBy(ConnectedGap),
@@ -63,29 +61,7 @@ internal fun StatsPeriodStepper(
                     onClick = onEarlier
                 )
             }
-            ConnectedSegment(
-                onClick = { open = true },
-                container = scheme.primary,
-                content = scheme.onPrimary,
-                outerCorner = corner,
-                first = !pageable,
-                last = !pageable,
-                baseWeight = PERIOD_WEIGHT
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(start = 12.dp, end = 6.dp)
-                ) {
-                    Text(
-                        text = stringResource(statsPeriodLabel(period)),
-                        style = MaterialTheme.typography.labelLarge,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false)
-                    )
-                    Icon(Icons.Rounded.ArrowDropDown, contentDescription = null, modifier = Modifier.size(20.dp))
-                }
-            }
+            PeriodSegment(period, joined = pageable, onClick = { open = true })
             if (pageable) {
                 // Present but inert at the newest window, so the group does not reflow on reaching the present.
                 StepArrow(
@@ -97,17 +73,14 @@ internal fun StatsPeriodStepper(
                 )
             }
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            StatsPeriod.entries.forEach { entry ->
-                DropdownMenuItem(
-                    text = { Text(stringResource(statsPeriodLabel(entry))) },
-                    onClick = {
-                        open = false
-                        onPeriod(entry)
-                    }
-                )
+        PeriodMenu(
+            expanded = open,
+            onDismiss = { open = false },
+            onPeriod = { entry ->
+                open = false
+                onPeriod(entry)
             }
-        }
+        )
     }
 }
 
@@ -145,3 +118,43 @@ private val PageableWidth = 236.dp
 private val PeriodOnlyWidth = 164.dp
 
 private const val PERIOD_WEIGHT = 2.6f
+
+/** The period itself, primary and widest: opens the list of periods. */
+@Composable
+private fun RowScope.PeriodSegment(period: StatsPeriod, joined: Boolean, onClick: () -> Unit) {
+    ConnectedSegment(
+        onClick = onClick,
+        container = MaterialTheme.colorScheme.primary,
+        content = MaterialTheme.colorScheme.onPrimary,
+        outerCorner = StepperHeight / 2,
+        first = !joined,
+        last = !joined,
+        baseWeight = PERIOD_WEIGHT
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(start = 12.dp, end = 6.dp)
+        ) {
+            Text(
+                text = stringResource(statsPeriodLabel(period)),
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false)
+            )
+            Icon(Icons.Rounded.ArrowDropDown, contentDescription = null, modifier = Modifier.size(20.dp))
+        }
+    }
+}
+
+@Composable
+private fun PeriodMenu(expanded: Boolean, onDismiss: () -> Unit, onPeriod: (StatsPeriod) -> Unit) {
+    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+        StatsPeriod.entries.forEach { entry ->
+            DropdownMenuItem(
+                text = { Text(stringResource(statsPeriodLabel(entry))) },
+                onClick = { onPeriod(entry) }
+            )
+        }
+    }
+}
