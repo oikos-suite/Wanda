@@ -21,12 +21,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.ui.components.NoIndication
 import com.wander.android.ui.components.headerInset
 import com.wander.android.ui.components.nestedListInset
+import com.wander.android.ui.components.sheetGlow
 
 /**
  * One page of settings — the rows that used to be one tab of the pager.
@@ -77,7 +81,22 @@ internal fun SettingsCategoryScreen(
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     ScrollToItemOnce(listState, focusKey)
 
-    Column(modifier = Modifier.fillMaxSize().padding(contentPadding.headerInset())) {
+    val glowReach = with(LocalDensity.current) { GlowReach.toPx() }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            // The menus' soft glow at the top of the page, moving up with the first rows as the
+            // list scrolls and gone once they are, so it never stays pinned behind the bar.
+            .sheetGlow(MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.primary, RectangleShape) {
+                val scrolled = if (listState.firstVisibleItemIndex == 0) {
+                    listState.firstVisibleItemScrollOffset.toFloat()
+                } else {
+                    glowReach
+                }
+                -scrolled.coerceAtMost(glowReach)
+            }
+            .padding(contentPadding.headerInset())
+    ) {
         TopAppBar(
             title = {
                 Text(
@@ -122,3 +141,6 @@ internal fun SettingsCategoryScreen(
         }
     }
 }
+
+/** How far the glow reaches down the page: once the list has scrolled this far, it has gone. */
+private val GlowReach = 200.dp

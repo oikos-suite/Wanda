@@ -41,7 +41,7 @@ internal fun ProfileHero(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .sheetGlow(MaterialTheme.colorScheme.surface, tint, RectangleShape) { -rise }
+            .sheetGlow(MaterialTheme.colorScheme.background, tint, RectangleShape) { -rise }
             .padding(start = 24.dp, end = 24.dp, top = 8.dp)
     ) {
         CuteAvatar(

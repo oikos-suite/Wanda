@@ -589,6 +589,8 @@
     <string name="settings_device_stops_appearing_other_devices">This device stops appearing to your other devices and can no longer pick up their sessions. You will need the server address and passphrase to pair again.</string>
     <string name="settings_domain">Domain</string>
     <string name="settings_download_liked_tracks_now">Download liked tracks now</string>
+    <string name="settings_download_liked_short">Download liked</string>
+    <string name="settings_clear_cache_short">Clear cache</string>
     <string name="settings_dynamic_cover_art_theme">Dynamic cover art theme</string>
     <string name="settings_export_everything">Export everything</string>
     <string name="settings_external_libraries_links">External libraries &amp; links</string>
@@ -632,7 +634,6 @@
     <string name="settings_online_lyrics_lookup">Online lyrics lookup</string>
     <string name="settings_only_play_what_already_device">Only play what is already on this device. Wanda offers to turn this on and off as your connection changes.</string>
     <string name="settings_open">Open</string>
-    <string name="settings_otherwise_happens_wi_fi_while">Otherwise this happens on Wi-Fi while charging</string>
     <string name="settings_p2p_device_sync">P2P Device Sync</string>
     <string name="settings_passphrase">Passphrase</string>
     <string name="settings_passphrase_device_token">Passphrase or Device Token</string>

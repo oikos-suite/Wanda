@@ -10,9 +10,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -35,8 +39,8 @@ fun SettingsSection(title: String, modifier: Modifier = Modifier) {
 /**
  * A setting row's glyph, on a plain tonal circle — discreet rather than the settings hub's own
  * per-category coloured badge ([SettingsCategoryRow]): one setting has no hue of its own to give
- * it, so this is the same neutral surface tone for every row rather than a colour invented per
- * icon. Still a real circle behind it, not a bare floating glyph, so a page of a dozen rows reads
+ * it, so every row has the same neutral circle and the theme's primary glyph, as the menus' link
+ * rows do, rather than a colour invented per icon. Still a real circle behind it, not a bare floating glyph, so a page of a dozen rows reads
  * as a column of distinct controls instead of a column of icons that happen to have labels.
  */
 @Composable
@@ -58,7 +62,7 @@ private fun SettingsIconBadge(
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
+            tint = MaterialTheme.colorScheme.primary
                 .copy(alpha = if (enabled) 1f else DisabledAlpha),
             modifier = Modifier.size(IconGlyphSize)
         )
@@ -191,7 +195,19 @@ fun SettingsToggle(
                 )
             }
         }
-        Switch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            enabled = enabled,
+            // An icon in the thumb, on and off, like the menus' toggles: the state reads without colour.
+            thumbContent = {
+                Icon(
+                    imageVector = if (checked) Icons.Rounded.Check else Icons.Rounded.Close,
+                    contentDescription = null,
+                    modifier = Modifier.size(SwitchDefaults.IconSize)
+                )
+            }
+        )
     }
 }
 
