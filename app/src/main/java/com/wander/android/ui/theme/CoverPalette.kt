@@ -179,3 +179,13 @@ fun CoverTintedTheme(
         CompositionLocalProvider(LocalTintRoot provides TintRoot(untinted, ownOrOuterSeed, black), content = content)
     }
 }
+
+/**
+ * The scheme from before any [CoverTintedTheme] tinted it, AMOLED black where the app is, for a
+ * surface that takes only a hint of a cover's colour of its own.
+ */
+@Composable
+fun untintedColorScheme(): ColorScheme {
+    val root = LocalTintRoot.current ?: return MaterialTheme.colorScheme
+    return if (root.amoled && LocalDarkTheme.current) root.untinted.toAmoled() else root.untinted
+}

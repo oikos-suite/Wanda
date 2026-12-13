@@ -1,25 +1,32 @@
 package com.wander.android.ui.components
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
+import androidx.compose.material.icons.automirrored.rounded.QueueMusic
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.LibraryAdd
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.data.model.SourceType
 import com.wander.android.data.model.UnifiedPlaylist
 import com.wander.android.data.model.nameRes
 
-/**
- * What you can do with a playlist, on a long press: the same menu as a track's and an album's. A
- * long press on a playlist's row lifts it and fans its arc out first ([TrackMenuLift]); "Everything"
- * there, or opening it from anywhere else, brings up the sheet, where deleting waits under "More".
- */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlaylistActionsSheet(
     playlist: UnifiedPlaylist,
@@ -31,7 +38,6 @@ fun PlaylistActionsSheet(
     onShare: (() -> Unit)? = null,
     onDelete: (() -> Unit)? = null
 ) {
-    val opening = rememberMenuOpening(playlist.menuKey)
     var confirmingDelete by remember { mutableStateOf(false) }
     if (confirmingDelete && onDelete != null) {
         // A Wanda playlist exists only here; a backend's is deleted on the server too. Either way
@@ -53,40 +59,66 @@ fun PlaylistActionsSheet(
         return
     }
 
-    val text = playlistMenuText()
-    val actions = CollectionActions(
-        onPlay = onPlay,
-        onPlayNext = onPlayNext,
-        onAddToQueue = onAddToQueue,
-        onAddToPlaylist = onAddToPlaylist,
-        onShare = onShare,
-        onDelete = onDelete?.let { { confirmingDelete = true } }
-    )
-    val menuFor = { dismiss: () -> Unit -> buildCollectionMenu(actions, text, artist = null, dismiss = dismiss) }
-    val pressed = opening.pressed
-    if (opening.arc && pressed != null) {
-        TrackMenuLift(
-            row = pressed,
-            liked = false,
-            onToggleLike = null,
-            menu = menuFor,
-            onMore = opening::more,
-            onClosed = { opening.arcClosed(onDismiss) }
-        )
-    }
-    if (!opening.sheet) return
+    CoverTintedSheet(artworkUrl = playlist.coverArtUrl, onDismissRequest = onDismiss) { animatedDismiss ->
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = 32.dp)
+        ) {
+            SheetHeader(
+                artworkUrl = playlist.coverArtUrl,
+                title = playlist.name,
+                subtitle = listOfNotNull(
+                    stringResource(playlist.source.nameRes),
+                    playlist.songCount.takeIf { it > 0 }
+                        ?.let { pluralStringResource(R.plurals.collection_track_count, it, it) }
+                ).joinToString(" · ")
+            )
 
-    val lead = listOfNotNull(
-        stringResource(playlist.source.nameRes),
-        playlist.songCount.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.collection_track_count, it, it) }
-    ).joinToString(" · ")
-    WandaSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ) { animatedDismiss ->
-        val menu = menuFor(animatedDismiss)
-        MenuSheetBody(menu, info = null) {
-            MenuHeader(artworkUrl = playlist.coverArtUrl, title = playlist.name, links = menu.links, lead = lead)
+            val play = stringResource(R.string.action_play)
+            val playNext = stringResource(R.string.action_play_next)
+            val addQueue = stringResource(R.string.common_add_queue)
+            val addToPlaylist = stringResource(R.string.action_add_to_playlist)
+            val playlistCaption = stringResource(R.string.menu_caption_playlist)
+            val queueCaption = stringResource(R.string.menu_caption_queue)
+            val share = stringResource(R.string.action_share)
+            val delete = stringResource(R.string.common_delete_playlist)
+            ActionButtonGroup(
+                actions = buildList {
+                    add(
+                        MenuAction(Icons.Rounded.PlayArrow, play, ActionEmphasis.PRIMARY) {
+                            onPlay(); animatedDismiss()
+                        }
+                    )
+                    add(
+                        MenuAction(Icons.AutoMirrored.Rounded.PlaylistAdd, playNext, ActionEmphasis.SECONDARY) {
+                            onPlayNext(); animatedDismiss()
+                        }
+                    )
+                    onShare?.let {
+                        add(MenuAction(Icons.Rounded.Share, share, ActionEmphasis.ICON) { it(); animatedDismiss() })
+                    }
+                    onAddToPlaylist?.let {
+                        val icon = Icons.Rounded.LibraryAdd
+                        add(
+                            MenuAction(icon, addToPlaylist, ActionEmphasis.ICON, caption = playlistCaption) {
+                                it(); animatedDismiss()
+                            }
+                        )
+                    }
+                    val queue = Icons.AutoMirrored.Rounded.QueueMusic
+                    add(
+                        MenuAction(queue, addQueue, ActionEmphasis.ICON, caption = queueCaption) {
+                            onAddToQueue(); animatedDismiss()
+                        }
+                    )
+                    onDelete?.let {
+                        add(MenuAction(Icons.Rounded.Delete, delete, ActionEmphasis.DANGER) { confirmingDelete = true })
+                    }
+                }
+            )
         }
     }
 }
