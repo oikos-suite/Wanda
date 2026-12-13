@@ -87,8 +87,11 @@ internal fun MyProfileActions(
     ConnectedGroup(
         actions = actions,
         size = ConnectedSize.ROW,
-        weights = if (paired) listOf(2.2f, 1f, 1f) else listOf(1f),
+        weights = if (paired) listOf(STATS_WEIGHT, 1f, 1f) else listOf(1f),
         text = { if (it.emphasis == ActionEmphasis.PRIMARY) it.label else "" },
         modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 18.dp)
     )
 }
+
+/** My listening, labelled, against the two icon segments beside it. */
+private const val STATS_WEIGHT = 2.2f

@@ -4,55 +4,59 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.material3.MaterialShapes
+import com.wander.android.ui.components.groupedListItem
+import com.wander.android.ui.components.instantPress
 import com.wander.android.ui.components.rememberHaptics
 import com.wander.android.ui.components.rememberPressMorphShape
-import com.wander.android.ui.components.rememberPressScale
-import com.wander.android.ui.components.instantPress
 
 /**
- * One category on the settings hub: a coloured badge, a title, and a sentence saying what is inside.
+ * One category on the settings hub, as a grouped row: a coloured badge, a title, a sentence saying
+ * what is inside, and a chevron.
  *
  * The badge is the category's [SettingsCategory.hue] at low alpha with the glyph at full strength
  * over it. One colour, two opacities — so the pairing can never be illegible the way two
  * independently chosen colours can, and it needs no light/dark variant.
  *
- * Two motions, and they do different jobs. The row springs down under a finger like every card in
- * the app ([rememberPressScale]), which is the press. The glyph then gives a short wiggle on
+ * Two motions, and they do different jobs. The row rounds off under a finger like every grouped
+ * row in the app ([groupedListItem]), which is the press. The glyph then gives a short wiggle on
  * release, which is the *acknowledgement* — the same idiom as the player's queue button. Both specs
  * come from `MaterialTheme.motionScheme`; nothing here hand-rolls a spring.
  */
 @Composable
 internal fun SettingsCategoryRow(
     category: SettingsCategory,
+    index: Int,
+    count: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val interactionSource = remember { MutableInteractionSource() }
-    val scale by rememberPressScale(interactionSource, label = "settingsCategoryPress")
     val haptics = rememberHaptics()
 
     // A counter rather than a boolean: two taps in a row have to replay the wiggle, and a flag
@@ -88,7 +92,7 @@ internal fun SettingsCategoryRow(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
-            .scale(scale)
+            .groupedListItem(index, count)
             .instantPress(interactionSource)
             .clickable(
                 interactionSource = interactionSource,
@@ -99,7 +103,8 @@ internal fun SettingsCategoryRow(
                     onClick()
                 }
             )
-            .padding(horizontal = 20.dp, vertical = 18.dp)
+            .heightIn(min = 72.dp)
+            .padding(start = 10.dp, end = 12.dp, top = 8.dp, bottom = 8.dp)
     ) {
         Box(
             contentAlignment = Alignment.Center,
@@ -122,23 +127,31 @@ internal fun SettingsCategoryRow(
             )
         }
 
-        Column(modifier = Modifier.padding(start = 16.dp)) {
+        Column(modifier = Modifier.weight(1f).padding(start = 14.dp)) {
             Text(
                 text = stringResource(category.label),
-                style = MaterialTheme.typography.titleMedium
+                style = MaterialTheme.typography.bodyLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
             Text(
                 text = stringResource(category.subtitle),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 2.dp)
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
+        Icon(
+            Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
-private val BadgeSize = 56.dp
-private val GlyphSize = 30.dp
+private val BadgeSize = 40.dp
+private val GlyphSize = 22.dp
 
 /**
  * Enough tint to read as a coloured badge, little enough that the glyph over it stays the thing you

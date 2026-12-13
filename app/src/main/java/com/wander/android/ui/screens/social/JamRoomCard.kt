@@ -102,7 +102,7 @@ private fun CodeRow(code: String, onShare: () -> Unit) {
                 }
             ),
             size = ConnectedSize.FOOT,
-            weights = listOf(2.4f, 1f),
+            weights = listOf(SHARE_WEIGHT, 1f),
             text = { if (it.emphasis == ActionEmphasis.PRIMARY) it.label else "" },
             modifier = Modifier.fillMaxWidth()
         )
@@ -123,7 +123,7 @@ private fun MembersPanel(members: List<String>, onInvite: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 12.dp)
         ) {
-            Row(horizontalArrangement = Arrangement.spacedBy((-8).dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(FACE_OVERLAP.dp)) {
                 members.take(MAX_FACES).forEach { member ->
                     // Ringed in the card's colour, so overlapping faces stay apart.
                     CuteAvatar(seed = member, size = 40.dp, showBorder = true, borderColor = card)
@@ -194,3 +194,9 @@ internal fun shareJam(context: Context, shareUrl: String?, code: String) {
 }
 
 private const val MAX_FACES = 3
+
+/** Share is the code row's reason to exist: it takes most of the width. */
+private const val SHARE_WEIGHT = 2.4f
+
+/** How far each face slides under the one before it, in dp. */
+private const val FACE_OVERLAP = -8

@@ -57,16 +57,7 @@ internal fun ActivityScreen(
             )
         }
 
-        item(key = "filters") {
-            ConnectedToggleGroup(
-                options = ActivityFilter.entries,
-                selected = state.filter,
-                label = { stringResource(it.label) },
-                onSelect = viewModel::setFilter,
-                uncheckedContainer = MaterialTheme.colorScheme.surfaceContainerHighest,
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 6.dp)
-            )
-        }
+        item(key = "filters") { ActivityFilters(state.filter, onSelect = viewModel::setFilter) }
 
         state.error?.let { error ->
             item(key = "error") {

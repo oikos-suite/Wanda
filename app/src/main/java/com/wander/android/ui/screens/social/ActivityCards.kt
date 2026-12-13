@@ -24,6 +24,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wander.android.R
+import com.wander.android.ui.components.ConnectedToggleGroup
 import com.wander.android.ui.components.ImmersiveHero
 import com.wander.android.ui.components.RoundBackButton
 
@@ -82,6 +83,19 @@ internal fun ActivityHero(
                 fontWeight = FontWeight.ExtraBold
             )
         }
+    )
+}
+
+/** The four slices of the feed as one connected group. */
+@Composable
+internal fun ActivityFilters(filter: ActivityFilter, onSelect: (ActivityFilter) -> Unit) {
+    ConnectedToggleGroup(
+        options = ActivityFilter.entries,
+        selected = filter,
+        label = { stringResource(it.label) },
+        onSelect = onSelect,
+        uncheckedContainer = MaterialTheme.colorScheme.surfaceContainerHighest,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 6.dp)
     )
 }
 

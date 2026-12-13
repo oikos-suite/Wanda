@@ -86,7 +86,7 @@ internal fun OffGridSharingToggle(isAdvertising: Boolean, onStart: () -> Unit, o
     ConnectedGroup(
         actions = if (isAdvertising) listOf(find, stop) else listOf(find),
         size = ConnectedSize.ROW,
-        weights = if (isAdvertising) listOf(2.4f, 1f) else listOf(1f),
+        weights = if (isAdvertising) listOf(FIND_WEIGHT, 1f) else listOf(1f),
         text = { if (it === find) it.label else "" },
         modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 18.dp)
     )
@@ -203,3 +203,6 @@ internal fun UnsupportedNotice() {
         )
     }
 }
+
+/** Being findable, labelled, against the stop segment beside it. */
+private const val FIND_WEIGHT = 2.4f

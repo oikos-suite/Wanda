@@ -5,6 +5,17 @@
     <string name="library_filter_most_played">Plus écoutés</string>
     <string name="library_filter_recent">Récents</string>
     <string name="library_filter_followed">Suivis</string>
+    <!-- The other half of the Artists pair: every artist in the library, against those followed -->
+    <string name="library_filter_all_artists">Bibliothèque</string>
+    <string name="library_followed_new">Nouveau</string>
+    <plurals name="library_followed_count">
+        <item quantity="one">%d artiste suivi</item>
+        <item quantity="other">%d artistes suivis</item>
+    </plurals>
+    <plurals name="library_followed_fresh">
+        <item quantity="one">%d sortie récente</item>
+        <item quantity="other">%d sorties récentes</item>
+    </plurals>
     <string name="library_filter_in_progress">En cours</string>
     <string name="library_filter_unplayed">Non écoutés</string>
 
