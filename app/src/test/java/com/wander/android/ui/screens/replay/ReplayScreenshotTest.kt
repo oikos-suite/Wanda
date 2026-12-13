@@ -128,15 +128,20 @@ private fun ReplayShot(card: ReplayCard, index: Int, state: ReplayUiState) {
                 canPause = index != state.deck.lastIndex,
                 onTogglePause = {},
                 onClose = {},
-                canShare = index != state.deck.lastIndex,
-                onShare = {},
                 isMuted = false,
                 onToggleMute = {},
-                modifier = Modifier.align(Alignment.TopEnd).padding(end = 8.dp, top = 20.dp)
+                modifier = Modifier.align(Alignment.TopEnd).padding(end = 12.dp, top = 20.dp)
             )
+            if (index != state.deck.lastIndex) {
+                ReplayShareButton(
+                    onShare = {},
+                    ink = ReplayInk,
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 16.dp, vertical = 16.dp)
+                )
+            }
             ReplayNowPlayingPill(
                 song = song,
-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 64.dp)
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 84.dp)
             )
         }
     }

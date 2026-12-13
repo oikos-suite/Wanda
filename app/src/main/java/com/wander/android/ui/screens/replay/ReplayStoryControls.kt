@@ -130,10 +130,9 @@ private fun SoundAndPause(
     }
 }
 
-/** "Partager cette carte", wide at the foot of the story: the card's own colour on white. */
+/** "Partager cette carte", wide at the foot of the story: the card's colour, [ink], on its text colour. */
 @Composable
-internal fun ReplayShareButton(onShare: () -> Unit, modifier: Modifier = Modifier) {
-    val ink = LocalReplayContainer.current
+internal fun ReplayShareButton(onShare: () -> Unit, ink: Color, modifier: Modifier = Modifier) {
     Surface(
         onClick = onShare,
         shape = CircleShape,

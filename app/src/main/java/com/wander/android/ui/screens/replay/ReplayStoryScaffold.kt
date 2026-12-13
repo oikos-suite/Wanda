@@ -219,6 +219,7 @@ internal fun ReplayStoryScaffold(
                             }
                         }
                     },
+                    ink = background,
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .safeDrawingPadding()
