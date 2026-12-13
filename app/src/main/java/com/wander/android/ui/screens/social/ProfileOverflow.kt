@@ -77,38 +77,56 @@ internal fun RowScope.ProfileMoreSegment(profile: AgroProfile, onRemove: () -> U
         modifier = Modifier.semantics { contentDescription = more }
     ) {
         Icon(Icons.Rounded.MoreHoriz, contentDescription = null)
-        DropdownMenu(
+        ProfileMoreMenu(
             expanded = open,
-            onDismissRequest = { open = false },
-            shape = RoundedCornerShape(20.dp),
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            offset = DpOffset(x = (-12).dp, y = 10.dp),
-            shadowElevation = 6.dp,
-            modifier = Modifier.padding(horizontal = 6.dp)
-        ) {
-            if (profile.friendState == FriendState.ACCEPTED) {
-                MenuEntry(
-                    label = stringResource(R.string.social_remove_friend),
-                    icon = { Icon(Icons.Rounded.PersonRemove, null, Modifier.size(20.dp)) },
-                    iconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textColor = MaterialTheme.colorScheme.onSurface,
-                    onClick = {
-                        open = false
-                        confirm.ask(removeFriend)
-                    }
-                )
+            canUnfriend = profile.friendState == FriendState.ACCEPTED,
+            onDismiss = { open = false },
+            onRemove = {
+                open = false
+                confirm.ask(removeFriend)
+            },
+            onBlock = {
+                open = false
+                confirm.ask(block)
             }
+        )
+    }
+}
+
+/** The segment's menu: unfriend, for a friend only, and block, in the error colour. */
+@Composable
+private fun ProfileMoreMenu(
+    expanded: Boolean,
+    canUnfriend: Boolean,
+    onDismiss: () -> Unit,
+    onRemove: () -> Unit,
+    onBlock: () -> Unit
+) {
+    DropdownMenu(
+        expanded = expanded,
+        onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(20.dp),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        offset = DpOffset(x = (-12).dp, y = 10.dp),
+        shadowElevation = 6.dp,
+        modifier = Modifier.padding(horizontal = 6.dp)
+    ) {
+        if (canUnfriend) {
             MenuEntry(
-                label = stringResource(R.string.social_block),
-                icon = { Icon(Icons.Rounded.Block, null, Modifier.size(20.dp)) },
-                iconColor = MaterialTheme.colorScheme.error,
-                textColor = MaterialTheme.colorScheme.error,
-                onClick = {
-                    open = false
-                    confirm.ask(block)
-                }
+                label = stringResource(R.string.social_remove_friend),
+                icon = { Icon(Icons.Rounded.PersonRemove, null, Modifier.size(20.dp)) },
+                iconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                textColor = MaterialTheme.colorScheme.onSurface,
+                onClick = onRemove
             )
         }
+        MenuEntry(
+            label = stringResource(R.string.social_block),
+            icon = { Icon(Icons.Rounded.Block, null, Modifier.size(20.dp)) },
+            iconColor = MaterialTheme.colorScheme.error,
+            textColor = MaterialTheme.colorScheme.error,
+            onClick = onBlock
+        )
     }
 }
 

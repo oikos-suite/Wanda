@@ -27,8 +27,9 @@ import com.wander.android.ui.theme.rememberCoverSeedColor
 
 /**
  * What the queue drawer holds: what is playing under a soft glow of its cover, then the Up next and
- * History tabs, the queue's own actions, and the list of whichever tab is picked. The host, [QueueDrawer], owns the gestures, the long-press
- * sheet and the undo snackbar; everything here is laid out on its surface.
+ * History tabs, the queue's own actions, and the list of whichever tab is picked. The host,
+ * [QueueDrawer], owns the gestures, the long-press sheet and the undo snackbar; everything here is
+ * laid out on its surface.
  */
 @Composable
 internal fun QueueDrawerBody(
