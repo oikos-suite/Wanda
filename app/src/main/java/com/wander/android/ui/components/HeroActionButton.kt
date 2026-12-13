@@ -54,7 +54,7 @@ private fun HeroActionTint.colors(): Pair<Color, Color> {
 }
 
 /**
- * One button in a detail page's hero rows — the artist, album and playlist pages all use it.
+ * One button in a row of big stadium actions — Home's edit bar and a profile's actions use it.
  *
  * Each button is `Modifier.weight(...)` rather than a fixed size, the identical mechanism
  * `ActionButtonGroup` already uses for every context menu in the app: a button's *own* press state
@@ -168,18 +168,11 @@ internal fun HeroActionRow(
 private val HeroRowInset = 16.dp
 private val HeroButtonGap = 10.dp
 
-/** The transport row: play and the controls that start playback some other way. */
+/** The taller of the two rows. */
 internal val HeroTransportRowHeight = 104.dp
 
-/** The row under it: share, follow, convert, download. */
+/** The shorter row. */
 internal val HeroSecondaryRowHeight = 80.dp
 
 internal val HeroPlayIconSize = 32.dp
 internal val HeroActionIconSize = 26.dp
-
-/**
- * The play button's share of the transport row before any press. Wider than its neighbours, not
- * just present among them: the one control the page exists for still reads as the biggest thing in
- * the row, the same way `WideWeight` gives a context menu's primary action more room.
- */
-internal const val HeroPlayWeight = 1.6f

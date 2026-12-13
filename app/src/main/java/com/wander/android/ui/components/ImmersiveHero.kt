@@ -20,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
@@ -62,10 +63,13 @@ fun ImmersiveHero(
     overlay: @Composable BoxScope.() -> Unit = {},
     /** Carries the picture in from the card that opened the page; see [sharedArtwork]. */
     sharedKey: String? = null,
+    /** The picture's colour, glowing softly at the sheet's top edge; null for a plain sheet. */
+    glow: Color? = null,
     caption: @Composable ColumnScope.() -> Unit
 ) {
     ImmersiveHero(
         modifier = modifier,
+        glow = glow,
         aspect = aspect,
         horizontalPadding = horizontalPadding,
         captionAlignment = captionAlignment,
@@ -106,6 +110,8 @@ fun ImmersiveHero(
     horizontalPadding: Dp = 24.dp,
     captionAlignment: Alignment.Horizontal = Alignment.Start,
     overlay: @Composable BoxScope.() -> Unit = {},
+    /** The long-press menu's glow, in the picture's colour, at the sheet's top; see [sheetGlow]. */
+    glow: Color? = null,
     backdrop: @Composable BoxScope.() -> Unit,
     caption: @Composable ColumnScope.() -> Unit
 ) {
@@ -122,11 +128,23 @@ fun ImmersiveHero(
                 overlay()
             }
         }
+        val surface = MaterialTheme.colorScheme.surface
         Surface(
             shape = HeroSheetShape,
-            color = MaterialTheme.colorScheme.surface,
+            // With a glow, the glow draws the sheet's surface itself, under the glow.
+            color = if (glow != null) Color.Transparent else surface,
             // Over the cover that rises behind it, including while that cover is still flying in.
-            modifier = Modifier.aboveSharedArtwork().fillMaxWidth().riseBy(HeroSheetOverlap)
+            modifier = Modifier
+                .aboveSharedArtwork()
+                .fillMaxWidth()
+                .riseBy(HeroSheetOverlap)
+                .then(
+                    if (glow != null) {
+                        Modifier.sheetGlow(container = surface, glow = glow, shape = HeroSheetShape, top = { 0f })
+                    } else {
+                        Modifier
+                    }
+                )
         ) {
             Column(
                 horizontalAlignment = captionAlignment,

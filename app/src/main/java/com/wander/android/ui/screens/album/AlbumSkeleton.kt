@@ -11,11 +11,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.wander.android.ui.components.HeroActionRow
-import com.wander.android.ui.components.HeroActionSkeleton
-import com.wander.android.ui.components.HeroPlayWeight
-import com.wander.android.ui.components.HeroSecondaryRowHeight
-import com.wander.android.ui.components.HeroTransportRowHeight
+import com.wander.android.ui.components.HeroConnectedSkeleton
 import com.wander.android.ui.components.ImmersiveHeroSkeleton
 import com.wander.android.ui.components.SkeletonRow
 
@@ -41,22 +37,15 @@ internal fun AlbumSkeleton(contentPadding: PaddingValues, modifier: Modifier = M
 }
 
 /**
- * Matches [AlbumHero] box for box, so nothing shifts when the real header replaces it. The second
- * row is drawn too: nearly every album and playlist can at least be shared.
+ * Matches [AlbumHero] box for box, so nothing shifts when the real header replaces it: play,
+ * shuffle, share and download, what nearly every album and playlist shows.
  */
 @Composable
 private fun HeaderSkeleton() {
     Column(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
         ImmersiveHeroSkeleton(aspect = CoverAspect)
-        HeroActionRow(height = HeroTransportRowHeight, modifier = Modifier.padding(top = 18.dp)) {
-            HeroActionSkeleton(weight = 1f)
-            HeroActionSkeleton(weight = HeroPlayWeight)
-        }
-        HeroActionRow(
-            height = HeroSecondaryRowHeight,
-            modifier = Modifier.padding(top = 14.dp, bottom = 4.dp)
-        ) {
-            HeroActionSkeleton(weight = 1f)
-        }
+        HeroConnectedSkeleton(count = ALBUM_ACTION_COUNT)
     }
 }
+
+private const val ALBUM_ACTION_COUNT = 4
