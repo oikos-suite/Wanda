@@ -74,8 +74,7 @@ internal class FollowedArtistsViewModel @Inject constructor(
     }
 
     /**
-     * Opening a "New" artist is reading the news, as on Home's rail: the badge goes, there and here,
-     * until their next release.
+     * Opening a "New" artist is reading the news: the badge goes until their next release.
      */
     fun onOpened(artist: FollowedArtist) {
         if (!artist.fresh) return
@@ -118,7 +117,7 @@ internal class FollowedArtistsViewModel @Inject constructor(
     private companion object {
         const val MILLIS_PER_SECOND = 1_000L
 
-        /** The same two weeks Home's rail calls new. */
+        /** How long a release counts as new: two weeks. */
         const val FRESH_WINDOW_SECONDS = 14L * 24 * 60 * 60
     }
 }

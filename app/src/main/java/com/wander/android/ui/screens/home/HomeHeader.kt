@@ -12,18 +12,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.ui.components.HeaderActions
 import com.wander.android.ui.components.MenuAction
-import com.wander.android.ui.components.sheetGlow
 
 @Composable
 internal fun HomeHeader(
@@ -31,18 +27,13 @@ internal fun HomeHeader(
     hasSession: Boolean,
     onOpenSessions: () -> Unit,
     onOpenSettings: () -> Unit,
-    onOpenArtist: (String, String?) -> Unit,
-    pastActions: List<CustomAccessibilityAction>,
-    glowRise: Dp
+    pastActions: List<CustomAccessibilityAction>
 ) {
-    // The menus' soft glow behind the top of Home, starting under the status bar: it belongs to
-    // this first item, so it scrolls away with it rather than staying pinned.
-    val rise = with(LocalDensity.current) { glowRise.toPx() }
-    val scheme = MaterialTheme.colorScheme
-    Column(modifier = Modifier.sheetGlow(scheme.background, scheme.primary, RectangleShape) { -rise }) {
+    // Just the greeting and, when a source is cut off, the line that says so. The page's glow is
+    // drawn behind the whole screen, not here, so it has no edge where this item ends.
+    Column {
         HomeGreetingRow(greeting, hasSession, onOpenSessions, onOpenSettings, pastActions)
         SourceStatusLine()
-        ArtistRail(onOpenArtist)
     }
 }
 
