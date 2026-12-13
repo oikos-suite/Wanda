@@ -1,32 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Fingerprints screen: the recognition model row. %1$d is a percentage. -->
-    <string name="fp_model_downloading">Downloading… %1$d%%</string>
-    <!-- %1$d songs with a fingerprint, out of %2$d songs (the quantity). -->
-    <plurals name="fp_model_ready">
-        <item quantity="one">Downloaded and checked. %1$d of %2$d song has a neural fingerprint.</item>
-        <item quantity="other">Downloaded and checked. %1$d of %2$d songs have a neural fingerprint.</item>
-    </plurals>
+    <string name="fp_model_downloading">Téléchargement… %1$d %%</string>
     <!-- %1$d is the model size in megabytes. -->
-    <string name="fp_model_absent">Not downloaded. The recogniser needs a one-time %1$d MB model.</string>
-    <string name="fp_model_retry_download">Retry download</string>
-    <string name="fp_model_download">Download model</string>
+    <string name="fp_model_absent">Non téléchargé. La reconnaissance a besoin d’un modèle de %1$d Mo, téléchargé une seule fois.</string>
+    <string name="fp_model_retry_download">Réessayer le téléchargement</string>
+    <string name="fp_model_download">Télécharger le modèle</string>
     <!-- Fingerprints screen: summary. -->
-    <string name="fp_pause_measuring">Pause measuring</string>
-    <string name="fp_resume_measuring">Resume measuring</string>
+    <!-- Fingerprints screen: the summary card. %1$s is the library's song count, already formatted. -->
+    <string name="fp_of_total">sur %1$s</string>
+    <!-- Under the big count of recognisable songs. -->
+    <plurals name="fp_recognisable_songs">
+        <item quantity="one">titre reconnaissable</item>
+        <item quantity="other">titres reconnaissables</item>
+    </plurals>
+    <!-- %1$s is the title of the song being measured. -->
+    <string name="fp_measuring_track">Mesure en cours : %1$s</string>
+    <!-- Icon button beside pause, opening the rules of when measuring runs. -->
+    <string name="fp_when_to_measure">Quand mesurer</string>
+    <string name="fp_by_source">Par source</string>
+    <!-- Measured songs out of all songs of a source. -->
+    <string name="fp_source_count">%1$d / %2$d</string>
+    <string name="fp_source_server">Bibliothèque Navidrome</string>
+    <string name="fp_source_server_sub">La musique de votre serveur</string>
+    <string name="fp_source_local">Fichiers locaux</string>
+    <string name="fp_source_online">Titres en ligne</string>
+    <string name="fp_source_online_sub">YouTube Music</string>
+    <string name="fp_pause_measuring">Mettre en pause</string>
+    <string name="fp_resume_measuring">Reprendre la mesure</string>
     <!-- Songs the indexer tried and could not read; it backs off and tries again later. -->
     <plurals name="fp_failed_count">
-        <item quantity="one">%1$d song couldn’t be read. It will be tried again later, or now if you pause and resume.</item>
-        <item quantity="other">%1$d songs couldn’t be read. They will be tried again later, or now if you pause and resume.</item>
+        <item quantity="one">%1$d titre n’a pas pu être lu. Il sera réessayé plus tard, ou tout de suite si vous mettez en pause puis reprenez.</item>
+        <item quantity="other">%1$d titres n’ont pas pu être lus. Ils seront réessayés plus tard, ou tout de suite si vous mettez en pause puis reprenez.</item>
     </plurals>
     <!-- Measuring notification. %1$d songs done of %2$d in this batch (the quantity). -->
     <plurals name="notif_measuring_progress">
-        <item quantity="one">%1$d of %2$d song</item>
-        <item quantity="other">%1$d of %2$d songs</item>
+        <item quantity="one">%1$d titre sur %2$d</item>
+        <item quantity="other">%1$d titres sur %2$d</item>
     </plurals>
     <!-- %1$d done of %2$d in this batch, %3$d songs left in the whole library (the quantity). -->
     <plurals name="notif_measuring_progress_remaining">
-        <item quantity="one">%1$d of %2$d · %3$d song left</item>
-        <item quantity="other">%1$d of %2$d · %3$d songs left</item>
+        <item quantity="one">%1$d sur %2$d · %3$d titre restant</item>
+        <item quantity="other">%1$d sur %2$d · %3$d titres restants</item>
     </plurals>
 </resources>

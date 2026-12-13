@@ -616,7 +616,7 @@
     <string name="settings_passphrase">Phrase d\'authentification</string>
     <string name="settings_passphrase_device_token">Phrase d\'authentification ou jeton d\'appareil</string>
     <string name="settings_paused_incognito">Mis en pause par le mode incognito</string>
-    <string name="settings_paused_nothing_being_measured_until">En pause. Rien n\'est mesuré jusqu\'à ce que vous ne le permettiez.</string>
+    <string name="settings_paused_nothing_being_measured_until">En pause. Rien n\'est mesuré tant que vous ne reprenez pas.</string>
     <string name="settings_playlist_imported">Playlist importée ! 🎉</string>
     <string name="settings_query_lrclib_when_no_local_or_server_lyrics">Interroger LRCLIB lorsqu\'aucune parole n\'est trouvée, ni localement ni sur le serveur</string>
     <string name="settings_query_musicbrainz_for_accurate_artist_id">Interroger MusicBrainz pour identifier un artiste à l\'aide de son identifiant unique, plutôt qu\'à partir de son nom uniquement</string>
@@ -664,7 +664,6 @@
     <string name="settings_sign_out_youtube_music">Se déconnecter de YouTube Music ?</string>
     <string name="settings_signs_out_every_source_erases">Se déconnecter de toutes les sources et supprimer les secrets ?</string>
     <string name="settings_some_servers_let_anyone_hold">Certains serveurs autorisent les utilisateurs mais nécessitent l\'approbation. D\'autres ont besoin d\'un code.</string>
-    <string name="settings_song_recognisable_once_has_neural">Une chanson est reconnaissable une fois qu\'il a une empreinte acoustique (voir le modèle de reconnaissance ci-dessus). Ci-bas, vert pour calculé, bleu pour mesure en cours et rouge pour non calculé.</string>
     <string name="settings_stop_recording_plays_stop_telling">Arrêter l\'enregistrement des écoutes et cesse de communiquer aux autres ce que vous écoutez. Toutes les options ci-bas sont désactivées quand cette option est activée.</string>
     <string name="settings_subtly_tint_app_colours_from">Change subtilement la teinte en fonction de la couleur de la pochette</string>
     <string name="settings_sweep_active_word_one_letter">Surligne le mot actif lettre par lettre dans un style de karaoké. Désactivé surligne la ligne active.</string>
@@ -850,11 +849,8 @@
     <string name="queue_tracks">%1$s des %2$s pistes</string>
     <string name="queue_voted">Voté (%1$s)</string>
     <string name="search_nothing_found_connected_sources">Rien n\'a été trouvé pour \"%1$s\" dans vos sources connectées.</string>
-    <string name="settings_measuring_now">Mesure \"%1$s\" actuellement</string>
     <string name="settings_now_exists">\"%1$s\" existe maintenant sur %2$s.</string>
-    <string name="settings_of">%1$s · %2$s de %3$s</string>
     <string name="settings_plays_would_combine">%1$s écoutes seraient combinées</string>
-    <string name="settings_recognisable">%1$s sur %2$s reconnaissables</string>
     <string name="settings_signed_as">Connecté en tant que %1$s.</string>
     <string name="social_first_discover_circle_s_top">Premier à découvrir %1$s dans les pistes populaires du cercle avant tout le monde</string>
     <string name="social_more_go">%1$s - %2$s restants</string>
@@ -1132,8 +1128,6 @@
     <string name="mix_sub_loved_once_not_heard_lately">Anciens favoris</string>
     <string name="mix_sub_library_still_unheard">Pépites cachées</string>
     <!-- Fingerprint sections -->
-    <string name="fp_section_external">Externe</string>
-    <string name="fp_section_navidrome">Subsonic</string>
     <string name="fp_section_on_device">Sur cet appareil</string>
     <string name="fp_section_external_sub">YouTube Music. La mesure prend environ une minute d\'audio depuis une source externe et peut échouer.</string>
     <string name="fp_section_navidrome_sub">Votre propre serveur. Une mesure prend environ une minute.</string>

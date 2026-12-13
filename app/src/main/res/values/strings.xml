@@ -688,7 +688,6 @@
     <string name="settings_sign_out_youtube_music">Sign out of YouTube Music?</string>
     <string name="settings_signs_out_every_source_erases">Signs out of every source and erases stored secrets</string>
     <string name="settings_some_servers_let_anyone_hold">Some servers let anyone in and hold new accounts for approval. Others need a code.</string>
-    <string name="settings_song_recognisable_once_has_neural">A song is recognisable once it has a neural fingerprint (see Recognition model above). Green below is done, blue is being measured now, red is neither.</string>
     <string name="settings_stop_recording_plays_stop_telling">Stop recording plays, and stop telling anyone what you are listening to. Everything below is off while this is on.</string>
     <string name="settings_subtly_tint_app_colours_from">Subtly tint the app with colours from the album cover</string>
     <string name="settings_sweep_active_word_one_letter">Sweep the active word in one letter at a time, karaoke-style. Off highlights the whole line as it\'s sung.</string>
@@ -878,11 +877,8 @@
     <string name="queue_tracks">%1$s of %2$s tracks</string>
     <string name="queue_voted">Voted (%1$s)</string>
     <string name="search_nothing_found_connected_sources">Nothing found for \\"%1$s\\" in your connected sources.</string>
-    <string name="settings_measuring_now">Measuring \\"%1$s\\" now</string>
     <string name="settings_now_exists">“%1$s” now exists on %2$s.</string>
-    <string name="settings_of">%1$s · %2$s of %3$s</string>
     <string name="settings_plays_would_combine">%1$s plays would combine</string>
-    <string name="settings_recognisable">%1$s of %2$s recognisable</string>
     <string name="settings_signed_as">Signed in as %1$s.</string>
     <string name="social_first_discover_circle_s_top">First to discover %1$s of the circle\'s top tracks before anyone else</string>
     <string name="social_more_go">%1$s · %2$s more to go</string>
@@ -1165,8 +1161,6 @@
     <string name="mix_sub_library_still_unheard">In your library, still unheard</string>
 
     <!-- Fingerprint sections -->
-    <string name="fp_section_external">External</string>
-    <string name="fp_section_navidrome">Subsonic</string>
     <string name="fp_section_on_device">On this device</string>
     <string name="fp_section_external_sub">YouTube Music. Measuring one fetches about a minute of audio from a third party, so these are the slowest to fill in and the likeliest to fail outright.</string>
     <string name="fp_section_navidrome_sub">Your own server. Measuring one downloads about a minute of it, so these fill in over Wi-Fi.</string>

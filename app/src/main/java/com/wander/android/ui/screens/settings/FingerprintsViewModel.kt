@@ -1,30 +1,34 @@
 package com.wander.android.ui.screens.settings
 
-import com.wander.android.R
+import android.content.Context
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.wander.android.R
 import com.wander.android.core.audio.fingerprint.EmbeddingModelManager
+import com.wander.android.core.audio.fingerprint.FingerprintIndexing
 import com.wander.android.core.audio.fingerprint.FingerprintProgress
 import com.wander.android.core.database.dao.TrackAttemptDao
 import com.wander.android.core.database.dao.TrackDao
+import com.wander.android.core.database.entity.TrackEntity
 import com.wander.android.core.notification.WorkProgressNotification
+import com.wander.android.core.security.SecureStorage
 import com.wander.android.core.work.WorkControls
 import com.wander.android.data.model.SourceType
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.data.repository.FingerprintStatus
 import com.wander.android.data.repository.FingerprintStatusRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
-import com.wander.android.core.database.entity.TrackEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -46,8 +50,11 @@ internal data class FingerprintRow(
  */
 @androidx.compose.runtime.Immutable
 internal data class FingerprintSection(
+    val source: SourceType,
     @StringRes val title: Int,
     @StringRes val subtitle: Int,
+    /** Why this group fills in slowly, or fails: shown once the group is opened. */
+    @StringRes val detail: Int,
     val rows: List<FingerprintRow>
 ) {
     val indexed: Int get() = rows.count { it.status == FingerprintStatus.INDEXED }
@@ -74,6 +81,14 @@ internal data class FingerprintsUiState(
         }
 }
 
+/** What "when to measure" can change from this page, and the model check it also holds. */
+internal class MeasureRules(
+    val onMobileData: Boolean,
+    val onMobileDataChange: (Boolean) -> Unit,
+    /** Null until the model is downloaded: before that, the model's own card offers the download. */
+    val onRecheckModel: (() -> Unit)?
+)
+
 /**
  * What the indexer has and has not done, for someone asking why a hum did not find their song.
  *
@@ -88,8 +103,23 @@ internal class FingerprintsViewModel @Inject constructor(
     statuses: FingerprintStatusRepository,
     private val workControls: WorkControls,
     private val progress: FingerprintProgress,
-    private val embeddingModel: EmbeddingModelManager
+    private val embeddingModel: EmbeddingModelManager,
+    private val secureStorage: SecureStorage,
+    @ApplicationContext private val context: Context
 ) : ViewModel() {
+
+    /** Whether measuring may use mobile data, the one rule of "when to measure" a person can change. */
+    val measuresOnMobileData: StateFlow<Boolean> = secureStorage.isIndexOnMobileDataEnabled
+
+    /** The same switch as the settings page's, with the same effect: rescheduled, and started now if allowed. */
+    fun setMeasuresOnMobileData(enabled: Boolean) {
+        secureStorage.setIndexOnMobileDataEnabled(enabled)
+        FingerprintIndexing.schedulePeriodic(context, allowMobileData = enabled)
+        if (enabled) {
+            progress.retryFailures()
+            FingerprintIndexing.enqueueNow(context)
+        }
+    }
 
     /** Fetches the ~34 MB recognition model, or retries a failed download. */
     fun downloadRecognitionModel() {
@@ -155,37 +185,15 @@ internal class FingerprintsViewModel @Inject constructor(
                 }.thenBy { it.track.title.lowercase() }
             )
 
-        // Ordered by how likely the group is to be the one you came here about, not by size.
-        //
-        // External first — YouTube Music and anything else that is neither a local file nor your
-        // own server. Those are the tracks the indexer reaches last and fails on most, because
-        // measuring one means fetching audio from a third party, so they are the group that
-        // actually explains a low count. Your own library, local or Navidrome, comes after.
+        // Your own server first, then this phone, then what is streamed: the order of the
+        // settings' sources. Each row says how far along it is, so the group that explains a low
+        // count stands out by its bar, not by its place.
         val byGroup = rows.groupBy { it.track.source }
-
-        val sections = listOfNotNull(
-            byGroup[SourceType.YTMUSIC]?.takeIf { it.isNotEmpty() }?.let {
-                FingerprintSection(
-                    title = R.string.fp_section_external,
-                    subtitle = R.string.fp_section_external_sub,
-                    rows = it
-                )
-            },
-            byGroup[SourceType.NAVIDROME]?.takeIf { it.isNotEmpty() }?.let {
-                FingerprintSection(
-                    title = R.string.fp_section_navidrome,
-                    subtitle = R.string.fp_section_navidrome_sub,
-                    rows = it
-                )
-            },
-            byGroup[SourceType.LOCAL]?.takeIf { it.isNotEmpty() }?.let {
-                FingerprintSection(
-                    title = R.string.fp_section_on_device,
-                    subtitle = R.string.fp_section_on_device_sub,
-                    rows = it
-                )
+        val sections = SECTIONS.mapNotNull { group ->
+            byGroup[group.source]?.takeIf { it.isNotEmpty() }?.let {
+                FingerprintSection(group.source, group.title, group.subtitle, group.detail, it)
             }
-        )
+        }
 
         FingerprintsUiState(
             sections = sections,
@@ -206,3 +214,32 @@ internal class FingerprintsViewModel @Inject constructor(
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), FingerprintsUiState())
 }
+
+/** One measured source's title, subtitle, and the reason it fills in as it does. */
+private class SectionStrings(
+    val source: SourceType,
+    @StringRes val title: Int,
+    @StringRes val subtitle: Int,
+    @StringRes val detail: Int
+)
+
+private val SECTIONS = listOf(
+    SectionStrings(
+        SourceType.NAVIDROME,
+        R.string.fp_source_server,
+        R.string.fp_source_server_sub,
+        R.string.fp_section_navidrome_sub
+    ),
+    SectionStrings(
+        SourceType.LOCAL,
+        R.string.fp_source_local,
+        R.string.fp_section_on_device,
+        R.string.fp_section_on_device_sub
+    ),
+    SectionStrings(
+        SourceType.YTMUSIC,
+        R.string.fp_source_online,
+        R.string.fp_source_online_sub,
+        R.string.fp_section_external_sub
+    )
+)

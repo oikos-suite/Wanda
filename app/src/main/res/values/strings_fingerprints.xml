@@ -2,17 +2,31 @@
 <resources>
     <!-- Fingerprints screen: the recognition model row. %1$d is a percentage. -->
     <string name="fp_model_downloading">Downloading… %1$d%%</string>
-    <!-- %1$d songs with a fingerprint, out of %2$d songs (the quantity). -->
-    <plurals name="fp_model_ready">
-        <item quantity="one">Downloaded and checked. %1$d of %2$d song has a neural fingerprint.</item>
-        <item quantity="other">Downloaded and checked. %1$d of %2$d songs have a neural fingerprint.</item>
-    </plurals>
     <!-- %1$d is the model size in megabytes. -->
     <string name="fp_model_absent">Not downloaded. The recogniser needs a one-time %1$d MB model.</string>
     <string name="fp_model_retry_download">Retry download</string>
     <string name="fp_model_download">Download model</string>
 
     <!-- Fingerprints screen: summary. -->
+    <!-- Fingerprints screen: the summary card. %1$s is the library's song count, already formatted. -->
+    <string name="fp_of_total">of %1$s</string>
+    <!-- Under the big count of recognisable songs. -->
+    <plurals name="fp_recognisable_songs">
+        <item quantity="one">song recognisable</item>
+        <item quantity="other">songs recognisable</item>
+    </plurals>
+    <!-- %1$s is the title of the song being measured. -->
+    <string name="fp_measuring_track">Measuring: %1$s</string>
+    <!-- Icon button beside pause, opening the rules of when measuring runs. -->
+    <string name="fp_when_to_measure">When to measure</string>
+    <string name="fp_by_source">By source</string>
+    <!-- Measured songs out of all songs of a source. -->
+    <string name="fp_source_count">%1$d / %2$d</string>
+    <string name="fp_source_server">Navidrome library</string>
+    <string name="fp_source_server_sub">The music on your server</string>
+    <string name="fp_source_local">Local files</string>
+    <string name="fp_source_online">Online songs</string>
+    <string name="fp_source_online_sub">YouTube Music</string>
     <string name="fp_pause_measuring">Pause measuring</string>
     <string name="fp_resume_measuring">Resume measuring</string>
     <!-- Songs the indexer tried and could not read; it backs off and tries again later. -->

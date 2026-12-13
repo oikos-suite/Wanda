@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.ui.components.headerInset
 import com.wander.android.ui.components.nestedListInset
@@ -66,7 +67,10 @@ internal fun SettingsScreen(
             if (query.isNotBlank()) {
                 settingsSearchResults(query) { entry -> onOpenCategory(entry.category, entry.focusKey) }
             } else {
-                itemsIndexed(SettingsCategory.entries, key = { _, it -> "category-${it.name}" }) { index, category ->
+                itemsIndexed(
+                    SettingsCategory.entries,
+                    key = { _, entry -> "category-${entry.name}" }
+                ) { index, category ->
                     SettingsCategoryRow(
                         category = category,
                         index = index,
