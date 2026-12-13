@@ -102,7 +102,7 @@
     <string name="common_add_queue">Ajouter à la file</string>
     <string name="common_all">Tout</string>
     <string name="common_another_app_may_using_microphone">Une autre application utilise peut-être le micro.</string>
-    <string name="common_next">Prochain</string>
+    <string name="common_next">Suivant</string>
     <string name="common_back">Retour</string>
     <string name="common_cancel">Annuler</string>
     <string name="common_change_audio_language">Changer la langue de l\'audio</string>
@@ -709,7 +709,7 @@
     <string name="social_anyone_adds">Ajout libre</string>
     <string name="social_approved">Vous avez approuvé ceci</string>
     <string name="social_artists_both_play">Artistes en commun</string>
-    <string name="social_auto_blends_room_s_music">Mix musical de vos goûts quand la file est vide.</string>
+    <string name="social_auto_blends_room_s_music">Mélange la musique de la salle quand la file est vide.</string>
     <string name="social_being_findable_needs_bluetooth_peripheral">Permettre d\'être découvert via Bluetooth, certains téléphones n\'ont pas cette fonction. Vous pouvez toujours écouter via Wi-Fi ou via votre serveur.</string>
     <string name="social_bio">Bio</string>
     <string name="social_block">Bloquer</string>
@@ -732,7 +732,7 @@
     <string name="social_how_appear">Comment vous apparaissez</string>
     <string name="social_jam_radio">Radio de Jam</string>
     <string name="social_join">Rejoindre</string>
-    <string name="social_lately_circle">Récémment dans votre cercle</string>
+    <string name="social_lately_circle">Récemment dans votre cercle</string>
     <string name="social_linked">Lié</string>
     <string name="social_looking_phones_nearby">Recherche de téléphones à proximité...</string>
     <string name="social_my_listening">Mon écoute</string>
@@ -759,7 +759,7 @@
     <string name="social_rejoin">Rejoindre</string>
     <string name="social_remove_friend">Retirer un ami</string>
     <string name="social_remove_me">Retirer pour moi</string>
-    <string name="social_share_jam_link">Envoyer un lien d\'invitation pour la jam</string>
+    <string name="social_share_jam_link">Partager le lien</string>
     <string name="social_share_music_someone_beside_over">Partager de la musique avec d\'autres personnes, via Bluetooth et Wi-Fi Direct. Pas de routeur, pas de données mobiles, pas de serveur. Vous n\'êtes trouvable que lorsque cet écran est ouvert.</string>
     <string name="social_share_off_grid">Partager hors-réseau</string>
     <string name="social_start_jam">Démarrer une jam</string>
@@ -793,7 +793,7 @@
     <string name="stats_period_month">30 derniers jours</string>
     <string name="stats_period_year">12 derniers mois</string>
     <string name="stats_period_all">Depuis toujours</string>
-    <string name="stats_top_song">Musiques favorites</string>
+    <string name="stats_top_song">Top titre</string>
     <string name="stats_vs_previous_period">vs période précédente</string>
     <string name="stats_your_own_clock">Votre propre horloge</string>
     <string name="stats_by_device">Par appareil</string>
@@ -890,24 +890,24 @@
     <string name="social_keeps_stats_private">%1$s garde ses statistiques confidentielles.</string>
     <!-- %1$s is the taste-match score, 0 to 100. -->
     <string name="social_percent_in_common">%1$s%% en commun</string>
-    <string name="jam_collapse">Fermer le couvercle</string>
-    <string name="jam_end">Fin de l\'encombrement</string>
-    <string name="jam_quit">Sortir de l\'embouteillage</string>
-    <string name="jam_end_confirm_title">Mettre fin aux embouteillages pour tout le monde ?</string>
+    <string name="jam_collapse">Réduire la Jam</string>
+    <string name="jam_end">Terminer</string>
+    <string name="jam_quit">Quitter</string>
+    <string name="jam_end_confirm_title">Terminer la Jam pour tout le monde ?</string>
     <string name="jam_end_confirm_message">Toutes les personnes présentes dans la salle sont renvoyées vers leur propre musique, et le code de connexion cesse de fonctionner.</string>
-    <string name="jam_everyone_is_hearing">TOUT LE MONDE EN PARLE</string>
-    <string name="jam_between_tracks">ENTRE DEUX PISTES</string>
+    <string name="jam_everyone_is_hearing">TOUT LE MONDE ÉCOUTE</string>
+    <string name="jam_between_tracks">ENTRE DEUX TITRES</string>
     <!-- %1$s is the track the room is playing that this device cannot find. -->
-    <string name="jam_unresolvable">Tu n\'as pas «%1$s». La salle est toujours en train de le diffuser.</string>
+    <string name="jam_unresolvable">Vous n\'avez pas « %1$s ». La salle continue de l\'écouter.</string>
     <!-- Next to the skip button. %1$d is votes so far, %2$d how many are needed. -->
     <string name="jam_skip_votes">%1$d/%2$d</string>
-    <string name="jam_join_code_overline">CODE D\'INSCRIPTION</string>
+    <string name="jam_join_code_overline">CODE POUR REJOINDRE</string>
     <string name="jam_invite">Inviter</string>
-    <string name="jam_anyone_can_add">Toute personne présente dans la salle peut ajouter des chansons.</string>
-    <string name="jam_open_to_friends_on">Les amis peuvent s\'inscrire sans code.</string>
-    <string name="jam_open_to_friends_off">Seules les personnes à qui vous communiquez le code peuvent rejoindre le groupe.</string>
+    <string name="jam_anyone_can_add">Tout le monde dans la salle peut ajouter des titres.</string>
+    <string name="jam_open_to_friends_on">Vos amis peuvent rejoindre sans code.</string>
+    <string name="jam_open_to_friends_off">Seules les personnes à qui vous donnez le code peuvent rejoindre.</string>
     <string name="jam_up_next">À suivre</string>
-    <string name="jam_waiting_on_room">En attente d\'une chambre</string>
+    <string name="jam_waiting_on_room">En attente de la salle</string>
     <!-- %1$s is the jam link. -->
     <string name="jam_share_text_link">Rejoins-moi pour une session musicale sur Wanda ! %1$s</string>
     <!-- %1$s is the join code. -->
@@ -1355,8 +1355,8 @@
     <string name="podcasts_search_failed">La recherche a échoué : %1$s</string>
     <string name="podcasts_subscribed">Abonné</string>
     <plurals name="jam_member_count">
-        <item quantity="one">%1$d membre présent dans la salle</item>
-        <item quantity="other">%1$d membres présents dans la salle</item>
+        <item quantity="one">%1$d dans la salle</item>
+        <item quantity="other">%1$d dans la salle</item>
     </plurals>
     <plurals name="jam_song_count">
         <item quantity="one">%1$d chanson</item>

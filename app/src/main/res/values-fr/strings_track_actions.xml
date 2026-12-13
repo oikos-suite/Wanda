@@ -11,7 +11,7 @@
     <string name="selection_select">Sélectionner</string>
     <string name="selection_exit">Annuler la sélection</string>
     <string name="selection_selected">Sélectionné</string>
-    <string name="common_more_options">More options</string>
+    <string name="common_more_options">Plus d\'options</string>
     <plurals name="selection_count">
         <item quantity="one">%d selected</item>
         <item quantity="other">%d selected</item>

@@ -1,26 +1,37 @@
 package com.wander.android.ui.screens.social
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.Badge
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.wander.android.R
 import com.wander.android.data.sources.agro.AgroDrop
 import com.wander.android.ui.components.CuteAvatar
+import com.wander.android.ui.components.groupedListItem
 import com.wander.android.ui.components.listInset
 
 /**
@@ -34,9 +45,11 @@ import com.wander.android.ui.components.listInset
 internal fun InboxThreadList(
     state: InboxUiState,
     contentPadding: PaddingValues,
+    listState: LazyListState,
     onOpenThread: (String) -> Unit
 ) {
     LazyColumn(
+        state = listState,
         contentPadding = contentPadding.listInset(),
         modifier = Modifier.fillMaxSize()
     ) {
@@ -53,6 +66,7 @@ internal fun InboxThreadList(
                 latest = latest,
                 sentByMe = state.isMine(latest),
                 unread = state.unreadByFriend[friend.lowercase()] ?: 0,
+                position = index to state.threads.size,
                 onClick = { onOpenThread(friend) }
             )
         }
@@ -67,14 +81,17 @@ private fun ThreadRow(
     latest: AgroDrop,
     sentByMe: Boolean,
     unread: Int,
+    position: Pair<Int, Int>,
     onClick: () -> Unit
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
+            .groupedListItem(position.first, position.second)
             .clickable(onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 12.dp)
+            .heightIn(min = 68.dp)
+            .padding(start = 10.dp, end = 12.dp, top = 8.dp, bottom = 8.dp)
     ) {
         // Seeded on the username even when a picture exists, so the generated fallback stays the
         // same person's colours whether or not their avatar has loaded.
@@ -83,7 +100,7 @@ private fun ThreadRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = name,
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.bodyLarge,
                 fontWeight = if (unread > 0) FontWeight.Bold else FontWeight.Normal,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -91,7 +108,11 @@ private fun ThreadRow(
             Text(
                 // Prefixed so a thread whose last message is your own does not read as though
                 // they sent it — which, with only a title to go on, it otherwise would.
-                text = (if (sentByMe) "You: " else "") + latest.trackTitle,
+                text = if (sentByMe) {
+                    stringResource(R.string.inbox_sent_by_you, latest.trackTitle)
+                } else {
+                    latest.trackTitle
+                },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -99,12 +120,32 @@ private fun ThreadRow(
             )
         }
         if (unread > 0) {
-            Badge(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
-            ) {
-                Text(if (unread > 99) "99+" else "$unread")
-            }
+            UnreadCount(unread)
+        } else {
+            Icon(
+                Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+/** A friend's unread count as the menus' small primary capsule. */
+@Composable
+private fun UnreadCount(unread: Int) {
+    Surface(
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.primary,
+        contentColor = MaterialTheme.colorScheme.onPrimary,
+        modifier = Modifier.heightIn(min = 24.dp).widthIn(min = 24.dp)
+    ) {
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 7.dp)) {
+            Text(
+                text = if (unread > 99) "99+" else "$unread",
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold
+            )
         }
     }
 }

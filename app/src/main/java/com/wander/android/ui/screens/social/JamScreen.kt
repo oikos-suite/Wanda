@@ -1,31 +1,21 @@
 package com.wander.android.ui.screens.social
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.rounded.StopCircle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
@@ -36,14 +26,16 @@ import com.wander.android.R
 import com.wander.android.core.permissions.rememberLocalNetworkGate
 import com.wander.android.data.sources.agro.Jam
 import com.wander.android.data.sources.agro.StoredJamRecap
+import com.wander.android.ui.components.ActionEmphasis
 import com.wander.android.ui.components.ConfirmRequest
+import com.wander.android.ui.components.PillButton
+import com.wander.android.ui.components.SubPageHeader
 import com.wander.android.ui.components.headerInset
 import com.wander.android.ui.components.listInset
 import com.wander.android.ui.components.rememberConfirmState
+import com.wander.android.ui.components.staticPageGlow
 import com.wander.android.ui.theme.CoverTintedTheme
-import com.wander.android.ui.theme.buttonSmall
 import com.wander.android.ui.theme.rememberCoverSeedColor
-import com.wander.android.ui.theme.screenTitle
 
 /**
  * A jam: one queue several people build, and one track the whole room is on.
@@ -77,7 +69,7 @@ internal fun JamScreen(
         amoled = false
     ) {
         Surface(color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxSize()) {
-            Column(modifier = Modifier.fillMaxSize()) {
+            Column(modifier = Modifier.fillMaxSize().staticPageGlow()) {
                 JamTopBar(contentPadding, state.jam, onCollapse = onBack, onExit = viewModel::leave)
 
                 if (!state.isPaired) {
@@ -189,42 +181,21 @@ private fun JamTopBar(contentPadding: PaddingValues, jam: Jam?, onCollapse: () -
         confirmLabel = stringResource(R.string.jam_end),
         onConfirm = onExit
     )
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .padding(contentPadding.headerInset())
-            .padding(start = 8.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
-            .fillMaxWidth()
+    SubPageHeader(
+        title = stringResource(R.string.action_jam),
+        onBack = onCollapse,
+        backIcon = Icons.Rounded.KeyboardArrowDown,
+        backLabel = stringResource(R.string.jam_collapse),
+        modifier = Modifier.padding(contentPadding.headerInset())
     ) {
-        IconButton(onClick = onCollapse) {
-            Icon(
-                Icons.Rounded.KeyboardArrowDown,
-                contentDescription = stringResource(R.string.jam_collapse),
-                modifier = Modifier.size(26.dp)
-            )
-        }
-        Text(
-            text = stringResource(R.string.action_jam),
-            style = MaterialTheme.typography.screenTitle,
-            modifier = Modifier.weight(1f)
-        )
         if (jam != null) {
-            FilledTonalButton(
+            PillButton(
+                text = stringResource(if (jam.isHost) R.string.jam_end else R.string.jam_quit),
                 onClick = { if (jam.isHost) confirm.ask(endJam) else onExit() },
-                shape = CircleShape,
-                contentPadding = PaddingValues(horizontal = 16.dp),
-                colors = ButtonDefaults.filledTonalButtonColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    contentColor = MaterialTheme.colorScheme.error
-                ),
-                modifier = Modifier.height(40.dp)
-            ) {
-                Text(
-                    text = stringResource(if (jam.isHost) R.string.jam_end else R.string.jam_quit),
-                    style = MaterialTheme.typography.buttonSmall
-                )
-            }
+                icon = Icons.Rounded.StopCircle,
+                emphasis = ActionEmphasis.DANGER,
+                height = 40.dp
+            )
         }
     }
 }

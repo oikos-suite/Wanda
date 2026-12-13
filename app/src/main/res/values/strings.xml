@@ -784,7 +784,7 @@
     <string name="social_rejoin">Rejoin</string>
     <string name="social_remove_friend">Remove friend</string>
     <string name="social_remove_me">Remove for me</string>
-    <string name="social_share_jam_link">Share jam link</string>
+    <string name="social_share_jam_link">Share link</string>
     <string name="social_share_music_someone_beside_over">Share music with someone beside you, over Bluetooth and Wi-Fi Direct. No router, no mobile data, no server. You are only findable while this screen is open.</string>
     <string name="social_share_off_grid">Share off-grid</string>
     <string name="social_start_jam">Start a jam</string>
@@ -1407,8 +1407,8 @@
     <string name="podcasts_subscribed">Subscribed</string>
 
     <plurals name="jam_member_count">
-        <item quantity="one">%1$d member in room</item>
-        <item quantity="other">%1$d members in room</item>
+        <item quantity="one">%1$d in the room</item>
+        <item quantity="other">%1$d in the room</item>
     </plurals>
     <plurals name="jam_song_count">
         <item quantity="one">%1$d song</item>

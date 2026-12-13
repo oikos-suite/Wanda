@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.wander.android.core.notification.DropNotifier
 import com.wander.android.core.playback.PlayerConnection
 import com.wander.android.core.security.SecureStorage
+import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.data.repository.DropsRepository
 import com.wander.android.data.repository.ListenAlongResolver
 import com.wander.android.data.repository.SocialRepository
@@ -172,7 +173,18 @@ internal class InboxViewModel @Inject constructor(
      * the track to the room instead of playing it here. That is the app's rule for every play, and
      * quietly exempting drops from it would be the surprise.
      */
-    fun play(drop: AgroDrop) {
+    fun play(drop: AgroDrop) = resolveThen(drop) { track -> playerConnection.play(listOf(track)) }
+
+    /**
+     * Adds what somebody sent to the end of the queue, found the same way [play] finds it, and says
+     * so with [message], offering to undo it.
+     */
+    fun enqueue(drop: AgroDrop, message: String) = resolveThen(drop) { track ->
+        val insert = playerConnection.addToQueue(listOf(track))
+        if (insert != null) playerConnection.notify(message) { playerConnection.undoInsert(insert) }
+    }
+
+    private fun resolveThen(drop: AgroDrop, use: (UnifiedTrack) -> Unit) {
         if (drop.isUnread) markRead(drop.id)
         _state.value = _state.value.copy(resolving = drop.id)
         viewModelScope.launch {
@@ -182,7 +194,7 @@ internal class InboxViewModel @Inject constructor(
                 _messages.tryEmit("Couldn't find “${drop.trackTitle}” in your library or on YouTube Music.")
                 return@launch
             }
-            playerConnection.play(listOf(resolved.track))
+            use(resolved.track)
         }
     }
 }

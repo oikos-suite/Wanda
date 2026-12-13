@@ -12,5 +12,8 @@ internal enum class ConnectedSize(val height: Dp, val outerCorner: Dp, val stack
     SEGMENT(72.dp, 24.dp, stacked = true),
 
     /** The foot, where removing sits: lower, label beside the icon. */
-    FOOT(52.dp, 26.dp, stacked = false)
+    FOOT(52.dp, 26.dp, stacked = false),
+
+    /** A card's own small row, such as the track a message carries: label beside the icon. */
+    COMPACT(40.dp, 20.dp, stacked = false)
 }

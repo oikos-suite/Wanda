@@ -19,9 +19,16 @@
     <string name="activity_empty_shared">Nobody has sent you a song yet.</string>
     <string name="activity_empty_releases">Subscribe to an artist and new releases will land here.</string>
 
-    <!-- Inbox conversation: the sender name on your own messages, and the spoken state of a sealed message -->
-    <string name="inbox_sender_you">You</string>
+    <!-- Inbox: the spoken state of a sealed message, the list title, and the play button on a drop -->
     <string name="inbox_end_to_end_encrypted">End-to-end encrypted</string>
+    <string name="inbox_drop_play">Play</string>
+    <string name="inbox_title">Messages</string>
+    <!-- %1$s is the title of the track you sent last -->
+    <string name="inbox_sent_by_you">You: %1$s</string>
+    <plurals name="inbox_new_count">
+        <item quantity="one">%d new</item>
+        <item quantity="other">%d new</item>
+    </plurals>
 
     <!-- Off-grid sharing rows -->
     <string name="offgrid_section_room">In the room</string>
