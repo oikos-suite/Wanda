@@ -199,25 +199,32 @@ internal fun ReplayStoryScaffold(
                 canPause = !reducedMotion && !isLastCard,
                 onTogglePause = { isPaused = !isPaused },
                 onClose = onDismiss,
-                // The outro is buttons, not a poster.
-                canShare = !isLastCard,
                 isMuted = sound.isMuted,
                 onToggleMute = sound.onToggleMute,
-                onShare = {
-                    // The story would otherwise move on behind the share sheet.
-                    isPaused = true
-                    isStill = true
-                    scope.launch {
-                        if (!shareReplayCard(context, capture)) {
-                            snackbar.showSnackbar(context.getString(R.string.replay_share_failed))
-                        }
-                    }
-                },
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .safeDrawingPadding()
                     .padding(end = ControlsGutter, top = ControlsTop)
             )
+            // The outro is buttons, not a poster.
+            if (!isLastCard) {
+                ReplayShareButton(
+                    onShare = {
+                        // The story would otherwise move on behind the share sheet.
+                        isPaused = true
+                        isStill = true
+                        scope.launch {
+                            if (!shareReplayCard(context, capture)) {
+                                snackbar.showSnackbar(context.getString(R.string.replay_share_failed))
+                            }
+                        }
+                    },
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .safeDrawingPadding()
+                        .padding(horizontal = ShareGutter, vertical = ShareBottom)
+                )
+            }
             WandaNoticeHost(
                 hostState = snackbar,
                 modifier = Modifier
@@ -230,7 +237,9 @@ internal fun ReplayStoryScaffold(
 
 private val RailGutter = 16.dp
 private val RailTopPadding = 12.dp
-private val ControlsGutter = 8.dp
+private val ControlsGutter = 12.dp
+private val ShareGutter = 16.dp
+private val ShareBottom = 16.dp
 
 /** Under the rail, level with the year picker on the other side. */
 private val ControlsTop = 20.dp

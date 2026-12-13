@@ -3,8 +3,8 @@ package com.wander.android.ui.screens.login
 import android.annotation.SuppressLint
 import android.content.Context
 import android.webkit.CookieManager
-import android.webkit.WebResourceRequest
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -16,13 +16,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -45,8 +43,8 @@ import com.wander.android.ui.components.launchNonWebUrl
 import com.wander.android.ui.components.prepareForLogin
 import com.wander.android.ui.components.stripWebViewUserAgentToken
 import com.wander.android.ui.components.webChromeClientHostingPopups
-import kotlinx.coroutines.delay
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.delay
 
 private const val DEEZER_LOGIN_URL = "https://www.deezer.com/en/login"
 private const val DEEZER_DOMAIN_COOKIE = "https://www.deezer.com"
@@ -148,18 +146,16 @@ private fun ManualArlSection(state: DeezerLoginState, viewModel: DeezerLoginView
             .padding(horizontal = 20.dp)
     )
 
-    Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
-        TextButton(
-            onClick = viewModel::submitManualArl,
-            enabled = state.manualArl.isNotBlank() && !state.isLoading,
-            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.primary)
-        ) {
-            Text(stringResource(R.string.login_use_pasted_arl))
-        }
-        // Missing before: a login that never completes — the WebView stuck on Deezer's own
-        // blank-looking post-login page, say — left no way back out but the system gesture.
-        TextButton(onClick = onDone) { Text(stringResource(R.string.common_cancel)) }
-    }
+    // Cancel was missing once: a login that never completes — the WebView stuck on Deezer's own
+    // blank-looking post-login page, say — left no way back out but the system gesture.
+    LoginActions(
+        onCancel = onDone,
+        submitLabel = stringResource(R.string.login_use_pasted_arl),
+        onSubmit = viewModel::submitManualArl,
+        enabled = state.manualArl.isNotBlank(),
+        busy = state.isLoading,
+        modifier = Modifier.padding(vertical = 8.dp)
+    )
 }
 
 /** The `arl` session cookie from Deezer's cookie jar, or null while the user is not signed in. */

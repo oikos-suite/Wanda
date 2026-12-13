@@ -85,11 +85,12 @@ private fun ReplayStoryLayers(
         val playing by viewModel.playing.collectAsStateWithLifecycle()
         ReplayNowPlayingPill(
             song = playing,
-            // Above the "Agro Replay" line printed along the card's foot, which is measured from
-            // the bottom edge itself, not from the insets.
+            // Just above the story's share button, which sits over the bottom insets.
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                .windowInsetsPadding(
+                    WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
+                )
                 .padding(bottom = PillBottom)
         )
     }
@@ -216,7 +217,9 @@ private fun Centred(modifier: Modifier, content: @Composable () -> Unit) {
 }
 
 private val FailureGutter = 32.dp
-private val PillBottom = 64.dp
+
+/** The share button's gap to the insets, its height, and a gap. */
+private val PillBottom = 84.dp
 private val PickerGutter = 16.dp
 private val IntroYearStyle = ReplayBigNumber.copy(fontSize = 120.sp, lineHeight = 120.sp)
 

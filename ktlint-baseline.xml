@@ -1159,8 +1159,8 @@
         <error line="224" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/components/TrackSheetPageIndicator.kt">
-        <error line="22" column="20" source="standard:property-naming" />
         <error line="23" column="20" source="standard:property-naming" />
+        <error line="24" column="20" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/components/UpdateAvailableDialog.kt">
         <error line="25" column="24" source="standard:wrapping" />

@@ -50,7 +50,7 @@
     <ID>CyclomaticComplexMethod:PlayerSeekBar.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable private fun PlayerSeekBarInternal</ID>
     <ID>CyclomaticComplexMethod:PlayerSheetContent.kt:@Composable fun PlayerSheetContent</ID>
     <ID>CyclomaticComplexMethod:PlayerSheetGestures.kt:@Composable internal fun Modifier.sheetDraggable: Modifier</ID>
-    <ID>CyclomaticComplexMethod:PlaylistImportScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun PlaylistImportScreen</ID>
+    <ID>CyclomaticComplexMethod:PlaylistImportScreen.kt:@Composable fun PlaylistImportScreen</ID>
     <ID>CyclomaticComplexMethod:PlaylistScreen.kt:@Composable fun PlaylistScreen</ID>
     <ID>CyclomaticComplexMethod:QueueOpenGesture.kt:@Composable internal fun Modifier.swipeUpToOpenQueue: Modifier</ID>
     <ID>CyclomaticComplexMethod:RankRow.kt:@Composable internal fun RankRow</ID>
@@ -431,7 +431,7 @@
     <ID>FunctionNaming:PlaylistHeader.kt:@Composable internal fun PlaylistHeader</ID>
     <ID>FunctionNaming:PlaylistImportBanner.kt:@Composable internal fun PlaylistImportBanner</ID>
     <ID>FunctionNaming:PlaylistImportHeroCard.kt:@Composable internal fun PlaylistImportHeroCard</ID>
-    <ID>FunctionNaming:PlaylistImportScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun PlaylistImportScreen</ID>
+    <ID>FunctionNaming:PlaylistImportScreen.kt:@Composable fun PlaylistImportScreen</ID>
     <ID>FunctionNaming:PlaylistOverflow.kt:@Composable internal fun PlaylistOverflow</ID>
     <ID>FunctionNaming:PlaylistOverflow.kt:@Composable private fun OverflowEntry</ID>
     <ID>FunctionNaming:PlaylistRow.kt:@OptIn(ExperimentalFoundationApi::class) @Composable fun PlaylistRow</ID>
@@ -761,7 +761,7 @@
     <ID>LongMethod:PlayerSheetContent.kt:@Composable fun PlayerSheetContent</ID>
     <ID>LongMethod:PlaylistActionsSheet.kt:@Composable fun PlaylistActionsSheet</ID>
     <ID>LongMethod:PlaylistImportHeroCard.kt:@Composable internal fun PlaylistImportHeroCard</ID>
-    <ID>LongMethod:PlaylistImportScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun PlaylistImportScreen</ID>
+    <ID>LongMethod:PlaylistImportScreen.kt:@Composable fun PlaylistImportScreen</ID>
     <ID>LongMethod:PlaylistScreen.kt:@Composable fun PlaylistScreen</ID>
     <ID>LongMethod:PlaylistShareHost.kt:@Composable internal fun PlaylistShareHost: PlaylistShareActions</ID>
     <ID>LongMethod:PlaylistShareSheet.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun PlaylistShareSheet</ID>

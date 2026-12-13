@@ -445,12 +445,12 @@
     <string name="importer_playlist_title">Titre de la playlsit</string>
     <string name="importer_reading">Lecture...</string>
     <string name="importer_reading_playlist_tracks">Lecture des pistes de la playlist...</string>
-    <string name="importer_step_x_of_y">Étape %1$d sur %2$d</string>
+    <string name="importer_step_x_of_y">étape %1$d sur %2$d</string>
     <string name="importer_try_again">Réessayer</string>
-    <string name="importer_step_platform_label">Choisissez une plateforme</string>
-    <string name="importer_step_connect_label">Se connecter</string>
-    <string name="importer_step_tracks_label">Sélectionner des titres</string>
-    <string name="importer_step_import_label">Importer</string>
+    <string name="importer_step_platform_label">Plateforme</string>
+    <string name="importer_step_connect_label">Playlist</string>
+    <string name="importer_step_tracks_label">Titres</string>
+    <string name="importer_step_import_label">Import</string>
     <string name="importer_platform_signed_out_title">Vous n\'êtes pas connecté à %1$s</string>
     <string name="importer_no_playlists_found">Nous n\'avons trouvé aucune playlist sur votre compte %1$s.</string>
     <string name="importer_youtube_signed_out_desc">Connectez-vous pour parcourir vos propres playlists, ou collez le lien d\'une playlist ci-dessous.</string>
@@ -815,10 +815,10 @@
     <string name="welcome_gestures">Gestes</string>
     <string name="welcome_hold_phone_speaker_wanda_names">Approchez votre téléphone d\'un haut-parleur et Wanda vous dira le titre de la chanson en cours de lecture.</string>
     <string name="welcome_one_library_one_queue_one">Une bibliothèque, une file d\'attente, un lecteur.</string>
-    <string name="welcome_own_subsonic_compatible_server_full">Votre propre serveur compatible avec Subsonic à qualité maximale.</string>
+    <string name="welcome_own_subsonic_compatible_server_full">Votre serveur compatible Subsonic, toute votre bibliothèque.</string>
     <string name="welcome_player_mostly_gestures_fewer_buttons">Le jeu repose principalement sur des gestes. Les voici tous.</string>
-    <string name="welcome_plays_offline_costs_nothing_needs">Joue hors ligne, ne coûte rien, aucun compte.</string>
-    <string name="welcome_signs_through_own_session_cookie">Connexion via votre propre session; le cookie ne quitte jamais votre appareil.</string>
+    <string name="welcome_plays_offline_costs_nothing_needs">Hors ligne, gratuit, demande l\'accès aux fichiers.</string>
+    <string name="welcome_signs_through_own_session_cookie">Passe par votre propre session, rien ne transite ailleurs.</string>
     <string name="welcome_song_recognition">Reconnaissance de musique</string>
     <string name="welcome_welcome_wanda">Bienvenue sur Wanda</string>
     <!-- Strings that take values at runtime -->
@@ -1070,17 +1070,17 @@
     <string name="circle_match_label">match</string>
     <!-- Welcome / onboarding -->
     <string name="welcome_skip_setup">Ignorer la configuration initiale</string>
-    <string name="welcome_start_listening">Démarrer l\'écoute</string>
+    <string name="welcome_start_listening">Commencer à écouter</string>
     <!-- Settings categories and welcome gestures -->
     <string name="welcome_gesture_swipe_up_queue">Glisser vers le haut pour la file</string>
     <string name="welcome_gesture_hold_cover_speed_pitch">Maintenir la pochette pour changer la vitesse &amp; la hauteur</string>
     <string name="welcome_gesture_tap_cover_lyrics">Toucher la pochette pour ouvrir les paroles</string>
-    <string name="welcome_gesture_swipe_cover_skip">Glisser sur la pochette pour passer à la prochaine musique</string>
+    <string name="welcome_gesture_swipe_cover_skip">Glisser sur la pochette pour changer de titre</string>
     <string name="welcome_gesture_swipe_down_tuck_away">Glisser vers le bas pour minimiser l\'écran</string>
     <string name="welcome_gesture_detail_from_anywhere_player_no_handle">Depuis n\'importe quel endroit du lecteur.</string>
-    <string name="welcome_gesture_detail_press_hold_artwork_slow_track">Cliquer et maintenir la pochette pour ralentir ou paramétrer la hauteur.</string>
-    <string name="welcome_gesture_detail_tap_again_bring_artwork_back">Cliquer à nouveau pour rafficher la pochette.</string>
-    <string name="welcome_gesture_detail_left_next_track_right_previous">Gauche pour la prochaine piste, droite pour la précédente.</string>
+    <string name="welcome_gesture_detail_press_hold_artwork_slow_track">Maintenez la pochette pour ralentir ou changer la hauteur.</string>
+    <string name="welcome_gesture_detail_tap_again_bring_artwork_back">Touchez à nouveau pour revenir à la pochette.</string>
+    <string name="welcome_gesture_detail_left_next_track_right_previous">Vers la gauche pour le titre suivant, vers la droite pour le précédent.</string>
     <string name="welcome_gesture_detail_player_shrinks_strip_above_tabs">Le lecteur se réduit à la bande située au-dessus des onglets et continue la lecture.</string>
     <!-- Fake track/lyrics content for the gestures step's illustration — never real user data -->
     <string name="welcome_gesture_mock_track_title">L\'heure dorée</string>

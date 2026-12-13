@@ -14,13 +14,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -157,16 +155,13 @@ fun YouTubeLoginScreen(
                 .padding(horizontal = 20.dp)
         )
 
-        Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) {
-            TextButton(
-                onClick = viewModel::submitManualCookie,
-                enabled = state.manualCookie.isNotBlank(),
-                shapes = ButtonDefaults.shapes()
-            ) {
-                Text(stringResource(R.string.login_use_pasted_cookie))
-            }
-            TextButton(onClick = onDone, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.common_cancel)) }
-        }
+        LoginActions(
+            onCancel = onDone,
+            submitLabel = stringResource(R.string.login_use_pasted_cookie),
+            onSubmit = viewModel::submitManualCookie,
+            enabled = state.manualCookie.isNotBlank(),
+            modifier = Modifier.padding(vertical = 8.dp)
+        )
     }
 }
 

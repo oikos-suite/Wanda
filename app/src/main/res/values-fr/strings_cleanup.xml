@@ -37,10 +37,12 @@
     <!-- Toast while a Jam invite link opens; %1$s is the Jam's code -->
     <string name="jam_opening_code">Opening Jam %1$s…</string>
     <!-- Welcome: the recognition step; %1$d is the model's size in megabytes -->
-    <string name="welcome_recognition_model_size">It needs a one-time %1$d MB model. After that it works fully offline.</string>
+    <string name="welcome_recognition_model_size">Il faut un modèle de %1$d Mo, téléchargé une seule fois. Ensuite, tout fonctionne hors ligne.</string>
     <!-- Welcome: the button on a source card that is not set up yet -->
-    <string name="welcome_grant_access">Grant access</string>
-    <string name="welcome_sign_in">Sign in</string>
+    <string name="welcome_grant_access">Autoriser</string>
+    <!-- Short label of the first setup step's skip button; read aloud as welcome_skip_setup. -->
+    <string name="welcome_skip">Passer</string>
+    <string name="welcome_sign_in">Se connecter</string>
     <!-- Artist page: expands a shelf the backend only sent a sample of -->
     <string name="artist_see_all">See all</string>
     <!-- Dialog when the network drops or comes back -->

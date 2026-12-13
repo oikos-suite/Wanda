@@ -459,11 +459,11 @@
     <string name="importer_playlist_title">Playlist Title</string>
     <string name="importer_reading">Reading...</string>
     <string name="importer_reading_playlist_tracks">Reading playlist tracks...</string>
-    <string name="importer_step_x_of_y">Step %1$d of %2$d</string>
+    <string name="importer_step_x_of_y">step %1$d of %2$d</string>
     <string name="importer_try_again">Try Again</string>
-    <string name="importer_step_platform_label">Choose a platform</string>
-    <string name="importer_step_connect_label">Connect</string>
-    <string name="importer_step_tracks_label">Select tracks</string>
+    <string name="importer_step_platform_label">Platform</string>
+    <string name="importer_step_connect_label">Playlist</string>
+    <string name="importer_step_tracks_label">Tracks</string>
     <string name="importer_step_import_label">Import</string>
     <string name="importer_platform_signed_out_title">Not signed in to %1$s</string>
     <string name="importer_no_playlists_found">Couldn\'t find any playlists on your %1$s account.</string>

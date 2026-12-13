@@ -1,37 +1,24 @@
 package com.wander.android.ui.screens.welcome
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.wander.android.R
 import com.wander.android.core.permissions.rememberPermissionGate
+import com.wander.android.ui.components.staticPageGlow
 import kotlinx.coroutines.launch
 
 private const val STEP_SOURCES = 0
@@ -48,8 +35,8 @@ private const val STEP_COUNT = 3
  * it want a decision, and putting the thing with no buttons to press between them would read as a
  * step that had been skipped.
  *
- * Just the pager shell and its footer — each step is its own file: [SourcesStep], [RecognitionStep],
- * [GesturesStep].
+ * Just the pager shell — each step is its own file: [SourcesStep], [RecognitionStep], [GesturesStep] —
+ * and [WelcomeFooter], the step pill over one connected back / next pair.
  */
 @Composable
 fun WelcomeScreen(
@@ -75,19 +62,23 @@ fun WelcomeScreen(
         onDone()
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .safeDrawingPadding()
-            .padding(horizontal = 24.dp, vertical = 16.dp)
-    ) {
+    fun goTo(step: Int) {
+        scope.launch { pager.animateScrollToPage(step) }
+    }
+
+    Column(modifier = Modifier.fillMaxSize().staticPageGlow().safeDrawingPadding().padding(bottom = 8.dp)) {
         HorizontalPager(
             state = pager,
             modifier = Modifier.weight(1f).fillMaxWidth()
         ) { page ->
             Column(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    // The sources' rows sit closer to the edge than the other steps' text.
+                    .padding(horizontal = if (page == STEP_SOURCES) 16.dp else 24.dp)
+                    .padding(top = 16.dp)
             ) {
                 when (page) {
                     STEP_SOURCES -> SourcesStep(
@@ -100,69 +91,13 @@ fun WelcomeScreen(
             }
         }
 
-        PageDots(pager.currentPage, STEP_COUNT, Modifier.padding(vertical = 12.dp))
-
-        when (pager.currentPage) {
-            STEP_SOURCES -> {
-                Button(
-                    onClick = { scope.launch { pager.animateScrollToPage(STEP_RECOGNITION) } },
-                    modifier = Modifier.fillMaxWidth(),
-                    shapes = ButtonDefaults.shapes()
-                ) { Text(stringResource(R.string.common_next)) }
-                TextButton(
-                    onClick = ::finish,
-                    modifier = Modifier.align(Alignment.CenterHorizontally),
-                    shapes = ButtonDefaults.shapes()
-                ) { Text(stringResource(R.string.welcome_skip_setup)) }
-            }
-            STEP_RECOGNITION -> {
-                Button(
-                    onClick = { scope.launch { pager.animateScrollToPage(STEP_GESTURES) } },
-                    modifier = Modifier.fillMaxWidth(),
-                    shapes = ButtonDefaults.shapes()
-                ) { Text(stringResource(R.string.common_next)) }
-                TextButton(
-                    onClick = { scope.launch { pager.animateScrollToPage(STEP_SOURCES) } },
-                    modifier = Modifier.align(Alignment.CenterHorizontally),
-                    shapes = ButtonDefaults.shapes()
-                ) { Text(stringResource(R.string.common_back)) }
-            }
-            STEP_GESTURES -> {
-                Button(
-                    onClick = ::finish,
-                    modifier = Modifier.fillMaxWidth(),
-                    shapes = ButtonDefaults.shapes()
-                ) { Text(stringResource(R.string.welcome_start_listening)) }
-                TextButton(
-                    onClick = { scope.launch { pager.animateScrollToPage(STEP_RECOGNITION) } },
-                    modifier = Modifier.align(Alignment.CenterHorizontally),
-                    shapes = ButtonDefaults.shapes()
-                ) { Text(stringResource(R.string.common_back)) }
-            }
-        }
-    }
-}
-
-@Composable
-private fun PageDots(current: Int, count: Int, modifier: Modifier = Modifier) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier.fillMaxWidth()
-    ) {
-        repeat(count) { i ->
-            Box(
-                modifier = Modifier
-                    .size(if (i == current) 10.dp else 8.dp)
-                    .clip(CircleShape)
-                    .background(
-                        if (i == current) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.surfaceContainerHighest
-                        }
-                    )
-            )
-        }
+        val step = pager.currentPage
+        WelcomeFooter(
+            step = step,
+            stepCount = STEP_COUNT,
+            onBack = { if (step == STEP_SOURCES) finish() else goTo(step - 1) },
+            onNext = { if (step == STEP_GESTURES) finish() else goTo(step + 1) },
+            modifier = Modifier.padding(top = 12.dp)
+        )
     }
 }

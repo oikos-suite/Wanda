@@ -3,17 +3,18 @@ package com.wander.android.ui.screens.login
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.LoadingIndicator
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Cloud
+import androidx.compose.material.icons.rounded.Dns
+import androidx.compose.material.icons.rounded.Key
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -26,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wander.android.R
+import com.wander.android.ui.components.staticPageGlow
 
 @Composable
 fun NavidromeLoginScreen(
@@ -38,74 +40,70 @@ fun NavidromeLoginScreen(
         if (state.isSignedIn) onDone()
     }
 
-    Column(
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = Modifier
-            .fillMaxSize()
-            .safeDrawingPadding()
-            .padding(24.dp)
-    ) {
-        Text(stringResource(R.string.login_connect_navidrome), style = MaterialTheme.typography.headlineLarge)
-        Text(
-            text = stringResource(R.string.login_password_stored_android_keystore_only),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-
-        OutlinedTextField(
-            value = state.serverUrl,
-            onValueChange = viewModel::onServerUrlChange,
-            label = { Text(stringResource(R.string.login_server_address)) },
-            placeholder = { Text(stringResource(R.string.login_music_example_com)) },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Uri,
-                imeAction = ImeAction.Next
-            ),
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        OutlinedTextField(
-            value = state.username,
-            onValueChange = viewModel::onUsernameChange,
-            label = { Text(stringResource(R.string.common_username)) },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        OutlinedTextField(
-            value = state.password,
-            onValueChange = viewModel::onPasswordChange,
-            label = { Text(stringResource(R.string.login_password)) },
-            singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Password,
-                imeAction = ImeAction.Done
-            ),
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        state.error?.let { error ->
-            Text(
-                text = error,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.error
+    Column(modifier = Modifier.fillMaxSize().staticPageGlow().safeDrawingPadding().padding(bottom = 12.dp)) {
+        Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            LoginHeader(
+                icon = Icons.Rounded.Cloud,
+                title = stringResource(R.string.login_connect_navidrome),
+                note = stringResource(R.string.login_password_stored_android_keystore_only)
             )
+            NavidromeFields(state, viewModel)
+            state.error?.let { error ->
+                Text(
+                    text = error,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp)
+                )
+            }
         }
-
-        Button(
-            onClick = viewModel::signIn,
+        LoginActions(
+            onCancel = onDone,
+            submitLabel = stringResource(R.string.login_sign),
+            onSubmit = viewModel::signIn,
             enabled = state.canSubmit,
-            modifier = Modifier.fillMaxWidth(),
-            shapes = ButtonDefaults.shapes()
-        ) {
-            if (state.isConnecting) LoadingIndicator() else Text(stringResource(R.string.login_sign))
-        }
-
-        TextButton(onClick = onDone, modifier = Modifier.fillMaxWidth(), shapes = ButtonDefaults.shapes()) {
-            Text(stringResource(R.string.common_cancel))
-        }
+            busy = state.isConnecting
+        )
     }
 }
+
+/** Server, user name and password as one group of tiles. */
+@Composable
+private fun NavidromeFields(state: NavidromeLoginState, viewModel: NavidromeLoginViewModel) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 28.dp)
+    ) {
+        LoginField(
+            value = state.serverUrl,
+            onValueChange = viewModel::onServerUrlChange,
+            label = stringResource(R.string.login_server_address),
+            icon = Icons.Rounded.Dns,
+            index = 0,
+            count = FIELD_COUNT,
+            placeholder = stringResource(R.string.login_music_example_com),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next)
+        )
+        LoginField(
+            value = state.username,
+            onValueChange = viewModel::onUsernameChange,
+            label = stringResource(R.string.common_username),
+            icon = Icons.Rounded.Person,
+            index = 1,
+            count = FIELD_COUNT,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next)
+        )
+        LoginField(
+            value = state.password,
+            onValueChange = viewModel::onPasswordChange,
+            label = stringResource(R.string.login_password),
+            icon = Icons.Rounded.Key,
+            index = 2,
+            count = FIELD_COUNT,
+            visualTransformation = PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done)
+        )
+    }
+}
+
+private const val FIELD_COUNT = 3
