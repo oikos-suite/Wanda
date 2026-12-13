@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -81,20 +82,10 @@ internal fun SettingsCategoryScreen(
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     ScrollToItemOnce(listState, focusKey)
 
-    val glowReach = with(LocalDensity.current) { GlowReach.toPx() }
     Column(
         modifier = Modifier
             .fillMaxSize()
-            // The menus' soft glow at the top of the page, moving up with the first rows as the
-            // list scrolls and gone once they are, so it never stays pinned behind the bar.
-            .sheetGlow(MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.primary, RectangleShape) {
-                val scrolled = if (listState.firstVisibleItemIndex == 0) {
-                    listState.firstVisibleItemScrollOffset.toFloat()
-                } else {
-                    glowReach
-                }
-                -scrolled.coerceAtMost(glowReach)
-            }
+            .pageGlow(listState)
             .padding(contentPadding.headerInset())
     ) {
         TopAppBar(
@@ -139,6 +130,24 @@ internal fun SettingsCategoryScreen(
                 }
             }
         }
+    }
+}
+
+/**
+ * The menus' soft glow at the top of the page, moving up with the first rows as the list scrolls
+ * and gone once they are, so it never stays pinned behind the bar. Read at draw time, so a scroll
+ * only redraws it.
+ */
+@Composable
+private fun Modifier.pageGlow(listState: LazyListState): Modifier {
+    val reach = with(LocalDensity.current) { GlowReach.toPx() }
+    return sheetGlow(MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.primary, RectangleShape) {
+        val scrolled = if (listState.firstVisibleItemIndex == 0) {
+            listState.firstVisibleItemScrollOffset.toFloat()
+        } else {
+            reach
+        }
+        -scrolled.coerceAtMost(reach)
     }
 }
 
