@@ -123,14 +123,14 @@ class FingerprintTrackProcessor @Inject constructor(
      * in the stream cache costs no network. See [PlaybackChainSource].
      */
     private suspend fun audioSourceFor(track: TrackEntity): AudioSource? {
-        track.localFilePath
-            ?.takeIf { it.isNotBlank() && File(it).exists() }
-            ?.let { return AudioSource.OnDevice(it) }
-
-        if (track.isLive || isOneShotTrackId(track.id)) return null
-        val stream = musicRepository.getStreamInfo(track.id).getOrNull() ?: return null
-        if (stream.uri.endsWith(LIVE_SUFFIX)) return null
-        return AudioSource.Streamed(track.id, stream)
+        val path = track.localFilePath?.takeIf { it.isNotBlank() && File(it).exists() }
+        return when {
+            path != null -> AudioSource.OnDevice(path)
+            track.isLive || isOneShotTrackId(track.id) -> null
+            else -> musicRepository.getStreamInfo(track.id).getOrNull()
+                ?.takeUnless { it.uri.endsWith(LIVE_SUFFIX) }
+                ?.let { AudioSource.Streamed(track.id, it) }
+        }
     }
 
     private sealed interface AudioSource {

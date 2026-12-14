@@ -17,12 +17,8 @@ import com.wander.android.data.repository.RecordingLinkRepository
 import com.wander.android.data.repository.TrackReliefRepository
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
-import com.wander.android.core.database.entity.TrackEntity
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
@@ -121,33 +117,21 @@ class FingerprintIndexWorker @AssistedInject constructor(
             applicationContext,
             explicit = inputData.getBoolean(FingerprintIndexing.KEY_EXPLICIT, false)
         )
-        val queue = Channel<TrackEntity>(Channel.UNLIMITED)
-        batch.forEach { queue.trySend(it) }
-        queue.close()
         val done = AtomicInteger(0)
+        // Stop taking new tracks before the platform's ~10-minute ceiling on a worker that is not
+        // in the foreground; the rest goes to the continuation below, not to a kill.
+        val outOfTime = { isStopped || System.currentTimeMillis() - started > RUN_BUDGET_MS }
         embedder.setLanes(lanes)
         try {
-            coroutineScope {
-                repeat(lanes) {
-                    launch(Dispatchers.IO) {
-                        for (track in queue) {
-                            // Stop taking new tracks before the platform's ~10-minute ceiling on
-                            // a worker that is not in the foreground; the rest goes to the
-                            // continuation below, not to a kill.
-                            if (isStopped || System.currentTimeMillis() - started > RUN_BUDGET_MS) break
-                            trackProcessor.processTrack(
-                                track = track,
-                                needsFeatures = track.id in needsFeatures,
-                                needsEmbedding = track.id in needsEmbedding,
-                                needsRelief = track.id in needsRelief
-                            )
-                            val count = done.incrementAndGet()
-                            if (foreground) {
-                                promote(notifying(eta, count, batch.size, track.title, ordered.size))
-                            }
-                        }
-                    }
-                }
+            forEachOnLanes(batch, lanes, outOfTime) { track ->
+                trackProcessor.processTrack(
+                    track = track,
+                    needsFeatures = track.id in needsFeatures,
+                    needsEmbedding = track.id in needsEmbedding,
+                    needsRelief = track.id in needsRelief
+                )
+                val count = done.incrementAndGet()
+                if (foreground) promote(notifying(eta, count, batch.size, track.title, ordered.size))
             }
         } finally {
             embedder.setLanes(1)
