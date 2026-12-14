@@ -19,20 +19,11 @@ import kotlin.time.Duration.Companion.milliseconds
  * "4 hours left" and settles to six minutes is worse than no estimate — it is read once, believed,
  * and the job is abandoned. So nothing is offered until [MIN_SAMPLES] items have completed.
  */
-internal class WorkEta(private val startedAtMs: Long) {
+class WorkEta(private val startedAtMs: Long) {
 
     /** [estimate], as the phrase the notification shows; null when it is too early to say. */
     fun describe(resources: Resources, done: Int, total: Int, nowMs: Long): String? =
-        when (val left = estimate(done, total, nowMs)) {
-            null -> null
-            Estimate.UnderAMinute -> resources.getString(R.string.work_eta_under_minute)
-            is Estimate.Minutes -> resources.getQuantityString(R.plurals.work_eta_minutes, left.minutes, left.minutes)
-            is Estimate.Hours -> if (left.minutes == 0) {
-                resources.getQuantityString(R.plurals.work_eta_hours, left.hours, left.hours)
-            } else {
-                resources.getString(R.string.work_eta_hours_minutes, left.hours, left.minutes)
-            }
-        }
+        estimate(done, total, nowMs)?.let { phrase(resources, it) }
 
     /**
      * How long is left after [done] of [total], or null when it is too early to say.
@@ -69,9 +60,20 @@ internal class WorkEta(private val startedAtMs: Long) {
         data class Hours(val hours: Int, val minutes: Int) : Estimate
     }
 
-    private companion object {
+    companion object {
+        /** [left] in words: "about 2 h 10 min left". */
+        fun phrase(resources: Resources, left: Estimate): String = when (left) {
+            Estimate.UnderAMinute -> resources.getString(R.string.work_eta_under_minute)
+            is Estimate.Minutes -> resources.getQuantityString(R.plurals.work_eta_minutes, left.minutes, left.minutes)
+            is Estimate.Hours -> if (left.minutes == 0) {
+                resources.getQuantityString(R.plurals.work_eta_hours, left.hours, left.hours)
+            } else {
+                resources.getString(R.string.work_eta_hours_minutes, left.hours, left.minutes)
+            }
+        }
+
         /** Enough completed items for the average to mean something rather than echo the first. */
-        const val MIN_SAMPLES = 3
-        const val MINUTES_PER_HOUR = 60L
+        private const val MIN_SAMPLES = 3
+        private const val MINUTES_PER_HOUR = 60L
     }
 }

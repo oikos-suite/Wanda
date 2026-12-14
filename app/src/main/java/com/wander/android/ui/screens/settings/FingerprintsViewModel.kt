@@ -8,9 +8,11 @@ import com.wander.android.core.audio.fingerprint.AnalysisConditions
 import com.wander.android.core.audio.fingerprint.AnalysisFailure
 import com.wander.android.core.audio.fingerprint.EmbeddingModelManager
 import com.wander.android.core.audio.fingerprint.FingerprintIndexing
+import com.wander.android.core.audio.fingerprint.FingerprintPace
 import com.wander.android.core.audio.fingerprint.FingerprintProgress
 import com.wander.android.core.database.dao.TrackDao
 import com.wander.android.core.database.entity.TrackEntity
+import com.wander.android.core.notification.WorkEta
 import com.wander.android.core.notification.WorkProgressNotification
 import com.wander.android.core.security.SecureStorage
 import com.wander.android.core.work.WorkControls
@@ -50,7 +52,9 @@ internal data class FingerprintsUiState(
     /** What is happening now, always one of them: the line under the count. */
     val activity: FingerprintActivity = FingerprintActivity.STARTING,
     /** How many songs are being measured at once: more than one on the charger. */
-    val lanes: Int = 0
+    val lanes: Int = 0,
+    /** How long the sweep has left, while it runs and once its pace is known. */
+    val left: WorkEta.Estimate? = null
 ) {
     /** The one being decoded right now, if any — the line the screen leads with. */
     val processing: FingerprintRow?
@@ -82,6 +86,7 @@ internal class FingerprintsViewModel @Inject constructor(
     statuses: FingerprintStatusRepository,
     private val workControls: WorkControls,
     private val progress: FingerprintProgress,
+    pace: FingerprintPace,
     private val embeddingModel: EmbeddingModelManager,
     private val secureStorage: SecureStorage,
     @ApplicationContext private val context: Context
@@ -191,9 +196,10 @@ internal class FingerprintsViewModel @Inject constructor(
         measured,
         workControls.isPaused(WorkProgressNotification.Kind.FINGERPRINT),
         embeddingModel.state,
-        progress.indexing,
+        // Paired, because `combine` takes five flows: what runs now, and how long it has left.
+        combine(progress.indexing, pace.left, ::Pair),
         blocker
-    ) { rows, paused, model, indexing, blocker ->
+    ) { rows, paused, model, (indexing, left), blocker ->
         val indexed = rows.count { it.status == FingerprintStatus.INDEXED }
         val failures = failuresOf(rows)
         val failed = failures.values.sum()
@@ -217,7 +223,8 @@ internal class FingerprintsViewModel @Inject constructor(
                 failed = failed,
                 blocker = blocker
             ),
-            lanes = indexing.size
+            lanes = indexing.size,
+            left = left
         )
     }
         // The grouping and the thousand-row sort are real work and have no business on the main
