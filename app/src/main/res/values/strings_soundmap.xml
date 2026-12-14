@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The map layout of the Library's Tracks section, beside list view. -->
+    <string name="library_view_map">Map view</string>
+    <!-- Read aloud for the map: %1$d songs on it (the quantity). -->
+    <plurals name="soundmap_description">
+        <item quantity="one">Sound map of %1$d song. Slide a finger to listen.</item>
+        <item quantity="other">Sound map of %1$d songs. Slide a finger to listen.</item>
+    </plurals>
+    <!-- The four ends of the map's axes: energy upward, tempo to the right. -->
+    <string name="soundmap_energetic">energetic</string>
+    <string name="soundmap_calm">calm</string>
+    <string name="soundmap_slow">slow</string>
+    <string name="soundmap_fast">fast</string>
+    <!-- The count over the map. %1$d songs placed on it (the quantity). -->
+    <plurals name="soundmap_count">
+        <item quantity="one">%1$d song on the map</item>
+        <item quantity="other">%1$d songs on the map</item>
+    </plurals>
+    <!-- %1$s is the count above; %2$d songs not measured yet. -->
+    <string name="soundmap_count_pending">%1$s · %2$d waiting to be measured</string>
+    <string name="soundmap_empty_title">The map is filling in</string>
+    <string name="soundmap_empty_message">Each song lands on the map once it has been measured. Follow the progress in Settings, Fingerprints.</string>
+    <string name="soundmap_hint">Hold a finger on the map to hear a song. Let go to play the songs around it.</string>
+    <!-- Over the song in the card under the map. -->
+    <string name="soundmap_kicker_chosen">Under your finger</string>
+    <string name="soundmap_kicker_preview">Playing under your finger</string>
+    <string name="soundmap_kicker_radio">Radio started from here</string>
+    <!-- %1$s is the artist; %2$d more songs from the same corner of the map are queued (the quantity). -->
+    <plurals name="soundmap_radio_others">
+        <item quantity="one">%1$s · and %2$d song from this corner</item>
+        <item quantity="other">%1$s · and %2$d songs from this corner</item>
+    </plurals>
+    <string name="soundmap_play">Play</string>
+    <string name="soundmap_radio_here">Radio from here</string>
+</resources>

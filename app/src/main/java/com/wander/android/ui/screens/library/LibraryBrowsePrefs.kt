@@ -36,10 +36,10 @@ class LibraryBrowsePrefs @Inject constructor(@ApplicationContext context: Contex
     fun setSort(tab: LibraryTab, sort: LibrarySort) =
         prefs.edit { putString(KEY_SORT_PREFIX + tab.name, sort.name) }
 
-    /** Whether [tab] was last left as a list or a grid, or its [default] when never switched. */
+    /** How [tab] was last laid out, or its [default] when never switched (or no longer offered). */
     fun viewFor(tab: LibraryTab, default: LibraryView): LibraryView =
         prefs.getString(KEY_VIEW_PREFIX + tab.name, null)
-            ?.let { name -> LibraryView.entries.firstOrNull { it.name == name } }
+            ?.let { name -> tab.views.firstOrNull { it.name == name } }
             ?: default
 
     fun setView(tab: LibraryTab, view: LibraryView) =
