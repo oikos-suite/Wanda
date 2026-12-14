@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,11 +43,13 @@ internal fun OffGridScreen(
 
     DisposableEffect(Unit) { onDispose { viewModel.onScreenLeft() } }
 
+    val listState = rememberLazyListState()
     Column(modifier = Modifier.fillMaxSize().staticPageGlow()) {
         SubPageHeader(
             title = stringResource(R.string.common_off_grid),
             onBack = onBack,
-            modifier = Modifier.padding(contentPadding.headerInset())
+            modifier = Modifier.padding(contentPadding.headerInset()),
+            lifted = listState.canScrollBackward
         )
 
         if (!state.isSupported) {
@@ -55,6 +58,7 @@ internal fun OffGridScreen(
         }
 
         LazyColumn(
+            state = listState,
             contentPadding = contentPadding.listInset(),
             modifier = Modifier.fillMaxSize()
         ) {

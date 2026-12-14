@@ -97,7 +97,11 @@ internal fun HistoryScreen(
                 onSelect = { plays.peek(0)?.let { selection.toggle(it.selectionItem()) } },
                 onClear = viewModel::clearAll
             )
-            SubPageHeader(title = stringResource(R.string.library_history), onBack = onBack) {
+            SubPageHeader(
+                title = stringResource(R.string.library_history),
+                onBack = onBack,
+                lifted = listState.canScrollBackward
+            ) {
                 if (plays.itemCount > 0) HeaderActions(headerActions)
             }
         }
@@ -106,17 +110,20 @@ internal fun HistoryScreen(
             HistoryPlaceholder(plays, contentPadding)
         } else {
             TrackDetailsHost {
-                LazyColumn(
-                    state = listState,
-                    contentPadding = contentPadding.nestedListInset(),
-                    modifier = Modifier.fillMaxSize()
-                ) {
-                    historyItems(plays, zone, viewModel, selection) { actionsFor = it }
-                    if (plays.loadState.append is LoadState.Loading) {
-                        items(count = 3, key = { "history_skeleton_$it" }, contentType = { "skeleton" }) {
-                            SkeletonRow(leadingSize = 48.dp, leadingShape = MaterialTheme.shapes.extraSmall)
+                Box(modifier = Modifier.fillMaxSize()) {
+                    LazyColumn(
+                        state = listState,
+                        contentPadding = contentPadding.nestedListInset(),
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        historyItems(plays, zone, viewModel, selection) { actionsFor = it }
+                        if (plays.loadState.append is LoadState.Loading) {
+                            items(count = 3, key = { "history_skeleton_$it" }, contentType = { "skeleton" }) {
+                                SkeletonRow(leadingSize = 48.dp, leadingShape = MaterialTheme.shapes.extraSmall)
+                            }
                         }
                     }
+                    HistoryPinnedDay(plays, listState, zone)
                 }
             }
         }
