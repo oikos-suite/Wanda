@@ -73,8 +73,10 @@ private fun RowScope.Picked(pick: SoundMapPick) {
     Artwork(
         url = pick.track.artworkUrl,
         contentDescription = null,
-        sizeDp = 52.dp,
-        shape = RoundedCornerShape(14.dp)
+        sizeDp = CoverSize,
+        shape = RoundedCornerShape(14.dp),
+        // Artwork fills what it is given: without a size, the cover took the whole card.
+        modifier = Modifier.size(CoverSize)
     )
     Column(modifier = Modifier.weight(1f)) {
         Text(
@@ -143,5 +145,6 @@ private fun Wave(color: Color) {
 }
 
 private val CardHeight = 76.dp
+private val CoverSize = 52.dp
 private const val WAVE_PERIOD_MS = 900
 private const val QUARTERS = 4

@@ -26,12 +26,14 @@ import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.core.database.dao.SoundMapRow
 import com.wander.android.data.soundmap.SoundMapLayout
+import com.wander.android.data.soundmap.SoundMapPoint
 import com.wander.android.ui.components.GestureShotTracks
 import com.wander.android.ui.screens.library.LibraryTab
 import com.wander.android.ui.screens.library.LibraryView
 import com.wander.android.ui.screens.library.LibraryViewToggle
 import com.wander.android.ui.screens.library.views
 import com.wander.android.ui.theme.WanderTheme
+import java.util.Random
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlinx.coroutines.Job
@@ -104,32 +106,30 @@ internal fun SoundMapShotPage(mapArea: MutableState<Rect?>) {
 private fun trackFor(id: String) = GestureShotTracks.first { it.id == id }
 
 /**
- * A library of [MAP_SONGS] songs with a spread of tempo, energy and keys, the same every run, placed
- * by the app's own layout. Each song wears one of the film covers.
+ * A library of [MAP_SONGS] songs with tempo, energy and keys drawn at random, the same every run,
+ * placed by the app's own layout. Each song wears one of the film covers.
  */
-private fun shotPoints() = SoundMapLayout.place(
-    List(MAP_SONGS) { index ->
-        val seed = index * GOLDEN
-        val fifth = (index * KEY_STEP) % KEYS
-        val angle = fifth * 2 * Math.PI / KEYS
-        val clear = if (index % ATONAL_EVERY == 0) 0f else 1f
-        SoundMapRow(
-            trackId = GestureShotTracks[index % GestureShotTracks.size].id,
-            tempo = frac(seed) * 0.8f + 0.1f * frac(seed * 3),
-            energy = frac(seed * 7 + 0.3f) * 0.7f + 0.3f * frac(seed * 2),
-            keyX = (cos(angle) * clear).toFloat(),
-            keyY = (sin(angle) * clear).toFloat()
-        )
-    }
-)
-
-private fun frac(value: Float) = value - kotlin.math.floor(value)
+private fun shotPoints(): List<SoundMapPoint> {
+    val random = Random(SEED)
+    return SoundMapLayout.place(
+        List(MAP_SONGS) { index ->
+            val angle = random.nextInt(KEYS) * 2 * Math.PI / KEYS
+            val clear = if (random.nextInt(ATONAL_ONE_IN) == 0) 0f else 0.4f + 0.6f * random.nextFloat()
+            SoundMapRow(
+                trackId = GestureShotTracks[index % GestureShotTracks.size].id,
+                tempo = random.nextFloat(),
+                energy = random.nextFloat(),
+                keyX = (cos(angle) * clear).toFloat(),
+                keyY = (sin(angle) * clear).toFloat()
+            )
+        }
+    )
+}
 
 private const val MAP_SONGS = 160
-private const val GOLDEN = 0.618034f
-private const val KEY_STEP = 5
+private const val SEED = 7L
 private const val KEYS = 12
-private const val ATONAL_EVERY = 7
+private const val ATONAL_ONE_IN = 7
 private const val PREVIEW_MS = 350L
 private const val SWITCH_MS = 250L
 private const val RADIO_SIZE = 25
