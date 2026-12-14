@@ -18,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import com.wander.android.R
 import com.wander.android.ui.components.QueueAnswer
 import com.wander.android.ui.components.QueueKind
@@ -47,8 +48,9 @@ internal fun MiniStripSubtitle(artist: String, modifier: Modifier = Modifier) {
         transitionSpec = {
             // The answer rolls up into place, and the artist rolls back down after it.
             val sign = if (targetState != null) 1 else -1
-            val enter = slideInVertically(motion.defaultSpatialSpec()) { sign * it } + fadeIn(motion.defaultEffectsSpec())
-            val exit = slideOutVertically(motion.defaultSpatialSpec()) { -sign * it } + fadeOut(motion.defaultEffectsSpec())
+            val spatial = motion.defaultSpatialSpec<IntOffset>()
+            val enter = slideInVertically(spatial) { sign * it } + fadeIn(motion.defaultEffectsSpec())
+            val exit = slideOutVertically(spatial) { -sign * it } + fadeOut(motion.defaultEffectsSpec())
             enter togetherWith exit
         },
         label = "miniSubtitle",

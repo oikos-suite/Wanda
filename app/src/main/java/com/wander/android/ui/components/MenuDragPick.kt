@@ -123,8 +123,9 @@ private class RootHolder {
 }
 
 /**
- * Makes this menu action one a sliding finger can pick ([MenuDragPick]), inside a menu sheet only. [interactionSource], when
- * the action has one, is pressed while the finger is over it, so it lights up the way a tap would.
+ * Makes this menu action one a sliding finger can pick ([MenuDragPick]), inside a menu sheet only.
+ * [interactionSource], when the action has one, is pressed while the finger is over it, so it
+ * lights up the way a tap would.
  */
 @Composable
 internal fun Modifier.menuDragTarget(

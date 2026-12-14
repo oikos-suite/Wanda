@@ -39,6 +39,7 @@ import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
+import com.wander.android.ui.components.Haptics
 import com.wander.android.ui.components.rememberHaptics
 import com.wander.android.ui.components.rememberPressScale
 
@@ -161,19 +162,7 @@ private fun DockIconButton(
         held.close()
         onShortcut(shortcut)
     }
-    val holding = if (shortcuts.isEmpty()) {
-        Modifier
-    } else {
-        val shortcutsLabel = stringResource(R.string.dock_shortcuts)
-        Modifier
-            .holdForShortcuts(held, haptics) { row -> shortcuts.getOrNull(row)?.let(pick) }
-            .semantics {
-                onLongClick(shortcutsLabel) {
-                    held.open = true
-                    true
-                }
-            }
-    }
+    val holding = shortcutsHold(shortcuts, held, haptics, pick)
     val interactionSource = remember { MutableInteractionSource() }
     val pressScale by rememberPressScale(interactionSource, label = "${label}PressScale")
 
@@ -226,4 +215,24 @@ private fun DockIconButton(
         }
         DockShortcutPopover(held, shortcuts, onPick = pick)
     }
+}
+
+/** The long press that opens [shortcuts] just above the button, or nothing when it has none. */
+@Composable
+private fun shortcutsHold(
+    shortcuts: List<DockShortcut>,
+    held: DockShortcutsState,
+    haptics: Haptics,
+    pick: (DockShortcut) -> Unit
+): Modifier {
+    if (shortcuts.isEmpty()) return Modifier
+    val label = stringResource(R.string.dock_shortcuts)
+    return Modifier
+        .holdForShortcuts(held, haptics) { row -> shortcuts.getOrNull(row)?.let(pick) }
+        .semantics {
+            onLongClick(label) {
+                held.open = true
+                true
+            }
+        }
 }

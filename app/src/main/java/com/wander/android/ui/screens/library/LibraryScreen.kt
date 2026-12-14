@@ -111,7 +111,7 @@ fun LibraryScreen(
     val jump by viewModel.jump.collectAsStateWithLifecycle()
     LaunchedEffect(jump) {
         jump?.let { landing ->
-            landing.filter?.let { browse.showOnly(landing.tab, it) }
+            landing.filter?.let { browse.setFilters(landing.tab, setOf(it)) }
             viewModel.landOn(landing)
         }
     }
