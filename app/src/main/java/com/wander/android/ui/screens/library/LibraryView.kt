@@ -1,15 +1,24 @@
 package com.wander.android.ui.screens.library
 
-/** How a Library list lays its items out: rows, or a grid of covers. */
-enum class LibraryView { LIST, GRID }
+/** How a Library list lays its items out: rows, a grid of covers, or the sound map of its tracks. */
+enum class LibraryView { LIST, GRID, MAP }
 
 /**
- * Whether [this] tab can be shown as a grid as well as a list. Only the tabs that have both
- * renderers offer the switch; a track list has no grid worth drawing.
+ * The layouts [this] tab can switch between, in the toggle's order; empty for a tab that is
+ * always a list. Albums and artists have a grid of covers; tracks have the sound map, where each
+ * song sits by its tempo and its energy.
  */
-internal val LibraryTab.offersGrid: Boolean
-    get() = this == LibraryTab.ALBUMS || this == LibraryTab.ARTISTS
+internal val LibraryTab.views: List<LibraryView>
+    get() = when (this) {
+        LibraryTab.ALBUMS, LibraryTab.ARTISTS -> listOf(LibraryView.LIST, LibraryView.GRID)
+        LibraryTab.TRACKS -> listOf(LibraryView.LIST, LibraryView.MAP)
+        else -> emptyList()
+    }
+
+/** Whether [this] tab offers a switch at all. */
+internal val LibraryTab.offersViews: Boolean
+    get() = views.isNotEmpty()
 
 /** Where a tab starts before anyone switches it: covers for albums and artists, rows otherwise. */
 internal val LibraryTab.defaultView: LibraryView
-    get() = if (offersGrid) LibraryView.GRID else LibraryView.LIST
+    get() = if (LibraryView.GRID in views) LibraryView.GRID else LibraryView.LIST
