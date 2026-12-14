@@ -1,5 +1,6 @@
 package com.wander.android.core.notification
 
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -8,8 +9,10 @@ import android.content.Intent
 import android.net.Uri
 import android.content.pm.ServiceInfo
 import android.os.Build
+import android.util.Log
 import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.work.ForegroundInfo
 import com.wander.android.R
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -68,17 +71,63 @@ class WorkProgressNotification @Inject constructor(
         done: Int = 0,
         total: Int = 0
     ): ForegroundInfo {
+        val notification = progress(kind, title, text, done, total, timeoutMs = null)
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            ForegroundInfo(
+                kind.notificationId,
+                notification,
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+            )
+        } else {
+            ForegroundInfo(kind.notificationId, notification)
+        }
+    }
+
+    /**
+     * The same notification, posted by hand, for a run the platform would not make a foreground
+     * service: from Android 12 a worker started while the app is in the background (the screen is
+     * off, say) is refused, and the work goes on with nothing in the shade to say so.
+     *
+     * Not ongoing, and gone by itself after [timeoutMs]: no service holds this one, so if the
+     * process dies mid-run nothing would ever take it down. Nothing is posted while notifications
+     * are refused, since posting then throws.
+     */
+    fun post(kind: Kind, title: String, text: String, done: Int, total: Int, timeoutMs: Long) {
+        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return
+        try {
+            manager.notify(kind.notificationId, progress(kind, title, text, done, total, timeoutMs))
+        } catch (e: SecurityException) {
+            Log.w(TAG, "Progress notification refused: ${e.javaClass.simpleName}")
+        }
+    }
+
+    /** Takes down what [post] put up. A foreground one goes with its worker on its own. */
+    fun cancel(kind: Kind) {
+        context.getSystemService(NotificationManager::class.java)?.cancel(kind.notificationId)
+    }
+
+    private fun progress(
+        kind: Kind,
+        title: String,
+        text: String,
+        done: Int,
+        total: Int,
+        timeoutMs: Long?
+    ): Notification {
         ensureChannel(kind)
 
-        val notification = NotificationCompat.Builder(context, kind.channelId)
+        return NotificationCompat.Builder(context, kind.channelId)
             .setContentTitle(title)
             .setContentText(text)
             // The long line, because a track title plus a countdown does not fit on one and the
             // collapsed form truncates exactly the part that changes.
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setSmallIcon(R.drawable.ic_stat_sync)
-            .setOngoing(true)
+            .setOngoing(timeoutMs == null)
+            .apply { if (timeoutMs != null) setTimeoutAfter(timeoutMs) }
             .setSilent(true)
+            .setOnlyAlertOnce(true)
             .setProgress(if (total > 0) total else 0, done, total <= 0)
             .setContentIntent(openIntent(kind))
             // Pause and Cancel are different promises and both are worth offering. Pause means
@@ -96,16 +145,6 @@ class WorkProgressNotification @Inject constructor(
                 actionIntent(kind, WorkActionReceiver.ACTION_CANCEL)
             )
             .build()
-
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            ForegroundInfo(
-                kind.notificationId,
-                notification,
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
-            )
-        } else {
-            ForegroundInfo(kind.notificationId, notification)
-        }
     }
 
     /**
@@ -168,5 +207,9 @@ class WorkProgressNotification @Inject constructor(
                 NotificationManager.IMPORTANCE_LOW
             )
         )
+    }
+
+    private companion object {
+        const val TAG = "WorkProgress"
     }
 }

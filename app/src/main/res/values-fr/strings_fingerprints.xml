@@ -68,14 +68,9 @@
     <string name="fp_source_other">Autres sources</string>
     <string name="fp_source_other_sub">Tout ce que vous écoutez d’autre</string>
     <string name="fp_section_other_sub">Mesurés dès qu’ils peuvent être lus en streaming.</string>
-    <!-- Measuring notification. %1$d songs done of %2$d in this batch (the quantity). -->
+    <!-- Measuring notification. %1$d songs measured of %2$d in this sweep, across its batches (the quantity). -->
     <plurals name="notif_measuring_progress">
         <item quantity="one">%1$d titre sur %2$d</item>
         <item quantity="other">%1$d titres sur %2$d</item>
-    </plurals>
-    <!-- %1$d done of %2$d in this batch, %3$d songs left in the whole library (the quantity). -->
-    <plurals name="notif_measuring_progress_remaining">
-        <item quantity="one">%1$d sur %2$d · %3$d titre restant</item>
-        <item quantity="other">%1$d sur %2$d · %3$d titres restants</item>
     </plurals>
 </resources>

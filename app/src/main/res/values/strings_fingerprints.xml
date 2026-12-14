@@ -72,14 +72,9 @@
     <string name="fp_source_other_sub">Everything else you play</string>
     <string name="fp_section_other_sub">Measured whenever they can be streamed.</string>
 
-    <!-- Measuring notification. %1$d songs done of %2$d in this batch (the quantity). -->
+    <!-- Measuring notification. %1$d songs measured of %2$d in this sweep, across its batches (the quantity). -->
     <plurals name="notif_measuring_progress">
         <item quantity="one">%1$d of %2$d song</item>
         <item quantity="other">%1$d of %2$d songs</item>
-    </plurals>
-    <!-- %1$d done of %2$d in this batch, %3$d songs left in the whole library (the quantity). -->
-    <plurals name="notif_measuring_progress_remaining">
-        <item quantity="one">%1$d of %2$d · %3$d song left</item>
-        <item quantity="other">%1$d of %2$d · %3$d songs left</item>
     </plurals>
 </resources>

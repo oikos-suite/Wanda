@@ -32,6 +32,12 @@ object FingerprintIndexing {
     /** Set on a sweep the user started from Settings. See [enqueueNow]. */
     internal const val KEY_EXPLICIT = "explicit"
 
+    /**
+     * Set on the batches a sweep queues after its first, so they carry on its count and its
+     * pace instead of starting a new one. See `FingerprintPace`.
+     */
+    internal const val KEY_CONTINUATION = "continuation"
+
     /** Marks the hourly charger pass, which only makes sure a sweep is queued. See [schedulePeriodic]. */
     internal const val KEY_PERIODIC = "periodic"
 
@@ -48,7 +54,7 @@ object FingerprintIndexing {
         WorkManager.getInstance(context).enqueueUniqueWork(
             NAME,
             ExistingWorkPolicy.KEEP,
-            sweepRequest(allowMobileData, explicit = false)
+            sweepRequest(allowMobileData, explicit = false, continuation = false)
         )
     }
 
@@ -70,7 +76,7 @@ object FingerprintIndexing {
         WorkManager.getInstance(context).enqueueUniqueWork(
             NAME,
             ExistingWorkPolicy.APPEND_OR_REPLACE,
-            sweepRequest(allowMobileData, explicit)
+            sweepRequest(allowMobileData, explicit, continuation = true)
         )
     }
 
@@ -81,11 +87,15 @@ object FingerprintIndexing {
      * batches do not stall behind a charger or a Wi-Fi network the user already chose to go
      * without.
      */
-    private fun sweepRequest(allowMobileData: Boolean, explicit: Boolean): OneTimeWorkRequest {
+    private fun sweepRequest(allowMobileData: Boolean, explicit: Boolean, continuation: Boolean): OneTimeWorkRequest {
         val builder = OneTimeWorkRequestBuilder<FingerprintIndexWorker>()
             .addTag(WorkControls.tagFor(WorkProgressNotification.Kind.FINGERPRINT))
             .setInputData(
-                workDataOf(KEY_ALLOW_MOBILE_DATA to allowMobileData, KEY_EXPLICIT to explicit)
+                workDataOf(
+                    KEY_ALLOW_MOBILE_DATA to allowMobileData,
+                    KEY_EXPLICIT to explicit,
+                    KEY_CONTINUATION to continuation
+                )
             )
         if (explicit) return builder.build()
         return builder
@@ -187,7 +197,7 @@ object FingerprintIndexing {
             ExistingWorkPolicy.REPLACE,
             // Mobile data allowed: with no constraints the first batch already runs on whatever
             // network there is, and its continuations must not quietly change that.
-            sweepRequest(allowMobileData = true, explicit = true)
+            sweepRequest(allowMobileData = true, explicit = true, continuation = false)
         )
     }
 }
