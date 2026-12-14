@@ -221,9 +221,12 @@ private fun TracksPlayPill(
 ) {
     val filtered by browse.filteredTracks.collectAsStateWithLifecycle()
     val count by browse.trackCount.collectAsStateWithLifecycle()
+    val views by browse.views.collectAsStateWithLifecycle()
     val whole = LibraryFilter.LIKED !in filters && LibraryFilter.OFFLINE !in filters
+    // Not over the map: its card has its own Play and Radio, right where the pill would sit.
+    val onMap = views[LibraryTab.TRACKS] == LibraryView.MAP
     LibraryPlayShufflePill(
-        visible = visible && (if (whole) count > 0 else filtered.isNotEmpty()),
+        visible = visible && !onMap && (if (whole) count > 0 else filtered.isNotEmpty()),
         onPlayAll = { if (whole) browse.playAllTracks() else viewModel.play(filtered, 0) },
         onShuffle = { if (whole) browse.shuffleAllTracks() else viewModel.play(filtered.shuffled(), 0) },
         bottomInset = bottomInset

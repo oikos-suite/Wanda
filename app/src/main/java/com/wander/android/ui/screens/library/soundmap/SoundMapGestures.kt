@@ -34,9 +34,12 @@ internal fun Modifier.soundMapTouch(
 ): Modifier {
     val current by rememberUpdatedState(gestures)
     val picked by rememberUpdatedState(onPick)
-    return pointerInput(points) {
+    // Read, not keyed: the map gains points while the library is measured, and restarting the
+    // touch handler for each one cancelled the finger's gesture and the preview under it.
+    val latest by rememberUpdatedState(points)
+    return pointerInput(Unit) {
         val pick = { at: Offset ->
-            val index = nearestAt(points, at, size, inset.toPx())
+            val index = nearestAt(latest, at, size, inset.toPx())
             picked(index)
             current.hover(index)
         }

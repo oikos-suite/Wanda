@@ -11,7 +11,10 @@ import androidx.core.content.ContextCompat
 
 /** What keeps a queued analysis run from starting right now. */
 enum class AnalysisBlocker {
-    /** No Wi-Fi, or no network at all when mobile data is allowed. */
+    /**
+     * No Wi-Fi, or no network at all when mobile data is allowed. Only the tracks that have to be
+     * fetched wait on it: local files and downloads are measured on any network or none.
+     */
     NETWORK,
 
     /** The battery is low; WorkManager holds the run until it is not. */
@@ -31,7 +34,8 @@ internal object AnalysisConditions {
         else -> null
     }
 
-    private fun networkAllowed(context: Context, allowMobileData: Boolean): Boolean {
+    /** Whether the network the user allows for measuring (Wi-Fi, or any with mobile data) is up. */
+    fun networkAllowed(context: Context, allowMobileData: Boolean): Boolean {
         val manager = context.getSystemService(ConnectivityManager::class.java)
         val capabilities = manager?.activeNetwork?.let(manager::getNetworkCapabilities) ?: return false
         return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&

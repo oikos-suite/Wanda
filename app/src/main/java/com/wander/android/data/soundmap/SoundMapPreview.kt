@@ -8,7 +8,7 @@ import javax.inject.Inject
  * The sound under the finger on the sound map, played through the app's own player.
  *
  * The listener's queue is set aside at the first preview. Letting go hands it one of two endings:
- * [keep], which plays a corner of the map from where the preview is, or [cancel], which puts the
+ * [keep], which plays a corner of the map from the start of the song, or [cancel], which puts the
  * queue back at the same song and position (and leaves it paused if it was). Nothing plays while a
  * jam is on or this phone follows someone, where the queue is not this phone's to replace.
  */
@@ -37,15 +37,14 @@ internal class SoundMapPreview @Inject constructor(
     }
 
     /**
-     * Plays [tracks] and keeps them as the queue. The first carries on from where its preview is,
-     * when it is the one being previewed, so letting go does not restart the song.
+     * Plays [tracks] and keeps them as the queue, from the start of the first: the preview's
+     * moment is for choosing, and a song chosen is heard whole.
      */
     fun keep(tracks: List<UnifiedTrack>) {
         if (!allowed || tracks.isEmpty()) return
-        val position = if (previewing == tracks.first().id) player.currentPositionMs() ?: 0L else 0L
         previewing = null
         setAside = null
-        player.play(tracks, startPositionMs = position)
+        player.play(tracks, startPositionMs = 0L)
     }
 
     /** Puts the listener's queue back as it was. Safe to call when nothing was previewed. */

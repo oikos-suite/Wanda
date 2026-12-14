@@ -18,9 +18,8 @@ internal data class ChristianArtist(val name: String, val language: ChristianLan
 /**
  * The artists the Christian shelf draws from, by the language they sing in.
  *
- * Curated by hand; a language with no artists here is not offered, so French stays out until it has
- * a list. Songs are found by searching the artist's name on the connected sources, and only songs
- * credited to that artist are kept.
+ * Curated by hand; a language with no artists here is not offered. Songs are found by searching
+ * the artist's name on the connected sources, and only songs credited to that artist are kept.
  */
 internal object ChristianArtists {
 
@@ -33,7 +32,11 @@ internal object ChristianArtists {
                 "Hillsong Worship", "Bethel Music", "Elevation Worship", "Maverick City Music",
                 "Phil Wickham", "Chris Tomlin", "Lauren Daigle", "for KING & COUNTRY",
                 "Casting Crowns", "Housefires"
-            ).map { ChristianArtist(it, ChristianLanguage.ENGLISH) }
+            ).map { ChristianArtist(it, ChristianLanguage.ENGLISH) } +
+            listOf(
+                "Glorious", "Hopen", "Dena Mwana", "Matt Marvane", "Hillsong En Français",
+                "Dan Luiten", "Sandra Mbuyi", "Emmanuel Music", "Grégory Turpin", "Athoms Mbuma"
+            ).map { ChristianArtist(it, ChristianLanguage.FRENCH) }
 
     /** Languages that have at least one artist, in display order. */
     val languages: List<ChristianLanguage> = ChristianLanguage.entries.filter { language ->

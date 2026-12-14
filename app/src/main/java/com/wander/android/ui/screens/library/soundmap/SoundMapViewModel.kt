@@ -20,9 +20,11 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.transform
 import kotlinx.coroutines.launch
 
 /** The library as the map draws it. */
@@ -67,7 +69,12 @@ internal class SoundMapViewModel @Inject constructor(
 ) : ViewModel() {
 
     val state: StateFlow<SoundMapUiState> = combine(
-        featureDao.mapPointsFlow(AcousticFeatureRepository.EXTRACTOR_VERSION).map(SoundMapLayout::place),
+        featureDao.mapPointsFlow(AcousticFeatureRepository.EXTRACTOR_VERSION)
+            // At most one new layout every few seconds: while the library is measured every song
+            // done re-lays the whole map, and the finger's index must keep naming the same song.
+            .conflate()
+            .transform { emit(it); delay(LAYOUT_REFRESH_MS) }
+            .map(SoundMapLayout::place),
         featureDao.unmappedCountFlow(AcousticFeatureRepository.EXTRACTOR_VERSION)
     ) { points, pending -> SoundMapUiState(points, pending, isLoading = false) }
         .flowOn(Dispatchers.Default)
@@ -139,5 +146,8 @@ internal class SoundMapViewModel @Inject constructor(
 
         /** The song let go on, and the songs nearest it. */
         const val RADIO_SIZE = 25
+
+        /** The shortest time between two layouts of the map while songs are being measured. */
+        const val LAYOUT_REFRESH_MS = 15_000L
     }
 }
