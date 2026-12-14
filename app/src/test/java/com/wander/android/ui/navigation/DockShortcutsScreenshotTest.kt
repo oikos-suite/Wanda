@@ -45,7 +45,8 @@ class DockShortcutsScreenshotTest {
     private fun film(name: String, @StringRes button: Int, @StringRes shortcut: Int) {
         assumeTrue(System.getenv("FEATURE_SHOTS") != null)
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
-        val clock = setFilmedContent(activity) { DockShotPage(mutableStateOf(null)) }
+        val opened = mutableStateOf<DockShortcut?>(null)
+        val clock = setFilmedContent(activity) { DockShotPage(opened) }
         val film = GestureFilm(activity, clock, File(out, name))
         film.settle(SETTLE)
         film.frame(PAUSE)
