@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_view_map">Affichage en carte</string>
+    <plurals name="soundmap_description">
+        <item quantity="one">Carte du son de %1$d titre. Glissez le doigt pour écouter.</item>
+        <item quantity="many">Carte du son de %1$d titres. Glissez le doigt pour écouter.</item>
+        <item quantity="other">Carte du son de %1$d titres. Glissez le doigt pour écouter.</item>
+    </plurals>
+    <string name="soundmap_energetic">énergique</string>
+    <string name="soundmap_calm">calme</string>
+    <string name="soundmap_slow">lent</string>
+    <string name="soundmap_fast">rapide</string>
+    <plurals name="soundmap_count">
+        <item quantity="one">%1$d titre sur la carte</item>
+        <item quantity="many">%1$d titres sur la carte</item>
+        <item quantity="other">%1$d titres sur la carte</item>
+    </plurals>
+    <string name="soundmap_count_pending">%1$s · %2$d en attente d’analyse</string>
+    <string name="soundmap_empty_title">La carte se remplit</string>
+    <string name="soundmap_empty_message">Chaque titre arrive sur la carte une fois mesuré. Suivez l’avancée dans Réglages, Empreintes.</string>
+    <string name="soundmap_hint">Posez le doigt sur la carte pour écouter. Lâchez pour lancer les titres autour.</string>
+    <string name="soundmap_kicker_chosen">Sous le doigt</string>
+    <string name="soundmap_kicker_preview">Extrait sous le doigt</string>
+    <string name="soundmap_kicker_radio">Radio lancée depuis ici</string>
+    <plurals name="soundmap_radio_others">
+        <item quantity="one">%1$s · et %2$d titre de ce coin</item>
+        <item quantity="many">%1$s · et %2$d titres de ce coin</item>
+        <item quantity="other">%1$s · et %2$d titres de ce coin</item>
+    </plurals>
+    <string name="soundmap_play">Lire</string>
+    <string name="soundmap_radio_here">Radio d’ici</string>
+</resources>

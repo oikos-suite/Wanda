@@ -103,14 +103,14 @@ class LibraryBrowseViewModel @Inject constructor(
         _filters.map { it[tab].orEmpty() }.distinctUntilChanged()
 
     private val _views = MutableStateFlow(
-        LibraryTab.entries.filter { it.offersGrid }.associateWith { prefs.viewFor(it, it.defaultView) }
+        LibraryTab.entries.filter { it.offersViews }.associateWith { prefs.viewFor(it, it.defaultView) }
     )
 
-    /** List or grid, for each tab that [offersGrid]. A tab missing here is always a list. */
+    /** The chosen layout of each tab that [offersViews]. A tab missing here is always a list. */
     val views: StateFlow<Map<LibraryTab, LibraryView>> = _views.asStateFlow()
 
     fun setView(tab: LibraryTab, view: LibraryView) {
-        if (!tab.offersGrid) return
+        if (view !in tab.views) return
         _views.update { it + (tab to view) }
         prefs.setView(tab, view)
     }

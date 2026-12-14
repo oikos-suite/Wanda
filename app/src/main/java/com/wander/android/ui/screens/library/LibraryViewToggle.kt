@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ViewList
+import androidx.compose.material.icons.rounded.BubbleChart
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -27,13 +28,14 @@ import com.wander.android.R
 private val ToggleSize = 40.dp
 
 /**
- * List or grid, as two connected icon toggles: round on the outside, tight where they meet, the
- * chosen one filled. Icons alone — the pair sits at the end of a toolbar that has a sort label
- * and a filter chip in it already.
+ * The layouts of a tab ([options]: list and grid, or list and map), as connected icon toggles:
+ * round on the outside, tight where they meet, the chosen one filled. Icons alone — the pair sits
+ * at the end of a toolbar that has a sort label and a filter chip in it already.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun LibraryViewToggle(
+    options: List<LibraryView>,
     selected: LibraryView,
     onSelect: (LibraryView) -> Unit,
     modifier: Modifier = Modifier
@@ -42,14 +44,14 @@ internal fun LibraryViewToggle(
         horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
         modifier = modifier
     ) {
-        LibraryView.entries.forEachIndexed { index, view ->
+        options.forEachIndexed { index, view ->
             ToggleButton(
                 checked = view == selected,
                 onCheckedChange = { onSelect(view) },
-                shapes = if (index == 0) {
-                    ButtonGroupDefaults.connectedLeadingButtonShapes()
-                } else {
-                    ButtonGroupDefaults.connectedTrailingButtonShapes()
+                shapes = when (index) {
+                    0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                    options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
                 },
                 colors = ToggleButtonDefaults.toggleButtonColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -76,6 +78,7 @@ private val LibraryView.icon: ImageVector
     get() = when (this) {
         LibraryView.LIST -> Icons.AutoMirrored.Rounded.ViewList
         LibraryView.GRID -> Icons.Rounded.GridView
+        LibraryView.MAP -> Icons.Rounded.BubbleChart
     }
 
 @get:StringRes
@@ -83,4 +86,5 @@ private val LibraryView.label: Int
     get() = when (this) {
         LibraryView.LIST -> R.string.library_view_list
         LibraryView.GRID -> R.string.library_view_grid
+        LibraryView.MAP -> R.string.library_view_map
     }

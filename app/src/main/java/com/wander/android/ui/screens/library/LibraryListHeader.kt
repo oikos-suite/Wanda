@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 /**
- * The line over a Library list: how many it holds, then its order and the list/grid switch for a
+ * The line over a Library list: how many it holds, then its order and the layout switch for a
  * section that has them. The filters live on the row above, so this line only says what the list
  * is now — the order button names an order chip that is on.
  */
@@ -52,6 +52,7 @@ internal fun LibraryListHeader(
         }
         if (view != null) {
             LibraryViewToggle(
+                options = tab.views,
                 selected = view,
                 onSelect = { browse.setView(tab, it) },
                 modifier = Modifier.padding(start = 4.dp)

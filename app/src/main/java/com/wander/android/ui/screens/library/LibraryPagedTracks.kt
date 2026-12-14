@@ -14,7 +14,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
@@ -34,6 +36,8 @@ import com.wander.android.ui.components.nestedListInset
 import com.wander.android.ui.components.rememberShelfEntranceScale
 import com.wander.android.ui.components.selection.SelectedTrack
 import com.wander.android.ui.components.selection.TrackSelectionState
+import com.wander.android.ui.screens.library.soundmap.SoundMapPage
+import com.wander.android.ui.screens.library.soundmap.SoundMapViewModel
 
 private const val LOADING_ROWS = 8
 
@@ -167,9 +171,12 @@ internal fun AllTracksPage(
     selection: TrackSelectionState
 ) {
     val sorts by browse.sorts.collectAsStateWithLifecycle()
+    val views by browse.views.collectAsStateWithLifecycle()
     val sort = sorts[LibraryTab.TRACKS]
     Column(modifier = Modifier.fillMaxSize()) {
-        if (LibraryFilter.LIKED in filters || LibraryFilter.OFFLINE in filters) {
+        if (views[LibraryTab.TRACKS] == LibraryView.MAP) {
+            SoundMapSection(contentPadding, browse)
+        } else if (LibraryFilter.LIKED in filters || LibraryFilter.OFFLINE in filters) {
             val filtered by browse.filteredTracks.collectAsStateWithLifecycle()
             LibraryListHeader(LibraryTab.TRACKS, trackCount(filtered.size), browse)
             TrackList(
@@ -192,6 +199,21 @@ internal fun AllTracksPage(
             )
         }
     }
+}
+
+/** The map, under a count of the songs on it and of those still waiting to be measured. */
+@Composable
+private fun SoundMapSection(contentPadding: PaddingValues, browse: LibraryBrowseViewModel) {
+    val map: SoundMapViewModel = hiltViewModel()
+    val state by map.state.collectAsStateWithLifecycle()
+    val placed = pluralStringResource(R.plurals.soundmap_count, state.points.size, state.points.size)
+    val count = if (state.pending > 0) {
+        stringResource(R.string.soundmap_count_pending, placed, state.pending)
+    } else {
+        placed
+    }
+    LibraryListHeader(LibraryTab.TRACKS, count.takeUnless { state.isLoading }, browse, sortable = false)
+    SoundMapPage(contentPadding, map)
 }
 
 @Composable
