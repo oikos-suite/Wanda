@@ -40,7 +40,6 @@ internal fun MenuLinkGroup(actions: List<MenuAction>, modifier: Modifier = Modif
                     .fillMaxWidth()
                     .height(LinkHeight)
                     .trackPress(morph)
-                    .menuDragTarget(action.onClick, onHover = { over -> morph.tracker.pressed = over })
                     .clip(morph.shape(index, actions.size))
                     .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                     .clickable(onClick = action.onClick)

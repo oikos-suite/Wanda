@@ -21,8 +21,8 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * Films the menus' premium details as a finger uses them, frame by frame at a Pixel's 1080 × 2400
- * in French, into `app/build/feature-shots/`: press, slide and release onto an action, the answer
- * "Play next" and "Add to queue" give, and a delete asked inside the sheet it came from.
+ * in French, into `app/build/feature-shots/`: the answer "Play next" and "Add to queue" give, and
+ * a delete asked inside the sheet it came from.
  * For looking at, not asserting on: it only runs with `FEATURE_SHOTS` set.
  */
 @RunWith(KeystoreRobolectricRunner::class)
@@ -39,17 +39,6 @@ class MenuDetailsScreenshotTest {
 
     @After
     fun forgetCovers() = forgetShotCovers()
-
-    /** Held, the menu rises under the finger; it slides onto "Play next" and lets go there. */
-    @Test
-    fun slideOntoPlayNext() = film("menu-glisser-relacher") { film, row, width ->
-        film.down(Offset(width * 0.62f, row.center.y))
-        film.frame(LONG_PRESS + SETTLE)
-        film.slide(sheetLine(R.string.action_play_next), frames = 16)
-        film.frame(HOLD)
-        film.up()
-        film.frame(ANSWER)
-    }
 
     /** Held and let go, then a tap on "Add to queue": check, cover into the strip, its line. */
     @Test

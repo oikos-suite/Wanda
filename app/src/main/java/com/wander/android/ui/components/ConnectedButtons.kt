@@ -1,6 +1,5 @@
 package com.wander.android.ui.components
 
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,7 +13,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -58,11 +56,8 @@ private fun RowScope.ConnectedButton(
     ends: Ends
 ) {
     val (container, content) = connectedColors(action)
-    // Pressed by a tap or by a finger sliding over it from the long press that opened the menu.
-    val interaction = remember { MutableInteractionSource() }
     ConnectedSegment(
         onClick = action.onClick,
-        interactionSource = interaction,
         container = container,
         content = content,
         outerCorner = size.outerCorner,
@@ -70,9 +65,7 @@ private fun RowScope.ConnectedButton(
         last = ends.last,
         baseWeight = baseWeight,
         // A caption shorter than the label, or none, still reads the whole label aloud.
-        modifier = Modifier
-            .menuDragTarget(action.onClick, interaction)
-            .then(if (text != action.label) Modifier.semantics { contentDescription = action.label } else Modifier)
+        modifier = if (text != action.label) Modifier.semantics { contentDescription = action.label } else Modifier
     ) {
         if (size.stacked) {
             Column(

@@ -29,8 +29,8 @@ internal class QueuedTrack(
  * the listener wondering whether anything happened: the menu's tile turns into a check, then the
  * cover drops into the mini player ([QueueFlight]) and the strip says what comes next for a moment.
  *
- * Held once for the process, like [MenuDragPick]: the menu that queues and the strip that answers
- * live in different windows, and neither knows the other.
+ * Held once for the process: the menu that queues and the strip that answers live in different
+ * windows, and neither knows the other.
  */
 internal object QueueAnswer {
     /** The latest answer, published as the menu that gave it closes. */
