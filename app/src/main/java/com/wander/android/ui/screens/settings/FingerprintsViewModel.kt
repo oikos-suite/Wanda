@@ -1,20 +1,19 @@
 package com.wander.android.ui.screens.settings
 
 import android.content.Context
-import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.wander.android.R
+import com.wander.android.core.audio.fingerprint.AnalysisBlocker
+import com.wander.android.core.audio.fingerprint.AnalysisConditions
+import com.wander.android.core.audio.fingerprint.AnalysisFailure
 import com.wander.android.core.audio.fingerprint.EmbeddingModelManager
 import com.wander.android.core.audio.fingerprint.FingerprintIndexing
 import com.wander.android.core.audio.fingerprint.FingerprintProgress
-import com.wander.android.core.database.dao.TrackAttemptDao
 import com.wander.android.core.database.dao.TrackDao
 import com.wander.android.core.database.entity.TrackEntity
 import com.wander.android.core.notification.WorkProgressNotification
 import com.wander.android.core.security.SecureStorage
 import com.wander.android.core.work.WorkControls
-import com.wander.android.data.model.SourceType
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.data.repository.FingerprintStatus
 import com.wander.android.data.repository.FingerprintStatusRepository
@@ -22,43 +21,18 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-
-/** One track and what has been measured about it. */
-@androidx.compose.runtime.Immutable
-internal data class FingerprintRow(
-    val track: UnifiedTrack,
-    val status: FingerprintStatus
-)
-
-/**
- * One group of tracks that share a reason to be looked at together.
- *
- * Split local from streamed because the two fail for completely different reasons and the fix is
- * different. A local file that will not measure has a codec this device cannot decode. A streamed
- * track that will not measure was almost certainly never *reached* — measuring one downloads about
- * a minute of it, so it waits on Wi-Fi, and before that it waited on a charger it rarely saw.
- * Lumping them together turns two answerable questions into one shrug.
- */
-@androidx.compose.runtime.Immutable
-internal data class FingerprintSection(
-    val source: SourceType,
-    @StringRes val title: Int,
-    @StringRes val subtitle: Int,
-    /** Why this group fills in slowly, or fails: shown once the group is opened. */
-    @StringRes val detail: Int,
-    val rows: List<FingerprintRow>
-) {
-    val indexed: Int get() = rows.count { it.status == FingerprintStatus.INDEXED }
-}
 
 @androidx.compose.runtime.Immutable
 internal data class FingerprintsUiState(
@@ -71,14 +45,20 @@ internal data class FingerprintsUiState(
     /** Tracks with a neural fingerprint. The same number as [indexed] since the embedder
      *  became the only engine; kept as its own field because the screen names it separately. */
     val embedded: Int = 0,
-    /** Tracks the indexer could not read and is backing off from. */
-    val failed: Int = 0
+    /** Songs not measured whose last try failed, by reason. They are retried on a backoff. */
+    val failures: Map<AnalysisFailure, Int> = emptyMap(),
+    /** What is happening now, always one of them: the line under the count. */
+    val activity: FingerprintActivity = FingerprintActivity.STARTING,
+    /** How many songs are being measured at once: more than one on the charger. */
+    val lanes: Int = 0
 ) {
     /** The one being decoded right now, if any — the line the screen leads with. */
     val processing: FingerprintRow?
         get() = sections.firstNotNullOfOrNull { section ->
             section.rows.firstOrNull { it.status == FingerprintStatus.PROCESSING }
         }
+
+    val failed: Int get() = failures.values.sum()
 }
 
 /** What "when to measure" can change from this page, and the model check it also holds. */
@@ -99,7 +79,6 @@ internal class MeasureRules(
 @HiltViewModel
 internal class FingerprintsViewModel @Inject constructor(
     trackDao: TrackDao,
-    trackAttemptDao: TrackAttemptDao,
     statuses: FingerprintStatusRepository,
     private val workControls: WorkControls,
     private val progress: FingerprintProgress,
@@ -131,6 +110,20 @@ internal class FingerprintsViewModel @Inject constructor(
         viewModelScope.launch { embeddingModel.verifyNow() }
     }
 
+    /** Tries every failed song again, now, whatever the network and the battery. */
+    fun retryFailures() {
+        progress.retryFailures()
+        FingerprintIndexing.enqueueNow(context)
+    }
+
+    init {
+        // Opening this screen makes sure a run is queued: `KEEP` joins one already there, so this
+        // never restarts a run, it only brings back a sweep that ended on an error.
+        if (!workControls.isPaused(WorkProgressNotification.Kind.FINGERPRINT).value) {
+            FingerprintIndexing.enqueue(context, allowMobileData = secureStorage.isIndexOnMobileDataEnabled.value)
+        }
+    }
+
     /** Pauses measuring, or lifts the pause and starts it again. */
     fun setPaused(paused: Boolean) {
         if (paused) {
@@ -158,22 +151,30 @@ internal class FingerprintsViewModel @Inject constructor(
      * afterwards — the sort is over rows that already exist, and the ticker no longer touches the
      * conversion at all.
      */
-    private val libraryRows: Flow<List<UnifiedTrack>> = trackDao.getFingerprintableTracksFlow()
-        .map { entities -> entities.map(TrackEntity::toUnifiedTrack) }
+    private val libraryRows: Flow<List<LibraryTrack>> = trackDao.getFingerprintableTracksFlow()
+        .map { entities -> entities.map { LibraryTrack(it.toUnifiedTrack(), it.failureOrNull()) } }
         .flowOn(Dispatchers.Default)
 
-    val state: StateFlow<FingerprintsUiState> = combine(
+    /** What would hold a queued run back, read again every few seconds while the screen is open. */
+    private val blocker: Flow<AnalysisBlocker?> = flow {
+        while (true) {
+            emit(AnalysisConditions.blocker(context, secureStorage.isIndexOnMobileDataEnabled.value))
+            delay(CONDITIONS_TICK_MS)
+        }
+    }.distinctUntilChanged().flowOn(Dispatchers.Default)
+
+    private val measured: Flow<List<FingerprintRow>> = combine(
         libraryRows,
         // Conflated: during an indexing pass the statuses change faster than a person can read
         // them, and every intermediate state costs a full sort. The screen wants the latest answer,
         // not each of them.
-        statuses.statuses().conflate(),
-        workControls.isPaused(WorkProgressNotification.Kind.FINGERPRINT),
-        embeddingModel.state,
-        trackAttemptDao.failedCountFlow()
-    ) { tracks, byId, paused, model, failed ->
-        val rows = tracks
-            .map { track -> FingerprintRow(track, byId[track.id] ?: FingerprintStatus.MISSING) }
+        statuses.statuses().conflate()
+    ) { tracks, byId ->
+        tracks
+            .map { (track, failure) ->
+                val status = byId[track.id] ?: FingerprintStatus.MISSING
+                FingerprintRow(track, status, failure.takeIf { status == FingerprintStatus.MISSING })
+            }
             // Processing first, then missing, then done — most actionable at the top.
             .sortedWith(
                 compareBy<FingerprintRow> {
@@ -184,20 +185,21 @@ internal class FingerprintsViewModel @Inject constructor(
                     }
                 }.thenBy { it.track.title.lowercase() }
             )
+    }
 
-        // Your own server first, then this phone, then what is streamed: the order of the
-        // settings' sources. Each row says how far along it is, so the group that explains a low
-        // count stands out by its bar, not by its place.
-        val byGroup = rows.groupBy { it.track.source }
-        val sections = SECTIONS.mapNotNull { group ->
-            byGroup[group.source]?.takeIf { it.isNotEmpty() }?.let {
-                FingerprintSection(group.source, group.title, group.subtitle, group.detail, it)
-            }
-        }
-
+    val state: StateFlow<FingerprintsUiState> = combine(
+        measured,
+        workControls.isPaused(WorkProgressNotification.Kind.FINGERPRINT),
+        embeddingModel.state,
+        progress.indexing,
+        blocker
+    ) { rows, paused, model, indexing, blocker ->
+        val indexed = rows.count { it.status == FingerprintStatus.INDEXED }
+        val failures = failuresOf(rows)
+        val failed = failures.values.sum()
         FingerprintsUiState(
-            sections = sections,
-            indexed = rows.count { it.status == FingerprintStatus.INDEXED },
+            sections = sectionsOf(rows),
+            indexed = indexed,
             total = rows.size,
             isLoading = false,
             isPaused = paused,
@@ -205,41 +207,32 @@ internal class FingerprintsViewModel @Inject constructor(
             // Counted from the rows on screen, not from the whole table: the two used to have
             // different denominators (a global embedding count over a library-only row count),
             // which is how "200 of 200" appeared next to a list where nothing was green.
-            embedded = rows.count { it.status == FingerprintStatus.INDEXED },
-            failed = failed
+            embedded = indexed,
+            failures = failures,
+            activity = FingerprintActivity.of(
+                paused = paused,
+                modelReady = model == EmbeddingModelManager.State.Ready,
+                measuring = indexing.isNotEmpty(),
+                remaining = rows.size - indexed - failed,
+                failed = failed,
+                blocker = blocker
+            ),
+            lanes = indexing.size
         )
     }
         // The grouping and the thousand-row sort are real work and have no business on the main
         // thread; `combine` runs its transform on the collector's dispatcher by default.
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), FingerprintsUiState())
+
+    private companion object {
+        /** Often enough that "waiting for Wi-Fi" goes away soon after Wi-Fi comes back. */
+        const val CONDITIONS_TICK_MS = 5_000L
+    }
 }
 
-/** One measured source's title, subtitle, and the reason it fills in as it does. */
-private class SectionStrings(
-    val source: SourceType,
-    @StringRes val title: Int,
-    @StringRes val subtitle: Int,
-    @StringRes val detail: Int
-)
+/** A library track, and why its last measurement failed if it did. */
+private data class LibraryTrack(val track: UnifiedTrack, val failure: AnalysisFailure?)
 
-private val SECTIONS = listOf(
-    SectionStrings(
-        SourceType.NAVIDROME,
-        R.string.fp_source_server,
-        R.string.fp_source_server_sub,
-        R.string.fp_section_navidrome_sub
-    ),
-    SectionStrings(
-        SourceType.LOCAL,
-        R.string.fp_source_local,
-        R.string.fp_section_on_device,
-        R.string.fp_section_on_device_sub
-    ),
-    SectionStrings(
-        SourceType.YTMUSIC,
-        R.string.fp_source_online,
-        R.string.fp_source_online_sub,
-        R.string.fp_section_external_sub
-    )
-)
+private fun TrackEntity.failureOrNull(): AnalysisFailure? =
+    if (attempts > 0) AnalysisFailure.fromStored(lastFailure) else null

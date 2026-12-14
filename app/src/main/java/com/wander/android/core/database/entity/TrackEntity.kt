@@ -106,7 +106,9 @@ data class TrackEntity(
     /** When this device last attempted to decode or index this track. */
     val lastAttemptAt: Long? = null,
     /** How many consecutive times decoding or indexing this track has failed. */
-    val attempts: Int = 0
+    val attempts: Int = 0,
+    /** Why the last of those [attempts] failed: an `AnalysisFailure` name, null once it succeeds. */
+    val lastFailure: String? = null
 ) {
     /**
      * The id's own prefix is ground truth over the stored [source] column — a row written while a

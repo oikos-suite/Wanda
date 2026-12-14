@@ -82,6 +82,17 @@ class AudioCacheManager(
             .setUpstreamDataSourceFactory(getUpstreamDataSourceFactory())
             .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
 
+    /**
+     * What the library analysis reads streams through: the cache when the track is in it, the
+     * decrypting network path otherwise, and nothing written back. See `PlaybackChainSource`.
+     */
+    fun getAnalysisDataSourceFactory(): DataSource.Factory =
+        CacheDataSource.Factory()
+            .setCache(simpleCache)
+            .setUpstreamDataSourceFactory(getUpstreamDataSourceFactory())
+            .setCacheWriteDataSinkFactory(null)
+            .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
+
     fun cacheSizeBytes(): Long = simpleCache.cacheSpace
 
     fun clearCache() {

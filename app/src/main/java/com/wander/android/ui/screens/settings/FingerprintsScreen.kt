@@ -18,11 +18,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wander.android.R
+import com.wander.android.core.audio.fingerprint.AnalysisFailure
 import com.wander.android.core.audio.fingerprint.EmbeddingModelManager
 import com.wander.android.data.model.SourceType
 import com.wander.android.ui.components.SectionOverline
@@ -85,6 +87,9 @@ internal fun FingerprintsScreen(
                     RecognitionModelRow(state.recognitionModel, viewModel::downloadRecognitionModel)
                 }
             }
+            if (state.failures.isNotEmpty()) {
+                item(key = "failures") { FingerprintFailures(state.failures, viewModel::retryFailures) }
+            }
             sources(state.sections, opened) { source -> opened = source.takeIf { it != opened } }
             state.sections.firstOrNull { it.source == opened }?.let { openedSongs(it) }
         }
@@ -121,6 +126,7 @@ private fun LazyListScope.openedSongs(section: FingerprintSection) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp)
             )
+            if (section.failures.isNotEmpty()) SourceFailures(section.failures)
         }
     }
     items(section.rows, key = { it.track.id }) { row ->
@@ -134,4 +140,19 @@ private fun LazyListScope.openedSongs(section: FingerprintSection) {
             modifier = Modifier.animateItem()
         )
     }
+}
+
+/** "3 not analysed: Source unreachable (2) · Audio unreadable (1)", for one opened source. */
+@Composable
+private fun SourceFailures(failures: Map<AnalysisFailure, Int>) {
+    val total = failures.values.sum()
+    val parts = failures.map { (reason, count) ->
+        stringResource(R.string.fp_failure_part, stringResource(reason.label), count)
+    }
+    Text(
+        text = pluralStringResource(R.plurals.fp_source_failures, total, total, parts.joinToString(" · ")),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.error,
+        modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp)
+    )
 }

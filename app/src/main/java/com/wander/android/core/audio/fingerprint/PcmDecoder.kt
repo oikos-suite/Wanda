@@ -2,21 +2,21 @@ package com.wander.android.core.audio.fingerprint
 
 import android.media.AudioFormat as PlatformAudioFormat
 import android.media.MediaCodec
+import android.media.MediaDataSource
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.util.Log
 import javax.inject.Inject
 
 /**
- * Decodes a local audio file to the mono 8 kHz float PCM the fingerprinter expects.
+ * Decodes audio to the mono 8 kHz float PCM the fingerprinter expects.
  *
  * `MediaCodec` rather than a library: the platform already ships decoders for everything the app
  * can play, they are hardware-accelerated, and indexing a library is exactly the workload where
  * that matters.
  *
- * Only local files. A streaming source would have to be downloaded in full to be fingerprinted,
- * and fingerprinting a Navidrome library by pulling every track over the network is a different
- * feature with a different cost — see `RecognitionIndexer`.
+ * A file on the device is read by path. A stream is read through [PlaybackChainSource], which is
+ * the player's own chain — cache, then decryption — so what gets measured is what gets heard.
  */
 class PcmDecoder @Inject constructor() {
 
@@ -46,14 +46,24 @@ class PcmDecoder @Inject constructor() {
         headers: Map<String, String> = emptyMap(),
         maxSeconds: Int = DEFAULT_MAX_SECONDS,
         startSeconds: Int = 0
+    ): FloatArray? = decodeFrom(maxSeconds, startSeconds) { extractor ->
+        if (headers.isEmpty()) extractor.setDataSource(path) else extractor.setDataSource(path, headers)
+    }
+
+    /** As [decode], from a source opened by [PlaybackChainSource]. The caller closes [source]. */
+    fun decode(
+        source: MediaDataSource,
+        maxSeconds: Int = DEFAULT_MAX_SECONDS
+    ): FloatArray? = decodeFrom(maxSeconds, startSeconds = 0) { it.setDataSource(source) }
+
+    private fun decodeFrom(
+        maxSeconds: Int,
+        startSeconds: Int,
+        open: (MediaExtractor) -> Unit
     ): FloatArray? {
         val extractor = MediaExtractor()
         return try {
-            if (headers.isEmpty()) {
-                extractor.setDataSource(path)
-            } else {
-                extractor.setDataSource(path, headers)
-            }
+            open(extractor)
             val trackIndex = (0 until extractor.trackCount).firstOrNull { index ->
                 extractor.getTrackFormat(index)
                     .getString(MediaFormat.KEY_MIME)
@@ -97,10 +107,10 @@ class PcmDecoder @Inject constructor() {
         // declares half its real rate (the SBR layer doubles it) and parametric stereo declares
         // one channel and decodes to two, so trusting the input format played those tracks into
         // the fingerprint at the wrong speed, or read every frame as two.
-        var shape = OutputShape(
+        var shape = DecoderOutputShape(
             rate = format.getInteger(MediaFormat.KEY_SAMPLE_RATE),
             channels = format.getInteger(MediaFormat.KEY_CHANNEL_COUNT),
-            encoding = pcmEncodingOf(format, PlatformAudioFormat.ENCODING_PCM_16BIT)
+            encoding = DecoderOutputShape.pcmEncodingOf(format, PlatformAudioFormat.ENCODING_PCM_16BIT)
         )
 
         val codec = MediaCodec.createDecoderByType(mime)
@@ -144,7 +154,7 @@ class PcmDecoder @Inject constructor() {
 
                 val outputIndex = codec.dequeueOutputBuffer(info, TIMEOUT_US)
                 if (outputIndex == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
-                    val next = OutputShape.of(codec.outputFormat, shape)
+                    val next = DecoderOutputShape.of(codec.outputFormat, shape)
                     if (!PcmDownmix.supports(next.encoding) || next.channels <= 0 || next.rate <= 0) {
                         Log.w(TAG, "Unsupported decoder output: encoding ${next.encoding}")
                         return null
@@ -215,26 +225,6 @@ class PcmDecoder @Inject constructor() {
         return minOf(declared + 1, maxSeconds).coerceAtLeast(1)
     }
 
-    /** What the codec is producing: the shape [PcmDownmix] reads each output buffer in. */
-    private data class OutputShape(val rate: Int, val channels: Int, val encoding: Int) {
-        companion object {
-            /** [format]'s values, keeping [previous]'s for any key it leaves out. */
-            fun of(format: MediaFormat, previous: OutputShape) = OutputShape(
-                rate = if (format.containsKey(MediaFormat.KEY_SAMPLE_RATE)) {
-                    format.getInteger(MediaFormat.KEY_SAMPLE_RATE)
-                } else {
-                    previous.rate
-                },
-                channels = if (format.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) {
-                    format.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
-                } else {
-                    previous.channels
-                },
-                encoding = pcmEncodingOf(format, previous.encoding)
-            )
-        }
-    }
-
     companion object {
         private const val TAG = "PcmDecoder"
         private const val TIMEOUT_US = 10_000L
@@ -244,13 +234,5 @@ class PcmDecoder @Inject constructor() {
 
         /** See [decode]. A window's worth, not a whole track. */
         const val DEFAULT_MAX_SECONDS = 60
-
-        /** A decoder that names no encoding is producing the 16-bit default. */
-        private fun pcmEncodingOf(format: MediaFormat, fallback: Int): Int =
-            if (format.containsKey(MediaFormat.KEY_PCM_ENCODING)) {
-                format.getInteger(MediaFormat.KEY_PCM_ENCODING)
-            } else {
-                fallback
-            }
     }
 }

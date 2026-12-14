@@ -10,6 +10,7 @@ import javax.inject.Singleton
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
 /**
  * Which track the indexer is decoding at this moment, if any.
@@ -28,13 +29,16 @@ class FingerprintProgress @Inject constructor(
     private val trackAttemptDao: TrackAttemptDao
 ) {
 
-    private val _indexing = MutableStateFlow<String?>(null)
+    private val _indexing = MutableStateFlow<Set<String>>(emptySet())
 
-    /** The track id being decoded, or null when nothing is. */
-    val indexing: StateFlow<String?> = _indexing.asStateFlow()
+    /**
+     * The track ids being decoded now: empty when nothing is, and more than one while the
+     * analysis runs several lanes on the charger (see `AnalysisLanes`).
+     */
+    val indexing: StateFlow<Set<String>> = _indexing.asStateFlow()
 
     internal fun started(trackId: String) {
-        _indexing.value = trackId
+        _indexing.update { it + trackId }
     }
 
     /**
@@ -44,7 +48,7 @@ class FingerprintProgress @Inject constructor(
      * already set — `enqueueNow` uses `REPLACE`, so two runs can briefly overlap.
      */
     internal fun finished(trackId: String) {
-        _indexing.compareAndSet(trackId, null)
+        _indexing.update { it - trackId }
     }
 
     /**
@@ -56,7 +60,7 @@ class FingerprintProgress @Inject constructor(
      * whose whole job is to distinguish "moving" from "stopped".
      */
     fun clear() {
-        _indexing.value = null
+        _indexing.value = emptySet()
     }
 
     /**
@@ -73,17 +77,24 @@ class FingerprintProgress @Inject constructor(
      * to a hundred — which is exactly what "it says it is scanning but the number never moves"
      * looks like from outside.
      *
-     * Held for the process only, deliberately. This records "could not reach it just now", which is
-     * usually a network or a token rather than a property of the track, and a restart is the
-     * cheapest way for the user to say try again.
+     * In memory, and only for [UNREACHABLE_FOR_MS]. This records "could not reach it just now",
+     * which is usually a network or a token rather than a property of the track. It used to last
+     * for the whole process, so one Wi-Fi drop in the middle of a run left every streamed track it
+     * touched skipped until the app was killed: measuring looked stopped for no reason anyone
+     * could see.
      */
-    private val unreachable = java.util.Collections.synchronizedSet(mutableSetOf<String>())
+    private val unreachable = java.util.concurrent.ConcurrentHashMap<String, Long>()
 
-    internal fun couldNotReach(trackId: String) {
-        unreachable.add(trackId)
+    internal fun couldNotReach(trackId: String, now: Long = System.currentTimeMillis()) {
+        unreachable[trackId] = now
     }
 
-    internal fun isUnreachable(trackId: String): Boolean = unreachable.contains(trackId)
+    internal fun isUnreachable(trackId: String, now: Long = System.currentTimeMillis()): Boolean {
+        val since = unreachable[trackId]
+        val fresh = since != null && now - since < UNREACHABLE_FOR_MS
+        if (since != null && !fresh) unreachable.remove(trackId, since)
+        return fresh
+    }
 
     /** Forgets the failures, so an explicit "measure now" really does try everything again. */
     fun retryFailures() {
@@ -91,5 +102,10 @@ class FingerprintProgress @Inject constructor(
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             trackAttemptDao.clearAllAttempts()
         }
+    }
+
+    private companion object {
+        /** How long a track that could not be reached is left out of new runs. */
+        const val UNREACHABLE_FOR_MS = 30 * 60 * 1000L
     }
 }
