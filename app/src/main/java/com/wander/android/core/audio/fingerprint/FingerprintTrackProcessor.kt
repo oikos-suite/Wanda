@@ -10,6 +10,7 @@ import com.wander.android.data.repository.MusicRepository
 import com.wander.android.data.repository.RecordingIdentityRepository
 import com.wander.android.data.repository.RecordingLinkRepository
 import com.wander.android.data.repository.TrackReliefRepository
+import com.wander.android.data.sources.StreamInfo
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -24,6 +25,7 @@ class FingerprintTrackProcessor @Inject constructor(
     private val recordingIdentity: RecordingIdentityRepository,
     private val recordingLinks: RecordingLinkRepository,
     private val decoder: PcmDecoder,
+    private val playbackChain: PlaybackChainSource,
     private val progress: FingerprintProgress,
     private val musicRepository: MusicRepository,
     private val trackAttemptDao: TrackAttemptDao,
@@ -51,17 +53,12 @@ class FingerprintTrackProcessor @Inject constructor(
             // those and nothing else is nineteen minutes of decode, and of memory, for samples
             // that are then thrown away.
             val wantsWholeTrack = needsEmbedding || needsRelief
-            val samples = atBackgroundPriority {
-                decoder.decode(
-                    source.first,
-                    source.second,
-                    maxSeconds = if (wantsWholeTrack) {
-                        AudioEmbedder.MAX_INDEXED_SECONDS
-                    } else {
-                        PcmDecoder.DEFAULT_MAX_SECONDS
-                    }
-                )
+            val maxSeconds = if (wantsWholeTrack) {
+                AudioEmbedder.MAX_INDEXED_SECONDS
+            } else {
+                PcmDecoder.DEFAULT_MAX_SECONDS
             }
+            val samples = atBackgroundPriority { decode(source, maxSeconds) }
             if (samples == null) {
                 progress.couldNotReach(track.id)
                 trackAttemptDao.recordAttempt(track.id, System.currentTimeMillis())
@@ -106,18 +103,43 @@ class FingerprintTrackProcessor @Inject constructor(
         return EmbeddingRepository.coversTrack(track.durationMs, segments)
     }
 
+    /** Decodes [source], closing whatever it opened. */
+    private fun decode(source: AudioSource, maxSeconds: Int): FloatArray? = when (source) {
+        is AudioSource.OnDevice -> decoder.decode(source.path, maxSeconds = maxSeconds)
+        is AudioSource.Streamed -> {
+            val opened = try {
+                playbackChain.open(source.trackId, source.stream)
+            } catch (e: IllegalStateException) {
+                android.util.Log.w(TAG, "Could not open stream: ${e.javaClass.simpleName}")
+                null
+            }
+            opened?.use { decoder.decode(it, maxSeconds) }
+        }
+    }
+
     /**
-     * Where to read a minute of this track's audio, and what to send with the request.
+     * Where to read this track's audio: the file on the device, or the stream the player would
+     * play — through the player's own chain, so a Deezer stream is decrypted and a track already
+     * in the stream cache costs no network. See [PlaybackChainSource].
      */
-    private suspend fun audioSourceFor(track: TrackEntity): Pair<String, Map<String, String>>? {
+    private suspend fun audioSourceFor(track: TrackEntity): AudioSource? {
         track.localFilePath
             ?.takeIf { it.isNotBlank() && File(it).exists() }
-            ?.let { return it to emptyMap() }
+            ?.let { return AudioSource.OnDevice(it) }
 
         if (track.isLive || isOneShotTrackId(track.id)) return null
         val stream = musicRepository.getStreamInfo(track.id).getOrNull() ?: return null
         if (stream.uri.endsWith(LIVE_SUFFIX)) return null
-        return stream.uri to stream.headers
+        return AudioSource.Streamed(track.id, stream)
+    }
+
+    private sealed interface AudioSource {
+        data class OnDevice(val path: String) : AudioSource
+        data class Streamed(val trackId: String, val stream: StreamInfo) : AudioSource
+    }
+
+    private companion object {
+        const val TAG = "FingerprintTrack"
     }
 }
 

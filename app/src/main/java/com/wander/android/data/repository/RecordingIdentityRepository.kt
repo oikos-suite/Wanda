@@ -3,11 +3,11 @@ package com.wander.android.data.repository
 import com.wander.android.core.audio.fingerprint.AudioEmbedder
 import com.wander.android.core.database.dao.TrackDao
 import com.wander.android.core.database.dao.TrackEmbeddingDao
+import com.wander.android.core.database.entity.TrackEmbeddingEntity
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlin.math.sqrt
 
 /**
  * Which tracks are the same recording, decided using neural audio embeddings.
@@ -86,12 +86,9 @@ class RecordingIdentityRepository @Inject constructor(
         val candidateIds = candidatesBetween(trackId, minDuration, maxDuration)
         if (candidateIds.isEmpty()) return@withContext emptyList()
 
-        val candidateEntities = withContext(Dispatchers.IO) {
-            embeddingDao.getForTracks(candidateIds, AudioEmbedder.MODEL_NAME, AudioEmbedder.EMBEDDER_VERSION)
-        }
-        if (candidateEntities.isEmpty()) return@withContext emptyList()
-
         val targetMean = meanVector(targetVectors)
+        val candidateEntities = plausible(candidateIds, targetMean)
+        if (candidateEntities.isEmpty()) return@withContext emptyList()
 
         val matches = mutableListOf<Match>()
         for (candidate in candidateEntities) {
@@ -133,12 +130,9 @@ class RecordingIdentityRepository @Inject constructor(
         )
         if (candidateIds.isEmpty()) return@withContext emptyList()
 
-        val candidateEntities = withContext(Dispatchers.IO) {
-            embeddingDao.getForTracks(candidateIds, AudioEmbedder.MODEL_NAME, AudioEmbedder.EMBEDDER_VERSION)
-        }
-        if (candidateEntities.isEmpty()) return@withContext emptyList()
-
         val incomingMean = meanVector(vectors)
+        val candidateEntities = plausible(candidateIds, incomingMean)
+        if (candidateEntities.isEmpty()) return@withContext emptyList()
 
         val matches = mutableListOf<Match>()
         for (candidate in candidateEntities) {
@@ -172,64 +166,36 @@ class RecordingIdentityRepository @Inject constructor(
         embeddingDao.getForTrack(trackId, AudioEmbedder.MODEL_NAME, AudioEmbedder.EMBEDDER_VERSION) != null
     }
 
+    /** Symmetric sequence similarity: the mean best cosine, both ways. See [RecordingSimilarity]. */
+    internal fun sequenceSimilarity(a: Array<FloatArray>, b: Array<FloatArray>): Float =
+        RecordingSimilarity.sequence(a, b)
+
+    internal fun meanVector(vectors: Array<FloatArray>): FloatArray = RecordingSimilarity.mean(vectors)
+
+    private fun dot(a: FloatArray, b: FloatArray): Float = RecordingSimilarity.dot(a, b)
+
     /**
-     * Computes symmetric sequence similarity between two embedding sequences.
-     * Score is the average of best cosine matches in both directions.
+     * The candidates worth opening: those whose stored centroid is within reach of [mean].
+     *
+     * Every candidate in the duration window used to be read whole and unpacked — about a
+     * kilobyte per second of audio each — only for most to fail the mean test on the first line.
+     * On a large library a three-second window holds hundreds of tracks, so each measured track
+     * cost hundreds of tracks' worth of reading, and the duplicate pass grew with the library.
+     * The centroid answers the same question from 512 bytes. A row with no centroid yet is kept:
+     * unmeasured is not the same as unlike.
      */
-    internal fun sequenceSimilarity(a: Array<FloatArray>, b: Array<FloatArray>): Float {
-        if (a.isEmpty() || b.isEmpty()) return 0f
-
-        var sumA = 0f
-        for (va in a) {
-            var best = -1f
-            for (vb in b) {
-                val d = dot(va, vb)
-                if (d > best) best = d
+    private suspend fun plausible(candidateIds: List<String>, mean: FloatArray): List<TrackEmbeddingEntity> {
+        val keep = withContext(Dispatchers.IO) {
+            candidateIds.chunked(IN_CHUNK).flatMap {
+                embeddingDao.centroidsFor(it, AudioEmbedder.MODEL_NAME, AudioEmbedder.EMBEDDER_VERSION)
             }
-            sumA += best
-        }
-        val meanA = sumA / a.size
-
-        var sumB = 0f
-        for (vb in b) {
-            var best = -1f
-            for (va in a) {
-                val d = dot(va, vb)
-                if (d > best) best = d
-            }
-            sumB += best
-        }
-        val meanB = sumB / b.size
-
-        return (meanA + meanB) / 2f
-    }
-
-    internal fun meanVector(vectors: Array<FloatArray>): FloatArray {
-        val dim = vectors[0].size
-        val mean = FloatArray(dim)
-        for (v in vectors) {
-            for (i in 0 until dim) {
-                mean[i] += v[i]
+        }.filter { RecordingSimilarity.mayMatch(mean, it.centroid, meanSimThreshold) }.map { it.trackId }
+        if (keep.isEmpty()) return emptyList()
+        return withContext(Dispatchers.IO) {
+            keep.chunked(IN_CHUNK).flatMap {
+                embeddingDao.getForTracks(it, AudioEmbedder.MODEL_NAME, AudioEmbedder.EMBEDDER_VERSION)
             }
         }
-        var normSq = 0f
-        for (i in 0 until dim) {
-            mean[i] /= vectors.size
-            normSq += mean[i] * mean[i]
-        }
-        val norm = sqrt(normSq)
-        if (norm > 0f) {
-            for (i in 0 until dim) {
-                mean[i] /= norm
-            }
-        }
-        return mean
-    }
-
-    private fun dot(a: FloatArray, b: FloatArray): Float {
-        var s = 0f
-        for (i in a.indices) s += a[i] * b[i]
-        return s
     }
 
     /**
@@ -290,5 +256,8 @@ class RecordingIdentityRepository @Inject constructor(
 
         /** Tracks examined for duplicates per run. See [linkDuplicates]. */
         private const val LINK_BACKFILL_LIMIT = 300
+
+        /** Ids per `IN (…)` query: under SQLite's 999-variable limit on older Android releases. */
+        private const val IN_CHUNK = 500
     }
 }

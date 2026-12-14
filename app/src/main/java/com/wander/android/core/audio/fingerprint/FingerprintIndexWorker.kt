@@ -17,7 +17,12 @@ import com.wander.android.data.repository.RecordingLinkRepository
 import com.wander.android.data.repository.TrackReliefRepository
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import com.wander.android.core.database.entity.TrackEntity
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
@@ -52,7 +57,9 @@ class FingerprintIndexWorker @AssistedInject constructor(
     musicRepository: MusicRepository,
     private val trackDao: com.wander.android.core.database.dao.TrackDao,
     private val trackAttemptDao: com.wander.android.core.database.dao.TrackAttemptDao,
-    private val trackRelief: TrackReliefRepository
+    private val trackRelief: TrackReliefRepository,
+    private val embedder: AudioEmbedder,
+    playbackChain: PlaybackChainSource
 ) : CoroutineWorker(context, params) {
 
     private val trackProcessor = FingerprintTrackProcessor(
@@ -61,6 +68,7 @@ class FingerprintIndexWorker @AssistedInject constructor(
         recordingIdentity = recordingIdentity,
         recordingLinks = recordingLinks,
         decoder = decoder,
+        playbackChain = playbackChain,
         progress = progress,
         musicRepository = musicRepository,
         trackAttemptDao = trackAttemptDao,
@@ -107,25 +115,47 @@ class FingerprintIndexWorker @AssistedInject constructor(
         val eta = WorkEta(started)
         val foreground = promote(notifying(eta, 0, batch.size, remaining = ordered.size))
 
-        var processed = 0
-        for ((index, track) in batch.withIndex()) {
-            // WorkManager discards the result of a stopped worker and reschedules it itself.
-            if (isStopped) return@withContext Result.retry()
-            // Stop taking new tracks before the platform's ~10-minute ceiling on a worker that is
-            // not in the foreground; the rest goes to the continuation below, not to a kill.
-            if (System.currentTimeMillis() - started > RUN_BUDGET_MS) break
-            if (foreground) {
-                promote(notifying(eta, index, batch.size, track.title, ordered.size))
+        // Several tracks at once on the charger: one fetching, one decoding, one embedding is
+        // what keeps every part of the phone busy instead of each waiting on the last.
+        val lanes = AnalysisLanes.current(
+            applicationContext,
+            explicit = inputData.getBoolean(FingerprintIndexing.KEY_EXPLICIT, false)
+        )
+        val queue = Channel<TrackEntity>(Channel.UNLIMITED)
+        batch.forEach { queue.trySend(it) }
+        queue.close()
+        val done = AtomicInteger(0)
+        embedder.setLanes(lanes)
+        try {
+            coroutineScope {
+                repeat(lanes) {
+                    launch(Dispatchers.IO) {
+                        for (track in queue) {
+                            // Stop taking new tracks before the platform's ~10-minute ceiling on
+                            // a worker that is not in the foreground; the rest goes to the
+                            // continuation below, not to a kill.
+                            if (isStopped || System.currentTimeMillis() - started > RUN_BUDGET_MS) break
+                            trackProcessor.processTrack(
+                                track = track,
+                                needsFeatures = track.id in needsFeatures,
+                                needsEmbedding = track.id in needsEmbedding,
+                                needsRelief = track.id in needsRelief
+                            )
+                            val count = done.incrementAndGet()
+                            if (foreground) {
+                                promote(notifying(eta, count, batch.size, track.title, ordered.size))
+                            }
+                        }
+                    }
+                }
             }
-
-            trackProcessor.processTrack(
-                track = track,
-                needsFeatures = track.id in needsFeatures,
-                needsEmbedding = track.id in needsEmbedding,
-                needsRelief = track.id in needsRelief
-            )
-            processed++
+        } finally {
+            embedder.setLanes(1)
         }
+        // WorkManager discards the result of a stopped worker and reschedules it itself.
+        if (isStopped) return@withContext Result.retry()
+        val processed = done.get()
+        android.util.Log.i(TAG, "Measured $processed on $lanes lane(s) in ${System.currentTimeMillis() - started} ms")
 
         // A sweep with more left hands it to a fresh request rather than `Result.retry()` — see
         // [FingerprintIndexing.enqueueContinuation]. A single-track request never continues.
