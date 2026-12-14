@@ -18,13 +18,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wander.android.ui.components.ActionEmphasis
 import com.wander.android.ui.components.EmblemShape
+import com.wander.android.ui.components.ListPressDelayMillis
 import com.wander.android.ui.components.PillButton
+import com.wander.android.ui.components.pressShrink
+import com.wander.android.ui.components.rememberPressMorph
+import com.wander.android.ui.components.trackPress
 import com.wander.android.ui.theme.listSupporting
 import com.wander.android.ui.theme.listTitle
 
@@ -32,11 +35,13 @@ import com.wander.android.ui.theme.listTitle
  * One strip of a grouped list: something to look at, two lines, and a way onwards.
  *
  * The friend list, the request lists and the Activity row are all this, so they line up and share
- * one hover colour instead of drifting apart as four near-identical rows would.
+ * one hover colour instead of drifting apart as four near-identical rows would. [index] and [count]
+ * place the strip in its group; it rounds off and sinks under the finger like a settings row does.
  */
 @Composable
 internal fun GroupedListItem(
-    shape: Shape,
+    index: Int,
+    count: Int,
     headline: String,
     supporting: String,
     onClick: () -> Unit,
@@ -45,16 +50,19 @@ internal fun GroupedListItem(
     supportingColor: Color = MaterialTheme.colorScheme.outline,
     trailing: @Composable () -> Unit = { ListChevron() }
 ) {
+    val morph = rememberPressMorph()
     Surface(
         onClick = onClick,
-        shape = shape,
+        shape = morph.shape(index, count),
         color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth().trackPress(morph, ListPressDelayMillis)
     ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(start = 14.dp, end = 12.dp, top = 12.dp, bottom = 12.dp)
+            modifier = Modifier
+                .pressShrink(morph)
+                .padding(start = 14.dp, end = 12.dp, top = 12.dp, bottom = 12.dp)
         ) {
             leading()
             Column(modifier = Modifier.weight(1f)) {

@@ -19,8 +19,6 @@ import com.wander.android.ui.components.GroupedItemGap
 import com.wander.android.ui.components.PersonShape
 import com.wander.android.ui.components.RoundBadge
 import com.wander.android.ui.components.SegmentGap
-import com.wander.android.ui.components.groupedItemShape
-import com.wander.android.ui.components.segmentedShape
 import com.wander.android.ui.theme.extraColors
 
 /**
@@ -41,10 +39,15 @@ internal fun LazyListScope.allFriendsSection(
         val profile = friends[index]
         val now = playing(profile.username)
         GroupedListItem(
-            shape = segmentedShape(index, friends.size),
+            index = index,
+            count = friends.size,
             headline = profile.name,
             supporting = now?.let { statusLine(it) } ?: stringResource(R.string.social_not_listening),
-            supportingColor = if (now != null) MaterialTheme.extraColors.onLiveContainer else MaterialTheme.colorScheme.outline,
+            supportingColor = if (now != null) {
+                MaterialTheme.extraColors.onLiveContainer
+            } else {
+                MaterialTheme.colorScheme.outline
+            },
             onClick = { onOpenProfile(profile.username) },
             leading = { FriendFace(profile) },
             trailing = {
@@ -73,7 +76,8 @@ internal fun LazyListScope.requestSection(
     items(count = profiles.size, key = { key + "_" + profiles[it].username }) { index ->
         val profile = profiles[index]
         GroupedListItem(
-            shape = segmentedShape(index, profiles.size),
+            index = index,
+            count = profiles.size,
             headline = profile.name,
             supporting = "@" + profile.username,
             onClick = { onOpenProfile(profile.username) },
@@ -88,7 +92,8 @@ internal fun LazyListScope.requestSection(
 internal fun LazyListScope.activityRow(unread: Int, onOpenActivity: () -> Unit) {
     item(key = "activity") {
         GroupedListItem(
-            shape = groupedItemShape(1, 2),
+            index = 1,
+            count = 2,
             headline = stringResource(R.string.common_activity),
             supporting = if (unread > 0) {
                 pluralStringResource(R.plurals.social_unread_count, unread, unread)
