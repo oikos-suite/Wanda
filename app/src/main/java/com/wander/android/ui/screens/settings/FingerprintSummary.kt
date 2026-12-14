@@ -80,34 +80,36 @@ private fun Count(embedded: Int, total: Int) {
     )
 }
 
-/** Paused, measuring a song, or songs it could not read: whichever is news, and nothing when idle. */
+/**
+ * What is happening now, always: measuring, waiting and on what, or done. A still bar with no
+ * word under it was the one state nobody could read, so every state has its sentence.
+ */
 @Composable
 private fun StatusLine(state: FingerprintsUiState) {
-    val processing = state.processing?.takeIf { !state.isPaused }
-    val text = when {
-        state.isPaused -> stringResource(R.string.settings_paused_nothing_being_measured_until)
-        processing != null -> stringResource(R.string.fp_measuring_track, processing.track.title)
-        else -> null
+    val remaining = state.total - state.embedded - state.failed
+    val title = state.processing?.track?.title.orEmpty()
+    val text = when (state.activity) {
+        FingerprintActivity.PAUSED -> stringResource(R.string.settings_paused_nothing_being_measured_until)
+        FingerprintActivity.NO_MODEL -> stringResource(R.string.fp_status_no_model)
+        FingerprintActivity.MEASURING -> if (state.lanes > 1) {
+            stringResource(R.string.fp_measuring_parallel, state.lanes, title)
+        } else {
+            stringResource(R.string.fp_measuring_track, title)
+        }
+        FingerprintActivity.WAITING_NETWORK -> stringResource(R.string.fp_status_waiting_network)
+        FingerprintActivity.WAITING_BATTERY -> stringResource(R.string.fp_status_waiting_battery)
+        FingerprintActivity.STARTING -> pluralStringResource(R.plurals.fp_status_starting, remaining, remaining)
+        FingerprintActivity.RETRY_LATER -> stringResource(R.string.fp_status_retry_later)
+        FingerprintActivity.DONE -> stringResource(R.string.fp_status_done)
     }
-    text?.let {
-        Text(
-            text = it,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 10.dp)
-        )
-    }
-    // Why a count can stop moving with work left: these are backed off, not forgotten.
-    if (state.failed > 0) {
-        Text(
-            text = pluralStringResource(R.plurals.fp_failed_count, state.failed, state.failed),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.error,
-            modifier = Modifier.padding(top = 6.dp)
-        )
-    }
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.padding(top = 10.dp)
+    )
 }
 
 /** Round at the top like a group's first row; the controls under it close the group. */

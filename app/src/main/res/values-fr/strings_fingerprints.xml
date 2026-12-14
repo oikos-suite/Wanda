@@ -28,11 +28,46 @@
     <string name="fp_source_online_sub">YouTube Music</string>
     <string name="fp_pause_measuring">Mettre en pause</string>
     <string name="fp_resume_measuring">Reprendre la mesure</string>
-    <!-- Songs the indexer tried and could not read; it backs off and tries again later. -->
-    <plurals name="fp_failed_count">
-        <item quantity="one">%1$d titre n’a pas pu être lu. Il sera réessayé plus tard, ou tout de suite si vous mettez en pause puis reprenez.</item>
-        <item quantity="other">%1$d titres n’ont pas pu être lus. Ils seront réessayés plus tard, ou tout de suite si vous mettez en pause puis reprenez.</item>
+    <!-- Ce que fait l’analyse en ce moment : une ligne sous le compteur, toujours affichée. -->
+    <string name="fp_status_done">Tout est mesuré. Les nouveaux titres le seront automatiquement.</string>
+    <string name="fp_status_retry_later">Tout le reste est mesuré. Les titres ci-dessous seront réessayés.</string>
+    <string name="fp_status_waiting_network">En attente du Wi-Fi pour continuer, ou autorisez les données mobiles dans Quand mesurer.</string>
+    <string name="fp_status_waiting_battery">En pause tant que la batterie est faible. Reprend tout seul.</string>
+    <string name="fp_status_no_model">En attente du modèle de reconnaissance ci-dessous.</string>
+    <plurals name="fp_status_starting">
+        <item quantity="one">%1$d titre restant. Démarrage…</item>
+        <item quantity="many">%1$d titres restants. Démarrage…</item>
+        <item quantity="other">%1$d titres restants. Démarrage…</item>
     </plurals>
+    <string name="fp_measuring_parallel">%1$d à la fois · %2$s</string>
+
+    <plurals name="fp_failures_title">
+        <item quantity="one">%1$d titre non mesuré</item>
+        <item quantity="many">%1$d titres non mesurés</item>
+        <item quantity="other">%1$d titres non mesurés</item>
+    </plurals>
+    <string name="fp_failure_unreachable">Source injoignable</string>
+    <string name="fp_failure_unreachable_sub">Serveur hors ligne, session expirée, ou titre retiré.</string>
+    <string name="fp_failure_unreadable">Audio illisible</string>
+    <string name="fp_failure_unreadable_sub">Ce téléphone ne sait pas décoder son format.</string>
+    <string name="fp_failure_incomplete">Trop court ou silencieux</string>
+    <string name="fp_failure_incomplete_sub">Pas assez de son pour mesurer tout le titre.</string>
+    <string name="fp_failure_error">Erreur inattendue</string>
+    <string name="fp_failure_error_sub">Un problème est survenu pendant la mesure.</string>
+    <string name="fp_failures_retry_note">Réessayés automatiquement, un peu plus tard à chaque fois.</string>
+    <string name="fp_retry_now">Réessayer maintenant</string>
+    <string name="fp_failure_part">%1$s (%2$d)</string>
+    <plurals name="fp_source_failures">
+        <item quantity="one">%1$d non mesuré : %2$s</item>
+        <item quantity="many">%1$d non mesurés : %2$s</item>
+        <item quantity="other">%1$d non mesurés : %2$s</item>
+    </plurals>
+    <string name="fp_source_deezer">Deezer</string>
+    <string name="fp_source_deezer_sub">Vos titres Deezer</string>
+    <string name="fp_section_deezer_sub">Deezer. Lus via le déchiffrement du lecteur ; chaque mesure télécharge le titre, donc ils se remplissent en Wi-Fi.</string>
+    <string name="fp_source_other">Autres sources</string>
+    <string name="fp_source_other_sub">Tout ce que vous écoutez d’autre</string>
+    <string name="fp_section_other_sub">Mesurés dès qu’ils peuvent être lus en streaming.</string>
     <!-- Measuring notification. %1$d songs done of %2$d in this batch (the quantity). -->
     <plurals name="notif_measuring_progress">
         <item quantity="one">%1$d titre sur %2$d</item>

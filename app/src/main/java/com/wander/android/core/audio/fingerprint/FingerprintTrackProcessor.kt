@@ -12,8 +12,11 @@ import com.wander.android.data.repository.RecordingLinkRepository
 import com.wander.android.data.repository.TrackReliefRepository
 import com.wander.android.data.sources.StreamInfo
 import java.io.File
+import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 
 /**
  * Handles audio decoding, feature extraction, contour indexing, and neural embedding for a single track.
@@ -33,6 +36,11 @@ class FingerprintTrackProcessor @Inject constructor(
 ) {
     /**
      * Decodes and indexes the requested measurements for a single track.
+     *
+     * Never lets one track stop the run: a failure, expected or not, is recorded on the track with
+     * its reason (shown on the Fingerprints screen) and the lane moves on to the next. An exception
+     * thrown out of here used to fail the whole batch, and since the failing track had no attempt
+     * recorded it came first again in the next run, and failed it again.
      */
     suspend fun processTrack(
         track: TrackEntity,
@@ -42,53 +50,72 @@ class FingerprintTrackProcessor @Inject constructor(
     ) {
         progress.started(track.id)
         try {
-            val source = audioSourceFor(track)
-            if (source == null) {
-                progress.couldNotReach(track.id)
-                trackAttemptDao.recordAttempt(track.id, System.currentTimeMillis())
-                return
+            val failure = try {
+                measure(track, Wanted(needsFeatures, needsEmbedding, needsRelief))
+            } catch (e: IOException) {
+                unexpected(e)
+            } catch (e: IllegalStateException) {
+                unexpected(e)
+            } catch (e: IllegalArgumentException) {
+                unexpected(e)
             }
-            // Only the embedding and the shape want the whole track. Features and contours are
-            // measured over the first minute, so reading twenty for a track that needs one of
-            // those and nothing else is nineteen minutes of decode, and of memory, for samples
-            // that are then thrown away.
-            val wantsWholeTrack = needsEmbedding || needsRelief
-            val maxSeconds = if (wantsWholeTrack) {
-                AudioEmbedder.MAX_INDEXED_SECONDS
-            } else {
-                PcmDecoder.DEFAULT_MAX_SECONDS
-            }
-            val samples = atBackgroundPriority { decode(source, maxSeconds) }
-            if (samples == null) {
-                progress.couldNotReach(track.id)
-                trackAttemptDao.recordAttempt(track.id, System.currentTimeMillis())
-                return
-            }
-            // The head of the same decode. Features and contours were measured over the first
-            // minute and their stored `version` says so, so handing them the whole track now
-            // would silently change every number they have ever written without anything
-            // marking the change. The embedding is the one that wanted the rest of the song.
-            val head = samples.headSeconds(PcmDecoder.DEFAULT_MAX_SECONDS)
-            val measured = !needsFeatures || acousticFeatures.measure(track.id, head)
-            val embedded = !needsEmbedding || embed(track, samples)
-            // The shape comes free with any whole-track decode, so it is kept whenever there is
-            // one; it only decides whether the track is finished when it is what was asked for.
-            val shaped = wantsWholeTrack && relief.measure(track.id, samples)
-            val reliefDone = shaped || !needsRelief
-
             // Finished only when every measurement asked for was stored *and* will not be asked
             // for again. Anything short of that — a silent intro that measures to nothing, a
             // decode that ended well before the declared duration — leaves the track in the
             // pending queries, and clearing its attempts here used to mean it was decoded again,
             // in full, at the head of every run. Backing off lets the rest of the library through.
-            if (measured && embedded && reliefDone) {
+            if (failure == null) {
                 if (track.attempts > 0) trackAttemptDao.clearAttempts(track.id)
             } else {
-                trackAttemptDao.recordAttempt(track.id, System.currentTimeMillis())
+                if (failure == AnalysisFailure.UNREACHABLE) progress.couldNotReach(track.id)
+                trackAttemptDao.recordAttempt(track.id, System.currentTimeMillis(), failure.name)
             }
         } finally {
             progress.finished(track.id)
         }
+    }
+
+    /** What a run wants measured on one track. */
+    private data class Wanted(val features: Boolean, val embedding: Boolean, val relief: Boolean) {
+        /** Only the embedding and the shape want the whole track; the rest reads its first minute. */
+        val wholeTrack: Boolean get() = embedding || relief
+    }
+
+    /** Measures what [wanted] asks for: null when all of it was stored, otherwise why not. */
+    private suspend fun measure(track: TrackEntity, wanted: Wanted): AnalysisFailure? {
+        // Reading twenty minutes for a track that needs its first minute and nothing else is
+        // nineteen minutes of decode, and of memory, for samples that are then thrown away.
+        val maxSeconds = if (wanted.wholeTrack) AudioEmbedder.MAX_INDEXED_SECONDS else PcmDecoder.DEFAULT_MAX_SECONDS
+        val decoded = audioSourceFor(track)
+            ?.let { source -> atBackgroundPriority { decode(source, maxSeconds) } }
+            ?: Decoded.Failed(AnalysisFailure.UNREACHABLE)
+        return when (decoded) {
+            is Decoded.Failed -> decoded.reason
+            is Decoded.Samples -> AnalysisFailure.INCOMPLETE.takeUnless { store(track, decoded.samples, wanted) }
+        }
+    }
+
+    /** Stores every measurement [wanted] asks for; true when all of them were stored. */
+    private suspend fun store(track: TrackEntity, samples: FloatArray, wanted: Wanted): Boolean {
+        // The head of the same decode. Features and contours were measured over the first
+        // minute and their stored `version` says so, so handing them the whole track now
+        // would silently change every number they have ever written without anything
+        // marking the change. The embedding is the one that wanted the rest of the song.
+        val head = samples.headSeconds(PcmDecoder.DEFAULT_MAX_SECONDS)
+        val measured = !wanted.features || acousticFeatures.measure(track.id, head)
+        val embedded = !wanted.embedding || embed(track, samples)
+        // The shape comes free with any whole-track decode, so it is kept whenever there is
+        // one; it only decides whether the track is finished when it is what was asked for.
+        val shaped = wanted.wholeTrack && relief.measure(track.id, samples)
+        return measured && embedded && (shaped || !wanted.relief)
+    }
+
+    /** An exception that is not the run being cancelled: logged by kind, and the track moves on. */
+    private suspend fun unexpected(e: Exception): AnalysisFailure {
+        // A cancelled lane surfaces as an IllegalStateException too; that one is not the track's.
+        currentCoroutineContext().ensureActive()
+        android.util.Log.w(TAG, "Analysis failed: ${e.javaClass.simpleName}")
+        return AnalysisFailure.ERROR
     }
 
     /** Stores the embedding, links duplicates, and says whether the track now counts as covered. */
@@ -103,18 +130,32 @@ class FingerprintTrackProcessor @Inject constructor(
         return EmbeddingRepository.coversTrack(track.durationMs, segments)
     }
 
-    /** Decodes [source], closing whatever it opened. */
-    private fun decode(source: AudioSource, maxSeconds: Int): FloatArray? = when (source) {
-        is AudioSource.OnDevice -> decoder.decode(source.path, maxSeconds = maxSeconds)
-        is AudioSource.Streamed -> {
-            val opened = try {
-                playbackChain.open(source.trackId, source.stream)
-            } catch (e: IllegalStateException) {
-                android.util.Log.w(TAG, "Could not open stream: ${e.javaClass.simpleName}")
-                null
+    /**
+     * Decodes [source], closing whatever it opened. A stream that could not be read is
+     * [AnalysisFailure.UNREACHABLE]; audio that came but would not decode is
+     * [AnalysisFailure.UNREADABLE].
+     */
+    private fun decode(source: AudioSource, maxSeconds: Int): Decoded = when (source) {
+        is AudioSource.OnDevice -> decoded(decoder.decode(source.path, maxSeconds = maxSeconds), readFailed = false)
+        is AudioSource.Streamed -> try {
+            playbackChain.open(source.trackId, source.stream).use { stream ->
+                decoded(decoder.decode(stream, maxSeconds), stream.readFailed)
             }
-            opened?.use { decoder.decode(it, maxSeconds) }
+        } catch (e: IllegalStateException) {
+            android.util.Log.w(TAG, "Could not open stream: ${e.javaClass.simpleName}")
+            Decoded.Failed(AnalysisFailure.UNREACHABLE)
         }
+    }
+
+    private fun decoded(samples: FloatArray?, readFailed: Boolean): Decoded = when {
+        samples != null -> Decoded.Samples(samples)
+        readFailed -> Decoded.Failed(AnalysisFailure.UNREACHABLE)
+        else -> Decoded.Failed(AnalysisFailure.UNREADABLE)
+    }
+
+    private sealed interface Decoded {
+        class Samples(val samples: FloatArray) : Decoded
+        data class Failed(val reason: AnalysisFailure) : Decoded
     }
 
     /**
