@@ -39,10 +39,10 @@ fun PlaylistActionsSheet(
     onDelete: (() -> Unit)? = null
 ) {
     var confirmingDelete by remember { mutableStateOf(false) }
-    if (confirmingDelete && onDelete != null) {
-        // A Wanda playlist exists only here; a backend's is deleted on the server too. Either way
-        // there is no undo, so the sheet gives way to the question and either answer closes it.
-        ConfirmDialog(
+    // A Wanda playlist exists only here; a backend's is deleted on the server too. Either way there
+    // is no undo, so the sheet turns into the question and either answer closes it.
+    val deleteRequest = onDelete?.let { delete ->
+        ConfirmRequest(
             title = stringResource(R.string.confirm_delete_playlist_title, playlist.name),
             message = stringResource(
                 if (playlist.source == SourceType.LOCAL) {
@@ -52,73 +52,78 @@ fun PlaylistActionsSheet(
                 },
                 stringResource(playlist.source.nameRes)
             ),
-            confirmLabel = stringResource(R.string.common_delete_playlist),
-            onConfirm = onDelete,
-            onDismiss = onDismiss
+            confirmLabel = stringResource(R.string.common_delete),
+            onConfirm = delete,
+            icon = Icons.Rounded.Delete
         )
-        return
     }
 
     CoverTintedSheet(artworkUrl = playlist.coverArtUrl, onDismissRequest = onDismiss) { animatedDismiss ->
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(bottom = 32.dp)
-        ) {
-            SheetHeader(
-                artworkUrl = playlist.coverArtUrl,
-                title = playlist.name,
-                subtitle = listOfNotNull(
-                    stringResource(playlist.source.nameRes),
-                    playlist.songCount.takeIf { it > 0 }
-                        ?.let { pluralStringResource(R.plurals.collection_track_count, it, it) }
-                ).joinToString(" · ")
-            )
+        ConfirmInPlace(asking = deleteRequest?.takeIf { confirmingDelete }, onAnswered = animatedDismiss) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .verticalScroll(rememberScrollState())
+                    .padding(bottom = 32.dp)
+            ) {
+                SheetHeader(
+                    artworkUrl = playlist.coverArtUrl,
+                    title = playlist.name,
+                    subtitle = listOfNotNull(
+                        stringResource(playlist.source.nameRes),
+                        playlist.songCount.takeIf { it > 0 }
+                            ?.let { pluralStringResource(R.plurals.collection_track_count, it, it) }
+                    ).joinToString(" · ")
+                )
 
-            val play = stringResource(R.string.action_play)
-            val playNext = stringResource(R.string.action_play_next)
-            val addQueue = stringResource(R.string.common_add_queue)
-            val addToPlaylist = stringResource(R.string.action_add_to_playlist)
-            val playlistCaption = stringResource(R.string.menu_caption_playlist)
-            val queueCaption = stringResource(R.string.menu_caption_queue)
-            val share = stringResource(R.string.action_share)
-            val delete = stringResource(R.string.common_delete_playlist)
-            ActionButtonGroup(
-                actions = buildList {
-                    add(
-                        MenuAction(Icons.Rounded.PlayArrow, play, ActionEmphasis.PRIMARY) {
-                            onPlay(); animatedDismiss()
-                        }
-                    )
-                    add(
-                        MenuAction(Icons.AutoMirrored.Rounded.PlaylistAdd, playNext, ActionEmphasis.SECONDARY) {
-                            onPlayNext(); animatedDismiss()
-                        }
-                    )
-                    onShare?.let {
-                        add(MenuAction(Icons.Rounded.Share, share, ActionEmphasis.ICON) { it(); animatedDismiss() })
-                    }
-                    onAddToPlaylist?.let {
-                        val icon = Icons.Rounded.LibraryAdd
+                val play = stringResource(R.string.action_play)
+                val playNext = stringResource(R.string.action_play_next)
+                val addQueue = stringResource(R.string.common_add_queue)
+                val addToPlaylist = stringResource(R.string.action_add_to_playlist)
+                val playlistCaption = stringResource(R.string.menu_caption_playlist)
+                val queueCaption = stringResource(R.string.menu_caption_queue)
+                val share = stringResource(R.string.action_share)
+                val delete = stringResource(R.string.common_delete_playlist)
+                ActionButtonGroup(
+                    actions = buildList {
                         add(
-                            MenuAction(icon, addToPlaylist, ActionEmphasis.ICON, caption = playlistCaption) {
-                                it(); animatedDismiss()
+                            MenuAction(Icons.Rounded.PlayArrow, play, ActionEmphasis.PRIMARY) {
+                                onPlay(); animatedDismiss()
                             }
                         )
-                    }
-                    val queue = Icons.AutoMirrored.Rounded.QueueMusic
-                    add(
-                        MenuAction(queue, addQueue, ActionEmphasis.ICON, caption = queueCaption) {
-                            onAddToQueue(); animatedDismiss()
+                        add(
+                            MenuAction(Icons.AutoMirrored.Rounded.PlaylistAdd, playNext, ActionEmphasis.SECONDARY) {
+                                onPlayNext(); animatedDismiss()
+                            }
+                        )
+                        onShare?.let {
+                            add(MenuAction(Icons.Rounded.Share, share, ActionEmphasis.ICON) { it(); animatedDismiss() })
                         }
-                    )
-                    onDelete?.let {
-                        add(MenuAction(Icons.Rounded.Delete, delete, ActionEmphasis.DANGER) { confirmingDelete = true })
+                        onAddToPlaylist?.let {
+                            val icon = Icons.Rounded.LibraryAdd
+                            add(
+                                MenuAction(icon, addToPlaylist, ActionEmphasis.ICON, caption = playlistCaption) {
+                                    it(); animatedDismiss()
+                                }
+                            )
+                        }
+                        val queue = Icons.AutoMirrored.Rounded.QueueMusic
+                        add(
+                            MenuAction(queue, addQueue, ActionEmphasis.ICON, caption = queueCaption) {
+                                onAddToQueue(); animatedDismiss()
+                            }
+                        )
+                        onDelete?.let {
+                            add(
+                                MenuAction(Icons.Rounded.Delete, delete, ActionEmphasis.DANGER) {
+                                    confirmingDelete = true
+                                }
+                            )
+                        }
                     }
-                }
-            )
+                )
+            }
         }
     }
 }

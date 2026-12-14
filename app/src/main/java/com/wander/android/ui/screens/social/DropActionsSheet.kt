@@ -1,6 +1,7 @@
 package com.wander.android.ui.screens.social
 
-import com.wander.android.ui.components.ConfirmDialog
+import com.wander.android.ui.components.ConfirmInPlace
+import com.wander.android.ui.components.ConfirmRequest
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
@@ -64,67 +65,68 @@ internal fun DropActionsSheet(
     onDismiss: () -> Unit
 ) {
     var confirmingRemove by remember { mutableStateOf(false) }
-    if (confirmingRemove) {
-        // The sheet gives way to the question, and either answer closes both.
-        ConfirmDialog(
-            title = stringResource(R.string.confirm_remove_drop_title),
-            message = stringResource(R.string.confirm_remove_drop_message),
-            confirmLabel = stringResource(R.string.social_remove_me),
-            onConfirm = onRemove,
-            onDismiss = onDismiss
-        )
-        return
-    }
+    // The sheet turns into the question, and either answer closes it.
+    val removeRequest = ConfirmRequest(
+        title = stringResource(R.string.confirm_remove_drop_title),
+        message = stringResource(R.string.confirm_remove_drop_message),
+        confirmLabel = stringResource(R.string.social_remove_me),
+        onConfirm = onRemove,
+        icon = Icons.Rounded.Delete
+    )
 
     WandaSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(bottom = 32.dp)
-        ) {
-            // Reacting is the recipient's reply, so only an incoming message offers it. Letting
-            // the sender react to their own would be a way to fake a response.
-            if (canReact) {
-                Row(
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp)
-                ) {
-                    REACTIONS.forEach { emoji ->
-                        val chosen = emoji == currentReaction
-                        Text(
-                            text = emoji,
-                            style = MaterialTheme.typography.headlineSmall,
-                            modifier = Modifier
-                                .clip(CircleShape)
-                                .clickable { onReact(emoji) }
-                                .then(
-                                    if (chosen) {
-                                        Modifier.background(
-                                            MaterialTheme.colorScheme.secondaryContainer,
-                                            CircleShape
-                                        )
-                                    } else {
-                                        Modifier
-                                    }
-                                )
-                                .padding(horizontal = 10.dp, vertical = 8.dp)
-                        )
+    ) { animatedDismiss ->
+        ConfirmInPlace(asking = removeRequest.takeIf { confirmingRemove }, onAnswered = animatedDismiss) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(bottom = 32.dp)
+            ) {
+                // Reacting is the recipient's reply, so only an incoming message offers it. Letting
+                // the sender react to their own would be a way to fake a response.
+                if (canReact) {
+                    Row(
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp)
+                    ) {
+                        REACTIONS.forEach { emoji ->
+                            val chosen = emoji == currentReaction
+                            Text(
+                                text = emoji,
+                                style = MaterialTheme.typography.headlineSmall,
+                                modifier = Modifier
+                                    .clip(CircleShape)
+                                    .clickable { onReact(emoji) }
+                                    .then(
+                                        if (chosen) {
+                                            Modifier.background(
+                                                MaterialTheme.colorScheme.secondaryContainer,
+                                                CircleShape
+                                            )
+                                        } else {
+                                            Modifier
+                                        }
+                                    )
+                                    .padding(horizontal = 10.dp, vertical = 8.dp)
+                            )
+                        }
                     }
                 }
-            }
 
-            val removeLabel = stringResource(R.string.social_remove_me)
-            ActionButtonGroup(
-                actions = listOf(MenuAction(Icons.Rounded.Delete, removeLabel, ActionEmphasis.DANGER, onClick = { confirmingRemove = true })),
-                modifier = Modifier.padding(top = 8.dp)
-            )
+                val removeLabel = stringResource(R.string.social_remove_me)
+                ActionButtonGroup(
+                    actions = listOf(
+                        MenuAction(Icons.Rounded.Delete, removeLabel, ActionEmphasis.DANGER) { confirmingRemove = true }
+                    ),
+                    modifier = Modifier.padding(top = 8.dp)
+                )
+            }
         }
     }
 }
