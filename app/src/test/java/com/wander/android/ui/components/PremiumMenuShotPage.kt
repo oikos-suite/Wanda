@@ -33,10 +33,9 @@ import com.wander.android.ui.theme.WanderTheme
 
 /**
  * The gesture page's playlist rows with what the menu's premium details need around them: the
- * shell's finger watcher for press-slide-release ([followsMenuDrag]), the queued cover's flight
- * ([QueueFlight]) and, at the bottom, a mini player strip made of the real strip's cover and
- * second line ([MiniStripSubtitle]), since the real one needs a running player. [playlistMenu]
- * opens the playlist's own sheet instead of a track's.
+ * queued cover's flight ([QueueFlight]) and, at the bottom, a mini player strip made of the real
+ * strip's cover and second line ([MiniStripSubtitle]), since the real one needs a running player.
+ * [playlistMenu] opens the playlist's own sheet instead of a track's.
  */
 @Composable
 internal fun PremiumMenuShotPage(
@@ -48,7 +47,7 @@ internal fun PremiumMenuShotPage(
         val blur = remember { BackdropBlurController() }
         CompositionLocalProvider(LocalBackdropBlur provides blur) {
             Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
-                Box(Modifier.fillMaxSize().followsMenuDrag()) {
+                Box(Modifier.fillMaxSize()) {
                     Box(Modifier.fillMaxSize().backdropBlur(enabled = true) { blur.amount() }) {
                         Column(Modifier.padding(top = 48.dp)) {
                             Text(
