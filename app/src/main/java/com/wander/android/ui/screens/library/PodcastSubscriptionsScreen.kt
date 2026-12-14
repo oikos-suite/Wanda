@@ -84,7 +84,12 @@ internal fun PodcastSubscriptionsScreen(
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize().pageGlow(listState).padding(contentPadding.headerInset())) {
-            PodcastSubscriptionsHeader(count = subscriptions?.size, busy = busy, callbacks = callbacks)
+            PodcastSubscriptionsHeader(
+                count = subscriptions?.size,
+                busy = busy,
+                callbacks = callbacks,
+                lifted = listState.canScrollBackward
+            )
             if (busy) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
 
             SubscriptionList(

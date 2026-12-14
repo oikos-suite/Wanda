@@ -1255,7 +1255,6 @@
     <ID>MaxLineLength:CloudBackupSection.kt:subtitle</ID>
     <ID>MaxLineLength:CloudBackupViewModel.kt:CloudBackupViewModel$BackupStatus.Failed(context.getString(R.string.cloud_backup_restore_failed, context.getString(R.string.cloud_backup_wrong_key)))</ID>
     <ID>MaxLineLength:CloudBackupViewModel.kt:CloudBackupViewModel$BackupStatus.Failed(context.getString(R.string.cloud_backup_unlock_failed, context.getString(R.string.cloud_backup_wrong_passphrase)))</ID>
-    <ID>MaxLineLength:ConfirmDialog.kt:TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.common_cancel)) }</ID>
     <ID>MaxLineLength:ConnectionsTab.kt:needsAccess &amp;&amp; audioGate.audioBlocked -&gt; stringResource(R.string.settings_local_access_blocked)</ID>
     <ID>MaxLineLength:ConnectionsTab.kt:state.syncedNavidrome?.serverUrl != null -&gt; stringResource(R.string.settings_ready_to_sign_in)</ID>
     <ID>MaxLineLength:CuteAvatar.kt:error = { if (cleanSeed.isEmpty()) PlaceholderAvatar(size = size) else ProceduralCanvasAvatar(seed = cleanSeed, size = size) }</ID>
@@ -1282,7 +1281,6 @@
     <ID>MaxLineLength:DiscoveredPlaylistsGrid.kt:containerColor = if (isSecondary) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.surface</ID>
     <ID>MaxLineLength:DiscoveredPlaylistsGrid.kt:contentColor = if (isSecondary) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface</ID>
     <ID>MaxLineLength:DownloadWorker.kt:DownloadWorker$val</ID>
-    <ID>MaxLineLength:DropActionsSheet.kt:actions = listOf(MenuAction(Icons.Rounded.Delete, removeLabel, ActionEmphasis.DANGER, onClick = { confirmingRemove = true }))</ID>
     <ID>MaxLineLength:DropToFriendSheet.kt:color = if (note.length == MAX_NOTE_LENGTH) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant</ID>
     <ID>MaxLineLength:EmbeddedLyricsTest.kt:EmbeddedLyricsTest$((v shr 21) and 0x7F).toByte()</ID>
     <ID>MaxLineLength:EmbeddingMatcher.kt:EmbeddingMatcher$for</ID>

@@ -47,11 +47,12 @@ internal fun FeedItemCard(
     item: AgroFeedItem,
     index: Int,
     count: Int,
-    onOpenProfile: (String) -> Unit = {}
+    onOpenProfile: (String) -> Unit = {},
+    modifier: Modifier = Modifier
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .groupedListItem(index, count)
             .clickable { onOpenProfile(item.username) }

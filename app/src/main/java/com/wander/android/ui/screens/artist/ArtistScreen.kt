@@ -1,12 +1,13 @@
 package com.wander.android.ui.screens.artist
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -27,20 +28,20 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.wander.android.ui.theme.heroTitle
 import com.wander.android.R
 import com.wander.android.data.model.UnifiedAlbum
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.AddToPlaylistController
 import com.wander.android.ui.components.AddToPlaylistHost
 import com.wander.android.ui.components.AlbumActionsSheet
-import com.wander.android.ui.components.rememberAlbumDownload
 import com.wander.android.ui.components.CompactHeroTopBar
 import com.wander.android.ui.components.EmptyState
 import com.wander.android.ui.components.TrackActionsSheet
-import com.wander.android.ui.components.listInset
 import com.wander.android.ui.components.collapsingTitleSource
+import com.wander.android.ui.components.listInset
+import com.wander.android.ui.components.rememberAlbumDownload
 import com.wander.android.ui.components.rememberCollapsingTitleState
+import com.wander.android.ui.theme.heroTitle
 
 /**
  * An artist: what they are known for, what they released, and who they sound like — gathered
@@ -83,103 +84,115 @@ internal fun ArtistScreen(
     Box(modifier = Modifier.fillMaxSize()) {
         // Three states, and only three. A skeleton while nothing definite is known, the empty
         // state once every source has answered with nothing, and the page itself otherwise —
-        // including while a refresh is still running underneath it.
-        when {
-            state.isLoading -> ArtistSkeleton(contentPadding.listInset())
+        // including while a refresh is still running underneath it. The page fades up through
+        // its skeleton rather than replacing it in one frame.
+        val phase = when {
+            state.isLoading -> ArtistPhase.LOADING
+            state.isEmpty -> ArtistPhase.EMPTY
+            else -> ArtistPhase.PAGE
+        }
+        Crossfade(
+            phase,
+            animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+            label = "artistPhase"
+        ) { shown ->
+            when (shown) {
+                ArtistPhase.LOADING -> ArtistSkeleton(contentPadding.listInset())
 
-            state.isEmpty -> Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(contentPadding),
-                contentAlignment = Alignment.Center
-            ) {
-                EmptyState(
-                    title = stringResource(R.string.artist_nothing_by, state.artist),
-                    message = stringResource(R.string.artist_none_connected_sources_has_anything)
-                )
-            }
-
-            else -> LazyColumn(
-                state = listState,
-                contentPadding = contentPadding.listInset(),
-                // No blanket item spacing: it also landed between the grouped song rows, which
-                // are meant to sit 2 dp apart as one group. Section titles carry the room instead.
-                modifier = Modifier.fillMaxSize()
-                    // The list carries the side insets; the hero inside it must not add them again.
-                    .consumeWindowInsets(contentPadding.listInset())
-            ) {
-                item(key = "header", contentType = "header") {
-                    ArtistHero(
-                        name = state.artist,
-                        subtitle = artistSubtitle(state.albumCount, state.trackCount),
-                        imageUrl = state.heroImage,
-                        onPlay = viewModel::playTop,
-                        onRadio = viewModel::startArtistRadio,
-                        onShuffle = viewModel::shuffle,
-                        onShare = viewModel::shareArtist.takeIf { state.canShare },
-                        isFollowing = state.isFollowing,
-                        onToggleFollow = viewModel::toggleFollow,
-                        modifier = Modifier
-                            .padding(bottom = 8.dp),
-                        titleModifier = Modifier.collapsingTitleSource(titleState)
+                ArtistPhase.EMPTY -> Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(contentPadding),
+                    contentAlignment = Alignment.Center
+                ) {
+                    EmptyState(
+                        title = stringResource(R.string.artist_nothing_by, state.artist),
+                        message = stringResource(R.string.artist_none_connected_sources_has_anything)
                     )
                 }
 
-                if (state.page.bio != null || state.page.genres.isNotEmpty()) {
-                    item(key = "bio", contentType = "bio") {
-                        Box(modifier = Modifier.padding(bottom = 8.dp)) {
-                            ArtistBio(bio = state.page.bio, genres = state.page.genres)
-                        }
-                    }
-                }
-
-                // Only for a genuine fetch failure, never for "this artist has no backend page" —
-                // see [ArtistUiState.pageFetchFailed]. The library-derived page above still renders
-                // in full either way, so this is an offer to try again, not a blocking error.
-                if (state.pageFetchFailed) {
-                    item(key = "fetch_failed", contentType = "fetch_failed") {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ArtistPhase.PAGE -> LazyColumn(
+                    state = listState,
+                    contentPadding = contentPadding.listInset(),
+                    // No blanket item spacing: it also landed between the grouped song rows, which
+                    // are meant to sit 2 dp apart as one group. Section titles carry the room instead.
+                    modifier = Modifier.fillMaxSize()
+                        // The list carries the side insets; the hero inside it must not add them again.
+                        .consumeWindowInsets(contentPadding.listInset())
+                ) {
+                    item(key = "header", contentType = "header") {
+                        ArtistHero(
+                            name = state.artist,
+                            subtitle = artistSubtitle(state.albumCount, state.trackCount),
+                            imageUrl = state.heroImage,
+                            onPlay = viewModel::playTop,
+                            onRadio = viewModel::startArtistRadio,
+                            onShuffle = viewModel::shuffle,
+                            onShare = viewModel::shareArtist.takeIf { state.canShare },
+                            isFollowing = state.isFollowing,
+                            onToggleFollow = viewModel::toggleFollow,
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 20.dp, vertical = 4.dp)
-                        ) {
-                            Text(
-                                text = stringResource(R.string.artist_info_unavailable),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.weight(1f)
-                            )
-                            TextButton(onClick = { viewModel.refresh() }, shapes = ButtonDefaults.shapes()) {
-                                Text(stringResource(R.string.common_try_again))
+                                .padding(bottom = 8.dp),
+                            titleModifier = Modifier.collapsingTitleSource(titleState)
+                        )
+                    }
+
+                    if (state.page.bio != null || state.page.genres.isNotEmpty()) {
+                        item(key = "bio", contentType = "bio") {
+                            Box(modifier = Modifier.padding(bottom = 8.dp)) {
+                                ArtistBio(bio = state.page.bio, genres = state.page.genres)
                             }
                         }
                     }
+
+                    // Only for a genuine fetch failure, never for "this artist has no backend page" —
+                    // see [ArtistUiState.pageFetchFailed]. The library-derived page above still renders
+                    // in full either way, so this is an offer to try again, not a blocking error.
+                    if (state.pageFetchFailed) {
+                        item(key = "fetch_failed", contentType = "fetch_failed") {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 20.dp, vertical = 4.dp)
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.artist_info_unavailable),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                TextButton(onClick = { viewModel.refresh() }, shapes = ButtonDefaults.shapes()) {
+                                    Text(stringResource(R.string.common_try_again))
+                                }
+                            }
+                        }
+                    }
+
+                    artistLibrarySection(
+                        likedTracks = state.likedTracks,
+                        showAll = showAllLiked,
+                        onToggleShowAll = { showAllLiked = !showAllLiked },
+                        onPlay = viewModel::playLiked,
+                        onLongPress = { actionsFor = it }
+                    )
+
+                    artistPageSections(
+                        page = state.page,
+                        showAllSongs = showAllSongs,
+                        expandedShelves = state.expandedShelves,
+                        loadingShelf = state.loadingShelf,
+                        onToggleShowAllSongs = { showAllSongs = !showAllSongs },
+                        onExpandShelf = viewModel::expandShelf,
+                        onPlaySong = viewModel::play,
+                        onPlayTrack = viewModel::playOne,
+                        onLongPressTrack = { actionsFor = it },
+                        onOpenAlbum = onOpenAlbum,
+                        onLongPressAlbum = { albumActionsFor = it },
+                        onOpenArtist = onOpenArtist
+                    )
                 }
-
-                artistLibrarySection(
-                    likedTracks = state.likedTracks,
-                    showAll = showAllLiked,
-                    onToggleShowAll = { showAllLiked = !showAllLiked },
-                    onPlay = viewModel::playLiked,
-                    onLongPress = { actionsFor = it }
-                )
-
-                artistPageSections(
-                    page = state.page,
-                    showAllSongs = showAllSongs,
-                    expandedShelves = state.expandedShelves,
-                    loadingShelf = state.loadingShelf,
-                    onToggleShowAllSongs = { showAllSongs = !showAllSongs },
-                    onExpandShelf = viewModel::expandShelf,
-                    onPlaySong = viewModel::play,
-                    onPlayTrack = viewModel::playOne,
-                    onLongPressTrack = { actionsFor = it },
-                    onOpenAlbum = onOpenAlbum,
-                    onLongPressAlbum = { albumActionsFor = it },
-                    onOpenArtist = onOpenArtist
-                )
             }
         }
 
@@ -197,6 +210,8 @@ internal fun ArtistScreen(
         )
     }
 }
+
+private enum class ArtistPhase { LOADING, EMPTY, PAGE }
 
 @Composable
 private fun artistSubtitle(albumCount: Int, trackCount: Int): String = listOfNotNull(

@@ -68,6 +68,7 @@ class WanderAppViewModel @Inject constructor(
     fun setSearchQuery(value: String) = searchQueryHolder.set(value)
 
     fun setSearchFocused(focused: Boolean) = searchQueryHolder.setFieldFocused(focused)
+    val isSearchFocused: StateFlow<Boolean> = searchQueryHolder.isFieldFocused
 
     val isImmersivePlayer: StateFlow<Boolean> = secureStorage.isImmersivePlayer
 

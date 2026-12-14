@@ -67,7 +67,8 @@ internal fun InboxThreadList(
                 sentByMe = state.isMine(latest),
                 unread = state.unreadByFriend[friend.lowercase()] ?: 0,
                 position = index to state.threads.size,
-                onClick = { onOpenThread(friend) }
+                onClick = { onOpenThread(friend) },
+                modifier = Modifier.animateItem()
             )
         }
     }
@@ -82,11 +83,12 @@ private fun ThreadRow(
     sentByMe: Boolean,
     unread: Int,
     position: Pair<Int, Int>,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .groupedListItem(position.first, position.second)
             .clickable(onClick = onClick)

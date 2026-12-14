@@ -92,14 +92,6 @@ fun TrackActionsSheet(
     var confirming by remember { mutableStateOf<ConfirmRequest?>(null) }
     val downloads = rememberTrackSheetDownloads(track) { confirming = it }
 
-    // A destructive entry replaces the sheet with its confirmation, and either answer closes both.
-    confirming?.let { request ->
-        ConfirmDialog(request, onDismiss = {
-            confirming = null
-            onDismiss()
-        })
-        return
-    }
     val resetTitle = stringResource(R.string.confirm_reset_progress_title)
     val resetMessage = stringResource(R.string.confirm_reset_progress_message, track.title)
     val askResetProgress = onResetProgress?.let { reset ->
@@ -139,12 +131,14 @@ fun TrackActionsSheet(
     }
 
     CoverTintedSheet(artworkUrl = track.artworkUrl, onDismissRequest = onDismiss) { animatedDismiss ->
+        val queueAnswer = rememberMenuQueueAnswer(track, animatedDismiss)
         val actions = buildTrackActionsList(
             track = track,
             state = TrackActionState(
                 playable = playable,
                 hasDropFriends = dropFriends.isNotEmpty(),
-                jamState = jamState
+                jamState = jamState,
+                queued = queueAnswer.queued
             ),
             labels = trackActionLabels(removeLabel),
             callbacks = TrackActionCallbacks(
@@ -168,7 +162,8 @@ fun TrackActionsSheet(
             sheet = TrackActionSheetFlow(
                 onPickFriend = { pickingFriend = true },
                 onChooseShare = { choosingShare = true },
-                animatedDismiss = animatedDismiss
+                animatedDismiss = animatedDismiss,
+                onQueued = queueAnswer.onQueued
             )
         )
         val like = onToggleLike?.let { toggle ->
@@ -177,6 +172,9 @@ fun TrackActionsSheet(
                 toggle()
             }
         }
-        TrackSheetBody(track, actions, like)
+        // A destructive entry turns the sheet into its question, and either answer closes it.
+        ConfirmInPlace(asking = confirming, onAnswered = animatedDismiss) {
+            TrackSheetBody(track, actions, like)
+        }
     }
 }

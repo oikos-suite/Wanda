@@ -30,6 +30,7 @@ import com.wander.android.data.repository.ListeningReport
 import com.wander.android.ui.components.GroupedInnerRadius
 import com.wander.android.ui.components.GroupedItemGap
 import com.wander.android.ui.components.GroupedOuterRadius
+import com.wander.android.ui.components.RollingNumber
 import com.wander.android.ui.components.RoundBadge
 import com.wander.android.ui.theme.displayStatHuge
 
@@ -52,7 +53,7 @@ internal fun SummaryCard(report: ListeningReport, windowLabel: String) {
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(
+                RollingNumber(
                     text = report.songsPlayed.value.toString(),
                     style = MaterialTheme.typography.displayStatHuge,
                     color = MaterialTheme.colorScheme.primary

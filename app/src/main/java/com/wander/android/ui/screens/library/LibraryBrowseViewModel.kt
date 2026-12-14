@@ -75,7 +75,8 @@ class LibraryBrowseViewModel @Inject constructor(
     fun toggleFilter(tab: LibraryTab, filter: LibraryFilter) =
         setFilters(tab, _filters.value[tab].orEmpty().toggled(filter))
 
-    private fun setFilters(tab: LibraryTab, filters: Set<LibraryFilter>) {
+    /** Replaces [tab]'s filters, as a dock shortcut that names one way of seeing it does. */
+    fun setFilters(tab: LibraryTab, filters: Set<LibraryFilter>) {
         _filters.update { it + (tab to filters) }
         prefs.setFilters(tab, filters)
     }

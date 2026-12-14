@@ -36,11 +36,17 @@ internal fun InboxHeader(
     state: InboxUiState,
     onBack: () -> Unit,
     onShowUnread: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    lifted: Boolean = false
 ) {
     val friend = state.openWith
     if (friend == null) {
-        SubPageHeader(title = stringResource(R.string.inbox_title), onBack = onBack, modifier = modifier) {
+        SubPageHeader(
+            title = stringResource(R.string.inbox_title),
+            onBack = onBack,
+            modifier = modifier,
+            lifted = lifted
+        ) {
             if (state.unread > 0) {
                 PillButton(
                     text = pluralStringResource(R.plurals.inbox_new_count, state.unread, state.unread),

@@ -26,10 +26,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
@@ -44,6 +46,7 @@ import com.wander.android.ui.components.player.MiniBleedingCover
 import com.wander.android.ui.components.player.MiniCoverBleedWidth
 import com.wander.android.ui.components.player.MiniProgressHairline
 import com.wander.android.ui.components.player.MiniProgressHeight
+import com.wander.android.ui.components.player.MiniStripSubtitle
 import com.wander.android.ui.components.player.TurningCookiePlayButton
 import kotlin.math.abs
 
@@ -66,6 +69,9 @@ val MiniRowVerticalPadding = 8.dp
 private val MiniTextInset = 64.dp
 
 private val MiniPlayIconSize = 24.dp
+
+/** Above this cover alpha the strip counts as showing, for a queued cover to land on. */
+private const val MINI_SHOWN_ALPHA = 0.5f
 
 /**
  * The docked strip at the top of the player sheet.
@@ -110,6 +116,7 @@ fun MiniPlayer(
     // The State itself, read only inside the hairline's draw: a position tick must not recompose
     // the strip.
     val position = rememberPlaybackPosition(playerConnection)
+    DisposableEffect(Unit) { onDispose { QueueAnswer.miniCover = null } }
 
     Surface(
         color = containerColor,
@@ -122,6 +129,11 @@ fun MiniPlayer(
                 url = track.artworkUrl,
                 alpha = coverAlpha,
                 modifier = coverModifier
+                    // A queued track's cover lands on the square at the strip's start.
+                    .reportsScreenBounds {
+                        QueueAnswer.miniCover = Rect(it.left, it.top, it.left + it.height, it.bottom)
+                        QueueAnswer.miniShown = { coverAlpha() > MINI_SHOWN_ALPHA }
+                    }
                     .width(MiniCoverBleedWidth)
                     .fillMaxHeight()
             )
@@ -197,14 +209,7 @@ private fun MiniStripText(
             overflow = TextOverflow.Clip,
             modifier = Modifier.scrollingTitle()
         )
-        Text(
-            text = track.artist,
-            style = MaterialTheme.typography.bodyMediumEmphasized,
-            color = MaterialTheme.colorScheme.primary,
-            maxLines = 1,
-            overflow = TextOverflow.Clip,
-            modifier = Modifier.scrollingTitle()
-        )
+        MiniStripSubtitle(track.artist)
     }
 }
 
