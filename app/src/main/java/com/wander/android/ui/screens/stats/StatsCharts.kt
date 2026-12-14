@@ -1,6 +1,8 @@
 package com.wander.android.ui.screens.stats
 
 import android.text.format.DateFormat
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,10 +16,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -102,17 +105,29 @@ private fun Bars(values: List<Long>, height: Dp, gap: Dp, corner: Dp, minBar: Dp
         modifier = Modifier.fillMaxWidth().height(height)
     ) {
         values.forEachIndexed { index, value ->
-            val color: Color = when {
-                index == highlight -> colors.primary
-                value > 0 -> secondary
-                else -> colors.surfaceContainerHighest
+            key(index) {
+                // Another window keeps the same bars and moves them, rather than redrawing the chart.
+                val color by animateColorAsState(
+                    targetValue = when {
+                        index == highlight -> colors.primary
+                        value > 0 -> secondary
+                        else -> colors.surfaceContainerHighest
+                    },
+                    animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+                    label = "barColor"
+                )
+                val barHeight by animateDpAsState(
+                    targetValue = (height * (value.toFloat() / top)).coerceAtLeast(minBar),
+                    animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+                    label = "barHeight"
+                )
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(barHeight)
+                        .background(color, RoundedCornerShape(corner))
+                )
             }
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .height((height * (value.toFloat() / top)).coerceAtLeast(minBar))
-                    .background(color, RoundedCornerShape(corner))
-            )
         }
     }
 }
@@ -145,4 +160,3 @@ internal fun formatListeningTime(seconds: Long): String {
     val minutes = (seconds % 3600) / 60
     return if (hours > 0) "${hours}h ${minutes}m" else "${minutes}m"
 }
-

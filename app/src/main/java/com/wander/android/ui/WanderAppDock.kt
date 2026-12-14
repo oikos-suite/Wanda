@@ -12,10 +12,18 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
@@ -29,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
@@ -36,24 +45,15 @@ import com.wander.android.core.permissions.hasPermission
 import com.wander.android.ui.components.dockSpec
 import com.wander.android.ui.components.listen.ListenSheet
 import com.wander.android.ui.components.player.MiniPlayerGap
+import com.wander.android.ui.components.player.MiniStripHeight
 import com.wander.android.ui.components.player.PlayerSheetState
+import com.wander.android.ui.navigation.DockRowHeight
+import com.wander.android.ui.navigation.DockShortcut
 import com.wander.android.ui.navigation.LocalTabReselection
 import com.wander.android.ui.navigation.NavLayoutViewModel
 import com.wander.android.ui.navigation.ShellRequest
 import com.wander.android.ui.navigation.TopLevelDestination
 import com.wander.android.ui.navigation.WanderDock
-
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.ui.unit.dp
-import com.wander.android.ui.components.player.MiniStripHeight
-import com.wander.android.ui.navigation.DockRowHeight
 
 internal class WanderDockState(
     val standaloneDock: @Composable BoxScope.() -> Unit
@@ -166,7 +166,9 @@ internal fun rememberWanderDockState(
     }
 
     val tabReselection = LocalTabReselection.current
-    val dockItems by hiltViewModel<NavLayoutViewModel>().dockItems.collectAsStateWithLifecycle()
+    val navLayout = hiltViewModel<NavLayoutViewModel>()
+    val dockItems by navLayout.dockItems.collectAsStateWithLifecycle()
+    val libraryTabs by navLayout.libraryTabs.collectAsStateWithLifecycle()
     val openLibrary = { navController.switchTab(TopLevelDestination.LIBRARY) }
     // Typing searches over whichever tab is showing — see `SearchLayer` — rather than switching to
     // one first, so ending the search leaves you where you started.
@@ -208,7 +210,9 @@ internal fun rememberWanderDockState(
                 // `WanderDock`'s own doc on why that changes its corners, not just its position.
                 pairedWithMiniPlayer = hasTrack,
                 focusSearch = shellRequest == ShellRequest.FOCUS_SEARCH,
-                onSearchFocusRequested = { viewModel.consumeShellRequest(ShellRequest.FOCUS_SEARCH) }
+                onSearchFocusRequested = { viewModel.consumeShellRequest(ShellRequest.FOCUS_SEARCH) },
+                shortcutsOf = { item -> DockShortcut.of(item, libraryTabs) },
+                onOpenShortcut = { navController.openDockShortcut(it, tabReselection, navLayout::jumpInLibrary) }
             )
         }
     }

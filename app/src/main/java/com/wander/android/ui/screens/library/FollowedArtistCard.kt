@@ -25,8 +25,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.ui.components.Artwork
+import com.wander.android.ui.components.FACE_ARTWORK_CORNER
+import com.wander.android.ui.components.HERO_ARTWORK_CORNER
 import com.wander.android.ui.components.PersonShape
+import com.wander.android.ui.components.artistFaceKey
 import com.wander.android.ui.components.rememberPressScale
+import com.wander.android.ui.components.sharedArtwork
 
 /**
  * An artist followed, as a cookie-shaped face with a "New" pill on its corner while
@@ -49,7 +53,14 @@ internal fun FollowedArtistCard(followed: FollowedArtist, onClick: () -> Unit) {
                 contentDescription = followed.artist.name,
                 sizeDp = PortraitSize,
                 shape = PersonShape,
-                modifier = Modifier.size(PortraitSize)
+                // Opening the artist carries the portrait up into the page's hero.
+                modifier = Modifier
+                    .sharedArtwork(
+                        artistFaceKey(followed.artist.name).takeIf { !followed.artist.imageUrl.isNullOrBlank() },
+                        FACE_ARTWORK_CORNER,
+                        HERO_ARTWORK_CORNER
+                    )
+                    .size(PortraitSize)
             )
             if (followed.fresh) {
                 Surface(

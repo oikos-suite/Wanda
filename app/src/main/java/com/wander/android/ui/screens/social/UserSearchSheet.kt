@@ -119,7 +119,8 @@ internal fun UserSearchSheet(
                                 profile.friendState == FriendState.NONE &&
                                     profile.username !in state.requested
                             },
-                        onClick = { onOpenProfile(profile.username) }
+                        onClick = { onOpenProfile(profile.username) },
+                        modifier = Modifier.animateItem()
                     )
                 }
             }

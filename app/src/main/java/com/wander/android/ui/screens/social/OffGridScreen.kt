@@ -1,11 +1,13 @@
 package com.wander.android.ui.screens.social
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,11 +44,13 @@ internal fun OffGridScreen(
 
     DisposableEffect(Unit) { onDispose { viewModel.onScreenLeft() } }
 
+    val listState = rememberLazyListState()
     Column(modifier = Modifier.fillMaxSize().staticPageGlow()) {
         SubPageHeader(
             title = stringResource(R.string.common_off_grid),
             onBack = onBack,
-            modifier = Modifier.padding(contentPadding.headerInset())
+            modifier = Modifier.padding(contentPadding.headerInset()),
+            lifted = listState.canScrollBackward
         )
 
         if (!state.isSupported) {
@@ -55,6 +59,7 @@ internal fun OffGridScreen(
         }
 
         LazyColumn(
+            state = listState,
             contentPadding = contentPadding.listInset(),
             modifier = Modifier.fillMaxSize()
         ) {
@@ -112,14 +117,16 @@ internal fun OffGridScreen(
                     item(key = "searching") { SearchingRow() }
                 }
                 itemsIndexed(state.peers, key = { _, peer -> peer.beacon.deviceId }) { index, peer ->
-                    PeerRow(
-                        peer = peer,
-                        index = index,
-                        count = state.peers.size,
-                        isLinked = state.isLinkedTo(peer.beacon.deviceId),
-                        isBusy = state.isConnecting,
-                        onClick = { viewModel.connect(peer) }
-                    )
+                    Box(Modifier.animateItem()) {
+                        PeerRow(
+                            peer = peer,
+                            index = index,
+                            count = state.peers.size,
+                            isLinked = state.isLinkedTo(peer.beacon.deviceId),
+                            isBusy = state.isConnecting,
+                            onClick = { viewModel.connect(peer) }
+                        )
+                    }
                 }
             }
         }

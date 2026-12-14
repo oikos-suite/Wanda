@@ -24,10 +24,14 @@ import com.wander.android.R
 import com.wander.android.ui.components.ActionEmphasis
 import com.wander.android.ui.components.ArtistMonogram
 import com.wander.android.ui.components.Artwork
+import com.wander.android.ui.components.FACE_ARTWORK_CORNER
+import com.wander.android.ui.components.HERO_ARTWORK_CORNER
 import com.wander.android.ui.components.HeroConnectedRow
 import com.wander.android.ui.components.HeroOverline
 import com.wander.android.ui.components.ImmersiveHero
 import com.wander.android.ui.components.MenuAction
+import com.wander.android.ui.components.artistFaceKey
+import com.wander.android.ui.components.sharedArtwork
 import com.wander.android.ui.theme.heroTitle
 import com.wander.android.ui.theme.rememberCoverSeedColor
 
@@ -85,7 +89,10 @@ internal fun ArtistHero(
                         contentDescription = name,
                         sizeDp = PortraitDecodeSize,
                         shape = RectangleShape,
-                        modifier = Modifier.fillMaxWidth().aspectRatio(PortraitAspect)
+                        modifier = Modifier
+                            .sharedArtwork(artistFaceKey(name), HERO_ARTWORK_CORNER, FACE_ARTWORK_CORNER)
+                            .fillMaxWidth()
+                            .aspectRatio(PortraitAspect)
                     )
                 }
             }

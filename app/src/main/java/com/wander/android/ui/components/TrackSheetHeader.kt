@@ -70,7 +70,8 @@ internal fun SheetHeader(
             contentDescription = null,
             sizeDp = CoverSize,
             shape = RoundedCornerShape(18.dp),
-            modifier = Modifier.size(CoverSize)
+            // Where a queued track's cover leaves from on its way to the mini player.
+            modifier = Modifier.reportsScreenBounds { QueueAnswer.menuCover = it }.size(CoverSize)
         )
         Column(modifier = Modifier.weight(1f)) {
             Text(

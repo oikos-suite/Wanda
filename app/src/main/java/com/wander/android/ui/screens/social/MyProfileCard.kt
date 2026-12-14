@@ -25,7 +25,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wander.android.R
 import com.wander.android.ui.components.CuteAvatar
-import com.wander.android.ui.components.groupedItemShape
+import com.wander.android.ui.components.ListPressDelayMillis
+import com.wander.android.ui.components.pressShrink
+import com.wander.android.ui.components.rememberPressMorph
+import com.wander.android.ui.components.trackPress
 
 /**
  * You, as one card at the top of the roster.
@@ -44,17 +47,18 @@ internal fun MyProfileCard(
     onShowCode: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val morph = rememberPressMorph()
     Surface(
         onClick = onOpenMyProfile,
         // The top of a group: the Activity row sits under it.
-        shape = groupedItemShape(0, 2),
+        shape = morph.shape(0, 2),
         color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp)
+        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp).trackPress(morph, ListPressDelayMillis)
     ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(12.dp)
+            modifier = Modifier.pressShrink(morph).padding(12.dp)
         ) {
             CuteAvatar(
                 seed = myUsername,

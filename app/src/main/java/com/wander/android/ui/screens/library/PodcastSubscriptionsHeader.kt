@@ -26,12 +26,18 @@ import com.wander.android.ui.components.SubPageHeader
  * header every pushed page now has. Refresh and OPML import and export fold into More.
  */
 @Composable
-internal fun PodcastSubscriptionsHeader(count: Int?, busy: Boolean, callbacks: PodcastHeaderCallbacks) {
+internal fun PodcastSubscriptionsHeader(
+    count: Int?,
+    busy: Boolean,
+    callbacks: PodcastHeaderCallbacks,
+    lifted: Boolean = false
+) {
     var menuOpen by remember { mutableStateOf(false) }
     SubPageHeader(
         title = stringResource(R.string.podcasts_title),
         onBack = callbacks.onBack,
-        subtitle = count?.let { pluralStringResource(R.plurals.podcasts_subscription_count, it, it) }
+        subtitle = count?.let { pluralStringResource(R.plurals.podcasts_subscription_count, it, it) },
+        lifted = lifted
     ) {
         Box {
             HeaderActions(

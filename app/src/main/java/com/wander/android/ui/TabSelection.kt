@@ -5,10 +5,12 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import com.wander.android.ui.navigation.DockItem
+import com.wander.android.ui.navigation.DockShortcut
 import com.wander.android.ui.navigation.Routes
 import com.wander.android.ui.navigation.TabReselection
 import com.wander.android.ui.navigation.TopLevelDestination
 import com.wander.android.ui.navigation.navigateSettled
+import com.wander.android.ui.screens.library.LibraryJump
 
 /**
  * Tab switching keeps each tab's own state — and lands on the tab itself.
@@ -52,6 +54,21 @@ internal fun TrackTabOwner(navController: NavHostController, reselection: TabRes
         navController.addOnDestinationChangedListener(listener)
         onDispose { navController.removeOnDestinationChangedListener(listener) }
     }
+}
+
+/**
+ * A shortcut picked off a held dock button: the Library section it names, or the page off Friends,
+ * reached through that tab's root so Back lands there. [jump] hands the Library its section.
+ */
+internal fun NavHostController.openDockShortcut(
+    shortcut: DockShortcut,
+    reselection: TabReselection,
+    jump: (LibraryJump) -> Unit
+) {
+    val tab = if (shortcut.parent == DockItem.LIBRARY) TopLevelDestination.LIBRARY else TopLevelDestination.FRIENDS
+    shortcut.tab?.let { jump(LibraryJump(it, shortcut.filter)) }
+    if (currentDestination?.route != tab.route) selectTab(tab, reselection)
+    shortcut.route?.let { navigate(it) }
 }
 
 /** A tap on one of the dock's or rail's [DockItem]s. */

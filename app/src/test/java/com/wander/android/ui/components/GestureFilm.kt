@@ -12,6 +12,7 @@ import android.view.MotionEvent
 import android.view.PixelCopy
 import android.view.View
 import android.view.Window
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.BroadcastFrameClock
 import androidx.compose.runtime.Composable
@@ -23,8 +24,10 @@ import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import org.robolectric.shadow.api.Shadow
 import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowLooper
+import org.robolectric.shadows.ShadowWindowManagerImpl
 
 /**
  * Films one finger on [activity], whose content was set with [setFilmedContent]: each [frame]
@@ -43,6 +46,7 @@ internal class GestureFilm(
     private var downAt = 0L
     private var at = Offset.Zero
     private var target: View = activity.window.decorView
+    internal val windowManager: WindowManager get() = activity.windowManager
 
     init {
         dir.mkdirs()
@@ -118,6 +122,7 @@ internal class GestureFilm(
             Canvas(bitmap).drawBitmap(over, 0f, 0f, null)
             over.recycle()
         }
+        drawPopups(Canvas(bitmap))
         File(dir, "%03d.png".format(count++)).outputStream().use {
             bitmap.compress(Bitmap.CompressFormat.PNG, PNG_QUALITY, it)
         }
@@ -139,6 +144,25 @@ internal class GestureFilm(
         return bitmap
     }
 }
+
+/**
+ * Draws each popup window, such as the dock's shortcuts, where it sits over the screen. Popups have
+ * no [Window] for PixelCopy, so they are drawn in software: shadows under them are left out.
+ */
+private fun GestureFilm.drawPopups(canvas: Canvas) = popupViews().forEach { popup ->
+    val params = popup.layoutParams as WindowManager.LayoutParams
+    canvas.save()
+    canvas.translate(params.x.toFloat(), params.y.toFloat())
+    popup.draw(canvas)
+    canvas.restore()
+}
+
+/** Views added to the window manager as Compose popups, in the order they opened. */
+private fun GestureFilm.popupViews(): List<View> = openPopups(windowManager)
+
+internal fun openPopups(windowManager: WindowManager): List<View> =
+    Shadow.extract<ShadowWindowManagerImpl>(windowManager).views
+        .filter { it.javaClass.simpleName == "PopupLayout" && it.isShown }
 
 /** The dialog on top of the screen, if one is showing. */
 internal fun openDialog(): Dialog? = ShadowDialog.getLatestDialog()?.takeIf { it.isShowing }
