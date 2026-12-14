@@ -29,11 +29,48 @@
     <string name="fp_source_online_sub">YouTube Music</string>
     <string name="fp_pause_measuring">Pause measuring</string>
     <string name="fp_resume_measuring">Resume measuring</string>
-    <!-- Songs the indexer tried and could not read; it backs off and tries again later. -->
-    <plurals name="fp_failed_count">
-        <item quantity="one">%1$d song couldn’t be read. It will be tried again later, or now if you pause and resume.</item>
-        <item quantity="other">%1$d songs couldn’t be read. They will be tried again later, or now if you pause and resume.</item>
+    <!-- What the analysis is doing now: one line under the count, always shown. -->
+    <string name="fp_status_done">Everything is measured. New songs will be measured on their own.</string>
+    <string name="fp_status_retry_later">Everything else is measured. The songs below will be tried again.</string>
+    <string name="fp_status_waiting_network">Waiting for Wi-Fi to carry on, or allow mobile data in When to measure.</string>
+    <string name="fp_status_waiting_battery">On hold while the battery is low. It carries on by itself.</string>
+    <string name="fp_status_no_model">Waiting for the recognition model below.</string>
+    <!-- Songs still to measure, none being measured this second. -->
+    <plurals name="fp_status_starting">
+        <item quantity="one">%1$d song left. Starting…</item>
+        <item quantity="other">%1$d songs left. Starting…</item>
     </plurals>
+    <!-- %1$d songs measured at the same time (on the charger), %2$s the title of one of them. -->
+    <string name="fp_measuring_parallel">%1$d at once · %2$s</string>
+
+    <!-- Songs that could not be measured, by reason. -->
+    <plurals name="fp_failures_title">
+        <item quantity="one">%1$d song not measured</item>
+        <item quantity="other">%1$d songs not measured</item>
+    </plurals>
+    <string name="fp_failure_unreachable">Source unreachable</string>
+    <string name="fp_failure_unreachable_sub">Server offline, session expired, or the song was removed.</string>
+    <string name="fp_failure_unreadable">Audio unreadable</string>
+    <string name="fp_failure_unreadable_sub">This phone cannot decode its format.</string>
+    <string name="fp_failure_incomplete">Too short or silent</string>
+    <string name="fp_failure_incomplete_sub">Not enough sound to measure the whole song.</string>
+    <string name="fp_failure_error">Unexpected error</string>
+    <string name="fp_failure_error_sub">Something went wrong while measuring it.</string>
+    <string name="fp_failures_retry_note">Tried again on their own, a little later each time.</string>
+    <string name="fp_retry_now">Retry now</string>
+    <!-- One reason and its count in an opened source: "Source unreachable (2)". -->
+    <string name="fp_failure_part">%1$s (%2$d)</string>
+    <!-- %1$d songs of this source not measured (the quantity); %2$s the reasons, joined. -->
+    <plurals name="fp_source_failures">
+        <item quantity="one">%1$d not measured: %2$s</item>
+        <item quantity="other">%1$d not measured: %2$s</item>
+    </plurals>
+    <string name="fp_source_deezer">Deezer</string>
+    <string name="fp_source_deezer_sub">Your Deezer songs</string>
+    <string name="fp_section_deezer_sub">Deezer. Read through the player’s own decryption; measuring one downloads the song, so these fill in over Wi-Fi.</string>
+    <string name="fp_source_other">Other sources</string>
+    <string name="fp_source_other_sub">Everything else you play</string>
+    <string name="fp_section_other_sub">Measured whenever they can be streamed.</string>
 
     <!-- Measuring notification. %1$d songs done of %2$d in this batch (the quantity). -->
     <plurals name="notif_measuring_progress">

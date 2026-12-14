@@ -74,9 +74,7 @@ class FingerprintIndexWorker @AssistedInject constructor(
     private val workerProgress = progress
 
     override suspend fun doWork(): Result = withContext(Dispatchers.Default) {
-        if (workControls.isPaused(WorkProgressNotification.Kind.FINGERPRINT).value) {
-            return@withContext Result.success()
-        }
+        if (handsOff()) return@withContext Result.success()
 
         // One named track when the player asked for it, the whole library otherwise.
         val requestedId = inputData.getString(FingerprintIndexing.KEY_TRACK_ID)
@@ -98,7 +96,7 @@ class FingerprintIndexWorker @AssistedInject constructor(
             candidates = trackAttemptDao.indexCandidates(),
             pending = needsFeatures + needsEmbedding + needsRelief,
             requestedId = requestedId,
-            isUnreachable = workerProgress::isUnreachable,
+            isUnreachable = { workerProgress.isUnreachable(it) },
             now = System.currentTimeMillis()
         )
         if (ordered.isEmpty()) return@withContext Result.success()
@@ -151,6 +149,20 @@ class FingerprintIndexWorker @AssistedInject constructor(
             )
         }
         Result.success()
+    }
+
+    /**
+     * True when this run measures nothing itself: measuring is paused, or this is the hourly
+     * charger pass, which only queues the sweep (see [FingerprintIndexing.schedulePeriodic]).
+     */
+    private fun handsOff(): Boolean {
+        if (workControls.isPaused(WorkProgressNotification.Kind.FINGERPRINT).value) return true
+        val periodic = inputData.getBoolean(FingerprintIndexing.KEY_PERIODIC, false)
+        if (periodic) {
+            val mobileData = inputData.getBoolean(FingerprintIndexing.KEY_ALLOW_MOBILE_DATA, false)
+            FingerprintIndexing.enqueue(applicationContext, allowMobileData = mobileData)
+        }
+        return periodic
     }
 
     /**

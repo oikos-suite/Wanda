@@ -32,6 +32,12 @@ object FingerprintIndexing {
     /** Set on a sweep the user started from Settings. See [enqueueNow]. */
     internal const val KEY_EXPLICIT = "explicit"
 
+    /** Marks the hourly charger pass, which only makes sure a sweep is queued. See [schedulePeriodic]. */
+    internal const val KEY_PERIODIC = "periodic"
+
+    /** How often the charger-only pass may run. */
+    private const val PERIODIC_HOURS = 1L
+
     /**
      * Asks for the index to be brought up to date.
      *
@@ -109,13 +115,21 @@ object FingerprintIndexing {
 
     /**
      * Periodic background pass: runs when charging and on Wi-Fi (or mobile data if enabled).
+     *
+     * Hourly, so a phone put on the charger starts measuring within the hour, with every lane the
+     * charger allows (see [AnalysisLanes]); at six hours a night on the charger often saw a single
+     * pass, or none. The pass itself measures nothing: it queues the sweep under [NAME] (joining
+     * one already there), so the charger never runs a second sweep over the same tracks beside it.
      */
     fun schedulePeriodic(context: Context, allowMobileData: Boolean = false) {
-        val request = androidx.work.PeriodicWorkRequestBuilder<FingerprintIndexWorker>(6, java.util.concurrent.TimeUnit.HOURS)
+        val request = androidx.work.PeriodicWorkRequestBuilder<FingerprintIndexWorker>(
+            PERIODIC_HOURS,
+            java.util.concurrent.TimeUnit.HOURS
+        )
             .addTag(WorkControls.tagFor(WorkProgressNotification.Kind.FINGERPRINT))
             // Carried so a periodic pass that hands its remainder to [enqueueContinuation] hands
             // over the same network rule.
-            .setInputData(workDataOf(KEY_ALLOW_MOBILE_DATA to allowMobileData))
+            .setInputData(workDataOf(KEY_ALLOW_MOBILE_DATA to allowMobileData, KEY_PERIODIC to true))
             .setConstraints(
                 Constraints.Builder()
                     .setRequiresCharging(true)

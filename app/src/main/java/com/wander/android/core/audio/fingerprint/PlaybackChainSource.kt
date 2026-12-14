@@ -1,6 +1,5 @@
 package com.wander.android.core.audio.fingerprint
 
-import android.media.MediaDataSource
 import androidx.annotation.OptIn
 import androidx.core.net.toUri
 import androidx.media3.common.util.UnstableApi
@@ -34,7 +33,7 @@ class PlaybackChainSource @Inject constructor(
 ) {
 
     /** A source `MediaExtractor` can read [stream] of [trackId] from. Close it when done. */
-    fun open(trackId: String, stream: StreamInfo): MediaDataSource {
+    internal fun open(trackId: String, stream: StreamInfo): Media3MediaDataSource {
         val spec = DataSpec.Builder()
             .setUri(stream.uri.toUri())
             .setKey(streamCacheKey(trackId, stream.format, stream.bitRateKbps, stream.client))
