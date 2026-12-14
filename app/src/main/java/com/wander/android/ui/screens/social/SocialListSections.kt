@@ -15,10 +15,13 @@ import com.wander.android.R
 import com.wander.android.data.sources.agro.AgroFriendNowPlaying
 import com.wander.android.data.sources.agro.AgroProfile
 import com.wander.android.ui.components.CuteAvatar
+import com.wander.android.ui.components.FACE_ARTWORK_CORNER
 import com.wander.android.ui.components.GroupedItemGap
 import com.wander.android.ui.components.PersonShape
 import com.wander.android.ui.components.RoundBadge
 import com.wander.android.ui.components.SegmentGap
+import com.wander.android.ui.components.personFaceKey
+import com.wander.android.ui.components.sharedArtwork
 import com.wander.android.ui.theme.extraColors
 
 /**
@@ -116,7 +119,14 @@ internal fun LazyListScope.activityRow(unread: Int, onOpenActivity: () -> Unit) 
 
 @Composable
 private fun FriendFace(profile: AgroProfile) {
-    CuteAvatar(seed = profile.username, avatarUrl = profile.avatarUrl, size = 48.dp, shape = PersonShape)
+    CuteAvatar(
+        seed = profile.username,
+        avatarUrl = profile.avatarUrl,
+        size = 48.dp,
+        shape = PersonShape,
+        // Opening their page carries the face up into its hero.
+        modifier = Modifier.sharedArtwork(personFaceKey(profile.username), FACE_ARTWORK_CORNER, FACE_ARTWORK_CORNER)
+    )
 }
 
 @Composable

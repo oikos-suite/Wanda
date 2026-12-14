@@ -15,6 +15,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -78,6 +79,12 @@ internal class ProfileViewModel @Inject constructor(
     fun load() {
         _state.value = _state.value.copy(isLoading = true, error = null)
         viewModelScope.launch {
+            // A friend is already stored, so their page opens on them, face first, while the
+            // server is asked for the rest.
+            if (_state.value.profile == null) {
+                val known = repository.friends.first().firstOrNull { it.username.equals(username, ignoreCase = true) }
+                if (known != null) _state.value = _state.value.copy(profile = known)
+            }
             repository.profile(username).fold(
                 onSuccess = { profile ->
                     _state.value = _state.value.copy(
