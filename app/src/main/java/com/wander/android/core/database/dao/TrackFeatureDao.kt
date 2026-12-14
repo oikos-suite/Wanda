@@ -5,6 +5,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.wander.android.core.database.entity.TrackFeatureEntity
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface TrackFeatureDao {
@@ -43,7 +44,36 @@ interface TrackFeatureDao {
     )
     suspend fun needingMeasurement(version: Int, limit: Int): List<String>
 
+    /** Every library track with a current measurement, reduced to what the sound map places. */
+    @Query(
+        """
+        SELECT f.trackId, f.tempo, f.energy, f.keyX, f.keyY FROM track_features f
+        JOIN tracks t ON t.id = f.trackId
+        WHERE f.version = :version AND t.isLive = 0 AND t.isLibrary = 1
+        """
+    )
+    fun mapPointsFlow(version: Int): Flow<List<SoundMapRow>>
+
+    /** Library tracks still waiting for their measurement: the ones not on the sound map yet. */
+    @Query(
+        """
+        SELECT COUNT(*) FROM tracks t
+        LEFT JOIN track_features f ON f.trackId = t.id AND f.version = :version
+        WHERE t.isLive = 0 AND t.isLibrary = 1 AND f.trackId IS NULL
+        """
+    )
+    fun unmappedCountFlow(version: Int): Flow<Int>
+
     /** Drops rows for tracks that have left the library, and every stale-version row with them. */
     @Query("DELETE FROM track_features WHERE version != :version OR trackId NOT IN (SELECT id FROM tracks)")
     suspend fun prune(version: Int)
 }
+
+/** One measured library track, as the sound map reads it. */
+data class SoundMapRow(
+    val trackId: String,
+    val tempo: Float,
+    val energy: Float,
+    val keyX: Float,
+    val keyY: Float
+)
