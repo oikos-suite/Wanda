@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.StopCircle
@@ -69,8 +71,15 @@ internal fun JamScreen(
         amoled = false
     ) {
         Surface(color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxSize()) {
+            val listState = rememberLazyListState()
             Column(modifier = Modifier.fillMaxSize().staticPageGlow()) {
-                JamTopBar(contentPadding, state.jam, onCollapse = onBack, onExit = viewModel::leave)
+                JamTopBar(
+                    contentPadding,
+                    state.jam,
+                    lifted = listState.canScrollBackward,
+                    onCollapse = onBack,
+                    onExit = viewModel::leave
+                )
 
                 if (!state.isPaired) {
                     NotPairedNotice(onOpenSettings = onOpenSettings)
@@ -82,6 +91,7 @@ internal fun JamScreen(
                     // The jam just left goes first: that recap is what someone leaving came back to see.
                     val (justLeft, earlier) = state.recaps.partition { it.id == state.justLeftRecap }
                     LazyColumn(
+                        state = listState,
                         contentPadding = contentPadding.listInset(extraBottom = 28.dp),
                         modifier = Modifier.fillMaxSize()
                     ) {
@@ -104,7 +114,7 @@ internal fun JamScreen(
                     return@Column
                 }
 
-                JamRoom(jam, state, contentPadding, viewModel)
+                JamRoom(jam, state, contentPadding, listState, viewModel)
             }
         }
     }
@@ -122,8 +132,15 @@ private fun LazyItemScope.RecapItem(recap: StoredJamRecap, state: JamUiState, vi
 }
 
 @Composable
-private fun JamRoom(jam: Jam, state: JamUiState, contentPadding: PaddingValues, viewModel: JamViewModel) {
+private fun JamRoom(
+    jam: Jam,
+    state: JamUiState,
+    contentPadding: PaddingValues,
+    listState: LazyListState,
+    viewModel: JamViewModel
+) {
     LazyColumn(
+        state = listState,
         contentPadding = contentPadding.listInset(extraBottom = 28.dp),
         modifier = Modifier.fillMaxSize()
     ) {
@@ -173,7 +190,13 @@ private fun JamRoom(jam: Jam, state: JamUiState, contentPadding: PaddingValues, 
  * first; anyone else only leaves it, which needs no confirmation.
  */
 @Composable
-private fun JamTopBar(contentPadding: PaddingValues, jam: Jam?, onCollapse: () -> Unit, onExit: () -> Unit) {
+private fun JamTopBar(
+    contentPadding: PaddingValues,
+    jam: Jam?,
+    lifted: Boolean,
+    onCollapse: () -> Unit,
+    onExit: () -> Unit
+) {
     val confirm = rememberConfirmState()
     val endJam = ConfirmRequest(
         title = stringResource(R.string.jam_end_confirm_title),
@@ -186,7 +209,8 @@ private fun JamTopBar(contentPadding: PaddingValues, jam: Jam?, onCollapse: () -
         onBack = onCollapse,
         backIcon = Icons.Rounded.KeyboardArrowDown,
         backLabel = stringResource(R.string.jam_collapse),
-        modifier = Modifier.padding(contentPadding.headerInset())
+        modifier = Modifier.padding(contentPadding.headerInset()),
+        lifted = lifted
     ) {
         if (jam != null) {
             PillButton(

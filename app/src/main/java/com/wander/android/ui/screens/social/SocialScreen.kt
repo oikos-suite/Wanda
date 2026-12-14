@@ -199,7 +199,8 @@ internal fun SocialScreen(
                         item = state.feed[index],
                         index = index,
                         count = state.feed.size,
-                        onOpenProfile = onOpenProfile
+                        onOpenProfile = onOpenProfile,
+                        modifier = Modifier.animateItem()
                     )
                 }
                 if (state.feedLoadingMore) {
@@ -207,7 +208,7 @@ internal fun SocialScreen(
                         count = FEED_SKELETON_ROWS,
                         key = { index -> "feed_skeleton_" + index }
                     ) {
-                        FeedItemSkeleton(modifier = Modifier.padding(horizontal = 16.dp))
+                        FeedItemSkeleton(modifier = Modifier.animateItem().padding(horizontal = 16.dp))
                     }
                 }
             }

@@ -107,6 +107,14 @@ fun LibraryScreen(
             tabs.getOrNull(page)?.let(viewModel::selectTab)
         }
     }
+    // A long press on the dock's Library button lands here on the section, and chip, it chose.
+    val jump by viewModel.jump.collectAsStateWithLifecycle()
+    LaunchedEffect(jump) {
+        jump?.let { landing ->
+            landing.filter?.let { browse.setFilters(landing.tab, setOf(it)) }
+            viewModel.landOn(landing)
+        }
+    }
     LaunchedEffect(tab, tabs) {
         // A section that was hidden has no page; the pager keeps whatever page it is on.
         val target = tabs.indexOf(tab)

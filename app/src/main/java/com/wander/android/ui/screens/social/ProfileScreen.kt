@@ -75,7 +75,7 @@ internal fun ProfileScreen(
             val profile = state.profile
             if (profile == null) {
                 if (state.isLoading) {
-                    item(key = "loading") { ProfileSkeleton() }
+                    item(key = "loading") { Box(modifier = Modifier.animateItem()) { ProfileSkeleton() } }
                 } else {
                     item(key = "missing") {
                         Text(
@@ -99,26 +99,30 @@ internal fun ProfileScreen(
             }
 
             item(key = "action") {
-                ProfileActions(
-                    profile = profile,
-                    onInviteToJam = onOpenJam,
-                    onOpenActivity = onOpenActivity,
-                    onAddFriend = viewModel::sendRequest,
-                    onAccept = viewModel::accept,
-                    onDecline = viewModel::remove,
-                    onRemove = viewModel::remove,
-                    onBlock = viewModel::block
-                )
+                Box(modifier = Modifier.animateItem()) {
+                    ProfileActions(
+                        profile = profile,
+                        onInviteToJam = onOpenJam,
+                        onOpenActivity = onOpenActivity,
+                        onAddFriend = viewModel::sendRequest,
+                        onAccept = viewModel::accept,
+                        onDecline = viewModel::remove,
+                        onRemove = viewModel::remove,
+                        onBlock = viewModel::block
+                    )
+                }
             }
 
             item(key = "listening") {
-                ProfileListeningCard(
-                    profile = profile,
-                    now = state.nowPlaying,
-                    isListeningAlong = state.isListeningAlong,
-                    onListenAlong = startListenAlong,
-                    onStopListeningAlong = viewModel::stopListenAlong
-                )
+                Box(modifier = Modifier.animateItem()) {
+                    ProfileListeningCard(
+                        profile = profile,
+                        now = state.nowPlaying,
+                        isListeningAlong = state.isListeningAlong,
+                        onListenAlong = startListenAlong,
+                        onStopListeningAlong = viewModel::stopListenAlong
+                    )
+                }
             }
 
             // Their own listening, not just the overlap with yours: "what does this person

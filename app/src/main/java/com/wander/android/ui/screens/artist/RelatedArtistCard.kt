@@ -20,7 +20,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wander.android.data.model.RelatedArtist
 import com.wander.android.ui.components.Artwork
+import com.wander.android.ui.components.FACE_ARTWORK_CORNER
+import com.wander.android.ui.components.HERO_ARTWORK_CORNER
+import com.wander.android.ui.components.artistFaceKey
 import com.wander.android.ui.components.rememberPressScale
+import com.wander.android.ui.components.sharedArtwork
 
 /**
  * One suggestion from the "Fans might also like" shelf.
@@ -58,7 +62,13 @@ internal fun RelatedArtistCard(
             contentDescription = artist.name,
             sizeDp = ArtistCardArtwork,
             shape = CircleShape,
-            modifier = Modifier.size(ArtistCardArtwork)
+            modifier = Modifier
+                .sharedArtwork(
+                    artistFaceKey(artist.name).takeIf { !artist.imageUrl.isNullOrBlank() },
+                    FACE_ARTWORK_CORNER,
+                    HERO_ARTWORK_CORNER
+                )
+                .size(ArtistCardArtwork)
         )
         Text(
             text = artist.name,

@@ -91,7 +91,8 @@ internal fun InboxScreen(
                     }
                     if (first >= 0) scope.launch { listState.animateScrollToItem(first) }
                 },
-                modifier = Modifier.padding(contentPadding.headerInset())
+                modifier = Modifier.padding(contentPadding.headerInset()),
+                lifted = listState.canScrollBackward
             )
 
             // The thread opens over the list, which stays composed underneath: a back swipe shrinks

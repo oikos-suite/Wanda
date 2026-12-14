@@ -1,8 +1,6 @@
 package com.wander.android.ui.components
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
-import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
@@ -28,7 +26,9 @@ import com.wander.android.ui.screens.social.JamUiState
 internal class TrackActionState(
     val playable: Boolean,
     val hasDropFriends: Boolean,
-    val jamState: JamUiState
+    val jamState: JamUiState,
+    /** Where a tap in this menu just queued the track, while its tile answers; see [queueActions]. */
+    val queued: QueueKind? = null
 )
 
 /** Text for the actions whose labels depend on a string resource. */
@@ -55,7 +55,9 @@ internal class TrackActionNames(
     val album: String,
     val share: String,
     val suggest: String,
-    val jam: String
+    val jam: String,
+    val answerNext: String,
+    val answerQueued: String
 )
 
 @Composable
@@ -68,7 +70,9 @@ internal fun trackActionNames() = TrackActionNames(
     album = stringResource(R.string.track_info_album),
     share = stringResource(R.string.action_share),
     suggest = stringResource(R.string.jam_action_suggest),
-    jam = stringResource(R.string.action_jam)
+    jam = stringResource(R.string.action_jam),
+    answerNext = stringResource(R.string.menu_answer_next),
+    answerQueued = stringResource(R.string.menu_answer_queued)
 )
 
 /** What each action does; a null callback means the caller does not offer that action. */
@@ -98,7 +102,9 @@ internal class TrackActionCallbacks(
 internal class TrackActionSheetFlow(
     val onPickFriend: () -> Unit,
     val onChooseShare: () -> Unit,
-    val animatedDismiss: () -> Unit
+    val animatedDismiss: () -> Unit,
+    /** A queue action was tapped: the sheet answers on its tile, then closes. */
+    val onQueued: (QueueKind) -> Unit = { animatedDismiss() }
 )
 
 /**
@@ -116,18 +122,7 @@ internal fun buildTrackActionsList(
     val dismiss = sheet.animatedDismiss
     val names = labels.names
     val captions = labels.captions
-    if (state.playable) {
-        add(
-            MenuAction(Icons.AutoMirrored.Rounded.PlaylistAdd, names.playNext, ActionEmphasis.PRIMARY) {
-                callbacks.onPlayNext(); dismiss()
-            }
-        )
-        add(
-            MenuAction(Icons.AutoMirrored.Rounded.QueueMusic, names.queue, ActionEmphasis.SECONDARY) {
-                callbacks.onAddToQueue(); dismiss()
-            }
-        )
-    }
+    if (state.playable) addAll(queueActions(names, state.queued, callbacks, sheet.onQueued))
     addShareAction(state, names, callbacks, sheet)
     callbacks.onAddToPlaylist?.let {
         add(quick(Icons.Rounded.LibraryAdd, names.addToPlaylist, captions.playlist) { it(); dismiss() })

@@ -15,8 +15,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wander.android.data.sources.agro.AgroProfile
 import com.wander.android.ui.components.CuteAvatar
+import com.wander.android.ui.components.FACE_ARTWORK_CORNER
 import com.wander.android.ui.components.PersonShape
 import com.wander.android.ui.components.avatarGradient
+import com.wander.android.ui.components.personFaceKey
+import com.wander.android.ui.components.sharedArtwork
 import com.wander.android.ui.components.sheetGlow
 import com.wander.android.ui.theme.profileName
 
@@ -48,7 +51,8 @@ internal fun ProfileHero(
             seed = profile.username,
             avatarUrl = profile.avatarUrl,
             size = 120.dp,
-            shape = PersonShape
+            shape = PersonShape,
+            modifier = Modifier.sharedArtwork(personFaceKey(profile.username), FACE_ARTWORK_CORNER, FACE_ARTWORK_CORNER)
         )
         Text(
             text = profile.name,

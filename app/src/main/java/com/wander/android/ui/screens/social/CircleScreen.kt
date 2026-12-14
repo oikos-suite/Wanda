@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,9 +39,15 @@ internal fun CircleScreen(
     viewModel: CircleViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val listState = rememberLazyListState()
 
     Column(modifier = Modifier.fillMaxSize().staticPageGlow()) {
-        CircleTopBar(contentPadding, members = state.recap?.members.orEmpty(), onBack = onBack)
+        CircleTopBar(
+            contentPadding,
+            members = state.recap?.members.orEmpty(),
+            lifted = listState.canScrollBackward,
+            onBack = onBack
+        )
 
         ConnectedToggleGroup(
             options = PERIODS,
@@ -69,6 +76,7 @@ internal fun CircleScreen(
         }
 
         LazyColumn(
+            state = listState,
             contentPadding = contentPadding.listInset(),
             modifier = Modifier.fillMaxSize()
         ) {
@@ -84,7 +92,12 @@ internal fun CircleScreen(
             if (state.feed.isNotEmpty()) {
                 item(key = "feed_header") { SectionTitle(stringResource(R.string.social_lately_circle)) }
                 items(count = state.feed.size, key = { index -> "feed_$index" }) { index ->
-                    FeedItemCard(state.feed[index], index = index, count = state.feed.size)
+                    FeedItemCard(
+                        state.feed[index],
+                        index = index,
+                        count = state.feed.size,
+                        modifier = Modifier.animateItem()
+                    )
                 }
             }
         }
@@ -92,12 +105,13 @@ internal fun CircleScreen(
 }
 
 @Composable
-private fun CircleTopBar(contentPadding: PaddingValues, members: List<String>, onBack: () -> Unit) {
+private fun CircleTopBar(contentPadding: PaddingValues, members: List<String>, lifted: Boolean, onBack: () -> Unit) {
     val ring = MaterialTheme.colorScheme.surface
     SubPageHeader(
         title = stringResource(R.string.social_circle),
         onBack = onBack,
-        modifier = Modifier.padding(contentPadding.headerInset())
+        modifier = Modifier.padding(contentPadding.headerInset()),
+        lifted = lifted
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy((-6).dp)) {
             members.take(MAX_FACES).forEach { member ->

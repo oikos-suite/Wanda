@@ -63,7 +63,8 @@ internal fun MergePreviewScreen(
         SubPageHeader(
             title = stringResource(R.string.common_duplicate_recordings),
             subtitle = stringResource(R.string.merge_nothing_written_yet),
-            onBack = onBack
+            onBack = onBack,
+            lifted = listState.canScrollBackward
         )
 
         val current = report

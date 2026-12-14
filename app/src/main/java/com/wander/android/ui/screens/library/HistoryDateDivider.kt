@@ -24,20 +24,27 @@ import java.time.format.DateTimeFormatter
  */
 @Composable
 internal fun HistoryDateDivider(dayMillis: Long, zone: ZoneId, modifier: Modifier = Modifier) {
+    Box(modifier = modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 8.dp)) {
+        HistoryDayPill(day = localDayOf(dayMillis, zone), zone = zone)
+    }
+}
+
+/** The day's name in its tinted pill: in the list at the head of each day, and pinned over it. */
+@Composable
+internal fun HistoryDayPill(day: LocalDate, zone: ZoneId, modifier: Modifier = Modifier) {
     val today = stringResource(R.string.common_today)
     val yesterday = stringResource(R.string.common_yesterday)
-    Box(modifier = modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 8.dp)) {
-        Surface(
-            shape = CircleShape,
-            color = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-        ) {
-            Text(
-                text = dayLabel(dayMillis, zone, today, yesterday),
-                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
-            )
-        }
+    Surface(
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        modifier = modifier
+    ) {
+        Text(
+            text = dayLabel(day, zone, today, yesterday),
+            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
+        )
     }
 }
 
@@ -45,8 +52,7 @@ private val TodayZone: (ZoneId) -> LocalDate = { LocalDate.now(it) }
 private val FullDate: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMMM")
 private val FullDateWithYear: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy")
 
-private fun dayLabel(millis: Long, zone: ZoneId, todayLabel: String, yesterdayLabel: String): String {
-    val date = Instant.ofEpochMilli(millis).atZone(zone).toLocalDate()
+private fun dayLabel(date: LocalDate, zone: ZoneId, todayLabel: String, yesterdayLabel: String): String {
     val today = TodayZone(zone)
     return when {
         date == today -> todayLabel
@@ -56,6 +62,8 @@ private fun dayLabel(millis: Long, zone: ZoneId, todayLabel: String, yesterdayLa
     }
 }
 
+/** The calendar day an epoch-millis timestamp falls on in [zone]. */
+internal fun localDayOf(millis: Long, zone: ZoneId): LocalDate = Instant.ofEpochMilli(millis).atZone(zone).toLocalDate()
+
 /** Whether two epoch-millis timestamps fall on the same calendar day in [zone]. */
-internal fun sameDay(a: Long, b: Long, zone: ZoneId): Boolean =
-    Instant.ofEpochMilli(a).atZone(zone).toLocalDate() == Instant.ofEpochMilli(b).atZone(zone).toLocalDate()
+internal fun sameDay(a: Long, b: Long, zone: ZoneId): Boolean = localDayOf(a, zone) == localDayOf(b, zone)

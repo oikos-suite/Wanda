@@ -55,7 +55,11 @@ internal fun FingerprintsScreen(
     var opened by rememberSaveable { mutableStateOf<SourceType?>(null) }
 
     Column(modifier = Modifier.fillMaxSize().pageGlow(listState).padding(contentPadding.headerInset())) {
-        SubPageHeader(title = stringResource(R.string.settings_fingerprints), onBack = onBack)
+        SubPageHeader(
+            title = stringResource(R.string.settings_fingerprints),
+            onBack = onBack,
+            lifted = listState.canScrollBackward
+        )
 
         if (state.isLoading) {
             LoadingIndicator(modifier = Modifier.padding(24.dp))

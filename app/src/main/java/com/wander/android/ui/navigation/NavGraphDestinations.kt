@@ -62,14 +62,20 @@ internal fun NavGraphBuilder.detailDestination(
  * The screen a back swipe reveals starts blurred and sharpens with the swipe — see
  * [enteringBlur]. Wraps every destination, so it covers every back in the graph. It also hands
  * the destination's own transition to [LocalDestinationScope], which covers travel on, and notes
- * the touches that land on it for `navigateSettled` ([recordsTouchOrigin]).
+ * the touches that land on it for `navigateSettled` ([recordsTouchOrigin]), and draws a page a
+ * back swipe takes away as a card ([backCard]).
  */
 @Composable
 internal fun AnimatedContentScope.BlurredWhileEntering(entry: NavBackStackEntry, content: @Composable () -> Unit) {
     val claims = remember { SharedKeyClaims() }
     CompositionLocalProvider(LocalDestinationScope provides this, LocalSharedKeyClaims provides claims) {
         Box(
-            modifier = Modifier.fillMaxSize().recordsTouchOrigin(entry).inertWhileLeaving(this).enteringBlur(this)
+            modifier = Modifier
+                .fillMaxSize()
+                .recordsTouchOrigin(entry)
+                .inertWhileLeaving(this)
+                .enteringBlur(this)
+                .backCard(this)
         ) { content() }
     }
 }

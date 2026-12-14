@@ -42,7 +42,8 @@ class LibraryViewModel @Inject constructor(
     navLayout: NavLayoutStore,
     private val savedState: SavedStateHandle,
     private val browsePrefs: LibraryBrowsePrefs,
-    private val shellRequests: ShellRequests
+    private val shellRequests: ShellRequests,
+    private val jumps: LibraryJumps
 ) : ViewModel() {
 
     /** Whether any connected source can be written to. Drives the "New playlist" affordance. */
@@ -144,6 +145,14 @@ class LibraryViewModel @Inject constructor(
         if (tab == this.tab.value) return
         savedState[KEY_TAB] = tab
         browsePrefs.setLastTab(tab)
+    }
+
+    /** A section asked for from the dock, waiting to be landed on; see [LibraryJumps]. */
+    val jump: StateFlow<LibraryJump?> = jumps.pending
+
+    fun landOn(jump: LibraryJump) {
+        selectTab(jump.tab)
+        jumps.consume(jump)
     }
 
     fun play(tracks: List<UnifiedTrack>, index: Int) = libraryPlayback.play(tracks, index)
