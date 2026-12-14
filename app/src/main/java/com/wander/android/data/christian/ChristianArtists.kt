@@ -18,8 +18,8 @@ internal data class ChristianArtist(val name: String, val language: ChristianLan
 /**
  * The artists the Christian shelf draws from, by the language they sing in.
  *
- * Curated by hand; a language with no artists here is not offered. Songs are found by searching the artist's name on the connected sources, and only songs
- * credited to that artist are kept.
+ * Curated by hand; a language with no artists here is not offered. Songs are found by searching
+ * the artist's name on the connected sources, and only songs credited to that artist are kept.
  */
 internal object ChristianArtists {
 
