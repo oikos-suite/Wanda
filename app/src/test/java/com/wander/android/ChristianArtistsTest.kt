@@ -28,12 +28,21 @@ class ChristianArtistsTest {
     }
 
     @Test
+    fun `accented French names match their unaccented credit`() {
+        assertTrue(ChristianArtists.credits("Gregory Turpin", "Grégory Turpin"))
+        assertTrue(ChristianArtists.credits("Hillsong En Francais", "Hillsong En Français"))
+    }
+
+    @Test
     fun `punctuation in a name does not break the match`() {
         assertTrue(ChristianArtists.credits("for KING & COUNTRY", "for KING & COUNTRY"))
     }
 
     @Test
-    fun `only languages with artists are offered`() {
-        assertEquals(listOf(ChristianLanguage.PORTUGUESE, ChristianLanguage.ENGLISH), ChristianArtists.languages)
+    fun `every language with artists is offered, French included`() {
+        assertEquals(
+            listOf(ChristianLanguage.PORTUGUESE, ChristianLanguage.ENGLISH, ChristianLanguage.FRENCH),
+            ChristianArtists.languages
+        )
     }
 }
