@@ -75,6 +75,9 @@ class LibraryBrowseViewModel @Inject constructor(
     fun toggleFilter(tab: LibraryTab, filter: LibraryFilter) =
         setFilters(tab, _filters.value[tab].orEmpty().toggled(filter))
 
+    /** [filter] alone in [tab], for a shortcut that names one way of seeing it ("Liked songs"). */
+    fun showOnly(tab: LibraryTab, filter: LibraryFilter) = setFilters(tab, setOf(filter))
+
     private fun setFilters(tab: LibraryTab, filters: Set<LibraryFilter>) {
         _filters.update { it + (tab to filters) }
         prefs.setFilters(tab, filters)

@@ -11,6 +11,7 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -34,6 +35,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.ui.components.rememberHaptics
@@ -72,7 +75,9 @@ fun WanderDockRow(
     onSearchFocusChanged: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     focusSearch: Boolean = false,
-    onSearchFocusRequested: () -> Unit = {}
+    onSearchFocusRequested: () -> Unit = {},
+    shortcutsOf: (DockItem) -> List<DockShortcut> = { emptyList() },
+    onOpenShortcut: (DockShortcut) -> Unit = {}
 ) {
     var focused by remember { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
@@ -125,7 +130,9 @@ fun WanderDockRow(
                             contentDescription = stringResource(item.label),
                             selected = currentRoute == item.route,
                             label = item.name.lowercase(),
-                            onClick = { onOpenItem(item) }
+                            onClick = { onOpenItem(item) },
+                            shortcuts = shortcutsOf(item),
+                            onShortcut = onOpenShortcut
                         )
                     }
                 }
@@ -135,7 +142,8 @@ fun WanderDockRow(
 }
 
 /**
- * One of the dock's square buttons. [label] only names the animations for the tooling.
+ * One of the dock's square buttons. [label] only names the animations for the tooling. Held, a
+ * button with [shortcuts] offers them just above it ([DockShortcutPopover]).
  */
 @Composable
 private fun DockIconButton(
@@ -143,9 +151,29 @@ private fun DockIconButton(
     contentDescription: String,
     selected: Boolean,
     label: String,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    shortcuts: List<DockShortcut>,
+    onShortcut: (DockShortcut) -> Unit
 ) {
     val haptics = rememberHaptics()
+    val held = remember { DockShortcutsState() }
+    val pick = { shortcut: DockShortcut ->
+        held.close()
+        onShortcut(shortcut)
+    }
+    val holding = if (shortcuts.isEmpty()) {
+        Modifier
+    } else {
+        val shortcutsLabel = stringResource(R.string.dock_shortcuts)
+        Modifier
+            .holdForShortcuts(held, haptics) { row -> shortcuts.getOrNull(row)?.let(pick) }
+            .semantics {
+                onLongClick(shortcutsLabel) {
+                    held.open = true
+                    true
+                }
+            }
+    }
     val interactionSource = remember { MutableInteractionSource() }
     val pressScale by rememberPressScale(interactionSource, label = "${label}PressScale")
 
@@ -173,24 +201,29 @@ private fun DockIconButton(
         label = stringResource(R.string.common_content, label)
     )
 
-    FilledIconButton(
-        onClick = {
-            haptics.toggled(selected)
-            onClick()
-        },
-        interactionSource = interactionSource,
-        shape = MaterialTheme.shapes.large,
-        colors = IconButtonDefaults.filledIconButtonColors(
-            containerColor = container,
-            contentColor = content
-        ),
-        modifier = Modifier
-            .size(DockControlSize)
-            .graphicsLayer {
-                scaleX = scale * pressScale
-                scaleY = scale * pressScale
-            }
-    ) {
-        Icon(icon, contentDescription = contentDescription)
+    // A Box of the button's own size, so the shortcuts anchor to the button rather than the row.
+    Box {
+        FilledIconButton(
+            onClick = {
+                haptics.toggled(selected)
+                onClick()
+            },
+            interactionSource = interactionSource,
+            shape = MaterialTheme.shapes.large,
+            colors = IconButtonDefaults.filledIconButtonColors(
+                containerColor = container,
+                contentColor = content
+            ),
+            modifier = Modifier
+                .size(DockControlSize)
+                .then(holding)
+                .graphicsLayer {
+                    scaleX = scale * pressScale
+                    scaleY = scale * pressScale
+                }
+        ) {
+            Icon(icon, contentDescription = contentDescription)
+        }
+        DockShortcutPopover(held, shortcuts, onPick = pick)
     }
 }

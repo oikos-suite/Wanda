@@ -71,7 +71,10 @@ fun WanderDock(
     progress: () -> Float = { 0f },
     pairedWithMiniPlayer: Boolean = false,
     focusSearch: Boolean = false,
-    onSearchFocusRequested: () -> Unit = {}
+    onSearchFocusRequested: () -> Unit = {},
+    /** What holding a button offers; see [DockShortcut]. */
+    shortcutsOf: (DockItem) -> List<DockShortcut> = { emptyList() },
+    onOpenShortcut: (DockShortcut) -> Unit = {}
 ) {
     val pairedness by animateFloatAsState(
         targetValue = if (pairedWithMiniPlayer) 1f else 0f,
@@ -109,7 +112,9 @@ fun WanderDock(
             onListen = onListen,
             onSearchFocusChanged = onSearchFocusChanged,
             focusSearch = focusSearch,
-            onSearchFocusRequested = onSearchFocusRequested
+            onSearchFocusRequested = onSearchFocusRequested,
+            shortcutsOf = shortcutsOf,
+            onOpenShortcut = onOpenShortcut
         )
     }
 }
