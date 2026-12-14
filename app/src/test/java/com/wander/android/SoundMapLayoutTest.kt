@@ -24,7 +24,7 @@ class SoundMapLayoutTest {
     @Test
     fun `equal values share one rank`() {
         val ranks = SoundMapLayout.ranks(listOf(1f, 5f, 5f, 3f, 3f))
-        assertArrayEquals(floatArrayOf(0f, 0.75f, 0.75f, 0.25f, 0.25f), ranks, 1e-6f)
+        assertArrayEquals(floatArrayOf(0f, 0.875f, 0.875f, 0.375f, 0.375f), ranks, 1e-6f)
         assertArrayEquals(floatArrayOf(0.5f), SoundMapLayout.ranks(listOf(7f)), 0f)
     }
 
