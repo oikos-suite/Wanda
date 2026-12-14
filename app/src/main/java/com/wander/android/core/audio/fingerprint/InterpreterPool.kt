@@ -69,14 +69,17 @@ internal class InterpreterPool(private val build: (threads: Int) -> Interpreter)
         }
         // Built outside the lock: mapping the model and planning its tensors takes a moment, and
         // the other lanes should not wait on it.
-        return try {
-            Lane(build(threads), threads)
-        } catch (e: RuntimeException) {
-            synchronized(lock) {
-                created--
-                lock.notifyAll()
+        // A build that throws gives its place back, so a lane waiting in the loop above can try.
+        var built = false
+        try {
+            return Lane(build(threads), threads).also { built = true }
+        } finally {
+            if (!built) {
+                synchronized(lock) {
+                    created--
+                    lock.notifyAll()
+                }
             }
-            throw e
         }
     }
 

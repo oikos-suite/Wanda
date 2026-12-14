@@ -28,17 +28,29 @@ internal class Media3MediaDataSource(
 
     @Synchronized
     override fun readAt(position: Long, buffer: ByteArray, offset: Int, size: Int): Int {
-        if (size == 0) return 0
-        if (length != C.LENGTH_UNSET.toLong() && position >= length) return END
-        if (!opened || position != this.position) reopenAt(position)
+        val pastEnd = length != C.LENGTH_UNSET.toLong() && position >= length
+        var total = 0
+        if (size > 0 && !pastEnd) {
+            if (!opened || position != this.position) reopenAt(position)
+            total = fill(buffer, offset, size)
+        }
+        return when {
+            size == 0 -> 0
+            total == 0 -> END
+            else -> total
+        }
+    }
+
+    /** Reads until [size] bytes are in [buffer] or the source ends; returns how many it read. */
+    private fun fill(buffer: ByteArray, offset: Int, size: Int): Int {
         var total = 0
         while (total < size) {
             val read = source.read(buffer, offset + total, size - total)
             if (read == C.RESULT_END_OF_INPUT) break
             total += read
-            this.position += read
+            position += read
         }
-        return if (total == 0) END else total
+        return total
     }
 
     @Synchronized

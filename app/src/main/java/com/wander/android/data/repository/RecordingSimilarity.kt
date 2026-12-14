@@ -19,9 +19,8 @@ internal object RecordingSimilarity {
 
     /** Whether a track with this stored [centroid] could pass the mean test against [mean]. */
     fun mayMatch(mean: FloatArray, centroid: ByteArray?, threshold: Float): Boolean {
-        val summary = centroid?.let(AudioEmbedder::unpack) ?: return true
-        if (summary.isEmpty()) return true
-        return dot(mean, mean(summary)) >= threshold - CENTROID_SLACK
+        val summary = centroid?.let(AudioEmbedder::unpack)
+        return summary == null || summary.isEmpty() || dot(mean, mean(summary)) >= threshold - CENTROID_SLACK
     }
 
     /**
