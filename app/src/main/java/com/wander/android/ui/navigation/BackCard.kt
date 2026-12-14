@@ -3,9 +3,11 @@ package com.wander.android.ui.navigation
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.EnterExitState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 
@@ -22,6 +24,7 @@ import androidx.compose.ui.unit.dp
 internal fun Modifier.backCard(scope: AnimatedVisibilityScope): Modifier {
     val transition = scope.transition
     val swipe = remember { SwipeMark() }
+    val page = MaterialTheme.colorScheme.background
     return graphicsLayer {
         val leaving = transition.targetState == EnterExitState.PostExit
         if (!leaving) {
@@ -38,6 +41,11 @@ internal fun Modifier.backCard(scope: AnimatedVisibilityScope): Modifier {
             clip = true
             shadowElevation = CardElevation.toPx() * card
         }
+    }.drawBehind {
+        // A page is see-through over the shell's own background. A card has to be opaque, or the
+        // page it uncovers, and its shadow, would show through it.
+        val swiped = transition.isSeeking || swipe.seen
+        if (transition.targetState == EnterExitState.PostExit && swiped) drawRect(page)
     }
 }
 

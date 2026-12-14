@@ -50,6 +50,31 @@ fun StatsScreen(
     viewModel: StatsViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    StatsContent(
+        state = state,
+        contentPadding = contentPadding,
+        onBack = onBack,
+        onRetry = viewModel::retry,
+        controls = StatsHeroControls(
+            period = state.window.period,
+            onPeriod = viewModel::setPeriod,
+            pageable = state.report?.isPageable == true,
+            isLatest = state.window.isLatest,
+            onEarlier = viewModel::showEarlier,
+            onLater = viewModel::showLater
+        )
+    )
+}
+
+/** The page for [state], as [StatsScreen] shows it; held apart from the view model to be filmed. */
+@Composable
+internal fun StatsContent(
+    state: StatsUiState,
+    contentPadding: PaddingValues,
+    onBack: () -> Unit,
+    onRetry: () -> Unit,
+    controls: StatsHeroControls
+) {
     val zone = remember { ZoneId.systemDefault() }
     val now = remember(state.window) { System.currentTimeMillis() }
     val allTime = stringResource(R.string.stats_period_all)
@@ -62,14 +87,7 @@ fun StatsScreen(
         item(key = "hero") {
             StatsHero(
                 topSong = state.report?.topSong,
-                controls = StatsHeroControls(
-                    period = state.window.period,
-                    onPeriod = viewModel::setPeriod,
-                    pageable = state.report?.isPageable == true,
-                    isLatest = state.window.isLatest,
-                    onEarlier = viewModel::showEarlier,
-                    onLater = viewModel::showLater
-                ),
+                controls = controls,
                 onBack = onBack,
                 topInset = PaddingValues(top = contentPadding.calculateTopPadding())
             )
@@ -84,7 +102,7 @@ fun StatsScreen(
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Text(text = stringResource(message), style = MaterialTheme.typography.bodyMedium)
-                        TextButton(onClick = viewModel::retry, shapes = ButtonDefaults.shapes()) {
+                        TextButton(onClick = onRetry, shapes = ButtonDefaults.shapes()) {
                             Text(stringResource(R.string.common_try_again))
                         }
                     }
