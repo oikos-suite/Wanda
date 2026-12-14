@@ -38,6 +38,12 @@ object FingerprintIndexing {
      */
     internal const val KEY_CONTINUATION = "continuation"
 
+    /**
+     * Set on a request that waited for the allowed network, so the run trusts WorkManager's word
+     * that it is there instead of reading it again and waiting a second time. See [awaitNetwork].
+     */
+    internal const val KEY_AWAITED_NETWORK = "awaited_network"
+
     /** Marks the hourly charger pass, which only makes sure a sweep is queued. See [schedulePeriodic]. */
     internal const val KEY_PERIODIC = "periodic"
 
@@ -81,50 +87,81 @@ object FingerprintIndexing {
     }
 
     /**
+     * Hands the tracks that have to be fetched to a run that starts once the allowed network is
+     * up, after a run measured what was already on the device. A single [trackId] keeps its own
+     * name; a sweep continues under [NAME]. `APPEND_OR_REPLACE` for the reason
+     * [enqueueContinuation] gives: the caller is the work running under that name.
+     */
+    internal fun awaitNetwork(context: Context, allowMobileData: Boolean, trackId: String?) {
+        val name = if (trackId == null) NAME else "$NAME:$trackId"
+        val request = if (trackId == null) {
+            sweepRequest(allowMobileData, explicit = false, continuation = true, awaitNetwork = true)
+        } else {
+            trackRequest(trackId, allowMobileData, awaitNetwork = true)
+        }
+        WorkManager.getInstance(context).enqueueUniqueWork(name, ExistingWorkPolicy.APPEND_OR_REPLACE, request)
+    }
+
+    /**
      * One batch of the library sweep.
      *
      * An [explicit] sweep — the user pressed "measure now" — sets no constraints, so its later
      * batches do not stall behind a charger or a Wi-Fi network the user already chose to go
      * without.
+     *
+     * No network rule either unless [awaitNetwork]: local files and downloads need none, so the
+     * run starts at once and measures those, and hands the rest to [awaitNetwork] if the network
+     * the user allows is missing.
      */
-    private fun sweepRequest(allowMobileData: Boolean, explicit: Boolean, continuation: Boolean): OneTimeWorkRequest {
+    private fun sweepRequest(
+        allowMobileData: Boolean,
+        explicit: Boolean,
+        continuation: Boolean,
+        awaitNetwork: Boolean = false
+    ): OneTimeWorkRequest {
         val builder = OneTimeWorkRequestBuilder<FingerprintIndexWorker>()
             .addTag(WorkControls.tagFor(WorkProgressNotification.Kind.FINGERPRINT))
             .setInputData(
                 workDataOf(
                     KEY_ALLOW_MOBILE_DATA to allowMobileData,
                     KEY_EXPLICIT to explicit,
-                    KEY_CONTINUATION to continuation
+                    KEY_CONTINUATION to continuation,
+                    KEY_AWAITED_NETWORK to awaitNetwork
                 )
             )
         if (explicit) return builder.build()
-        return builder
-            .setConstraints(
-                Constraints.Builder()
-                    // Charging is **not** required, and that is a deliberate reversal.
-                    //
-                    // It reads like the cautious choice and it quietly gutted the feature.
-                    // A library that lives on Navidrome and YouTube Music is only reachable
-                    // while the app is in use, and "in use" and "plugged in" are close to
-                    // disjoint — so the index never filled, and a recogniser with an empty
-                    // index is not a conservative recogniser, it is a broken one.
-                    //
-                    // The cost was overstated. The decode is `MediaCodec`, which is the
-                    // same hardware path that plays the song, on one track at a time,
-                    // bounded per run with the rest deferred to the next.
-                    // What is actually expensive here is the network, and that is what the
-                    // remaining two constraints are for.
-                    .setRequiresBatteryNotLow(true)
-                    .setRequiredNetworkType(
-                        if (allowMobileData) NetworkType.CONNECTED else NetworkType.UNMETERED
-                    )
-                    .build()
-            )
-            .build()
+        return builder.setConstraints(constraints(allowMobileData, awaitNetwork)).build()
     }
 
+    /** Not on a low battery, and on the allowed network only when [awaitNetwork] asks for it. */
+    private fun constraints(allowMobileData: Boolean, awaitNetwork: Boolean): Constraints =
+        Constraints.Builder()
+            // Charging is **not** required, and that is a deliberate reversal.
+            //
+            // It reads like the cautious choice and it quietly gutted the feature.
+            // A library that lives on Navidrome and YouTube Music is only reachable
+            // while the app is in use, and "in use" and "plugged in" are close to
+            // disjoint — so the index never filled, and a recogniser with an empty
+            // index is not a conservative recogniser, it is a broken one.
+            //
+            // The cost was overstated. The decode is `MediaCodec`, which is the
+            // same hardware path that plays the song, on one track at a time,
+            // bounded per run with the rest deferred to the next.
+            // What is actually expensive here is the network, and that is only waited
+            // for by the tracks that have to be fetched; see [awaitNetwork].
+            .setRequiresBatteryNotLow(true)
+            .apply {
+                if (awaitNetwork) {
+                    setRequiredNetworkType(
+                        if (allowMobileData) NetworkType.CONNECTED else NetworkType.UNMETERED
+                    )
+                }
+            }
+            .build()
+
     /**
-     * Periodic background pass: runs when charging and on Wi-Fi (or mobile data if enabled).
+     * Periodic background pass: runs when charging, on any network or none; the sweep it queues
+     * measures what is on the device and leaves the rest for the allowed network.
      *
      * Hourly, so a phone put on the charger starts measuring within the hour, with every lane the
      * charger allows (see [AnalysisLanes]); at six hours a night on the charger often saw a single
@@ -144,9 +181,6 @@ object FingerprintIndexing {
                 Constraints.Builder()
                     .setRequiresCharging(true)
                     .setRequiresBatteryNotLow(true)
-                    .setRequiredNetworkType(
-                        if (allowMobileData) NetworkType.CONNECTED else NetworkType.UNMETERED
-                    )
                     .build()
             )
             .build()
@@ -159,7 +193,8 @@ object FingerprintIndexing {
     }
 
     /**
-     * Queues one track to measure on Wi-Fi (or mobile data if enabled).
+     * Queues one track to measure: at once when it is on the device, else on Wi-Fi (or mobile
+     * data if enabled), through [awaitNetwork].
      *
      * No charging requirement, for the same reason as [enqueue]: this is the track the user is
      * playing right now, and a phone that is playing music is rarely plugged in. One track is one
@@ -169,20 +204,22 @@ object FingerprintIndexing {
         WorkManager.getInstance(context).enqueueUniqueWork(
             "$NAME:$trackId",
             ExistingWorkPolicy.KEEP,
-            OneTimeWorkRequestBuilder<FingerprintIndexWorker>()
-                .addTag(WorkControls.tagFor(WorkProgressNotification.Kind.FINGERPRINT))
-                .setConstraints(
-                    Constraints.Builder()
-                        .setRequiresBatteryNotLow(true)
-                        .setRequiredNetworkType(
-                            if (allowMobileData) NetworkType.CONNECTED else NetworkType.UNMETERED
-                        )
-                        .build()
-                )
-                .setInputData(workDataOf(KEY_TRACK_ID to trackId))
-                .build()
+            trackRequest(trackId, allowMobileData, awaitNetwork = false)
         )
     }
+
+    private fun trackRequest(trackId: String, allowMobileData: Boolean, awaitNetwork: Boolean): OneTimeWorkRequest =
+        OneTimeWorkRequestBuilder<FingerprintIndexWorker>()
+            .addTag(WorkControls.tagFor(WorkProgressNotification.Kind.FINGERPRINT))
+            .setConstraints(constraints(allowMobileData, awaitNetwork))
+            .setInputData(
+                workDataOf(
+                    KEY_TRACK_ID to trackId,
+                    KEY_ALLOW_MOBILE_DATA to allowMobileData,
+                    KEY_AWAITED_NETWORK to awaitNetwork
+                )
+            )
+            .build()
 
     /**
      * Runs it now, ignoring every constraint, for a user who asked from Settings.

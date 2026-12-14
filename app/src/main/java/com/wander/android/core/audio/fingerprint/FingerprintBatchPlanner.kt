@@ -15,6 +15,33 @@ import com.wander.android.core.database.dao.IndexCandidate
 internal object FingerprintBatchPlanner {
 
     /**
+     * What one run works on: [ids] now, and whether tracks that need the network were left for a
+     * later run because the network the user allows is not there.
+     */
+    data class BatchPlan(val ids: List<String>, val heldForNetwork: Boolean)
+
+    /**
+     * [eligible], narrowed to the tracks already on the device when [networkReady] is false.
+     *
+     * A local file or a download is decoded from storage, so it is measured on any network or
+     * none; only the tracks that have to be fetched wait for Wi-Fi (or mobile data, if allowed).
+     */
+    fun plan(
+        candidates: List<IndexCandidate>,
+        pending: Set<String>,
+        requestedId: String?,
+        isUnreachable: (String) -> Boolean,
+        now: Long,
+        networkReady: Boolean
+    ): BatchPlan {
+        val all = eligible(candidates, pending, requestedId, isUnreachable, now)
+        if (networkReady) return BatchPlan(all, heldForNetwork = false)
+        val onDevice = candidates.filter { it.onDevice }.mapTo(HashSet()) { it.id }
+        val local = all.filter { it in onDevice }
+        return BatchPlan(local, heldForNetwork = local.size < all.size)
+    }
+
+    /**
      * The ids worth trying now, on-device tracks first.
      *
      * [pending] is every track needing any measurement; [requestedId], when set, narrows the run

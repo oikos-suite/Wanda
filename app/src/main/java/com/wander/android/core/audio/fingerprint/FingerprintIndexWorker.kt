@@ -26,8 +26,8 @@ import kotlinx.coroutines.withContext
  * Builds the landmark index over the music stored on this device.
  *
  * Decoding a library is the most expensive thing the app ever does — every track is read, decoded
- * and transformed — so it runs under the project's usual background constraints: charging, and not
- * on a low battery. No network constraint, because it touches none.
+ * and transformed — so it runs only when the battery is not low. Local files and downloads are
+ * measured on any network or none; the tracks that have to be fetched wait for the allowed one.
  *
  * Bounded per run rather than looping to completion. A worker that decodes a thousand files in one
  * go is a worker that gets killed a few hundred in and starts again from the same place next time;
@@ -75,6 +75,8 @@ class FingerprintIndexWorker @AssistedInject constructor(
 
     private val workerProgress = progress
 
+    private val run = FingerprintRunInput(params.inputData)
+
     private val notice = FingerprintNotice(
         context = applicationContext,
         notifications = notifications,
@@ -86,7 +88,7 @@ class FingerprintIndexWorker @AssistedInject constructor(
         if (handsOff()) return@withContext Result.success()
 
         // One named track when the player asked for it, the whole library otherwise.
-        val requestedId = inputData.getString(FingerprintIndexing.KEY_TRACK_ID)
+        val requestedId = run.requestedId
 
         // Every pending id, not a page of them: see [FingerprintBatchPlanner] for what a `LIMIT`
         // taken before the backoff filter did to a library with a few hundred failing tracks.
@@ -101,14 +103,19 @@ class FingerprintIndexWorker @AssistedInject constructor(
         // downloading each in full, for as long as the app was open on Wi-Fi.
         val needsRelief = if (measuresShapes(requestedId)) trackRelief.unshaped() else emptySet()
 
-        val ordered = FingerprintBatchPlanner.eligible(
+        val plan = FingerprintBatchPlanner.plan(
             candidates = trackAttemptDao.indexCandidates(),
             pending = needsFeatures + needsEmbedding + needsRelief,
             requestedId = requestedId,
             isUnreachable = { workerProgress.isUnreachable(it) },
-            now = System.currentTimeMillis()
+            now = System.currentTimeMillis(),
+            networkReady = run.networkReady(applicationContext)
         )
-        if (ordered.isEmpty()) return@withContext Result.success()
+        val ordered = plan.ids
+        if (ordered.isEmpty()) {
+            run.awaitNetworkIf(applicationContext, plan.heldForNetwork)
+            return@withContext Result.success()
+        }
 
         // Full rows only for the batch itself, in the planner's order.
         val batchIds = ordered.take(BATCH_SIZE)
@@ -118,10 +125,7 @@ class FingerprintIndexWorker @AssistedInject constructor(
 
         // Several tracks at once on the charger: one fetching, one decoding, one embedding is
         // what keeps every part of the phone busy instead of each waiting on the last.
-        val lanes = AnalysisLanes.current(
-            applicationContext,
-            explicit = inputData.getBoolean(FingerprintIndexing.KEY_EXPLICIT, false)
-        )
+        val lanes = AnalysisLanes.current(applicationContext, explicit = run.explicit)
         val processed = measure(batch, lanes, sweep = requestedId == null, left = ordered.size, started) { track ->
             trackProcessor.processTrack(
                 track = track,
@@ -139,9 +143,11 @@ class FingerprintIndexWorker @AssistedInject constructor(
         if (requestedId == null && ordered.size > processed && processed > 0) {
             FingerprintIndexing.enqueueContinuation(
                 applicationContext,
-                allowMobileData = inputData.getBoolean(FingerprintIndexing.KEY_ALLOW_MOBILE_DATA, false),
-                explicit = inputData.getBoolean(FingerprintIndexing.KEY_EXPLICIT, false)
+                allowMobileData = run.allowMobileData,
+                explicit = run.explicit
             )
+        } else {
+            run.awaitNetworkIf(applicationContext, plan.heldForNetwork)
         }
         Result.success()
     }
@@ -162,7 +168,7 @@ class FingerprintIndexWorker @AssistedInject constructor(
         process: suspend (TrackEntity) -> Unit
     ): Int {
         val first = if (sweep) {
-            val newSweep = !inputData.getBoolean(FingerprintIndexing.KEY_CONTINUATION, false)
+            val newSweep = !run.continuation
             pace.runStarted(lanes, left, newSweep, started)
         } else {
             FingerprintPace.Progress(measured = 0, total = batch.size, left = null)
@@ -202,19 +208,14 @@ class FingerprintIndexWorker @AssistedInject constructor(
      */
     private fun handsOff(): Boolean {
         if (workControls.isPaused(WorkProgressNotification.Kind.FINGERPRINT).value) return true
-        val periodic = inputData.getBoolean(FingerprintIndexing.KEY_PERIODIC, false)
-        if (periodic) {
-            val mobileData = inputData.getBoolean(FingerprintIndexing.KEY_ALLOW_MOBILE_DATA, false)
-            FingerprintIndexing.enqueue(applicationContext, allowMobileData = mobileData)
-        }
-        return periodic
+        if (run.periodic) FingerprintIndexing.enqueue(applicationContext, allowMobileData = run.allowMobileData)
+        return run.periodic
     }
 
     /** Whether this run decodes tracks for their shape alone; see `doWork`. */
     private fun measuresShapes(requestedId: String?): Boolean {
         if (!secureStorage.displayPrefs.isTrackReliefEnabled.value) return false
-        val explicit = inputData.getBoolean(FingerprintIndexing.KEY_EXPLICIT, false)
-        return requestedId != null || explicit || isCharging()
+        return requestedId != null || run.explicit || isCharging()
     }
 
     private fun isCharging(): Boolean =
