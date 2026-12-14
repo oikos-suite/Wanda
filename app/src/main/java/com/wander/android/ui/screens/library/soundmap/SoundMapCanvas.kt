@@ -13,10 +13,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -68,9 +68,12 @@ internal fun SoundMapCanvas(
     val fogColors = remember(points) { points.map(::fogColor) }
     var area by remember { mutableStateOf(IntSize.Zero) }
     val density = LocalDensity.current
-    val mist by produceState<ImageBitmap?>(null, points, area) {
+    // The last fog stays up while the next one is worked out: the map gains points while the
+    // library is being measured, and a fog that went blank for each new song flickered.
+    var mist by remember { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(points, area) {
         if (area.width > 0 && area.height > 0) {
-            value = withContext(Dispatchers.Default) { mistImage(points, fogColors, area, density) }
+            mist = withContext(Dispatchers.Default) { mistImage(points, fogColors, area, density) }
         }
     }
     val haptics = LocalHapticFeedback.current
