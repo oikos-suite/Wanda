@@ -8,7 +8,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -65,5 +64,5 @@ private fun roll(
     val direction = if (from.isDigit() && to.isDigit()) (if (to > from) 1 else -1) else 0
     val enter = slideInVertically(spatial) { height -> direction * height } + fadeIn(effects)
     val exit = slideOutVertically(spatial) { height -> -direction * height } + fadeOut(effects)
-    return (enter togetherWith exit).using(SizeTransform(clip = true))
+    return ContentTransform(enter, exit, sizeTransform = SizeTransform(clip = true))
 }
