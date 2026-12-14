@@ -24,18 +24,18 @@ import kotlin.math.sqrt
  * directly comparable with no Kotlin/Python parity to maintain — the thing that made the landmark
  * path fragile.
  *
- * One interpreter, created lazily and reused. TFLite interpreters are not thread-safe; callers
- * serialise through [embed], which is `@Synchronized`.
+ * Interpreters are not thread-safe, so each call borrows one from an [InterpreterPool]: one lane
+ * by default, more while the library analysis runs on the charger (see [setLanes]).
  */
 @Singleton
 class AudioEmbedder @Inject constructor(
     private val modelManager: EmbeddingModelManager
 ) {
 
-    private var interpreter: Interpreter? = null
+    private val pool = InterpreterPool(::buildInterpreter)
 
-    private fun interpreter(): Interpreter =
-        interpreter ?: buildInterpreter().also { interpreter = it }
+    /** How many clips may be embedded at once. See [InterpreterPool] for what a lane costs. */
+    fun setLanes(count: Int) = pool.resize(count)
 
     /**
      * CPU, deliberately.
@@ -43,19 +43,20 @@ class AudioEmbedder @Inject constructor(
      * The graph carries its own mel front-end, and `tf.signal.rfft` is supported by neither the
      * NNAPI nor the GPU delegate. A delegate would therefore take only the convolution stack and
      * pay a host-to-device copy on each of the ~119 invocations a minute of audio costs, which on
-     * a model this small is a loss rather than a win. Threads are the lever that does help.
+     * a model this small is a loss rather than a win. Parallel interpreters are the lever that
+     * does help — see [InterpreterPool].
      *
      * Measured cost is logged per call at [TAG]; indexing a streamed track is dominated by the
      * network fetch and the decode, not by this.
      */
-    private fun buildInterpreter(): Interpreter {
+    private fun buildInterpreter(threads: Int): Interpreter {
         // Downloaded to app storage during setup, not shipped in the APK — see [EmbeddingModelManager].
         val file = modelManager.modelFile
         val model: MappedByteBuffer = RandomAccessFile(file, "r").use { raf ->
             raf.channel.map(FileChannel.MapMode.READ_ONLY, 0, file.length())
         }
         val options = Interpreter.Options().apply {
-            numThreads = 2
+            numThreads = threads
             setUseXNNPACK(true)
         }
         return Interpreter(model, options)
@@ -67,12 +68,14 @@ class AudioEmbedder @Inject constructor(
      * 1 s windows at a 0.5 s hop, tail zero-padded — matched byte-for-byte to `_segment` in
      * `core/embedder.py`. Returns an empty array only for empty input.
      */
-    @Synchronized
     fun embed(samples: FloatArray): Array<FloatArray> {
         if (samples.isEmpty()) return emptyArray()
+        return pool.withInterpreter { itp -> embedWith(itp, samples) }
+    }
+
+    private fun embedWith(itp: Interpreter, samples: FloatArray): Array<FloatArray> {
         val started = SystemClock.elapsedRealtime()
         val (pcm, count) = segment(samples)
-        val itp = interpreter()
 
         val input = ByteBuffer.allocateDirect(SEGMENT_SAMPLES * 4).order(ByteOrder.nativeOrder())
         // A float view of the same direct buffer: each window is one bulk copy out of the track,

@@ -70,7 +70,7 @@ import com.wander.android.core.database.entity.TrackFeatureEntity
         com.wander.android.core.database.entity.TrackSkipEntity::class,
         com.wander.android.core.database.entity.TrackReliefEntity::class
     ],
-    version = 52,
+    version = 53,
     exportSchema = true
 )
 @TypeConverters(SourceTypeConverter::class)

@@ -60,7 +60,7 @@ class FingerprintStatusRepository @Inject constructor(
     private data class Input(
         /** Tracks with a current neural fingerprint — what recognition actually reads now. */
         val embedded: Set<String>,
-        val indexing: String?
+        val indexing: Set<String>
     )
 
     /**
@@ -109,7 +109,7 @@ class FingerprintStatusRepository @Inject constructor(
             last = input
 
             val now = System.currentTimeMillis()
-            input.indexing?.let { settling[it] = now }
+            input.indexing.forEach { settling[it] = now }
 
             // Green means "this track can be recognised", which is now the neural fingerprint and
             // nothing else. It was the landmark index until the embedder replaced it; reading the

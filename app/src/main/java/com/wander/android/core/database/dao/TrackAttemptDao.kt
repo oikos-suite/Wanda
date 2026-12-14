@@ -2,7 +2,6 @@ package com.wander.android.core.database.dao
 
 import androidx.room.Dao
 import androidx.room.Query
-import kotlinx.coroutines.flow.Flow
 
 /**
  * Tracks indexer attempts and timestamps so background sweeps back off from unreachable tracks
@@ -11,13 +10,17 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface TrackAttemptDao {
 
-    @Query("UPDATE tracks SET attempts = attempts + 1, lastAttemptAt = :now WHERE id = :trackId")
-    suspend fun recordAttempt(trackId: String, now: Long)
+    /** One more failure for [trackId], and why: [failure] is an `AnalysisFailure` name. */
+    @Query(
+        "UPDATE tracks SET attempts = attempts + 1, lastAttemptAt = :now, lastFailure = :failure " +
+            "WHERE id = :trackId"
+    )
+    suspend fun recordAttempt(trackId: String, now: Long, failure: String)
 
-    @Query("UPDATE tracks SET attempts = 0, lastAttemptAt = NULL WHERE id = :trackId")
+    @Query("UPDATE tracks SET attempts = 0, lastAttemptAt = NULL, lastFailure = NULL WHERE id = :trackId")
     suspend fun clearAttempts(trackId: String)
 
-    @Query("UPDATE tracks SET attempts = 0, lastAttemptAt = NULL")
+    @Query("UPDATE tracks SET attempts = 0, lastAttemptAt = NULL, lastFailure = NULL")
     suspend fun clearAllAttempts()
 
     /**
@@ -35,17 +38,6 @@ interface TrackAttemptDao {
             "WHERE isLive = 0 AND (isLibrary = 1 OR playCount > 0 OR lastPlayedTimestamp IS NOT NULL)"
     )
     suspend fun indexCandidates(): List<IndexCandidate>
-
-    /**
-     * Measurable tracks the indexer tried and failed on, and is backing off from.
-     *
-     * Shown on the Fingerprints screen, so a count that stops moving has a visible reason.
-     */
-    @Query(
-        "SELECT COUNT(*) FROM tracks WHERE attempts > 0 AND isLive = 0 " +
-            "AND (isLibrary = 1 OR playCount > 0 OR lastPlayedTimestamp IS NOT NULL)"
-    )
-    fun failedCountFlow(): Flow<Int>
 }
 
 /** One measurable track as the batch planner sees it. */
