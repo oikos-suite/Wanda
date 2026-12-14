@@ -97,11 +97,7 @@ internal fun HistoryScreen(
                 onSelect = { plays.peek(0)?.let { selection.toggle(it.selectionItem()) } },
                 onClear = viewModel::clearAll
             )
-            SubPageHeader(
-                title = stringResource(R.string.library_history),
-                onBack = onBack,
-                lifted = listState.canScrollBackward
-            ) {
+            SubPageHeader(stringResource(R.string.library_history), onBack, lifted = listState.canScrollBackward) {
                 if (plays.itemCount > 0) HeaderActions(headerActions)
             }
         }

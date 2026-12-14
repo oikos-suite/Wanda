@@ -58,8 +58,11 @@ internal fun BoxScope.HistoryPinnedDay(
                 val later = (targetState ?: LocalDate.MIN) > (initialState ?: LocalDate.MIN)
                 // Scrolling down the log goes back in time: the older day comes up from below.
                 val from = if (later) -1 else 1
-                (slideInVertically(motion.fastSpatialSpec()) { from * it } + fadeIn(motion.fastEffectsSpec()))
-                    .togetherWith(slideOutVertically(motion.fastSpatialSpec()) { -from * it } + fadeOut(motion.fastEffectsSpec()))
+                val enter = slideInVertically(motion.fastSpatialSpec()) { from * it } +
+                    fadeIn(motion.fastEffectsSpec())
+                val exit = slideOutVertically(motion.fastSpatialSpec()) { -from * it } +
+                    fadeOut(motion.fastEffectsSpec())
+                enter togetherWith exit
             },
             label = "historyPinnedDay"
         ) { pinned ->
@@ -82,12 +85,11 @@ private fun pinnedDay(
     pillReach: Int
 ): LocalDate? {
     val index = listState.firstVisibleItemIndex
-    if (index >= plays.itemCount) return null
-    val entry = plays.peek(index) ?: return null
+    val entry = plays.takeIf { index < it.itemCount }?.peek(index) ?: return null
     val previous = if (index > 0) plays.peek(index - 1) else null
     val opensDay = previous == null || !sameDay(previous.playedAt, entry.playedAt, zone)
-    if (opensDay && listState.firstVisibleItemScrollOffset < pillReach) return null
-    return localDayOf(entry.playedAt, zone)
+    val ownPillShowing = opensDay && listState.firstVisibleItemScrollOffset < pillReach
+    return if (ownPillShowing) null else localDayOf(entry.playedAt, zone)
 }
 
 private val PillReach = 48.dp

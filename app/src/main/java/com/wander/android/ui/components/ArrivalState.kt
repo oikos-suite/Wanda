@@ -19,18 +19,18 @@ import kotlinx.coroutines.delay
  *
  * A list recomposes its rows as they scroll back into view, and a row that rose every time it
  * reappeared would turn reading into a show. So the rise is tied to the arrival, not to the row:
- * a block composed within [RiseWindowMs] of it rises, one scrolled to later is simply there.
+ * a block composed within [RISE_WINDOW_MS] of it rises, one scrolled to later is simply there.
  */
 @Stable
 internal class ArrivalState internal constructor() {
-    internal var arrivedAt: Long = NotYet
+    internal var arrivedAt: Long = NOT_YET
         private set
 
     internal fun markArrived(now: Long) {
-        if (arrivedAt == NotYet) arrivedAt = now
+        if (arrivedAt == NOT_YET) arrivedAt = now
     }
 
-    internal fun isFresh(now: Long): Boolean = arrivedAt != NotYet && now - arrivedAt < RiseWindowMs
+    internal fun isFresh(now: Long): Boolean = arrivedAt != NOT_YET && now - arrivedAt < RISE_WINDOW_MS
 }
 
 /** An [ArrivalState] that notes the first time [arrived] is true. */
@@ -48,21 +48,20 @@ internal fun rememberArrivalState(arrived: Boolean): ArrivalState {
  */
 @Composable
 internal fun Modifier.arrivalRise(state: ArrivalState, order: Int): Modifier {
-    if (LocalReducedMotion.current) return this
-    val rise = with(LocalDensity.current) { RiseDistance.toPx() }
     val fresh = remember(state) { state.isFresh(System.currentTimeMillis()) }
-    if (!fresh) return this
+    if (LocalReducedMotion.current || !fresh) return this
+    val rise = with(LocalDensity.current) { RiseDistance.toPx() }
     val progress = remember { Animatable(0f) }
     val spec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
     LaunchedEffect(progress) {
-        delay(order.coerceIn(0, MaxStaggeredOrder) * StaggerStepMs)
+        delay(order.coerceIn(0, MAX_STAGGERED_ORDER) * STAGGER_STEP_MS)
         progress.animateTo(1f, spec)
     }
     return graphicsLayer { translationY = (1f - progress.value) * rise }
 }
 
-private const val NotYet = -1L
-private const val RiseWindowMs = 700L
-private const val StaggerStepMs = 45L
-private const val MaxStaggeredOrder = 6
+private const val NOT_YET = -1L
+private const val RISE_WINDOW_MS = 700L
+private const val STAGGER_STEP_MS = 45L
+private const val MAX_STAGGERED_ORDER = 6
 private val RiseDistance = 18.dp

@@ -73,10 +73,14 @@ internal fun SubPageHeader(
                 if (lift == 0f) return@drawBehind
                 // The page pads its header below the status bar; the bar reaches back up under it.
                 val reach = statusBars.getTop(this).toFloat()
-                drawRect(bar.copy(alpha = lift), topLeft = Offset(0f, -reach), size = Size(size.width, size.height + reach))
+                drawRect(
+                    color = bar.copy(alpha = lift),
+                    topLeft = Offset(0f, -reach),
+                    size = Size(size.width, size.height + reach)
+                )
                 val line = HairlineWidth.toPx()
                 drawRect(
-                    hairline.copy(alpha = lift * HairlineAlpha),
+                    hairline.copy(alpha = lift * HAIRLINE_ALPHA),
                     topLeft = Offset(0f, size.height - line),
                     size = Size(size.width, line)
                 )
@@ -127,4 +131,4 @@ internal fun RoundBackButton(
 }
 
 private val HairlineWidth = 1.dp
-private const val HairlineAlpha = 0.6f
+private const val HAIRLINE_ALPHA = 0.6f
