@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -20,6 +21,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wander.android.R
+import com.wander.android.core.notification.WorkEta
 import java.text.NumberFormat
 
 /**
@@ -91,11 +93,14 @@ private fun StatusLine(state: FingerprintsUiState) {
     val text = when (state.activity) {
         FingerprintActivity.PAUSED -> stringResource(R.string.settings_paused_nothing_being_measured_until)
         FingerprintActivity.NO_MODEL -> stringResource(R.string.fp_status_no_model)
-        FingerprintActivity.MEASURING -> if (state.lanes > 1) {
-            stringResource(R.string.fp_measuring_parallel, state.lanes, title)
-        } else {
-            stringResource(R.string.fp_measuring_track, title)
-        }
+        FingerprintActivity.MEASURING -> listOfNotNull(
+            state.left?.let { WorkEta.phrase(LocalResources.current, it) },
+            if (state.lanes > 1) {
+                stringResource(R.string.fp_measuring_parallel, state.lanes, title)
+            } else {
+                stringResource(R.string.fp_measuring_track, title)
+            }
+        ).joinToString(" · ")
         FingerprintActivity.WAITING_NETWORK -> stringResource(R.string.fp_status_waiting_network)
         FingerprintActivity.WAITING_BATTERY -> stringResource(R.string.fp_status_waiting_battery)
         FingerprintActivity.STARTING -> pluralStringResource(R.plurals.fp_status_starting, remaining, remaining)

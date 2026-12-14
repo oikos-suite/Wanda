@@ -1,14 +1,13 @@
 package com.wander.android.core.audio.fingerprint
 
-import com.wander.android.R
 import android.content.Context
 import android.os.BatteryManager
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
+import com.wander.android.core.database.entity.TrackEntity
 import com.wander.android.core.work.WorkControls
 import com.wander.android.data.repository.AcousticFeatureRepository
-import com.wander.android.core.notification.WorkEta
 import com.wander.android.core.notification.WorkProgressNotification
 import com.wander.android.data.repository.MusicRepository
 import com.wander.android.data.repository.EmbeddingRepository
@@ -19,6 +18,8 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
@@ -48,7 +49,8 @@ class FingerprintIndexWorker @AssistedInject constructor(
     private val embeddingSearch: EmbeddingRepository,
     decoder: PcmDecoder,
     progress: FingerprintProgress,
-    private val notifications: WorkProgressNotification,
+    notifications: WorkProgressNotification,
+    private val pace: FingerprintPace,
     private val workControls: WorkControls,
     musicRepository: MusicRepository,
     private val trackDao: com.wander.android.core.database.dao.TrackDao,
@@ -72,6 +74,13 @@ class FingerprintIndexWorker @AssistedInject constructor(
     )
 
     private val workerProgress = progress
+
+    private val notice = FingerprintNotice(
+        context = applicationContext,
+        notifications = notifications,
+        promote = { setForeground(it) },
+        postedFor = RUN_BUDGET_MS + POSTED_GRACE_MS
+    )
 
     override suspend fun doWork(): Result = withContext(Dispatchers.Default) {
         if (handsOff()) return@withContext Result.success()
@@ -106,8 +115,6 @@ class FingerprintIndexWorker @AssistedInject constructor(
         val byId = trackDao.getTracksByIds(batchIds).associateBy { it.id }
         val batch = batchIds.mapNotNull { byId[it] }
         val started = System.currentTimeMillis()
-        val eta = WorkEta(started)
-        val foreground = promote(notifying(eta, 0, batch.size, remaining = ordered.size))
 
         // Several tracks at once on the charger: one fetching, one decoding, one embedding is
         // what keeps every part of the phone busy instead of each waiting on the last.
@@ -115,28 +122,16 @@ class FingerprintIndexWorker @AssistedInject constructor(
             applicationContext,
             explicit = inputData.getBoolean(FingerprintIndexing.KEY_EXPLICIT, false)
         )
-        val done = AtomicInteger(0)
-        // Stop taking new tracks before the platform's ~10-minute ceiling on a worker that is not
-        // in the foreground; the rest goes to the continuation below, not to a kill.
-        val outOfTime = { isStopped || System.currentTimeMillis() - started > RUN_BUDGET_MS }
-        embedder.setLanes(lanes)
-        try {
-            forEachOnLanes(batch, lanes, outOfTime) { track ->
-                trackProcessor.processTrack(
-                    track = track,
-                    needsFeatures = track.id in needsFeatures,
-                    needsEmbedding = track.id in needsEmbedding,
-                    needsRelief = track.id in needsRelief
-                )
-                val count = done.incrementAndGet()
-                if (foreground) promote(notifying(eta, count, batch.size, track.title, ordered.size))
-            }
-        } finally {
-            embedder.setLanes(1)
+        val processed = measure(batch, lanes, sweep = requestedId == null, left = ordered.size, started) { track ->
+            trackProcessor.processTrack(
+                track = track,
+                needsFeatures = track.id in needsFeatures,
+                needsEmbedding = track.id in needsEmbedding,
+                needsRelief = track.id in needsRelief
+            )
         }
         // WorkManager discards the result of a stopped worker and reschedules it itself.
         if (isStopped) return@withContext Result.retry()
-        val processed = done.get()
         android.util.Log.i(TAG, "Measured $processed on $lanes lane(s) in ${System.currentTimeMillis() - started} ms")
 
         // A sweep with more left hands it to a fresh request rather than `Result.retry()` — see
@@ -149,6 +144,56 @@ class FingerprintIndexWorker @AssistedInject constructor(
             )
         }
         Result.success()
+    }
+
+    /**
+     * Measures [batch] on [lanes] until it is done or the run is out of time, keeping the
+     * notification up to date, and returns how many tracks went through.
+     *
+     * A sweep counts and times itself across its batches (see [FingerprintPace]); a single
+     * requested track runs beside a sweep under its own name and keeps out of its count.
+     */
+    private suspend fun measure(
+        batch: List<TrackEntity>,
+        lanes: Int,
+        sweep: Boolean,
+        left: Int,
+        started: Long,
+        process: suspend (TrackEntity) -> Unit
+    ): Int {
+        val first = if (sweep) {
+            val newSweep = !inputData.getBoolean(FingerprintIndexing.KEY_CONTINUATION, false)
+            pace.runStarted(lanes, left, newSweep, started)
+        } else {
+            FingerprintPace.Progress(measured = 0, total = batch.size, left = null)
+        }
+        val shown = Mutex()
+        notice.show(first, lanes, title = null)
+
+        val done = AtomicInteger(0)
+        // Stop taking new tracks before the platform's ~10-minute ceiling on a worker that is not
+        // in the foreground; the rest goes to the continuation, not to a kill.
+        val outOfTime = { isStopped || System.currentTimeMillis() - started > RUN_BUDGET_MS }
+        embedder.setLanes(lanes)
+        try {
+            forEachOnLanes(batch, lanes, outOfTime) { track ->
+                process(track)
+                val count = done.incrementAndGet()
+                shown.withLock {
+                    val now = if (sweep) {
+                        pace.trackDone(System.currentTimeMillis())
+                    } else {
+                        FingerprintPace.Progress(count, batch.size, left = null)
+                    }
+                    notice.show(now, lanes, track.title)
+                }
+            }
+        } finally {
+            embedder.setLanes(1)
+            if (sweep) pace.runEnded(System.currentTimeMillis())
+            notice.clear()
+        }
+        return done.get()
     }
 
     /**
@@ -165,22 +210,6 @@ class FingerprintIndexWorker @AssistedInject constructor(
         return periodic
     }
 
-    /**
-     * Makes this run a foreground service, which is what lifts the background time limit.
-     *
-     * False when the platform refuses: from Android 12 a foreground service cannot be started
-     * while the app is in the background, and `setForeground` then throws
-     * `ForegroundServiceStartNotAllowedException` (an [IllegalStateException]). The batch still
-     * runs, bounded by [RUN_BUDGET_MS], so the refusal is logged rather than treated as failure.
-     */
-    private suspend fun promote(info: androidx.work.ForegroundInfo): Boolean = try {
-        setForeground(info)
-        true
-    } catch (e: IllegalStateException) {
-        android.util.Log.w(TAG, "Not promoted to foreground: ${e.javaClass.simpleName}")
-        false
-    }
-
     /** Whether this run decodes tracks for their shape alone; see `doWork`. */
     private fun measuresShapes(requestedId: String?): Boolean {
         if (!secureStorage.displayPrefs.isTrackReliefEnabled.value) return false
@@ -190,33 +219,6 @@ class FingerprintIndexWorker @AssistedInject constructor(
 
     private fun isCharging(): Boolean =
         applicationContext.getSystemService(BatteryManager::class.java)?.isCharging == true
-
-    private fun notifying(
-        eta: WorkEta,
-        done: Int,
-        total: Int,
-        title: String? = null,
-        remaining: Int = total
-    ) =
-        notifications.foregroundInfo(
-            kind = WorkProgressNotification.Kind.FINGERPRINT,
-            title = applicationContext.getString(R.string.notif_measuring_library),
-            text = listOfNotNull(
-                if (remaining > total) {
-                    applicationContext.resources.getQuantityString(
-                        R.plurals.notif_measuring_progress_remaining, remaining, done, total, remaining
-                    )
-                } else {
-                    applicationContext.resources.getQuantityString(
-                        R.plurals.notif_measuring_progress, total, done, total
-                    )
-                },
-                eta.describe(applicationContext.resources, done, total, System.currentTimeMillis()),
-                title
-            ).joinToString(" · "),
-            done = done,
-            total = total
-        )
 
     /**
      * `internal` rather than private: [calculateBackoff] is the schedule this worker runs on, and
@@ -228,6 +230,9 @@ class FingerprintIndexWorker @AssistedInject constructor(
 
         /** Wall time after which a run stops taking new tracks; under WorkManager's 10 minutes. */
         private const val RUN_BUDGET_MS = 8 * 60 * 1000L
+
+        /** How long past the budget a hand-posted notification may stay if the run never ends it. */
+        private const val POSTED_GRACE_MS = 2 * 60 * 1000L
 
         /** For the pending-id queries: ids are cheap, and the planner needs all of them. */
         private const val NO_LIMIT = Int.MAX_VALUE

@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wander.android.R
+import com.wander.android.data.soundmap.SoundMapPoint
 import com.wander.android.ui.components.ConnectedSegment
 import com.wander.android.ui.components.ConnectedSize
 import com.wander.android.ui.components.EmptyState
@@ -52,11 +53,31 @@ internal fun SoundMapPage(
         }
         return
     }
+    SoundMapContent(
+        points = state.points,
+        pick = pick,
+        gestures = SoundMapGestures(viewModel::hover, viewModel::release, viewModel::cancel),
+        onPlay = viewModel::playChosen,
+        onRadio = viewModel::radioHere,
+        contentPadding = contentPadding
+    )
+}
+
+/** The map, the card and the two buttons, as the page lays them out for [points] and [pick]. */
+@Composable
+internal fun SoundMapContent(
+    points: List<SoundMapPoint>,
+    pick: SoundMapPick?,
+    gestures: SoundMapGestures,
+    onPlay: () -> Unit,
+    onRadio: () -> Unit,
+    contentPadding: PaddingValues
+) {
     Column(modifier = Modifier.fillMaxSize().padding(contentPadding.nestedListInset())) {
         SoundMapCanvas(
-            points = state.points,
+            points = points,
             selected = pick?.index ?: -1,
-            gestures = SoundMapGestures(viewModel::hover, viewModel::release, viewModel::cancel),
+            gestures = gestures,
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
@@ -64,7 +85,7 @@ internal fun SoundMapPage(
                 .padding(top = 4.dp)
         )
         SoundMapCard(pick, modifier = Modifier.padding(horizontal = 16.dp).padding(top = 16.dp))
-        Actions(enabled = pick != null, onPlay = viewModel::playChosen, onRadio = viewModel::radioHere)
+        Actions(enabled = pick != null, onPlay = onPlay, onRadio = onRadio)
     }
 }
 
