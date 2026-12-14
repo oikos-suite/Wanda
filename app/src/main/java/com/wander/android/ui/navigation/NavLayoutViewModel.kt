@@ -21,7 +21,6 @@ class NavLayoutViewModel @Inject constructor(
     /** Asks the Library to open on a section, for a dock shortcut; see [LibraryJumps]. */
     fun jumpInLibrary(jump: LibraryJump) = libraryJumps.request(jump)
 
-
     val dockItems: StateFlow<List<DockItem>> =
         store.dockItems.stateIn(viewModelScope, SharingStarted.Eagerly, DockItem.Default)
 

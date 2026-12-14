@@ -32,7 +32,7 @@ internal fun Modifier.backCard(scope: AnimatedVisibilityScope): Modifier {
         val total = transition.totalDurationNanos
         val played = if (swipe.seen && total > 0) (transition.playTimeNanos.toFloat() / total).coerceIn(0f, 1f) else 0f
         // The corners arrive in the first part of the swipe, so even a short one shows a card.
-        val card = (played * CardRoundsBy).coerceAtMost(1f)
+        val card = (played * CARD_ROUNDS_BY).coerceAtMost(1f)
         if (card > 0f) {
             shape = RoundedCornerShape(CardCorner.toPx() * card)
             clip = true
@@ -50,4 +50,4 @@ private val CardCorner = 34.dp
 private val CardElevation = 12.dp
 
 /** How much sooner than the swipe itself the corners finish rounding. */
-private const val CardRoundsBy = 4f
+private const val CARD_ROUNDS_BY = 4f

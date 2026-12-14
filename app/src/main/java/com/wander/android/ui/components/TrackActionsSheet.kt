@@ -1,6 +1,8 @@
 package com.wander.android.ui.components
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -11,6 +13,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wander.android.R
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.screens.social.JamViewModel
+import kotlinx.coroutines.delay
 
 /**
  * What you can do with a track, on long press.
@@ -74,6 +77,10 @@ fun TrackActionsSheet(
     // Held here and flipped optimistically: callers pass the track as it was when the menu opened,
     // so their `isLiked` would never reflect a toggle made from inside it.
     var liked by remember(track.id) { mutableStateOf(isLiked) }
+    // A queue action answers on its tile, then the sheet closes; the rest of the answer (the cover
+    // dropping into the mini player, "Next: …" under it) is given once the sheet has gone.
+    var queued by remember { mutableStateOf<QueuedTrack?>(null) }
+    DisposableEffect(Unit) { onDispose { queued?.let(QueueAnswer::publish) } }
     val resetProgress = stringResource(R.string.podcasts_reset_progress)
 
     // Resolved here rather than passed in by each caller. This sheet is opened from a dozen
@@ -136,7 +143,8 @@ fun TrackActionsSheet(
             state = TrackActionState(
                 playable = playable,
                 hasDropFriends = dropFriends.isNotEmpty(),
-                jamState = jamState
+                jamState = jamState,
+                queued = queued?.kind
             ),
             labels = trackActionLabels(removeLabel),
             callbacks = TrackActionCallbacks(
@@ -160,9 +168,18 @@ fun TrackActionsSheet(
             sheet = TrackActionSheetFlow(
                 onPickFriend = { pickingFriend = true },
                 onChooseShare = { choosingShare = true },
-                animatedDismiss = animatedDismiss
+                animatedDismiss = animatedDismiss,
+                onQueued = { kind ->
+                    queued = QueuedTrack(track.title, track.artworkUrl, kind, QueueAnswer.menuCover, System.nanoTime())
+                }
             )
         )
+        LaunchedEffect(queued) {
+            if (queued != null) {
+                delay(QUEUE_ANSWER_BEAT_MS)
+                animatedDismiss()
+            }
+        }
         val like = onToggleLike?.let { toggle ->
             SheetLike(liked) {
                 liked = !liked
@@ -175,3 +192,6 @@ fun TrackActionsSheet(
         }
     }
 }
+
+/** How long a queue action's check shows on its tile before the sheet closes. */
+private const val QUEUE_ANSWER_BEAT_MS = 450L

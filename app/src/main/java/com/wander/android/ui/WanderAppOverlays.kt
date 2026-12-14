@@ -1,8 +1,8 @@
 package com.wander.android.ui
 
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -11,26 +11,27 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
+import com.wander.android.R
 import com.wander.android.core.permissions.rememberLocalNetworkGate
-import com.wander.android.ui.components.WandaNoticeHost
 import com.wander.android.ui.agro.AgroSessionViewModel
-import kotlinx.coroutines.launch
+import com.wander.android.ui.components.AttachedBar
 import com.wander.android.ui.components.JamBar
 import com.wander.android.ui.components.ListenAlongBar
 import com.wander.android.ui.components.ListenersBar
-import com.wander.android.ui.components.AttachedBar
 import com.wander.android.ui.components.PlayerAttachedBarSlot
+import com.wander.android.ui.components.QueueFlight
 import com.wander.android.ui.components.SyncOfferSheet
+import com.wander.android.ui.components.WandaNoticeHost
 import com.wander.android.ui.components.player.PlayerSheetState
 import com.wander.android.ui.components.player.PlayerSheetValue
 import com.wander.android.ui.navigation.Routes
 import com.wander.android.ui.navigation.navigateSettled
+import com.wander.android.ui.screens.settings.SettingsCategory
 import com.wander.android.ui.screens.social.IncognitoOutcome
 import com.wander.android.ui.screens.social.JamViewModel
 import com.wander.android.ui.screens.social.ListenersViewModel
-import com.wander.android.ui.screens.settings.SettingsCategory
-import com.wander.android.R
 import com.wander.android.ui.screens.social.SocialViewModel
+import kotlinx.coroutines.launch
 
 /** The view models the shell overlays read from. */
 internal class ShellViewModels(
@@ -187,6 +188,9 @@ internal fun BoxScope.WanderAppOverlays(
             )
         }
     }
+
+    // A track a menu just queued: its cover drops into the mini player.
+    QueueFlight()
 
     WandaNoticeHost(
         hostState = snackbarHostState,
