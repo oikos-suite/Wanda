@@ -38,6 +38,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
@@ -64,11 +65,12 @@ internal fun SoundMapCanvas(
 ) {
     val scheme = MaterialTheme.colorScheme
     val colors = remember(points) { points.map(::dotColor) }
+    val fogColors = remember(points) { points.map(::fogColor) }
     var area by remember { mutableStateOf(IntSize.Zero) }
     val density = LocalDensity.current
     val mist by produceState<ImageBitmap?>(null, points, area) {
         if (area.width > 0 && area.height > 0) {
-            value = withContext(Dispatchers.Default) { mistImage(points, colors, area, density) }
+            value = withContext(Dispatchers.Default) { mistImage(points, fogColors, area, density) }
         }
     }
     val haptics = LocalHapticFeedback.current
@@ -99,7 +101,7 @@ internal fun SoundMapCanvas(
                     filterQuality = FilterQuality.Low
                 )
             }
-            drawAxes(scheme.outlineVariant.copy(alpha = AXIS_ALPHA))
+            drawAxes(scheme.inverseOnSurface.copy(alpha = AXIS_ALPHA))
             points.getOrNull(selected)?.let { point ->
                 drawChosen(at(point, Inset.toPx()), colors[selected], scheme.primary, grown)
             }
@@ -116,12 +118,12 @@ private fun BoxScope.AxisLabel(@StringRes text: Int, alignment: Alignment) {
     Text(
         text = stringResource(text),
         style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.outline,
+        // Dark on the bright fog, as lettering on a pale card.
+        color = MaterialTheme.colorScheme.inverseOnSurface,
+        fontWeight = FontWeight.SemiBold,
         modifier = Modifier
             .align(alignment)
             .padding(12.dp)
-            // The card's own colour behind the word, so the axis line stops short of it.
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .padding(horizontal = 6.dp, vertical = 2.dp)
     )
 }
@@ -173,6 +175,10 @@ internal fun nearestAt(points: List<SoundMapPoint>, at: Offset, size: IntSize, i
     return SoundMapLayout.nearest(points, (at.x - inset) / width, 1 - (at.y - inset) / height, height / width)
 }
 
+/** A song's colour in the fog: its key's hue, stronger than its dot so the blend stays coloured. */
+private fun fogColor(point: SoundMapPoint): Color =
+    Color.hsv(point.hue, FOG_MIN_SATURATION + (1 - FOG_MIN_SATURATION) * point.tonal * FOG_SATURATION, 1f)
+
 /** The key's colour, deeper the clearer the key; a song with no clear key is nearly grey. */
 private fun dotColor(point: SoundMapPoint): Color =
     Color.hsv(point.hue, MIN_SATURATION + (MAX_SATURATION - MIN_SATURATION) * point.tonal, DOT_VALUE)
@@ -184,15 +190,17 @@ private val PointSize: Dp = 14.dp
 private val RingWidth: Dp = 4.dp
 private val GlowRadius: Dp = 56.dp
 
-/** How far each song's colour reaches into the mist (one standard deviation). */
-private val Spread: Dp = 22.dp
+/** How far each song's colour reaches into the fog (one standard deviation): wide, for broad fields. */
+private val Spread: Dp = 42.dp
+private const val FOG_MIN_SATURATION = 0.2f
+private const val FOG_SATURATION = 0.85f
 
 /** Cells across the mist's grid; the screen smooths it out to the card's size. */
 private const val MIST_COLUMNS = 72
 private const val RING_ALPHA = 0.55f
 private const val GLOW_ALPHA = 0.35f
 private const val CORE_SHARE = 0.6f
-private const val AXIS_ALPHA = 0.6f
+private const val AXIS_ALPHA = 0.25f
 private const val MIN_SATURATION = 0.12f
 private const val MAX_SATURATION = 0.7f
 private const val DOT_VALUE = 0.92f

@@ -7,9 +7,11 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
- * The sound map drawn as a coloured mist rather than a dot per song: every song spreads its key's
- * colour around its place, and where songs gather the mist thickens. Colours meeting blend, so the
- * map reads as regions (bright and fast here, calm and minor there) more than as single songs.
+ * The sound map drawn as a coloured fog rather than a dot per song, in broad fields of colour that
+ * melt into one another: every song spreads its key's colour far around its place, colours meeting
+ * blend, and the blend is brought back to full colour so the fields stay vivid rather than going
+ * grey. Where songs gather the fog is brighter and thicker. The map reads as regions (this corner
+ * warm, that one blue) more than as single songs.
  *
  * Computed on a coarse grid of [Grid.columns] by [Grid.rows] cells, which the screen draws stretched
  * and smoothed: a mist needs no more detail, and a library of thousands of songs stays quick.
@@ -59,10 +61,29 @@ internal object SoundMapMist {
             if (w <= 0f) {
                 0
             } else {
-                val alpha = MAX_ALPHA * (1 - exp(-w / even.coerceAtLeast(MIN_EVEN)))
-                argb(alpha, red[cell] / w, green[cell] / w, blue[cell] / w)
+                val thick = 1 - exp(-w / even.coerceAtLeast(MIN_EVEN))
+                vivid(red[cell] / w, green[cell] / w, blue[cell] / w, thick)
             }
         }
+    }
+
+    /**
+     * The blended colour at full strength: its hue kept, its saturation raised (a blend of many
+     * colours is greyer than any of them), and its brightness and opacity rising with [thick].
+     */
+    private fun vivid(red: Float, green: Float, blue: Float, thick: Float): Int {
+        val max = maxOf(red, green, blue)
+        val min = minOf(red, green, blue)
+        val saturation = if (max > 0f) (max - min) / max else 0f
+        val boosted = (saturation * SATURATION_BOOST).coerceAtMost(MAX_SATURATION)
+        val value = MIN_VALUE + (1 - MIN_VALUE) * thick * VALUE_RANGE
+
+        // Each channel keeps its place between the colour's lowest and highest, which is its hue.
+        fun channel(c: Float): Float {
+            val share = if (max > min) (c - min) / (max - min) else 1f
+            return value * (1 - boosted * (1 - share))
+        }
+        return argb(MIN_ALPHA + (MAX_ALPHA - MIN_ALPHA) * thick, channel(red), channel(green), channel(blue))
     }
 
     private fun argb(alpha: Float, red: Float, green: Float, blue: Float): Int =
@@ -74,7 +95,12 @@ internal object SoundMapMist {
     /** A song's colour is cut off past three spreads, where it is under 1% of its strength. */
     private const val REACH_SIGMAS = 3f
     private const val HALF = 0.5f
-    private const val MAX_ALPHA = 0.9f
+    private const val MIN_ALPHA = 0.62f
+    private const val MAX_ALPHA = 0.95f
+    private const val SATURATION_BOOST = 1.7f
+    private const val MAX_SATURATION = 0.8f
+    private const val MIN_VALUE = 0.6f
+    private const val VALUE_RANGE = 0.85f
     private const val MIN_EVEN = 0.05f
     private const val BYTE = 0xFF
     private const val BYTE_F = 255f
