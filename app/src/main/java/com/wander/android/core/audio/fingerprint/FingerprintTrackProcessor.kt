@@ -88,10 +88,12 @@ class FingerprintTrackProcessor @Inject constructor(
         val maxSeconds = if (wanted.wholeTrack) AudioEmbedder.MAX_INDEXED_SECONDS else PcmDecoder.DEFAULT_MAX_SECONDS
         val decoded = audioSourceFor(track)
             ?.let { source -> atBackgroundPriority { decode(source, maxSeconds) } }
-            ?: Decoded.Failed(AnalysisFailure.UNREACHABLE)
-        return when (decoded) {
-            is Decoded.Failed -> decoded.reason
-            is Decoded.Samples -> AnalysisFailure.INCOMPLETE.takeUnless { store(track, decoded.samples, wanted) }
+            ?: Decoded.failed(AnalysisFailure.UNREACHABLE)
+        val samples = decoded.samples
+        return when {
+            samples == null -> decoded.failure
+            store(track, samples, wanted) -> null
+            else -> AnalysisFailure.INCOMPLETE
         }
     }
 
@@ -143,19 +145,21 @@ class FingerprintTrackProcessor @Inject constructor(
             }
         } catch (e: IllegalStateException) {
             android.util.Log.w(TAG, "Could not open stream: ${e.javaClass.simpleName}")
-            Decoded.Failed(AnalysisFailure.UNREACHABLE)
+            Decoded.failed(AnalysisFailure.UNREACHABLE)
         }
     }
 
     private fun decoded(samples: FloatArray?, readFailed: Boolean): Decoded = when {
-        samples != null -> Decoded.Samples(samples)
-        readFailed -> Decoded.Failed(AnalysisFailure.UNREACHABLE)
-        else -> Decoded.Failed(AnalysisFailure.UNREADABLE)
+        samples != null -> Decoded(samples, failure = null)
+        readFailed -> Decoded.failed(AnalysisFailure.UNREACHABLE)
+        else -> Decoded.failed(AnalysisFailure.UNREADABLE)
     }
 
-    private sealed interface Decoded {
-        class Samples(val samples: FloatArray) : Decoded
-        data class Failed(val reason: AnalysisFailure) : Decoded
+    /** A decode's outcome: its [samples], or why there are none. */
+    private class Decoded(val samples: FloatArray?, val failure: AnalysisFailure?) {
+        companion object {
+            fun failed(reason: AnalysisFailure) = Decoded(samples = null, failure = reason)
+        }
     }
 
     /**

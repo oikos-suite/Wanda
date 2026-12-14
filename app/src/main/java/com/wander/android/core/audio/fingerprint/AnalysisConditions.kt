@@ -33,10 +33,9 @@ internal object AnalysisConditions {
 
     private fun networkAllowed(context: Context, allowMobileData: Boolean): Boolean {
         val manager = context.getSystemService(ConnectivityManager::class.java)
-        val capabilities = manager?.activeNetwork?.let(manager::getNetworkCapabilities)
-        val online = capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
-        return online &&
-            (allowMobileData || capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) == true)
+        val capabilities = manager?.activeNetwork?.let(manager::getNetworkCapabilities) ?: return false
+        return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+            (allowMobileData || capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED))
     }
 
     /** The system's own "battery low", which is what `setRequiresBatteryNotLow` waits on. */
