@@ -10,6 +10,7 @@ import javax.inject.Singleton
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
 /**
  * Which track the indexer is decoding at this moment, if any.
@@ -28,13 +29,16 @@ class FingerprintProgress @Inject constructor(
     private val trackAttemptDao: TrackAttemptDao
 ) {
 
-    private val _indexing = MutableStateFlow<String?>(null)
+    private val _indexing = MutableStateFlow<Set<String>>(emptySet())
 
-    /** The track id being decoded, or null when nothing is. */
-    val indexing: StateFlow<String?> = _indexing.asStateFlow()
+    /**
+     * The track ids being decoded now: empty when nothing is, and more than one while the
+     * analysis runs several lanes on the charger (see `AnalysisLanes`).
+     */
+    val indexing: StateFlow<Set<String>> = _indexing.asStateFlow()
 
     internal fun started(trackId: String) {
-        _indexing.value = trackId
+        _indexing.update { it + trackId }
     }
 
     /**
@@ -44,7 +48,7 @@ class FingerprintProgress @Inject constructor(
      * already set — `enqueueNow` uses `REPLACE`, so two runs can briefly overlap.
      */
     internal fun finished(trackId: String) {
-        _indexing.compareAndSet(trackId, null)
+        _indexing.update { it - trackId }
     }
 
     /**
@@ -56,7 +60,7 @@ class FingerprintProgress @Inject constructor(
      * whose whole job is to distinguish "moving" from "stopped".
      */
     fun clear() {
-        _indexing.value = null
+        _indexing.value = emptySet()
     }
 
     /**

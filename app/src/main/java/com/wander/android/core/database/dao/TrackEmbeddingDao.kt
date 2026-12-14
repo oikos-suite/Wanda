@@ -38,10 +38,19 @@ interface TrackEmbeddingDao {
     )
     suspend fun idsAfter(model: String, version: Int, after: String, limit: Int): List<String>
 
+    /**
+     * [centroids] for [trackIds] only: what the duplicate check reads before it opens any
+     * segment vectors, so a candidate whose mean is nowhere near costs 512 bytes, not a track.
+     */
+    @Query(
+        "SELECT trackId, centroid FROM track_embeddings " +
+            "WHERE trackId IN (:trackIds) AND model = :model AND version = :version"
+    )
+    suspend fun centroidsFor(trackIds: List<String>, model: String, version: Int): List<Centroid>
+
     /** Fills in a centroid for a row written before the column existed. */
     @Query("UPDATE track_embeddings SET centroid = :centroid WHERE trackId = :trackId")
     suspend fun setCentroid(trackId: String, centroid: ByteArray)
-
 
     @Query("SELECT * FROM track_embeddings WHERE trackId = :trackId AND model = :model AND version = :version LIMIT 1")
     suspend fun getForTrack(trackId: String, model: String, version: Int): TrackEmbeddingEntity?
