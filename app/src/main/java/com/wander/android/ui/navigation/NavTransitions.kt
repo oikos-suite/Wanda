@@ -21,6 +21,9 @@ import androidx.compose.animation.slideOutHorizontally
 private const val Z_SCALE_IN = 0.92f
 private const val Z_SCALE_OUT = 1.06f
 
+/** How small a page gets as a back swipe takes it away: a card held over the page beneath. */
+private const val BACK_CARD_SCALE = 0.88f
+
 /** Distance a shared-axis-X transition travels, as a fraction of the screen. */
 private const val X_TRAVEL = 6
 
@@ -78,7 +81,7 @@ fun detailPopEnter(motion: MotionScheme): EnterTransition =
     scaleIn(motion.spatial(), initialScale = Z_SCALE_OUT) + fadeIn(motion.effects())
 
 fun detailPopExit(motion: MotionScheme): ExitTransition =
-    scaleOut(motion.spatial(), targetScale = Z_SCALE_IN) + fadeOut(motion.effects())
+    scaleOut(motion.spatial(), targetScale = BACK_CARD_SCALE) + fadeOut(motion.effects())
 
 /**
  * Which way the bar is being travelled: +1 rightwards, -1 leftwards, 0 for a tab to itself.

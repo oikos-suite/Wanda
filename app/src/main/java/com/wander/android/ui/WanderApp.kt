@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -35,6 +36,7 @@ import com.wander.android.ui.components.TrackDownloadViewModel
 import com.wander.android.ui.components.attachedBarOf
 import com.wander.android.ui.components.backdropBlur
 import com.wander.android.ui.components.dockSpec
+import com.wander.android.ui.components.followsMenuDrag
 import com.wander.android.ui.components.height
 import com.wander.android.ui.components.player.MiniPlayerShadowInset
 import com.wander.android.ui.components.player.PlayerSheet
@@ -81,6 +83,8 @@ fun WanderApp(
     val showChrome = remember(currentRoute) { Routes.showsChrome(currentRoute) }
     val isImmersivePlayer by viewModel.isImmersivePlayer.collectAsStateWithLifecycle()
     val showDockRow = remember(currentRoute) { Routes.showsDock(currentRoute) }
+    val dockAway = rememberDockScrollAway(currentRoute, viewModel.isSearchFocused)
+    val dockRowShown = showDockRow && !dockAway.hidden
     val hasTrack by remember { derivedStateOf { playbackState.value.currentTrack != null } }
     val isPlayingHere by remember { derivedStateOf { playbackState.value.isPlaying } }
 
@@ -113,7 +117,7 @@ fun WanderApp(
         showChrome = showChrome
     )
     val dockInset = dockMetrics.dockInset
-    val sheetBottomInset = dockMetrics.sheetBottomInset
+    val sheetBottomInset = if (dockRowShown) dockMetrics.sheetBottomInset else dockInset
     val dockedPlayerHeight = dockMetrics.dockedPlayerHeight
     // Animated, not read straight off `dockMetrics`: the dock row and mini player both fade/slide
     // in over a few hundred ms when they appear, but this figure fed straight into scrolling
@@ -195,7 +199,7 @@ fun WanderApp(
                     val contentPadding = remember(padding, extraBottom, direction, railInset) {
                         padding.plusBottom(extraBottom, direction).withMinStart(railInset, direction)
                     }
-                    SharedArtworkLayout(Modifier.fillMaxSize()) {
+                    SharedArtworkLayout(Modifier.fillMaxSize().nestedScroll(dockAway.connection).followsMenuDrag()) {
                         NavHost(
                             navController = navController,
                             startDestination = if (setupDone) {
@@ -224,7 +228,7 @@ fun WanderApp(
                     navController = navController,
                     viewModel = viewModel,
                     motionScheme = motionScheme,
-                    visibility = DockVisibility(currentRoute, showDockRow, showsMiniPlayer, railInset),
+                    visibility = DockVisibility(currentRoute, dockRowShown, showsMiniPlayer, railInset),
                     sheetState = sheetState,
                     dockInset = dockInset
                 )
@@ -236,7 +240,7 @@ fun WanderApp(
                     dock = SheetDock(
                         bottomInset = if (showChrome) sheetBottomInset else 0.dp,
                         dockedHeight = dockedPlayerHeight,
-                        pairedWithDockRow = showDockRow
+                        pairedWithDockRow = dockRowShown
                     ),
                     isVisible = showsMiniPlayer && showChrome,
                     coverSeed = shellCoverSeed,

@@ -110,10 +110,11 @@
     <string name="common_could_not_listen">Impossible d\'écouter</string>
     <string name="common_create">Créer</string>
     <string name="common_delete_offline_file">Supprimer un fichier hors ligne</string>
+    <string name="common_delete">Supprimer</string>
     <string name="common_delete_playlist">Supprimer la playlist</string>
-    <string name="confirm_delete_playlist_title">Supprimer \"%1$s\" ?</string>
+    <string name="confirm_delete_playlist_title">Supprimer « %1$s » ?</string>
     <string name="confirm_delete_playlist_local">Cette playlist Wanda n\'existe que sur cet appareil. Elle ne peut pas être récupérée.</string>
-    <string name="confirm_delete_playlist_remote">Il sera également supprimé de %1$s pour tous les appareils qui l\'utilisent. Il ne pourra pas être rétabli.</string>
+    <string name="confirm_delete_playlist_remote">Elle sera aussi supprimée de %1$s, sur tous les appareils qui l\'utilisent. Elle ne pourra pas être rétablie.</string>
     <string name="confirm_delete_download_title">Souhaitez-vous supprimer le fichier téléchargé ?</string>
     <string name="confirm_delete_download_message">«%1$s» sera à nouveau disponible en streaming, mais il faudra le télécharger à nouveau pour pouvoir le visionner hors ligne.</string>
     <string name="confirm_clear_queue_title">Vider la file d\'attente ?</string>

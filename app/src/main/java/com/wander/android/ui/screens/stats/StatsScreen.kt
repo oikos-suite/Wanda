@@ -1,9 +1,8 @@
 package com.wander.android.ui.screens.stats
 
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -11,7 +10,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -26,7 +24,10 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wander.android.R
 import com.wander.android.data.repository.ListeningReport
+import com.wander.android.ui.components.ArrivalState
+import com.wander.android.ui.components.arrivalRise
 import com.wander.android.ui.components.listInset
+import com.wander.android.ui.components.rememberArrivalState
 import com.wander.android.ui.theme.sectionTitle
 import java.time.Instant
 import java.time.ZoneId
@@ -49,9 +50,35 @@ fun StatsScreen(
     viewModel: StatsViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    StatsContent(
+        state = state,
+        contentPadding = contentPadding,
+        onBack = onBack,
+        onRetry = viewModel::retry,
+        controls = StatsHeroControls(
+            period = state.window.period,
+            onPeriod = viewModel::setPeriod,
+            pageable = state.report?.isPageable == true,
+            isLatest = state.window.isLatest,
+            onEarlier = viewModel::showEarlier,
+            onLater = viewModel::showLater
+        )
+    )
+}
+
+/** The page for [state], as [StatsScreen] shows it; held apart from the view model to be filmed. */
+@Composable
+internal fun StatsContent(
+    state: StatsUiState,
+    contentPadding: PaddingValues,
+    onBack: () -> Unit,
+    onRetry: () -> Unit,
+    controls: StatsHeroControls
+) {
     val zone = remember { ZoneId.systemDefault() }
     val now = remember(state.window) { System.currentTimeMillis() }
     val allTime = stringResource(R.string.stats_period_all)
+    val arrival = rememberArrivalState(arrived = state.report != null)
 
     LazyColumn(
         contentPadding = contentPadding.listInset(),
@@ -60,14 +87,7 @@ fun StatsScreen(
         item(key = "hero") {
             StatsHero(
                 topSong = state.report?.topSong,
-                controls = StatsHeroControls(
-                    period = state.window.period,
-                    onPeriod = viewModel::setPeriod,
-                    pageable = state.report?.isPageable == true,
-                    isLatest = state.window.isLatest,
-                    onEarlier = viewModel::showEarlier,
-                    onLater = viewModel::showLater
-                ),
+                controls = controls,
                 onBack = onBack,
                 topInset = PaddingValues(top = contentPadding.calculateTopPadding())
             )
@@ -82,7 +102,7 @@ fun StatsScreen(
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Text(text = stringResource(message), style = MaterialTheme.typography.bodyMedium)
-                        TextButton(onClick = viewModel::retry, shapes = ButtonDefaults.shapes()) {
+                        TextButton(onClick = onRetry, shapes = ButtonDefaults.shapes()) {
                             Text(stringResource(R.string.common_try_again))
                         }
                     }
@@ -91,16 +111,13 @@ fun StatsScreen(
         }
 
         if (state.report == null && state.isLoading) {
-            item(key = "loading") {
-                Row(horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth().padding(32.dp)) {
-                    LoadingIndicator()
-                }
-            }
+            item(key = "loading") { StatsSkeleton(modifier = Modifier.animateItem()) }
         }
 
         state.report?.let { report ->
             reportBody(
                 report = report,
+                arrival = arrival,
                 windowLabel = report.window.label(now, zone) ?: allTime,
                 dayLabel = { millis -> formatDay(millis, zone) },
                 // The window's bound is exclusive, and for the open-ended "all" window it is simply now.
@@ -112,18 +129,19 @@ fun StatsScreen(
 
 private fun LazyListScope.reportBody(
     report: ListeningReport,
+    arrival: ArrivalState,
     windowLabel: String,
     dayLabel: (Long) -> String,
     lastDayMillis: Long
 ) {
-    item(key = "summary") { SummaryCard(report, windowLabel) }
-    item(key = "facts") { SummaryFacts(report) }
+    arriving(key = "summary", arrival, order = 0) { SummaryCard(report, windowLabel) }
+    arriving(key = "facts", arrival, order = 1) { SummaryFacts(report) }
     if (report.busiestDay != null || report.artists != null) {
-        item(key = "more_facts") { MoreFacts(report, dayLabel) }
+        arriving(key = "more_facts", arrival, order = 2) { MoreFacts(report, dayLabel) }
     }
 
     val stats = report.stats
-    item(key = "by_day") {
+    arriving(key = "by_day", arrival, order = 3) {
         val count = stats.byDay.size
         ChartCard(title = stringResource(R.string.stats_last_14_days)) {
             DayBars(
@@ -134,7 +152,7 @@ private fun LazyListScope.reportBody(
             )
         }
     }
-    item(key = "by_hour") {
+    arriving(key = "by_hour", arrival, order = 4) {
         ChartCard(title = stringResource(R.string.stats_hour), subtitle = stringResource(R.string.stats_your_own_clock)) {
             HourBars(stats.byHour)
         }
@@ -146,6 +164,19 @@ private fun LazyListScope.reportBody(
     }
 
     item(key = "top_lists") { TopLists(stats) }
+}
+
+/**
+ * One block of the report, fading in with the list's own item animation and, on the report's
+ * arrival, rising into place [order] steps after the first.
+ */
+private fun LazyListScope.arriving(
+    key: String,
+    arrival: ArrivalState,
+    order: Int,
+    content: @Composable () -> Unit
+) = item(key = key) {
+    Box(modifier = Modifier.animateItem().arrivalRise(arrival, order)) { content() }
 }
 
 @Composable

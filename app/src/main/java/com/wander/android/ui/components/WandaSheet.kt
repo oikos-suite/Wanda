@@ -15,6 +15,7 @@ import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -109,7 +110,9 @@ fun WandaSheet(
         // No stretch overscroll inside a sheet. A list pulled down at its top stretches first and
         // only then lets the sheet move, so the first swipe to close did nothing and the second
         // worked. Without it the drag goes straight to the sheet.
-        CompositionLocalProvider(LocalOverscrollFactory provides null) {
+        // A finger still down from the long press that opened this menu can slide onto an action.
+        LaunchedEffect(Unit) { MenuDragPick.armIfHeld() }
+        CompositionLocalProvider(LocalOverscrollFactory provides null, LocalInMenuSheet provides true) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 content = { content(animatedDismiss) }

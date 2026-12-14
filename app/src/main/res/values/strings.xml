@@ -119,6 +119,7 @@
     <string name="common_connected">Connected</string>
     <string name="common_could_not_listen">Could not listen</string>
     <string name="common_create">Create</string>
+    <string name="common_delete">Delete</string>
     <string name="common_delete_offline_file">Delete offline file</string>
     <string name="common_delete_playlist">Delete playlist</string>
     <string name="confirm_delete_playlist_title">Delete “%1$s”?</string>

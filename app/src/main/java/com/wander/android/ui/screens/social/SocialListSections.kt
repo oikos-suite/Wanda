@@ -15,12 +15,13 @@ import com.wander.android.R
 import com.wander.android.data.sources.agro.AgroFriendNowPlaying
 import com.wander.android.data.sources.agro.AgroProfile
 import com.wander.android.ui.components.CuteAvatar
+import com.wander.android.ui.components.FACE_ARTWORK_CORNER
 import com.wander.android.ui.components.GroupedItemGap
 import com.wander.android.ui.components.PersonShape
 import com.wander.android.ui.components.RoundBadge
 import com.wander.android.ui.components.SegmentGap
-import com.wander.android.ui.components.groupedItemShape
-import com.wander.android.ui.components.segmentedShape
+import com.wander.android.ui.components.personFaceKey
+import com.wander.android.ui.components.sharedArtwork
 import com.wander.android.ui.theme.extraColors
 
 /**
@@ -41,10 +42,15 @@ internal fun LazyListScope.allFriendsSection(
         val profile = friends[index]
         val now = playing(profile.username)
         GroupedListItem(
-            shape = segmentedShape(index, friends.size),
+            index = index,
+            count = friends.size,
             headline = profile.name,
             supporting = now?.let { statusLine(it) } ?: stringResource(R.string.social_not_listening),
-            supportingColor = if (now != null) MaterialTheme.extraColors.onLiveContainer else MaterialTheme.colorScheme.outline,
+            supportingColor = if (now != null) {
+                MaterialTheme.extraColors.onLiveContainer
+            } else {
+                MaterialTheme.colorScheme.outline
+            },
             onClick = { onOpenProfile(profile.username) },
             leading = { FriendFace(profile) },
             trailing = {
@@ -54,7 +60,7 @@ internal fun LazyListScope.allFriendsSection(
                     ListChevron()
                 }
             },
-            modifier = Modifier.groupedRow(index)
+            modifier = Modifier.animateItem().groupedRow(index)
         )
     }
 }
@@ -73,13 +79,14 @@ internal fun LazyListScope.requestSection(
     items(count = profiles.size, key = { key + "_" + profiles[it].username }) { index ->
         val profile = profiles[index]
         GroupedListItem(
-            shape = segmentedShape(index, profiles.size),
+            index = index,
+            count = profiles.size,
             headline = profile.name,
             supporting = "@" + profile.username,
             onClick = { onOpenProfile(profile.username) },
             leading = { FriendFace(profile) },
             trailing = { RowActionButton(stringResource(actionLabel)) { onAction(profile.username) } },
-            modifier = Modifier.groupedRow(index)
+            modifier = Modifier.animateItem().groupedRow(index)
         )
     }
 }
@@ -88,7 +95,8 @@ internal fun LazyListScope.requestSection(
 internal fun LazyListScope.activityRow(unread: Int, onOpenActivity: () -> Unit) {
     item(key = "activity") {
         GroupedListItem(
-            shape = groupedItemShape(1, 2),
+            index = 1,
+            count = 2,
             headline = stringResource(R.string.common_activity),
             supporting = if (unread > 0) {
                 pluralStringResource(R.plurals.social_unread_count, unread, unread)
@@ -111,7 +119,14 @@ internal fun LazyListScope.activityRow(unread: Int, onOpenActivity: () -> Unit) 
 
 @Composable
 private fun FriendFace(profile: AgroProfile) {
-    CuteAvatar(seed = profile.username, avatarUrl = profile.avatarUrl, size = 48.dp, shape = PersonShape)
+    CuteAvatar(
+        seed = profile.username,
+        avatarUrl = profile.avatarUrl,
+        size = 48.dp,
+        shape = PersonShape,
+        // Opening their page carries the face up into its hero.
+        modifier = Modifier.sharedArtwork(personFaceKey(profile.username), FACE_ARTWORK_CORNER, FACE_ARTWORK_CORNER)
+    )
 }
 
 @Composable

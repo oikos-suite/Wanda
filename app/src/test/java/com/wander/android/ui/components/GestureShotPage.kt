@@ -57,7 +57,7 @@ internal fun GestureShotPage(
 }
 
 @Composable
-private fun ShotRow(track: UnifiedTrack, held: MutableState<UnifiedTrack?>, rows: MutableMap<String, Rect>) {
+internal fun ShotRow(track: UnifiedTrack, held: MutableState<UnifiedTrack?>, rows: MutableMap<String, Rect>) {
     TrackSwipeSteps(
         track = track,
         liked = false,
@@ -80,13 +80,24 @@ internal fun ShotMenu(track: UnifiedTrack, inPlaylist: Boolean = false, onClosed
     val labels = trackActionLabels(stringResource(R.string.action_remove_from_playlist).takeIf { inPlaylist })
     CompositionLocalProvider(LocalMenuCoverTint provides true) {
         CoverTintedSheet(artworkUrl = track.artworkUrl, onDismissRequest = onClosed) { dismiss ->
+            val queueAnswer = rememberMenuQueueAnswer(track, dismiss)
             val actions = buildTrackActionsList(
                 track = track,
-                state = TrackActionState(playable = true, hasDropFriends = false, jamState = JamUiState()),
+                state = TrackActionState(
+                    playable = true,
+                    hasDropFriends = false,
+                    jamState = JamUiState(),
+                    queued = queueAnswer.queued
+                ),
                 labels = labels,
                 callbacks = shotCallbacks(inPlaylist),
                 suggestToJam = {},
-                sheet = TrackActionSheetFlow(onPickFriend = {}, onChooseShare = {}, animatedDismiss = dismiss)
+                sheet = TrackActionSheetFlow(
+                    onPickFriend = {},
+                    onChooseShare = {},
+                    animatedDismiss = dismiss,
+                    onQueued = queueAnswer.onQueued
+                )
             )
             TrackSheetBody(track, actions, like = SheetLike(liked = false) {})
         }

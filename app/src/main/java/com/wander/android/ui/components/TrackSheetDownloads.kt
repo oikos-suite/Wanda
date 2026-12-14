@@ -1,5 +1,7 @@
 package com.wander.android.ui.components
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
@@ -37,7 +39,7 @@ internal fun rememberTrackSheetDownloads(
         download = { downloads.download(listOf(track)) }.takeIf { downloads.canDownload(track, marks) },
         remove = when {
             !downloads.canRemove(track, marks) -> null
-            removeAsks -> { { onConfirm(ConfirmRequest(title, message, confirmLabel, remove)) } }
+            removeAsks -> { { onConfirm(ConfirmRequest(title, message, confirmLabel, remove, Icons.Rounded.Delete)) } }
             else -> remove
         },
         removeAsks = removeAsks
