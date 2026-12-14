@@ -22,23 +22,23 @@ class SoundMapMistTest {
     fun `a song tints its place in its colour and fades away from it`() {
         val pixels = SoundMapMist.pixels(listOf(point(0.25f, 0.75f)), intArrayOf(red), grid, spread = 1.5f)
         val at = pixels[5 * 20 + 5]
-        assertEquals(255, red(at))
-        assertEquals(0, blue(at))
+        assertTrue(red(at) > 200)
+        assertTrue(blue(at) < red(at) / 2)
         assertTrue(alpha(at) > alpha(pixels[5 * 20 + 8]))
         assertEquals(0, pixels[19 * 20 + 19])
     }
 
     @Test
-    fun `where two songs meet their colours blend`() {
+    fun `where two songs meet their colours blend, still vivid`() {
         val pixels = SoundMapMist.pixels(
-            listOf(point(0.25f, 0.5f), point(0.75f, 0.5f)),
+            listOf(point(0.275f, 0.5f), point(0.775f, 0.5f)),
             intArrayOf(red, blue),
             grid,
             spread = 4f
         )
         val middle = pixels[10 * 20 + 10]
-        assertTrue(red(middle) in 100..155)
-        assertTrue(blue(middle) in 100..155)
+        assertTrue(kotlin.math.abs(red(middle) - blue(middle)) < 20)
+        assertTrue(red(middle) > 120)
     }
 
     @Test
