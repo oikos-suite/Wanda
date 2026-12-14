@@ -86,6 +86,48 @@ class FingerprintBackoffTest {
         assertEquals(listOf("b"), ids)
     }
 
+    @Test
+    fun `without the allowed network only on-device tracks are planned, and the rest is held`() {
+        val plan = FingerprintBatchPlanner.plan(
+            candidates = listOf(candidate("remote"), candidate("local", onDevice = true)),
+            pending = setOf("remote", "local"),
+            requestedId = null,
+            isUnreachable = { false },
+            now = 0L,
+            networkReady = false
+        )
+        assertEquals(listOf("local"), plan.ids)
+        assertTrue(plan.heldForNetwork)
+    }
+
+    @Test
+    fun `nothing is held when every pending track is on the device`() {
+        val plan = FingerprintBatchPlanner.plan(
+            candidates = listOf(candidate("local", onDevice = true), candidate("done")),
+            pending = setOf("local"),
+            requestedId = null,
+            isUnreachable = { false },
+            now = 0L,
+            networkReady = false
+        )
+        assertEquals(listOf("local"), plan.ids)
+        assertFalse(plan.heldForNetwork)
+    }
+
+    @Test
+    fun `with the network every eligible track is planned`() {
+        val plan = FingerprintBatchPlanner.plan(
+            candidates = listOf(candidate("remote"), candidate("local", onDevice = true)),
+            pending = setOf("remote", "local"),
+            requestedId = null,
+            isUnreachable = { false },
+            now = 0L,
+            networkReady = true
+        )
+        assertEquals(listOf("local", "remote"), plan.ids)
+        assertFalse(plan.heldForNetwork)
+    }
+
     private fun candidate(
         id: String,
         attempts: Int = 0,
