@@ -54,7 +54,7 @@ internal fun LazyListScope.allFriendsSection(
                     ListChevron()
                 }
             },
-            modifier = Modifier.groupedRow(index)
+            modifier = Modifier.animateItem().groupedRow(index)
         )
     }
 }
@@ -79,7 +79,7 @@ internal fun LazyListScope.requestSection(
             onClick = { onOpenProfile(profile.username) },
             leading = { FriendFace(profile) },
             trailing = { RowActionButton(stringResource(actionLabel)) { onAction(profile.username) } },
-            modifier = Modifier.groupedRow(index)
+            modifier = Modifier.animateItem().groupedRow(index)
         )
     }
 }

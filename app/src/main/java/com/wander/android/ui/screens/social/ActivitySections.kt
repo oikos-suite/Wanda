@@ -1,6 +1,7 @@
 package com.wander.android.ui.screens.social
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
@@ -31,7 +32,9 @@ internal fun LazyListScope.activitySections(
     if (showInvites) item(key = "blend_invites") { invites() }
     shared.forEachIndexed { index, item ->
         item(key = "s_" + item.drop.id) {
-            SharedWithMeRow(item, index, shared.size, onOpen = { onOpenThread(item.drop.fromUser) })
+            Box(Modifier.animateItem()) {
+                SharedWithMeRow(item, index, shared.size, onOpen = { onOpenThread(item.drop.fromUser) })
+            }
         }
     }
 
@@ -39,25 +42,27 @@ internal fun LazyListScope.activitySections(
     releases.forEachIndexed { index, item ->
         item(key = "r_" + item.release.recordingId) {
             val artist = item.release.artist
-            ReleaseRow(
-                item = item,
-                index = index,
-                count = releases.size,
-                resolving = resolving == item.release.recordingId,
-                onOpen = artist.takeIf { it.isNotBlank() }?.let {
-                    { onOpenArtist(artist, item.release.artistId.takeIf(String::isNotBlank)) }
-                },
-                onPlay = { onPlayRelease(item.release) }
-            )
+            Box(Modifier.animateItem()) {
+                ReleaseRow(
+                    item = item,
+                    index = index,
+                    count = releases.size,
+                    resolving = resolving == item.release.recordingId,
+                    onOpen = artist.takeIf { it.isNotBlank() }?.let {
+                        { onOpenArtist(artist, item.release.artistId.takeIf(String::isNotBlank)) }
+                    },
+                    onPlay = { onPlayRelease(item.release) }
+                )
+            }
         }
     }
 
     if (circle.isNotEmpty()) overline("circle", R.string.activity_section_circle)
     circle.forEachIndexed { index, item ->
-        item(key = item.key) { FeedItemCard(item.item, index, circle.size, onOpenProfile) }
+        item(key = item.key) { FeedItemCard(item.item, index, circle.size, onOpenProfile, Modifier.animateItem()) }
     }
 }
 
 private fun LazyListScope.overline(key: String, @StringRes title: Int) {
-    item(key = "overline_$key") { SectionOverline(stringResource(title)) }
+    item(key = "overline_$key") { SectionOverline(stringResource(title), Modifier.animateItem()) }
 }

@@ -92,7 +92,12 @@ internal fun CircleScreen(
             if (state.feed.isNotEmpty()) {
                 item(key = "feed_header") { SectionTitle(stringResource(R.string.social_lately_circle)) }
                 items(count = state.feed.size, key = { index -> "feed_$index" }) { index ->
-                    FeedItemCard(state.feed[index], index = index, count = state.feed.size)
+                    FeedItemCard(
+                        state.feed[index],
+                        index = index,
+                        count = state.feed.size,
+                        modifier = Modifier.animateItem()
+                    )
                 }
             }
         }

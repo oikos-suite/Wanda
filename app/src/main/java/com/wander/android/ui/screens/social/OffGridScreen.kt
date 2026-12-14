@@ -1,5 +1,6 @@
 package com.wander.android.ui.screens.social
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -116,14 +117,16 @@ internal fun OffGridScreen(
                     item(key = "searching") { SearchingRow() }
                 }
                 itemsIndexed(state.peers, key = { _, peer -> peer.beacon.deviceId }) { index, peer ->
-                    PeerRow(
-                        peer = peer,
-                        index = index,
-                        count = state.peers.size,
-                        isLinked = state.isLinkedTo(peer.beacon.deviceId),
-                        isBusy = state.isConnecting,
-                        onClick = { viewModel.connect(peer) }
-                    )
+                    Box(Modifier.animateItem()) {
+                        PeerRow(
+                            peer = peer,
+                            index = index,
+                            count = state.peers.size,
+                            isLinked = state.isLinkedTo(peer.beacon.deviceId),
+                            isBusy = state.isConnecting,
+                            onClick = { viewModel.connect(peer) }
+                        )
+                    }
                 }
             }
         }
