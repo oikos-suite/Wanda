@@ -38,7 +38,7 @@ def api(method, *params):
 def wait_up():
     for _ in range(60):
         try:
-            http("/ping")
+            urllib.request.urlopen(base + "/ping", timeout=5).read()
             return
         except OSError:
             time.sleep(2)
