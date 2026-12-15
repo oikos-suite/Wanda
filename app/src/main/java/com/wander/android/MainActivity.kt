@@ -8,6 +8,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -18,6 +19,8 @@ import com.wander.android.core.playback.PlayerConnection
 import com.wander.android.core.security.SecureStorage
 import com.wander.android.data.sources.agro.AgroHandoffPublisher
 import com.wander.android.ui.WanderApp
+import com.wander.android.ui.components.LocalGlass
+import com.wander.android.ui.components.rememberGlass
 import com.wander.android.ui.screens.startup.DatabaseTooOldScreen
 import com.wander.android.ui.theme.ThemeMode
 import com.wander.android.ui.theme.WanderTheme
@@ -73,6 +76,7 @@ class MainActivity : ComponentActivity() {
             val monet by secureStorage.isMonetDynamic.collectAsStateWithLifecycle()
             val reduceMotion by secureStorage.isReduceMotion.collectAsStateWithLifecycle()
             val themeMode by secureStorage.displayPrefs.themeMode.collectAsStateWithLifecycle()
+            val glass by secureStorage.displayPrefs.isGlassEnabled.collectAsStateWithLifecycle()
             val darkTheme = ThemeMode.fromKey(themeMode).isDark()
 
             // The bar icons follow the app's theme, not the phone's: with a forced Light theme on
@@ -91,7 +95,13 @@ class MainActivity : ComponentActivity() {
                 darkTheme = darkTheme,
                 reduceMotion = reduceMotion
             ) {
-                if (databaseTooOld) DatabaseTooOldScreen() else WanderApp(playerConnection = playerConnection)
+                if (databaseTooOld) {
+                    DatabaseTooOldScreen()
+                } else {
+                    CompositionLocalProvider(LocalGlass provides rememberGlass(glass)) {
+                        WanderApp(playerConnection = playerConnection)
+                    }
+                }
             }
         }
     }

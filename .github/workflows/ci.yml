@@ -64,6 +64,11 @@ jobs:
             exit 1
           }
 
+      # Lint leaves the daemon's heap nearly full. Dexing only needs much of it when a dependency
+      # changes, and then it crawled in that heap until the job timed out: build in a fresh daemon.
+      - name: Free the Gradle daemon's memory
+        run: ./gradlew --stop
+
       - name: Build Debug APK
         run: ./gradlew :app:assembleDebug
 

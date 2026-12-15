@@ -19,11 +19,12 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.draw.drawBehind
+import com.wander.android.ui.components.LocalGlass
 import com.wander.android.ui.components.MiniArtworkSize
 import com.wander.android.ui.components.MiniRowVerticalPadding
 import com.wander.android.ui.components.bouncySpec
@@ -201,6 +202,7 @@ fun PlayerSheet(
             // pushes to two different final colours. The strip's background didn't match the full
             // player it grows into; it jumped to a different shade the moment the drag started.
             val baseColor = MaterialTheme.colorScheme.background
+            val glass = LocalGlass.current != null
 
             // Modifier order matters here. Outside in:
             //   graphicsLayer  — translation, corner and shadow, clipping to the *animated* box
@@ -217,12 +219,14 @@ fun PlayerSheet(
                         } else {
                             (sheetHeight - dockedHeightState.value - bottomInsetState.value - MiniPlayerGap).toPx()
                         }
-                        applySheetChrome(sheetState, pairednessState.value)
+                        applySheetChrome(sheetState, pairednessState.value, glass)
                     }
+                    .sheetGlass(sheetState) { pairednessState.value }
                     // Drawn rather than composed: the colour changes every frame of a drag, and a
                     // `background(...)` argument would recompose the sheet along with it.
                     .drawBehind {
-                        drawPlayerSheetBackground(baseColor, coverSeed, seekProgress())
+                        val alpha = sheetFillAlpha(glass, sheetState.progress)
+                        drawPlayerSheetBackground(baseColor, coverSeed, seekProgress(), alpha)
                     }
                     .sheetLayout(sheetState, sheetHeight) { dockedHeightState.value }
                     .sheetDraggable(sheetState, dockedDismiss, sheetHeight)

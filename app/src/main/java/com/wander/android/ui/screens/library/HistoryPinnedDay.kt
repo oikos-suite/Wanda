@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
 import com.wander.android.data.model.HistoryTrack
@@ -32,12 +33,14 @@ import java.time.ZoneId
  * long evening never leaves the reader wondering which day these plays were. When the next day's
  * pill arrives in the list, the pinned one gives way to it: the label rolls up to the new day
  * rather than snapping, and it leaves entirely while a day's own pill is in view at the top.
+ * [top] is the header the log scrolls under, if any (see `SubPageLayout`): the pill pins below it.
  */
 @Composable
 internal fun BoxScope.HistoryPinnedDay(
     plays: LazyPagingItems<HistoryTrack>,
     listState: LazyListState,
-    zone: ZoneId
+    zone: ZoneId,
+    top: Dp
 ) {
     // How far the first row of a day may scroll before its own pill, at the head of that row, has gone.
     val pillReach = with(LocalDensity.current) { PillReach.roundToPx() }
@@ -50,7 +53,7 @@ internal fun BoxScope.HistoryPinnedDay(
         visible = day != null,
         enter = fadeIn(motion.fastEffectsSpec()) + slideInVertically(motion.fastSpatialSpec()) { -it / 2 },
         exit = fadeOut(motion.fastEffectsSpec()) + slideOutVertically(motion.fastSpatialSpec()) { -it / 2 },
-        modifier = Modifier.align(Alignment.TopStart).padding(start = 20.dp, top = 8.dp)
+        modifier = Modifier.align(Alignment.TopStart).padding(start = 20.dp, top = top + 8.dp)
     ) {
         AnimatedContent(
             targetState = shown,

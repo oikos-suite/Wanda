@@ -1,8 +1,5 @@
 package com.wander.android.ui.screens.settings
 
-import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.MutableSharedFlow
 import android.content.Context
 import android.content.IntentSender
 import androidx.lifecycle.ViewModel
@@ -25,11 +22,14 @@ import com.wander.android.data.sources.agro.AgroVisibility
 import com.wander.android.ui.theme.ThemeMode
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
 internal class SettingsViewModel @Inject constructor(
@@ -115,6 +115,7 @@ internal class SettingsViewModel @Inject constructor(
     val isMonetDynamic: StateFlow<Boolean> = secureStorage.isMonetDynamic
     val isAmoledBlack: StateFlow<Boolean> = secureStorage.isAmoledBlack
     val isBackBlurEnabled: StateFlow<Boolean> = secureStorage.isBackBlurEnabled
+    val isGlassEnabled: StateFlow<Boolean> = secureStorage.displayPrefs.isGlassEnabled
     val isImmersivePlayer: StateFlow<Boolean> = secureStorage.isImmersivePlayer
     val isCoverArtThemeEnabled: StateFlow<Boolean> = secureStorage.isCoverArtThemeEnabled
     val isReduceMotion: StateFlow<Boolean> = secureStorage.isReduceMotion
@@ -129,6 +130,7 @@ internal class SettingsViewModel @Inject constructor(
     fun setMonetDynamic(enabled: Boolean) = secureStorage.setMonetDynamic(enabled)
     fun setAmoledBlack(enabled: Boolean) = secureStorage.setAmoledBlack(enabled)
     fun setBackBlurEnabled(enabled: Boolean) = secureStorage.setBackBlurEnabled(enabled)
+    fun setGlassEnabled(enabled: Boolean) = secureStorage.displayPrefs.setGlassEnabled(enabled)
     fun setImmersivePlayer(enabled: Boolean) = secureStorage.setImmersivePlayer(enabled)
     fun setCoverArtThemeEnabled(enabled: Boolean) = secureStorage.setCoverArtThemeEnabled(enabled)
     fun setReduceMotion(enabled: Boolean) = secureStorage.setReduceMotion(enabled)

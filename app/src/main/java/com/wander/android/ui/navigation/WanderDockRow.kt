@@ -39,7 +39,9 @@ import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
+import com.wander.android.ui.components.GLASS_CONTROL_ALPHA
 import com.wander.android.ui.components.Haptics
+import com.wander.android.ui.components.LocalGlass
 import com.wander.android.ui.components.rememberHaptics
 import com.wander.android.ui.components.rememberPressScale
 
@@ -175,7 +177,9 @@ private fun DockIconButton(
         targetValue = if (selected) {
             MaterialTheme.colorScheme.primary
         } else {
-            MaterialTheme.colorScheme.surfaceContainerLowest
+            MaterialTheme.colorScheme.surfaceContainerLowest.let {
+                if (LocalGlass.current == null) it else it.copy(alpha = GLASS_CONTROL_ALPHA)
+            }
         },
         animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
         label = stringResource(R.string.common_container, label)

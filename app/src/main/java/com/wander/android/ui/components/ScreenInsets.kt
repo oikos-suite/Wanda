@@ -47,7 +47,11 @@ fun PaddingValues.listInset(extraBottom: Dp = 0.dp): PaddingValues {
     )
 }
 
-/** The bottom inset only, for a list whose container already took [headerInset]'s side edges. */
+/**
+ * The bottom inset only, for a list whose container already took [headerInset]'s side edges.
+ * [top] keeps the first row clear of a header the list scrolls under (see [SubPageLayout]);
+ * [extraBottom] is added below the last item.
+ */
 @Composable
-fun PaddingValues.nestedListInset(): PaddingValues =
-    PaddingValues(bottom = calculateBottomPadding())
+fun PaddingValues.nestedListInset(top: Dp = 0.dp, extraBottom: Dp = 0.dp): PaddingValues =
+    PaddingValues(top = top, bottom = calculateBottomPadding() + extraBottom)

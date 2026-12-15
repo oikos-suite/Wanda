@@ -26,6 +26,7 @@ import com.wander.android.ui.components.CompactHeroBarHeight
 import com.wander.android.ui.components.CompactHeroTopBar
 import com.wander.android.ui.components.RankedList
 import com.wander.android.ui.components.collapsingTitleSource
+import com.wander.android.ui.components.glassSource
 import com.wander.android.ui.components.listInset
 import com.wander.android.ui.components.rememberCollapsingTitleState
 import com.wander.android.ui.theme.profileName
@@ -70,7 +71,7 @@ internal fun ProfileScreen(
                 end = sides.calculateEndPadding(direction),
                 bottom = sides.calculateBottomPadding()
             ),
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize().glassSource(titleState.glass)
         ) {
             val profile = state.profile
             if (profile == null) {

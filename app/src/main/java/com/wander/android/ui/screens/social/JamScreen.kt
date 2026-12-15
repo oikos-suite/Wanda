@@ -1,6 +1,6 @@
 package com.wander.android.ui.screens.social
 
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -32,8 +32,8 @@ import com.wander.android.ui.components.ActionEmphasis
 import com.wander.android.ui.components.ConfirmRequest
 import com.wander.android.ui.components.PillButton
 import com.wander.android.ui.components.SubPageHeader
-import com.wander.android.ui.components.headerInset
-import com.wander.android.ui.components.listInset
+import com.wander.android.ui.components.SubPageLayout
+import com.wander.android.ui.components.nestedListInset
 import com.wander.android.ui.components.rememberConfirmState
 import com.wander.android.ui.components.staticPageGlow
 import com.wander.android.ui.theme.CoverTintedTheme
@@ -72,18 +72,14 @@ internal fun JamScreen(
     ) {
         Surface(color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxSize()) {
             val listState = rememberLazyListState()
-            Column(modifier = Modifier.fillMaxSize().staticPageGlow()) {
-                JamTopBar(
-                    contentPadding,
-                    state.jam,
-                    lifted = listState.canScrollBackward,
-                    onCollapse = onBack,
-                    onExit = viewModel::leave
-                )
-
+            SubPageLayout(
+                insets = contentPadding,
+                modifier = Modifier.fillMaxSize().staticPageGlow(),
+                header = { JamTopBar(state.jam, listState.canScrollBackward, onBack, viewModel::leave) }
+            ) { top ->
                 if (!state.isPaired) {
-                    NotPairedNotice(onOpenSettings = onOpenSettings)
-                    return@Column
+                    Box(Modifier.padding(top = top)) { NotPairedNotice(onOpenSettings = onOpenSettings) }
+                    return@SubPageLayout
                 }
 
                 val jam = state.jam
@@ -92,7 +88,7 @@ internal fun JamScreen(
                     val (justLeft, earlier) = state.recaps.partition { it.id == state.justLeftRecap }
                     LazyColumn(
                         state = listState,
-                        contentPadding = contentPadding.listInset(extraBottom = 28.dp),
+                        contentPadding = contentPadding.nestedListInset(top, extraBottom = 28.dp),
                         modifier = Modifier.fillMaxSize()
                     ) {
                         items(justLeft, key = { "recap-${it.id}" }) { recap -> RecapItem(recap, state, viewModel) }
@@ -111,10 +107,10 @@ internal fun JamScreen(
                         // most often here to start a jam, and last night's can wait a scroll.
                         items(earlier, key = { "recap-${it.id}" }) { recap -> RecapItem(recap, state, viewModel) }
                     }
-                    return@Column
+                    return@SubPageLayout
                 }
 
-                JamRoom(jam, state, contentPadding, listState, viewModel)
+                JamRoom(jam, state, contentPadding.nestedListInset(top, extraBottom = 28.dp), listState, viewModel)
             }
         }
     }
@@ -135,13 +131,13 @@ private fun LazyItemScope.RecapItem(recap: StoredJamRecap, state: JamUiState, vi
 private fun JamRoom(
     jam: Jam,
     state: JamUiState,
-    contentPadding: PaddingValues,
+    listPadding: PaddingValues,
     listState: LazyListState,
     viewModel: JamViewModel
 ) {
     LazyColumn(
         state = listState,
-        contentPadding = contentPadding.listInset(extraBottom = 28.dp),
+        contentPadding = listPadding,
         modifier = Modifier.fillMaxSize()
     ) {
         item(key = "now") { JamNowPlayingCard(jam, state.unresolvable, state.outOfSync, viewModel) }
@@ -191,7 +187,6 @@ private fun JamRoom(
  */
 @Composable
 private fun JamTopBar(
-    contentPadding: PaddingValues,
     jam: Jam?,
     lifted: Boolean,
     onCollapse: () -> Unit,
@@ -209,7 +204,6 @@ private fun JamTopBar(
         onBack = onCollapse,
         backIcon = Icons.Rounded.KeyboardArrowDown,
         backLabel = stringResource(R.string.jam_collapse),
-        modifier = Modifier.padding(contentPadding.headerInset()),
         lifted = lifted
     ) {
         if (jam != null) {

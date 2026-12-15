@@ -31,6 +31,7 @@ internal data class SettingsUiState(
     val monet: Boolean,
     val amoled: Boolean,
     val backBlur: Boolean,
+    val glass: Boolean,
     val immersivePlayer: Boolean,
     val coverArtTheme: Boolean,
     val reduceMotion: Boolean,
@@ -107,6 +108,7 @@ internal fun rememberSettingsUiState(viewModel: SettingsViewModel): SettingsUiSt
     val monet by viewModel.isMonetDynamic.collectAsStateWithLifecycle()
     val amoled by viewModel.isAmoledBlack.collectAsStateWithLifecycle()
     val backBlur by viewModel.isBackBlurEnabled.collectAsStateWithLifecycle()
+    val glass by viewModel.isGlassEnabled.collectAsStateWithLifecycle()
     val immersivePlayer by viewModel.isImmersivePlayer.collectAsStateWithLifecycle()
     val coverArtTheme by viewModel.isCoverArtThemeEnabled.collectAsStateWithLifecycle()
     val reduceMotion by viewModel.isReduceMotion.collectAsStateWithLifecycle()
@@ -169,6 +171,7 @@ internal fun rememberSettingsUiState(viewModel: SettingsViewModel): SettingsUiSt
         monet = monet,
         amoled = amoled,
         backBlur = backBlur,
+        glass = glass,
         immersivePlayer = immersivePlayer,
         coverArtTheme = coverArtTheme,
         reduceMotion = reduceMotion,

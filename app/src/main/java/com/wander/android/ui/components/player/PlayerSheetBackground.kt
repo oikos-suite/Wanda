@@ -39,14 +39,20 @@ private const val DriftRangeFraction = 0.22f
  * [ScrimBlendAmount] so it never dominates the surface, and fades to fully transparent well short of
  * the sheet's bottom edge — the base colour is what the player's controls always sit on.
  */
-internal fun DrawScope.drawPlayerSheetBackground(baseColor: Color, coverSeed: Color?, seekProgress: Float) {
+internal fun DrawScope.drawPlayerSheetBackground(
+    baseColor: Color,
+    coverSeed: Color?,
+    seekProgress: Float,
+    /** Below 1 while the strip is frosted glass — see `sheetFillAlpha`. */
+    alpha: Float = 1f
+) {
     if (coverSeed == null) {
-        drawRect(baseColor)
+        drawRect(baseColor, alpha = alpha)
         return
     }
     val tint = lerpColor(coverSeed, Color.Black, DeepenAmount)
     val flat = lerpColor(baseColor, tint, SeedBlendAmount)
-    drawRect(flat)
+    drawRect(flat, alpha = alpha)
 
     val bright = lerpColor(coverSeed, Color.White, LiftAmount)
     val driftX = lerp(0.5f - DriftRangeFraction / 2f, 0.5f + DriftRangeFraction / 2f, seekProgress.coerceIn(0f, 1f))
@@ -62,6 +68,7 @@ internal fun DrawScope.drawPlayerSheetBackground(baseColor: Color, coverSeed: Co
             ),
             center = Offset(size.width * driftX, 0f),
             radius = size.width.coerceAtLeast(1f)
-        )
+        ),
+        alpha = alpha
     )
 }
