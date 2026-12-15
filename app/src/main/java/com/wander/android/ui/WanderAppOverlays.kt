@@ -5,7 +5,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
@@ -18,6 +20,7 @@ import com.wander.android.ui.components.AttachedBar
 import com.wander.android.ui.components.JamBar
 import com.wander.android.ui.components.ListenAlongBar
 import com.wander.android.ui.components.ListenersBar
+import com.wander.android.ui.components.LocalGlass
 import com.wander.android.ui.components.PlayerAttachedBarSlot
 import com.wander.android.ui.components.QueueFlight
 import com.wander.android.ui.components.SyncOfferSheet
@@ -74,6 +77,9 @@ internal fun BoxScope.WanderAppOverlays(
     // Both bottom-anchored cards belong to the browsing surface, not to the player: floating
     // them over a full-screen Now Playing reads as a stray dialog.
     val sheetCollapsed = sheetState.targetValue == PlayerSheetValue.COLLAPSED
+    // The shell's glass blurs the screens, so over an open player a notice would show the page
+    // hidden behind it: it stays solid until the player is fully docked again.
+    val overScreens by remember(sheetState) { derivedStateOf { sheetState.progress == 0f } }
 
     val syncOffer by viewModel.syncOffer.collectAsStateWithLifecycle()
     val syncCovers by viewModel.syncCovers.collectAsStateWithLifecycle()
@@ -196,6 +202,7 @@ internal fun BoxScope.WanderAppOverlays(
         hostState = snackbarHostState,
         modifier = Modifier
             .align(Alignment.TopCenter)
-            .statusBarsPadding()
+            .statusBarsPadding(),
+        glass = LocalGlass.current.takeIf { overScreens }
     )
 }

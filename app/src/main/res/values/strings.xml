@@ -707,6 +707,8 @@
     <string name="settings_unlit_pixels_oled_screens_use">Unlit pixels on OLED screens use no power</string>
     <string name="settings_back_blur">Blur behind back gestures</string>
     <string name="settings_back_blur_subtitle">Soften what a back swipe reveals, sharpening as you pull</string>
+    <string name="settings_glass">Frosted glass</string>
+    <string name="settings_glass_subtitle">Blur what scrolls under the dock, the player, the top bars and the notices</string>
     <string name="settings_unpair">Unpair</string>
     <string name="settings_unpair_from_agro">Unpair from Agro?</string>
     <string name="settings_use_default">Use default</string>

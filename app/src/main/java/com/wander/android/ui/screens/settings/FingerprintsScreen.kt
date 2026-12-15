@@ -29,8 +29,8 @@ import com.wander.android.core.audio.fingerprint.EmbeddingModelManager
 import com.wander.android.data.model.SourceType
 import com.wander.android.ui.components.SectionOverline
 import com.wander.android.ui.components.SubPageHeader
+import com.wander.android.ui.components.SubPageLayout
 import com.wander.android.ui.components.TrackRow
-import com.wander.android.ui.components.headerInset
 import com.wander.android.ui.components.nestedListInset
 import com.wander.android.ui.components.pageGlow
 
@@ -54,21 +54,25 @@ internal fun FingerprintsScreen(
     // The source whose songs are listed below the groups, by name so it survives rotation.
     var opened by rememberSaveable { mutableStateOf<SourceType?>(null) }
 
-    Column(modifier = Modifier.fillMaxSize().pageGlow(listState).padding(contentPadding.headerInset())) {
-        SubPageHeader(
-            title = stringResource(R.string.settings_fingerprints),
-            onBack = onBack,
-            lifted = listState.canScrollBackward
-        )
-
+    SubPageLayout(
+        insets = contentPadding,
+        modifier = Modifier.fillMaxSize().pageGlow(listState),
+        header = {
+            SubPageHeader(
+                title = stringResource(R.string.settings_fingerprints),
+                onBack = onBack,
+                lifted = listState.canScrollBackward
+            )
+        }
+    ) { top ->
         if (state.isLoading) {
-            LoadingIndicator(modifier = Modifier.padding(24.dp))
-            return
+            LoadingIndicator(modifier = Modifier.padding(top = top).padding(24.dp))
+            return@SubPageLayout
         }
 
         LazyColumn(
             state = listState,
-            contentPadding = contentPadding.nestedListInset(),
+            contentPadding = contentPadding.nestedListInset(top),
             modifier = Modifier.fillMaxSize()
         ) {
             item(key = "summary") {

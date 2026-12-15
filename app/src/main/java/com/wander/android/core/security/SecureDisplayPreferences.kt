@@ -21,6 +21,10 @@ internal class SecureDisplayPreferences(private val prefs: SharedPreferences) {
     private val _isBackBlurEnabled = MutableStateFlow(prefs.getBoolean(KEY_BACK_BLUR, true))
     val isBackBlurEnabled: StateFlow<Boolean> = _isBackBlurEnabled.asStateFlow()
 
+    /** Frosted glass under the dock, the player, the bars and the notices — see `LocalGlass`. */
+    private val _isGlassEnabled = MutableStateFlow(prefs.getBoolean(KEY_GLASS, true))
+    val isGlassEnabled: StateFlow<Boolean> = _isGlassEnabled.asStateFlow()
+
     private val _isMonetDynamic = MutableStateFlow(prefs.getBoolean(KEY_MONET_DYNAMIC, true))
     val isMonetDynamic: StateFlow<Boolean> = _isMonetDynamic.asStateFlow()
 
@@ -73,6 +77,11 @@ internal class SecureDisplayPreferences(private val prefs: SharedPreferences) {
     fun setBackBlurEnabled(enabled: Boolean) {
         prefs.edit { putBoolean(KEY_BACK_BLUR, enabled) }
         _isBackBlurEnabled.value = enabled
+    }
+
+    fun setGlassEnabled(enabled: Boolean) {
+        prefs.edit { putBoolean(KEY_GLASS, enabled) }
+        _isGlassEnabled.value = enabled
     }
 
     fun setMonetDynamic(enabled: Boolean) {
@@ -138,6 +147,7 @@ internal class SecureDisplayPreferences(private val prefs: SharedPreferences) {
         _isAmoledBlack.value = prefs.getBoolean(KEY_AMOLED_BLACK, false)
         _themeMode.value = prefs.getString(KEY_THEME_MODE, "").orEmpty()
         _isBackBlurEnabled.value = prefs.getBoolean(KEY_BACK_BLUR, true)
+        _isGlassEnabled.value = prefs.getBoolean(KEY_GLASS, true)
         _isMonetDynamic.value = prefs.getBoolean(KEY_MONET_DYNAMIC, true)
         _isImmersivePlayer.value = prefs.getBoolean(KEY_IMMERSIVE_PLAYER, false)
         _isCoverArtThemeEnabled.value = prefs.getBoolean(KEY_COVER_ART_THEME, true)

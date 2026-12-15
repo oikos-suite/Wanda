@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.BlurLinear
 import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.Contrast
 import androidx.compose.material.icons.rounded.Dashboard
@@ -19,6 +20,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.stringResource
 import com.wander.android.R
 import com.wander.android.ui.components.GroupedCard
+import com.wander.android.ui.components.isGlassSupported
 import com.wander.android.ui.components.rememberShelfEntranceScale
 import com.wander.android.ui.theme.ThemeMode
 
@@ -98,7 +100,7 @@ internal fun LazyListScope.appearanceTab(
     }
 
     lookSection(key = "motion", title = R.string.settings_section_motion_effects, index = 4) {
-        listOf(
+        listOfNotNull<@Composable () -> Unit>(
             {
                 SettingsToggle(
                     title = stringResource(R.string.settings_reduce_motion),
@@ -119,6 +121,20 @@ internal fun LazyListScope.appearanceTab(
                     onCheckedChange = actions.onBackBlurChange,
                     icon = Icons.Rounded.BlurOn
                 )
+            },
+            // Only where the phone can blur what lies behind a view: elsewhere there is no glass.
+            if (isGlassSupported()) {
+                {
+                    SettingsToggle(
+                        title = stringResource(R.string.settings_glass),
+                        subtitle = stringResource(R.string.settings_glass_subtitle),
+                        checked = state.glass,
+                        onCheckedChange = actions.onGlassChange,
+                        icon = Icons.Rounded.BlurLinear
+                    )
+                }
+            } else {
+                null
             }
         )
     }

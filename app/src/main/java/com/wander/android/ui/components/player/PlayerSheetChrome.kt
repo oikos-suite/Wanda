@@ -3,6 +3,7 @@ package com.wander.android.ui.components.player
 import androidx.activity.BackEventCompat
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.GraphicsLayerScope
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp as lerpDp
@@ -40,13 +41,12 @@ private val PredictiveBackMaxShift: Dp = 8.dp
 private val PredictiveBackCorner: Dp = 28.dp
 
 /**
- * Corner silhouette, shadow and predictive-back pose of the player card, applied inside the
- * sheet's `graphicsLayer` so every read of `sheetState` stays out of composition scope.
+ * The card's corner silhouette at this point of the drag, a back swipe included — shared by its
+ * clip and by the glass edge drawn along it (`sheetGlass`).
  */
-internal fun GraphicsLayerScope.applySheetChrome(sheetState: PlayerSheetState, pairedness: Float) {
+internal fun Density.sheetShape(sheetState: PlayerSheetState, pairedness: Float): RoundedCornerShape {
     val progress = sheetState.progress
-    val backVisual = sheetState.predictiveBackVisual
-    val backRadius = PredictiveBackCorner.toPx() * backVisual
+    val backRadius = PredictiveBackCorner.toPx() * sheetState.predictiveBackVisual
     // Exterior (top) vs interior (bottom, facing the dock row) at pairedness 1,
     // both equal to a full stadium at pairedness 0 (alone) — see `AloneCorner`'s
     // doc.
@@ -55,7 +55,7 @@ internal fun GraphicsLayerScope.applySheetChrome(sheetState: PlayerSheetState, p
     val interiorBase = lerpDp(AloneCorner, PairedInteriorCorner, p).toPx()
     val exteriorRadius = maxOf(exteriorBase * (1f - progress), backRadius)
     val interiorRadius = maxOf(interiorBase * (1f - progress), backRadius)
-    shape = RoundedCornerShape(
+    return RoundedCornerShape(
         topStart = exteriorRadius,
         topEnd = exteriorRadius,
         // Square against the screen edge only at the very end of the travel —
@@ -63,8 +63,21 @@ internal fun GraphicsLayerScope.applySheetChrome(sheetState: PlayerSheetState, p
         bottomStart = maxOf(interiorRadius * (1f - progress), backRadius),
         bottomEnd = maxOf(interiorRadius * (1f - progress), backRadius)
     )
+}
+
+/**
+ * Corner silhouette, shadow and predictive-back pose of the player card, applied inside the
+ * sheet's `graphicsLayer` so every read of `sheetState` stays out of composition scope.
+ *
+ * On [glass] the docked strip casts no shadow — under a see-through card it would show as a grey
+ * smudge across it — and the shadow grows back in as the card turns opaque on its way up.
+ */
+internal fun GraphicsLayerScope.applySheetChrome(sheetState: PlayerSheetState, pairedness: Float, glass: Boolean) {
+    val progress = sheetState.progress
+    val backVisual = sheetState.predictiveBackVisual
+    shape = sheetShape(sheetState, pairedness)
     clip = true
-    shadowElevation = (6.dp + 2.dp * progress).toPx()
+    shadowElevation = if (glass) (8.dp * progress).toPx() else (6.dp + 2.dp * progress).toPx()
 
     // A predictive-back swipe shrinks the whole card toward its centre, rounds its
     // corners and nudges it away from the edge being swiped from — the system's

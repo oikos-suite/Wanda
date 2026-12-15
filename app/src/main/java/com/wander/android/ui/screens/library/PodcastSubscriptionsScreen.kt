@@ -3,7 +3,6 @@ package com.wander.android.ui.screens.library
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -35,8 +34,8 @@ import com.wander.android.R
 import com.wander.android.core.database.entity.PodcastEntity
 import com.wander.android.ui.components.ConfirmDialog
 import com.wander.android.ui.components.EmptyState
+import com.wander.android.ui.components.SubPageLayout
 import com.wander.android.ui.components.WandaNoticeHost
-import com.wander.android.ui.components.headerInset
 import com.wander.android.ui.components.nestedListInset
 import com.wander.android.ui.components.pageGlow
 import com.wander.android.ui.components.rememberShelfEntranceScale
@@ -83,19 +82,18 @@ internal fun PodcastSubscriptionsScreen(
     )
 
     Box(modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.fillMaxSize().pageGlow(listState).padding(contentPadding.headerInset())) {
-            PodcastSubscriptionsHeader(
-                count = subscriptions?.size,
-                busy = busy,
-                callbacks = callbacks,
-                lifted = listState.canScrollBackward
-            )
-            if (busy) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-
+        SubPageLayout(
+            insets = contentPadding,
+            modifier = Modifier.fillMaxSize().pageGlow(listState),
+            header = {
+                PodcastSubscriptionsHeader(subscriptions?.size, busy, callbacks, lifted = listState.canScrollBackward)
+                if (busy) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            }
+        ) { top ->
             SubscriptionList(
                 subscriptions = subscriptions,
                 listState = listState,
-                contentPadding = contentPadding,
+                listPadding = contentPadding.nestedListInset(top + 8.dp),
                 onAdd = { showAdd = true },
                 onRemove = { removing = it },
                 onAutoDownloadChange = viewModel::setAutoDownload
@@ -121,14 +119,17 @@ internal fun PodcastSubscriptionsScreen(
 private fun SubscriptionList(
     subscriptions: List<PodcastEntity>?,
     listState: LazyListState,
-    contentPadding: PaddingValues,
+    listPadding: PaddingValues,
     onAdd: () -> Unit,
     onRemove: (PodcastEntity) -> Unit,
     onAutoDownloadChange: (String, Boolean) -> Unit
 ) {
     when {
         subscriptions == null -> Unit
-        subscriptions.isEmpty() -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        subscriptions.isEmpty() -> Box(
+            modifier = Modifier.fillMaxSize().padding(top = listPadding.calculateTopPadding()),
+            contentAlignment = Alignment.Center
+        ) {
             EmptyState(
                 title = R.string.podcasts_subscriptions_empty_title,
                 message = R.string.podcasts_subscriptions_empty_message,
@@ -139,8 +140,8 @@ private fun SubscriptionList(
         }
         else -> LazyColumn(
             state = listState,
-            contentPadding = contentPadding.nestedListInset(),
-            modifier = Modifier.fillMaxSize().padding(top = 8.dp)
+            contentPadding = listPadding,
+            modifier = Modifier.fillMaxSize()
         ) {
             itemsIndexed(subscriptions, key = { _, podcast -> podcast.feedUrl }) { index, podcast ->
                 PodcastSubscriptionRow(
