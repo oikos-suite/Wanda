@@ -1,35 +1,34 @@
 package com.wander.android.ui.screens.settings
 
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
-import com.wander.android.ui.components.headerInset
-import com.wander.android.ui.components.nestedListInset
-import com.wander.android.ui.components.rememberShelfEntranceScale
-import com.wander.android.ui.components.staticPageGlow
+import com.wander.android.ui.components.riseIn
+import com.wander.android.ui.components.stagger
 
 /**
- * The settings hub: one list of places to go.
+ * The settings hub: the search field, then one tile per page.
  *
  * This screen used to *be* the settings — seven tabs in a pager, every row of every section only a
- * swipe away and none of them findable. What it holds now is a title and seven rows, each with its
- * own colour and a sentence saying what is behind it; the rows themselves live on the pages this
+ * swipe away and none of them findable. What it holds now is a title and seven tiles, each with its
+ * own tone and two lines saying what is behind it; the rows themselves live on the pages this
  * opens. See [SettingsCategory] for the grouping and [SettingsCategoryScreen] for the pages.
  *
  * Deliberately free of plumbing. The ViewModel, the launchers and the confirmation dialogs are what
@@ -37,8 +36,9 @@ import com.wander.android.ui.components.staticPageGlow
  * Agro refresh and a YouTube token check before drawing a list of seven labels — see
  * [rememberSettingsHost], which is where that now happens.
  *
- * The title reads the same as Library's own header — `headlineLarge` over the page's glow — and the
- * categories are one group of rows in the settings pages' language, each with a chevron.
+ * Laid out as the Oikos design system lays out a settings home: the pages' frame (without a back
+ * arrow, this being a tab, and with the theme's own glow), then the tiles two by two, rising in one
+ * after another.
  */
 @Composable
 internal fun SettingsScreen(
@@ -46,40 +46,52 @@ internal fun SettingsScreen(
     /** The page to open, and the list item on it to bring into view — null for the top. */
     onOpenCategory: (SettingsCategory, String?) -> Unit
 ) {
-    val listState = rememberLazyListState()
     // Saved, so coming back from a page opened from the results lands on the same results.
     var query by rememberSaveable { mutableStateOf("") }
 
-    Column(modifier = Modifier.fillMaxSize().staticPageGlow().padding(contentPadding.headerInset())) {
-        Text(
-            text = stringResource(R.string.nav_settings),
-            style = MaterialTheme.typography.headlineLarge,
-            modifier = Modifier.padding(start = 20.dp, end = 16.dp, top = 12.dp, bottom = 8.dp)
-        )
+    SettingsPageFrame(
+        title = stringResource(R.string.nav_settings),
+        glow = MaterialTheme.colorScheme.primary,
+        contentPadding = contentPadding,
+        onBack = null
+    ) {
+        item(key = "search") { SettingsSearchField(query = query, onQueryChange = { query = it }) }
 
-        LazyColumn(
-            state = listState,
-            contentPadding = contentPadding.nestedListInset(),
-            modifier = Modifier.fillMaxSize()
-        ) {
-            item(key = "search") { SettingsSearchField(query = query, onQueryChange = { query = it }) }
-
-            if (query.isNotBlank()) {
-                settingsSearchResults(query) { entry -> onOpenCategory(entry.category, entry.focusKey) }
-            } else {
-                itemsIndexed(
-                    SettingsCategory.entries,
-                    key = { _, entry -> "category-${entry.name}" }
-                ) { index, category ->
-                    SettingsCategoryRow(
-                        category = category,
-                        index = index,
-                        count = SettingsCategory.entries.size,
-                        onClick = { onOpenCategory(category, null) },
-                        modifier = Modifier.scale(rememberShelfEntranceScale(index))
-                    )
-                }
+        if (query.isNotBlank()) {
+            settingsSearchResults(query) { entry -> onOpenCategory(entry.category, entry.focusKey) }
+        } else {
+            itemsIndexed(TileRows, key = { _, row -> "tiles-${row.first().name}" }) { index, row ->
+                TileRow(row, firstIndex = index * TILES_PER_ROW) { onOpenCategory(it, null) }
             }
         }
     }
 }
+
+/** One row of the hub's grid: two tiles of the same height, or one and an empty half. */
+@Composable
+private fun TileRow(row: List<SettingsCategory>, firstIndex: Int, onOpen: (SettingsCategory) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min)
+            .padding(start = 16.dp, end = 16.dp, top = TileGap),
+        horizontalArrangement = Arrangement.spacedBy(TileGap)
+    ) {
+        row.forEachIndexed { offset, category ->
+            SettingsCategoryTile(
+                category = category,
+                onClick = { onOpen(category) },
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .riseIn(stagger(firstIndex + offset, step = TILE_STAGGER_MILLIS))
+            )
+        }
+        repeat(TILES_PER_ROW - row.size) { Spacer(Modifier.weight(1f)) }
+    }
+}
+
+private const val TILES_PER_ROW = 2
+private const val TILE_STAGGER_MILLIS = 40L
+private val TileGap = 8.dp
+private val TileRows = SettingsCategory.entries.chunked(TILES_PER_ROW)

@@ -35,13 +35,15 @@ fun PaddingValues.headerInset(): PaddingValues {
 
 /**
  * The bottom and side insets — lets list content scroll beneath the mini player and nav bar while
- * keeping clear of a side navigation bar or cutout. [extraBottom] is added below the last item.
+ * keeping clear of a side navigation bar or cutout. [top] keeps the first row clear of a bar the
+ * list scrolls under; [extraBottom] is added below the last item.
  */
 @Composable
-fun PaddingValues.listInset(extraBottom: Dp = 0.dp): PaddingValues {
+fun PaddingValues.listInset(top: Dp = 0.dp, extraBottom: Dp = 0.dp): PaddingValues {
     val direction = LocalLayoutDirection.current
     return PaddingValues(
         start = calculateStartPadding(direction),
+        top = top,
         end = calculateEndPadding(direction),
         bottom = calculateBottomPadding() + extraBottom
     )
