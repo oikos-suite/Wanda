@@ -27,8 +27,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # v1.9.9: before the December UI rounds. v1.9.16: the last one before frosted glass.
-        ref: [ v1.9.9, v1.9.16, main ]
+        # v1.9.16: the last version before frosted glass.
+        ref: [ v1.9.16, main ]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4

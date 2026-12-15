@@ -39,9 +39,24 @@ def find(root, labels, lowest=False):
     return None
 
 
+def screen():
+    """The screen, after waiting out any "isn't responding" dialog the busy emulator put over it."""
+    root = dump()
+    for _ in range(3):
+        if not any(n.get("text", "").endswith("isn't responding") for n in root.iter("node")):
+            break
+        point = find(root, ["Wait"])
+        if point is None:
+            break
+        subprocess.run(["adb", "shell", "input", "tap", str(point[0]), str(point[1])], check=True)
+        print("ui: waited out a not-responding dialog", file=sys.stderr)
+        root = dump()
+    return root
+
+
 def main():
     command, labels = sys.argv[1], sys.argv[2:]
-    point = find(dump(), labels, lowest=command == "tap-lowest")
+    point = find(screen(), labels, lowest=command == "tap-lowest")
     if point is None:
         print(f"ui: none of {labels} on screen", file=sys.stderr)
         sys.exit(1)

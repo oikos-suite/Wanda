@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Drives one Wanda build on a running emulator through the journeys that feel slow (scrolling,
-# album pages, opening the player, settings) and measures them: frame times and jank from
-# `dumpsys gfxinfo`, frames drawn while nobody touches the screen, and the app's CPU time while
-# it plays with the screen on and off. Writes results.tsv and a screenshot per step to OUT.
+# Drives one Wanda build on a running emulator and measures it: frame times and jank while
+# scrolling and opening the player (`dumpsys gfxinfo`), and above all what it draws and burns
+# while nobody touches the screen, state by state (card or not, playing or paused, which page),
+# with the threads doing it. Writes results.tsv and a screenshot per state to OUT.
 #
 # Usage: bench.sh <apk> <music-folder> <out-folder> <label>
 set -uo pipefail
@@ -64,13 +64,10 @@ measure_cpu() {
   python3 "$here/threads.py" diff "$out/$name.before" "$out/$name.after" "$seconds" | tee -a "$results"
 }
 
-# The emulator's own launcher sometimes stops answering under the load of a boot: wait it out
-# rather than let its dialog cover the app.
-unstick() { ui tap "Wait" > /dev/null 2>&1 && log "dismissed a not-responding dialog"; true; }
 
 # Let the freshly booted emulator settle before anything is timed.
 sleep 45
-unstick
+ui has "Wait" > /dev/null 2>&1 || true
 
 # --- Install with a library and every runtime permission granted ---------------------------------
 adb shell locksettings set-disabled true > /dev/null 2>&1 || true
@@ -83,6 +80,42 @@ adb shell content call --uri content://media --method scan_volume --arg external
 sleep 5
 activity="$(adb shell cmd package resolve-activity --brief "$pkg" | tail -1 | tr -d '\r')"
 
+# Ten seconds untouched in the current state: frames drawn and the threads that worked. A still
+# screen should draw about twice a second while playing (the progress bar) and not at all paused.
+idle() {
+  local name="$1"
+  sleep 2
+  shot "idle-$name"
+  gfx_reset
+  python3 "$here/threads.py" snap "$pkg" "$out/$name.before"
+  sleep 10
+  python3 "$here/threads.py" snap "$pkg" "$out/$name.after"
+  local frames
+  frames=$(adb shell dumpsys gfxinfo "$pkg" | awk -F': ' '/Total frames rendered/ {print $2; exit}')
+  printf '%s\tidle_%s\tframes_in_10s=%s\n' "$label" "$name" "$frames" | tee -a "$results"
+  python3 "$here/threads.py" diff "$out/$name.before" "$out/$name.after" 10 | head -4 | tee -a "$results"
+}
+
+scroll_test() {
+  local name="$1"
+  gfx_reset
+  for _ in 1 2 3; do swipe_up; done
+  for _ in 1 2 3; do swipe_down; done
+  gfx_record "$name"
+}
+
+# The mini player sits just above the dock, at about 83% of the screen's height.
+tap_mini() { adb shell input tap $((width / 3)) $((height * 83 / 100)); sleep 3; }
+
+back_home() {
+  local _
+  for _ in 1 2 3 4; do
+    ui has "Good morning" "Good afternoon" "Good evening" "Good night" > /dev/null 2>&1 && return 0
+    adb shell input keyevent KEYCODE_BACK; sleep 2
+  done
+  log "could not get back to Home"
+}
+
 # --- Cold start, three times ---------------------------------------------------------------------
 for i in 1 2 3; do
   adb shell am force-stop "$pkg"; sleep 2
@@ -90,83 +123,62 @@ for i in 1 2 3; do
   printf '%s\tcold_start_%s\tms=%s\n' "$label" "$i" "$t" | tee -a "$results"
   sleep 4
 done
-shot 01-first-screen
 
-# --- Past the welcome screens into the app -------------------------------------------------------
-unstick
+# --- Home, nothing playing ---------------------------------------------------------------------
 ui tap "Skip setup" || ui tap "Skip" || log "no skip on the first screen"
 sleep 4
 ui tap "Skip setup" 2> /dev/null || true
-sleep 6
-shot 02-home
+sleep 8
+idle home_paused_with_replay_card
+ui tap "Later" || log "no Replay card"
+idle home_paused_no_card
+scroll_test home_scroll
 
-gfx_reset
-for _ in 1 2 3; do swipe_up; done
-for _ in 1 2 3; do swipe_down; done
-gfx_record home_scroll
-
-# --- Library, an album, a song -------------------------------------------------------------------
+# --- Library and the player --------------------------------------------------------------------
 ui tap "Library" || log "no Library tab"
 sleep 3
-shot 03-library
-gfx_reset
-for _ in 1 2 3; do swipe_up; done
-for _ in 1 2 3; do swipe_down; done
-gfx_record library_scroll
-
-ui tap "Albums" 2> /dev/null && sleep 2
-gfx_reset
-ui tap "Bench Album 1" || log "no album card"
-sleep 3
-shot 04-album
-for _ in 1 2; do swipe_up; done
-for _ in 1 2; do swipe_down; done
-gfx_record album_open_scroll
-
+ui tap "Tracks" 2> /dev/null; sleep 2
+scroll_test library_scroll
 ui tap "Bench Song 1-1" || log "no song row"
 sleep 5
-shot 05-playing
-
-# The page with the playing row on it, untouched: every frame drawn here is drawn for nothing.
-gfx_reset; sleep 10; gfx_record idle_album_playing_10s
-
-# Back to the album list, back to Home.
-adb shell input keyevent KEYCODE_BACK; sleep 2
+shot player-after-tapping-a-song
+if ! ui has "Pause" > /dev/null 2>&1; then tap_mini; fi
+idle player_open_playing
+ui tap "Pause" && idle player_open_paused
+ui tap "Play" || log "no Play button"
 adb shell input keyevent KEYCODE_BACK; sleep 3
-unstick
-shot 06-home-playing
-gfx_reset; sleep 10; gfx_record idle_home_playing_10s
-measure_cpu cpu_screen_on_playing 30
+idle library_tracks_playing
 
-# --- Open and close the player -------------------------------------------------------------------
 gfx_reset
-for _ in 1 2 3; do
-  ui tap-lowest "Bench Song" > /dev/null || log "no mini player"
-  sleep 2
-  adb shell input keyevent KEYCODE_BACK
-  sleep 2
-done
+for _ in 1 2 3; do tap_mini; adb shell input keyevent KEYCODE_BACK; sleep 2; done
 gfx_record player_open_close
 
-ui tap-lowest "Bench Song" > /dev/null; sleep 3; shot 07-player
-gfx_reset; sleep 10; gfx_record idle_player_open_10s
-adb shell input keyevent KEYCODE_BACK; sleep 2
-
-# --- Settings ------------------------------------------------------------------------------------
-ui tap "Settings" || ui tap "Paramètres" || log "no Settings entry"
+ui tap "Albums" || log "no Albums tab"
+sleep 2
+ui tap "Bench Album 2" || log "no second album"
 sleep 3
-shot 08-settings
-gfx_reset
-for _ in 1 2 3; do swipe_up; done
-for _ in 1 2 3; do swipe_down; done
-gfx_record settings_scroll
+scroll_test album_scroll
+idle album_not_playing
 adb shell input keyevent KEYCODE_BACK; sleep 2
+ui tap "Bench Album 1" || log "no first album"
+sleep 3
+idle album_playing
+
+back_home
+idle home_playing
+measure_cpu cpu_screen_on_playing_home 30
+
+# --- Settings ----------------------------------------------------------------------------------
+ui tap "Settings" || log "no Settings entry"
+sleep 3
+scroll_test settings_scroll
+idle settings
+back_home
 
 # --- Screen off while it plays: the battery a listening hour actually costs ----------------------
 adb shell input keyevent KEYCODE_SLEEP; sleep 5
 measure_cpu cpu_screen_off_playing 60
 adb shell input keyevent KEYCODE_WAKEUP; sleep 2
 adb shell dumpsys media_session | grep -m1 -o "state=PlaybackState {state=[0-9]*" | sed "s/^/[$label] after screen off: /"
-shot 09-after-screen-off
-adb shell dumpsys jobscheduler | grep -A3 "$pkg" | grep -E "JOB #|Constraints|running" | head -20 | sed "s/^/[$label] job: /"
+shot after-screen-off
 log done
