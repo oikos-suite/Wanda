@@ -133,7 +133,8 @@ private val ShotAlbums = listOf(
     "Nuit blanche" to "Camille", "Horizons" to "Inès", "Rouge vif" to "Léo", "Marée" to "Manon",
     "Verdure" to "Yanis", "Soleil d’or" to "Camille"
 ).mapIndexed { i, (title, artist) ->
-    UnifiedAlbum(id = "${i + 1}", source = SourceType.NAVIDROME, title = title, artist = artist, coverArtUrl = shotCover("${i + 1}"))
+    val id = "${i + 1}"
+    UnifiedAlbum(id = id, source = SourceType.NAVIDROME, title = title, artist = artist, coverArtUrl = shotCover(id))
 }
 
 private val ShotTitles = listOf(
