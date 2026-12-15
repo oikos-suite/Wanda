@@ -1,12 +1,12 @@
 package com.wander.android.ui.components
 
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.Modifier
-import androidx.compose.runtime.Composable
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -24,11 +24,11 @@ fun groupedItemShape(index: Int, count: Int): RoundedCornerShape {
     return RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom)
 }
 
-/** [com.wander.android.ui.theme.WandaShapes.large] — a group's outer corners. */
-val GroupedOuterRadius = 26.dp
+/** A group's outer corners: the Oikos `radius-tile`, the same as a settings tile's. */
+val GroupedOuterRadius = 24.dp
 
-/** [com.wander.android.ui.theme.WandaShapes.extraSmall] — the edge a row shares with a neighbour. */
-val GroupedInnerRadius = 8.dp
+/** The edge a row shares with a neighbour: the Oikos `radius-seam`, as between connected buttons. */
+val GroupedInnerRadius = 6.dp
 
 /** The physical gap between rows, not just a divider — small enough to read as one group. */
 val GroupedItemGap = 2.dp

@@ -19,16 +19,16 @@ import com.wander.android.R
  * [com.wander.android.data.model.SourceType] and so doesn't go through
  * [com.wander.android.ui.components.SourceIcon]. Agro is a paired device, not a music source.
  *
- * Takes its colour from the parent category's hue rather than a fixed identity colour, since
+ * Takes its colour from the parent category's tone rather than a fixed identity colour, since
  * unlike the three music sources it has no brand colour of its own to be consistent about.
  */
 @Composable
-internal fun AgroBadge(hue: Color, modifier: Modifier = Modifier) {
+internal fun AgroBadge(tone: Color, modifier: Modifier = Modifier) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .size(BadgeSize)
-            .background(hue.copy(alpha = BadgeAlpha), MaterialShapes.SoftBurst.toShape())
+            .background(tone.copy(alpha = BadgeAlpha), MaterialShapes.SoftBurst.toShape())
     ) {
         Image(
             painter = painterResource(R.drawable.agro_logo),
