@@ -2,6 +2,7 @@ package com.wander.android.ui.components
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -41,7 +42,8 @@ import com.wander.android.R
  * `canScrollBackward`. Lifted, the header takes a tonal bar that runs up under the status bar, a
  * hairline at its foot, and a title one step smaller, so the page reads as a list moving under a
  * bar rather than rows being sliced off at an invisible edge. One effects-track fade drives all
- * three, so they arrive together and never overshoot.
+ * three, so they arrive together and never overshoot. In a [SubPageLayout] with frosted glass on,
+ * the rows do run on under the header, and the bar is glass they show through, blurred.
  */
 @Composable
 internal fun SubPageHeader(
@@ -60,52 +62,66 @@ internal fun SubPageHeader(
         animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
         label = "subPageHeaderLift"
     )
-    val bar = MaterialTheme.colorScheme.surfaceContainer
-    val hairline = MaterialTheme.colorScheme.outlineVariant
-    val statusBars = WindowInsets.statusBars
     val liftedTitle = MaterialTheme.typography.titleLarge
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = modifier
-            .fillMaxWidth()
-            .drawBehind {
-                if (lift == 0f) return@drawBehind
-                // The page pads its header below the status bar; the bar reaches back up under it.
-                val reach = statusBars.getTop(this).toFloat()
-                drawRect(
-                    color = bar.copy(alpha = lift),
-                    topLeft = Offset(0f, -reach),
-                    size = Size(size.width, size.height + reach)
-                )
-                val line = HairlineWidth.toPx()
-                drawRect(
-                    hairline.copy(alpha = lift * HAIRLINE_ALPHA),
-                    topLeft = Offset(0f, size.height - line),
-                    size = Size(size.width, line)
-                )
-            }
-            .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp)
-    ) {
-        RoundBackButton(onClick = onBack, icon = backIcon, label = backLabel)
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = if (lift == 0f) titleStyle else lerp(titleStyle, liftedTitle, lift),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            if (subtitle != null) {
+    // Inside a [SubPageLayout] with glass on, the rows run on under the header: the bar is glass.
+    val glass = LocalHeaderGlass.current
+    Box(modifier.fillMaxWidth()) {
+        if (glass != null) HeaderGlassBar(glass) { lift }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(if (glass == null) Modifier.solidBar { lift } else Modifier)
+                .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp)
+        ) {
+            RoundBackButton(onClick = onBack, icon = backIcon, label = backLabel)
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    text = title,
+                    style = if (lift == 0f) titleStyle else lerp(titleStyle, liftedTitle, lift),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
+                if (subtitle != null) {
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
+            trailing()
         }
-        trailing()
+    }
+}
+
+/**
+ * The lifted bar where there is no glass: tonal, [lift] strong, reaching back up under the status
+ * bar (the page pads its header below it), with a hairline at its foot.
+ */
+@Composable
+private fun Modifier.solidBar(lift: () -> Float): Modifier {
+    val bar = MaterialTheme.colorScheme.surfaceContainer
+    val hairline = MaterialTheme.colorScheme.outlineVariant
+    val statusBars = WindowInsets.statusBars
+    return drawBehind {
+        val strength = lift()
+        if (strength == 0f) return@drawBehind
+        val reach = statusBars.getTop(this).toFloat()
+        drawRect(
+            color = bar.copy(alpha = strength),
+            topLeft = Offset(0f, -reach),
+            size = Size(size.width, size.height + reach)
+        )
+        val line = HairlineWidth.toPx()
+        drawRect(
+            hairline.copy(alpha = strength * HAIRLINE_ALPHA),
+            topLeft = Offset(0f, size.height - line),
+            size = Size(size.width, line)
+        )
     }
 }
 

@@ -12,10 +12,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.unit.lerp as lerpDp
 import androidx.compose.ui.unit.dp
-import com.wander.android.ui.components.LocalDockGlass
-import com.wander.android.ui.components.dockGlass
+import androidx.compose.ui.unit.lerp as lerpDp
+import com.wander.android.ui.components.LocalGlass
+import com.wander.android.ui.components.glass
 import com.wander.android.ui.components.glassEdgeColor
 
 /**
@@ -94,16 +94,16 @@ fun WanderDock(
         bottomStart = lerpDp(AloneCorner, ExteriorCorner, pairedness),
         bottomEnd = lerpDp(AloneCorner, ExteriorCorner, pairedness)
     )
-    // Frosted glass where the platform blurs (see `LocalDockGlass`): the card's colour moves into
+    // Frosted glass where the platform blurs (see `LocalGlass`): the card's colour moves into
     // the blur's tint, and the shadow gives way to a hairline — under a see-through card a shadow
     // reads as a grey smudge across the middle of it rather than a lift off the screen.
-    val glass = LocalDockGlass.current
+    val shellGlass = LocalGlass.current
     val fill = MaterialTheme.colorScheme.surfaceContainerHigh
     Surface(
-        color = if (glass == null) fill else Color.Transparent,
+        color = if (shellGlass == null) fill else Color.Transparent,
         shape = shape,
-        shadowElevation = if (glass == null) 6.dp else 0.dp,
-        border = if (glass == null) null else BorderStroke(1.dp, glassEdgeColor()),
+        shadowElevation = if (shellGlass == null) 6.dp else 0.dp,
+        border = if (shellGlass == null) null else BorderStroke(1.dp, glassEdgeColor()),
         modifier = modifier
             .padding(horizontal = 12.dp)
             .graphicsLayer {
@@ -116,7 +116,7 @@ fun WanderDock(
             }
             .clip(shape)
             // Fades with the card as the player opens over it, and stops blurring once it is gone.
-            .dockGlass(glass, fill) { (1f - progress()).coerceIn(0f, 1f) }
+            .glass(shellGlass, fill) { (1f - progress()).coerceIn(0f, 1f) }
     ) {
         WanderDockRow(
             currentRoute = currentRoute,

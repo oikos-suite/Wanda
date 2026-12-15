@@ -45,6 +45,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
+import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.delay
 
 /** What a notice is about, which picks its colours and badge. */
@@ -71,9 +72,12 @@ class NoticeVisuals(
  * Replaces the stock snackbar, an inverse-surface bar that read as a white slab over a dark app.
  * The host times notices itself, as `SnackbarHost` would: 4 s, 10 s with an action, stretched by
  * the user's accessibility timeout.
+ *
+ * Over [glass] the notice is frosted (see [GlassSurface]). Only a host floating over that glass's
+ * source, outside it, can pass one: the app-wide host does, over the shell's screens.
  */
 @Composable
-fun WandaNoticeHost(hostState: SnackbarHostState, modifier: Modifier = Modifier) {
+fun WandaNoticeHost(hostState: SnackbarHostState, modifier: Modifier = Modifier, glass: HazeState? = null) {
     val data = hostState.currentSnackbarData
     // Kept while the exit animation runs, after the host already cleared it.
     val shown = rememberLastLive(data, live = data != null)
@@ -97,13 +101,13 @@ fun WandaNoticeHost(hostState: SnackbarHostState, modifier: Modifier = Modifier)
         modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
         Box(Modifier.fillMaxWidth(), Alignment.TopCenter) {
-            shown?.let { NoticeCard(it) }
+            shown?.let { NoticeCard(it, glass) }
         }
     }
 }
 
 @Composable
-private fun NoticeCard(data: SnackbarData) {
+private fun NoticeCard(data: SnackbarData, glass: HazeState?) {
     val kind = (data.visuals as? NoticeVisuals)?.kind ?: NoticeKind.INFO
     val colors = MaterialTheme.colorScheme
     val (container, content, accent) = when (kind) {
@@ -111,11 +115,12 @@ private fun NoticeCard(data: SnackbarData) {
         NoticeKind.DONE -> Triple(colors.primaryContainer, colors.onPrimaryContainer, colors.primary)
         NoticeKind.INFO -> Triple(colors.secondaryContainer, colors.onSecondaryContainer, colors.secondary)
     }
-    Surface(
+    GlassSurface(
+        state = glass,
         shape = RoundedCornerShape(28.dp),
         color = container,
-        contentColor = content,
         shadowElevation = 6.dp,
+        contentColor = content,
         modifier = Modifier
             .widthIn(max = 560.dp)
             .semantics { liveRegion = LiveRegionMode.Polite }

@@ -96,6 +96,7 @@ internal const val KEY_LYRICS_OFFSETS = "key_lyrics_offsets"
 
 internal const val KEY_AMOLED_BLACK = "key_amoled_black"
 internal const val KEY_BACK_BLUR = "key_back_blur"
+internal const val KEY_GLASS = "key_frosted_glass"
 internal const val KEY_THEME_MODE = "key_theme_mode"
 internal const val KEY_MONET_DYNAMIC = "key_monet_dynamic"
 internal const val KEY_REDUCE_MOTION = "key_reduce_motion"

@@ -1,6 +1,5 @@
 package com.wander.android.ui.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
@@ -80,13 +79,7 @@ fun CompactHeroTopBar(
     SideEffect { titleState.collapseDistancePx = collapseDistancePx }
     // Over a cover flying into the hero below it, so the back arrow never disappears under it.
     Box(modifier = modifier.aboveSharedArtwork(layer = 2f).fillMaxWidth()) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(topInset + CompactHeroBarHeight)
-                .graphicsLayer { alpha = titleState.fraction }
-                .background(MaterialTheme.colorScheme.surfaceContainer)
-        )
+        HeroBarBackground(titleState, Modifier.fillMaxWidth().height(topInset + CompactHeroBarHeight))
 
         Row(
             verticalAlignment = Alignment.CenterVertically,

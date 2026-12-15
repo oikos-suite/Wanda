@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.unit.toSize
+import dev.chrisbanes.haze.HazeState
 
 /**
  * The hand-off of a page's title from its hero into [CompactHeroTopBar]: the hero's title scrolls
@@ -34,9 +35,15 @@ import androidx.compose.ui.unit.toSize
  * to; removing it means the title's frame changes *only* while [fraction] is strictly between 0
  * and 1 — actually being dragged through the hand-off — and sits wherever the scroll left it the
  * rest of the time, same as everything else on the page.
+ *
+ * [glass] is the page's own glass for the bar (see `rememberPageGlass`): the page marks its list
+ * with `glassSource(titleState.glass)`, and the bar blurs it. Null when glass is off.
  */
 @Stable
-class CollapsingTitleState internal constructor(private val listState: LazyListState) {
+class CollapsingTitleState internal constructor(
+    private val listState: LazyListState,
+    val glass: HazeState?
+) {
     var heroTitleBounds by mutableStateOf<Rect?>(null)
         internal set
     var slotBounds by mutableStateOf<Rect?>(null)
@@ -73,8 +80,10 @@ class CollapsingTitleState internal constructor(private val listState: LazyListS
 }
 
 @Composable
-fun rememberCollapsingTitleState(listState: LazyListState): CollapsingTitleState =
-    remember(listState) { CollapsingTitleState(listState) }
+fun rememberCollapsingTitleState(listState: LazyListState): CollapsingTitleState {
+    val glass = rememberPageGlass()
+    return remember(listState, glass) { CollapsingTitleState(listState, glass) }
+}
 
 /**
  * Marks the hero's own title: reports its bounds to [state] and hides it once the bar has taken

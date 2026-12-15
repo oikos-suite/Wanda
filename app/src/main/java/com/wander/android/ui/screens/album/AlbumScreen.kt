@@ -37,6 +37,7 @@ import com.wander.android.ui.components.TrackDetailsHost
 import com.wander.android.ui.components.TrackRow
 import com.wander.android.ui.components.albumArtKey
 import com.wander.android.ui.components.collapsingTitleSource
+import com.wander.android.ui.components.glassSource
 import com.wander.android.ui.components.groupedListItem
 import com.wander.android.ui.components.listInset
 import com.wander.android.ui.components.rememberCollapsingTitleState
@@ -134,7 +135,7 @@ fun AlbumScreen(
                     LazyColumn(
                         state = listState,
                         contentPadding = contentPadding.listInset(),
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier.fillMaxSize().glassSource(titleState.glass)
                             // The list carries the side insets; the hero inside it must not add them again.
                             .consumeWindowInsets(contentPadding.listInset())
                     ) {

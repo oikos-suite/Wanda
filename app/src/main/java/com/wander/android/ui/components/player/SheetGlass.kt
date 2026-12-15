@@ -8,12 +8,12 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import com.wander.android.ui.components.GLASS_FILL_ALPHA
-import com.wander.android.ui.components.LocalDockGlass
-import com.wander.android.ui.components.dockGlass
+import com.wander.android.ui.components.LocalGlass
+import com.wander.android.ui.components.glass
 import com.wander.android.ui.components.glassEdgeColor
 
 /**
- * The docked strip as frosted glass, like the dock row under it (see `LocalDockGlass`): what
+ * The docked strip as frosted glass, like the dock row under it (see `LocalGlass`): what
  * scrolls beneath shows through, blurred. The glass belongs to the strip only: it fades out as the
  * card opens, and the full player is as opaque as it always was.
  *
@@ -23,9 +23,9 @@ import com.wander.android.ui.components.glassEdgeColor
  */
 @Composable
 internal fun Modifier.sheetGlass(sheetState: PlayerSheetState, pairedness: () -> Float): Modifier {
-    val glass = LocalDockGlass.current ?: return this
+    val shellGlass = LocalGlass.current ?: return this
     val edge = glassEdgeColor()
-    return dockGlass(glass, fill = null, alpha = { 1f - sheetState.progress })
+    return glass(shellGlass, fill = null, alpha = { 1f - sheetState.progress })
         .drawWithContent {
             drawContent()
             val docked = 1f - sheetState.progress

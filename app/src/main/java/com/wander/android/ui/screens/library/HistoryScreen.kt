@@ -32,8 +32,8 @@ import com.wander.android.ui.components.EmptyState
 import com.wander.android.ui.components.HeaderActions
 import com.wander.android.ui.components.SkeletonRow
 import com.wander.android.ui.components.SubPageHeader
+import com.wander.android.ui.components.SubPageLayout
 import com.wander.android.ui.components.TrackDetailsHost
-import com.wander.android.ui.components.headerInset
 import com.wander.android.ui.components.nestedListInset
 import com.wander.android.ui.components.pageGlow
 import com.wander.android.ui.components.rememberShelfEntranceScale
@@ -78,38 +78,37 @@ internal fun HistoryScreen(
     }
 
     val listState = rememberLazyListState()
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .pageGlow(listState)
-            .padding(contentPadding.headerInset())
-    ) {
-        // The header gives way to the selection's bar while one runs; the Column already clears
-        // the status bar, so the bar needs no inset of its own.
-        TrackSelectionBar(
-            selection = selection,
-            addToPlaylist = addToPlaylist,
-            topInset = 0.dp,
-            extraActions = historySelectionActions(viewModel)
-        )
-        if (!selection.isActive) {
-            val headerActions = historyHeaderActions(
-                onSelect = { plays.peek(0)?.let { selection.toggle(it.selectionItem()) } },
-                onClear = viewModel::clearAll
+    SubPageLayout(
+        insets = contentPadding,
+        modifier = Modifier.fillMaxSize().pageGlow(listState),
+        header = {
+            // The header gives way to the selection's bar while one runs; the layout already clears
+            // the status bar, so the bar needs no inset of its own.
+            TrackSelectionBar(
+                selection = selection,
+                addToPlaylist = addToPlaylist,
+                topInset = 0.dp,
+                extraActions = historySelectionActions(viewModel)
             )
-            SubPageHeader(stringResource(R.string.library_history), onBack, lifted = listState.canScrollBackward) {
-                if (plays.itemCount > 0) HeaderActions(headerActions)
+            if (!selection.isActive) {
+                val headerActions = historyHeaderActions(
+                    onSelect = { plays.peek(0)?.let { selection.toggle(it.selectionItem()) } },
+                    onClear = viewModel::clearAll
+                )
+                SubPageHeader(stringResource(R.string.library_history), onBack, lifted = listState.canScrollBackward) {
+                    if (plays.itemCount > 0) HeaderActions(headerActions)
+                }
             }
         }
-
+    ) { top ->
         if (plays.itemCount == 0) {
-            HistoryPlaceholder(plays, contentPadding)
+            HistoryPlaceholder(plays, contentPadding.nestedListInset(top))
         } else {
             TrackDetailsHost {
                 Box(modifier = Modifier.fillMaxSize()) {
                     LazyColumn(
                         state = listState,
-                        contentPadding = contentPadding.nestedListInset(),
+                        contentPadding = contentPadding.nestedListInset(top),
                         modifier = Modifier.fillMaxSize()
                     ) {
                         historyItems(plays, zone, viewModel, selection) { actionsFor = it }
@@ -119,7 +118,7 @@ internal fun HistoryScreen(
                             }
                         }
                     }
-                    HistoryPinnedDay(plays, listState, zone)
+                    HistoryPinnedDay(plays, listState, zone, top)
                 }
             }
         }
@@ -128,16 +127,19 @@ internal fun HistoryScreen(
 
 /** What shows while the log has no rows yet: skeletons while the first page loads, else the empty state. */
 @Composable
-private fun HistoryPlaceholder(plays: LazyPagingItems<HistoryTrack>, contentPadding: PaddingValues) {
+private fun HistoryPlaceholder(plays: LazyPagingItems<HistoryTrack>, listPadding: PaddingValues) {
     if (plays.loadState.refresh is LoadState.Loading) {
-        Column(modifier = Modifier.fillMaxSize().padding(contentPadding.nestedListInset())) {
+        Column(modifier = Modifier.fillMaxSize().padding(listPadding)) {
             repeat(SKELETON_ROWS) {
                 SkeletonRow(leadingSize = 48.dp, leadingShape = MaterialTheme.shapes.extraSmall)
             }
         }
         return
     }
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    Box(
+        modifier = Modifier.fillMaxSize().padding(top = listPadding.calculateTopPadding()),
+        contentAlignment = Alignment.Center
+    ) {
         EmptyState(
             title = R.string.library_nothing_played_yet,
             message = R.string.library_everything_play_turns_up_here

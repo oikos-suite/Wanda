@@ -28,7 +28,7 @@ import com.wander.android.R
 import com.wander.android.data.repository.MergeReport
 import com.wander.android.ui.components.SectionOverline
 import com.wander.android.ui.components.SubPageHeader
-import com.wander.android.ui.components.headerInset
+import com.wander.android.ui.components.SubPageLayout
 import com.wander.android.ui.components.nestedListInset
 import com.wander.android.ui.components.pageGlow
 
@@ -59,25 +59,29 @@ internal fun MergePreviewScreen(
     val report by viewModel.report.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
 
-    Column(modifier = Modifier.fillMaxSize().pageGlow(listState).padding(contentPadding.headerInset())) {
-        SubPageHeader(
-            title = stringResource(R.string.common_duplicate_recordings),
-            subtitle = stringResource(R.string.merge_nothing_written_yet),
-            onBack = onBack,
-            lifted = listState.canScrollBackward
-        )
-
+    SubPageLayout(
+        insets = contentPadding,
+        modifier = Modifier.fillMaxSize().pageGlow(listState),
+        header = {
+            SubPageHeader(
+                title = stringResource(R.string.common_duplicate_recordings),
+                subtitle = stringResource(R.string.merge_nothing_written_yet),
+                onBack = onBack,
+                lifted = listState.canScrollBackward
+            )
+        }
+    ) { top ->
         val current = report
         if (current == null) {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Box(modifier = Modifier.fillMaxSize().padding(top = top), contentAlignment = Alignment.Center) {
                 LoadingIndicator()
             }
-            return@Column
+            return@SubPageLayout
         }
 
         LazyColumn(
             state = listState,
-            contentPadding = contentPadding.nestedListInset(),
+            contentPadding = contentPadding.nestedListInset(top),
             verticalArrangement = Arrangement.spacedBy(14.dp),
             modifier = Modifier.fillMaxSize()
         ) {
