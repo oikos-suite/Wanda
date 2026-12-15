@@ -6,11 +6,10 @@ import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.SharedTransitionScope
-import androidx.compose.animation.core.ArcAnimationSpec
-import androidx.compose.animation.core.ArcMode
-import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.ExperimentalAnimationSpecApi
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.material3.MaterialTheme
@@ -77,10 +76,10 @@ const val HERO_ARTWORK_CORNER = 0f
  *   exactly into the frame the sheet leaves for it, with the sheet fading in with its page.
  * - Both ends are laid out at the moving size, not scaled, so a card's corners are not blown up
  *   with it; each picture fades quickly to the other.
- * - The bounds travel on an arc, not a straight line ([FlightPath]), quick off the mark and easing
- *   in with the slightest settle past the end ([FlightEasing]), over a fixed [FLIGHT_MS]. A spring
- *   that overshot grew the cover visibly past the hero and held the page's taps for its long tail;
- *   the standard one that did not read as a flat, linear slide.
+ * - The bounds move on a softly bouncing spring ([FlightSpring]): it lands a touch past the end and
+ *   settles back. The standard one, which never passes its target, read as a flat, linear slide.
+ *   A spring, not a timed curve: the page under the cover scales in as it flies, moving the
+ *   target every frame, and a timed curve restarts on each move, so the cover jumped about.
  *
  * [key] null, no shell around it, or a key already flying from elsewhere on this screen (an album
  * listed twice) leaves the artwork where it is: two covers answering to one key flicker.
@@ -92,7 +91,11 @@ fun Modifier.sharedArtwork(key: String?, restingCorner: Float, travelCorner: Flo
     val destination = LocalDestinationScope.current
     if (shared == null || destination == null || key == null) return this
     val claimed = rememberSharedKeyClaim(key)
-    val corner by destination.transition.animateFloat(label = "artworkCorner") { state ->
+    // At the flight's own pace, so the corner squares off as the cover grows, not before.
+    val corner by destination.transition.animateFloat(
+        transitionSpec = { spring(stiffness = Spring.StiffnessMediumLow) },
+        label = "artworkCorner"
+    ) { state ->
         if (state == EnterExitState.Visible) restingCorner else travelCorner
     }
     val clip = remember { CornerClip() }
@@ -119,23 +122,16 @@ fun Modifier.sharedArtwork(key: String?, restingCorner: Float, travelCorner: Flo
     }
 }
 
-/** The cover's flight: an arc, quick to leave and settling ever so slightly past where it lands. */
-@OptIn(ExperimentalSharedTransitionApi::class, ExperimentalAnimationSpecApi::class)
-private val FlightTransform = BoundsTransform { _, _ ->
-    ArcAnimationSpec(mode = FlightPath, durationMillis = FLIGHT_MS, easing = FlightEasing)
-}
+/** The cover's flight: a spring that lands just past the end and settles back. */
+@OptIn(ExperimentalSharedTransitionApi::class)
+private val FlightTransform = BoundsTransform { _, _ -> FlightSpring }
 
-/**
- * Which side of the straight line the arc bows to. Each corner of the cover travels its own
- * quarter ellipse, so a cover rising to the hero swings out and up rather than sliding.
- */
-private val FlightPath = ArcMode.ArcBelow
-
-/** Leaves fast, lands soft, about 2% past the end at two thirds of the way, then settles back. */
-private val FlightEasing = CubicBezierEasing(0.2f, 0.9f, 0.25f, 1.08f)
-
-/** Long enough to follow the arc, short enough that the page answers taps again quickly. */
-private const val FLIGHT_MS = 520
+/** Bouncier than the standard spring, softer than the expressive one, which swelled past the hero. */
+private val FlightSpring = spring(
+    dampingRatio = 0.78f,
+    stiffness = Spring.StiffnessMediumLow,
+    visibilityThreshold = Rect.VisibilityThreshold
+)
 
 /**
  * A rounded rectangle over the moving bounds, its corner a share of their shorter side, less the
@@ -158,9 +154,11 @@ private class CornerClip : SharedTransitionScope.OverlayClip {
         val radius = bounds.minDimension * fraction().coerceIn(0f, 0.5f)
         card.reset()
         card.addRoundRect(RoundRect(bounds, CornerRadius(radius)))
-        val share = heroness().coerceIn(0f, 1f)
+        // Cubed: only the last stretch toward the hero cuts anything, so a cover still card-sized
+        // is never eaten by a sheet's worth of rise.
+        val share = heroness().coerceIn(0f, 1f).let { it * it * it }
         if (share <= 0f) return card
-        val rise = with(density) { HeroSheetOverlap.toPx() } * share
+        val rise = minOf(with(density) { HeroSheetOverlap.toPx() }, bounds.height * MAX_CUT) * share
         val top = with(density) { HeroSheetCorner.toPx() } * share
         sheet.reset()
         sheet.addRoundRect(
@@ -178,6 +176,9 @@ private class CornerClip : SharedTransitionScope.OverlayClip {
         return path
     }
 }
+
+/** The most of a flying cover's height the sheet's cut may take: a sheet's rise over a hero. */
+private const val MAX_CUT = 0.12f
 
 /**
  * Keeps this above a travelling cover: the top bar's back button, which a cover landing in the
