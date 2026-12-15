@@ -20,6 +20,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
@@ -56,6 +58,10 @@ internal fun AlbumFlightShotPage() {
                 SharedArtworkLayout(Modifier.fillMaxSize()) {
                     NavHost(navController = nav, startDestination = GRID) {
                         detailDestination(motion, GRID) {
+                            androidx.compose.runtime.DisposableEffect(Unit) {
+                                flightLog("grid on t=${android.os.SystemClock.uptimeMillis()}")
+                                onDispose { flightLog("grid off t=${android.os.SystemClock.uptimeMillis()}") }
+                            }
                             Column(Modifier.fillMaxSize().padding(top = TOP_INSET)) {
                                 Text(
                                     "Bibliothèque",
@@ -73,7 +79,16 @@ internal fun AlbumFlightShotPage() {
                                             album = album,
                                             index = index,
                                             onClick = { nav.navigate("$ALBUM/$index") },
-                                            sharedKey = albumArtKey(album.id)
+                                            sharedKey = albumArtKey(album.id),
+                                            modifier = Modifier.then(
+                                                if (index == 4) {
+                                                    androidx.compose.ui.Modifier.onGloballyPositioned {
+                                                        flightLog("card4 y=${it.positionInRoot().y} t=${android.os.SystemClock.uptimeMillis()}")
+                                                    }
+                                                } else {
+                                                    Modifier
+                                                }
+                                            )
                                         )
                                     }
                                 }
@@ -81,6 +96,10 @@ internal fun AlbumFlightShotPage() {
                         }
                         detailDestination(motion, "$ALBUM/{index}") { entry ->
                             val album = ShotAlbums[entry.arguments?.getString("index")?.toIntOrNull() ?: 0]
+                            androidx.compose.runtime.DisposableEffect(Unit) {
+                                flightLog("album on t=${android.os.SystemClock.uptimeMillis()}")
+                                onDispose { flightLog("album off t=${android.os.SystemClock.uptimeMillis()}") }
+                            }
                             ShotAlbumPage(album, onBack = nav::popBackStack)
                         }
                     }
