@@ -55,11 +55,22 @@ cpu_ticks() {
 
 measure_cpu() {
   local name="$1" seconds="$2" before after
+  python3 "$here/threads.py" snap "$pkg" "$out/$name.before"
   before=$(cpu_ticks); sleep "$seconds"; after=$(cpu_ticks)
+  python3 "$here/threads.py" snap "$pkg" "$out/$name.after"
   printf '%s\t%s\tcpu=%s%%\t(%s ticks in %ss)\n' "$label" "$name" \
     "$(awk -v d=$((after - before)) -v s="$seconds" 'BEGIN {printf "%.1f", d / s}')" \
     "$((after - before))" "$seconds" | tee -a "$results"
+  python3 "$here/threads.py" diff "$out/$name.before" "$out/$name.after" "$seconds" | tee -a "$results"
 }
+
+# The emulator's own launcher sometimes stops answering under the load of a boot: wait it out
+# rather than let its dialog cover the app.
+unstick() { ui tap "Wait" > /dev/null 2>&1 && log "dismissed a not-responding dialog"; true; }
+
+# Let the freshly booted emulator settle before anything is timed.
+sleep 45
+unstick
 
 # --- Install with a library and every runtime permission granted ---------------------------------
 adb shell locksettings set-disabled true > /dev/null 2>&1 || true
@@ -82,6 +93,7 @@ done
 shot 01-first-screen
 
 # --- Past the welcome screens into the app -------------------------------------------------------
+unstick
 ui tap "Skip setup" || ui tap "Skip" || log "no skip on the first screen"
 sleep 4
 ui tap "Skip setup" 2> /dev/null || true
@@ -118,9 +130,10 @@ shot 05-playing
 # The page with the playing row on it, untouched: every frame drawn here is drawn for nothing.
 gfx_reset; sleep 10; gfx_record idle_album_playing_10s
 
+# Back to the album list, back to Home.
 adb shell input keyevent KEYCODE_BACK; sleep 2
-ui tap "Home" || log "no Home tab"
-sleep 3
+adb shell input keyevent KEYCODE_BACK; sleep 3
+unstick
 shot 06-home-playing
 gfx_reset; sleep 10; gfx_record idle_home_playing_10s
 measure_cpu cpu_screen_on_playing 30
@@ -155,4 +168,5 @@ measure_cpu cpu_screen_off_playing 60
 adb shell input keyevent KEYCODE_WAKEUP; sleep 2
 adb shell dumpsys media_session | grep -m1 -o "state=PlaybackState {state=[0-9]*" | sed "s/^/[$label] after screen off: /"
 shot 09-after-screen-off
+adb shell dumpsys jobscheduler | grep -A3 "$pkg" | grep -E "JOB #|Constraints|running" | head -20 | sed "s/^/[$label] job: /"
 log done
