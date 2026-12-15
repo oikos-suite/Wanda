@@ -35,6 +35,7 @@ import com.wander.android.ui.components.SharedArtworkLayout
 import com.wander.android.ui.components.TrackDownloadViewModel
 import com.wander.android.ui.components.attachedBarOf
 import com.wander.android.ui.components.backdropBlur
+import com.wander.android.ui.components.dockGlassSource
 import com.wander.android.ui.components.dockSpec
 import com.wander.android.ui.components.height
 import com.wander.android.ui.components.player.MiniPlayerShadowInset
@@ -172,7 +173,7 @@ fun WanderApp(
                 Scaffold(
                     containerColor = MaterialTheme.colorScheme.background,
                     contentWindowInsets = shellContentInsets(),
-                    modifier = Modifier.backdropBlur(isBackBlurEnabled) {
+                    modifier = Modifier.dockGlassSource().backdropBlur(isBackBlurEnabled) {
                         val back = sheetState.predictiveBackProgress
                         val covered = sheetState.progress
                         when {

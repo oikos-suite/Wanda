@@ -35,6 +35,8 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import com.wander.android.R
+import com.wander.android.ui.components.GLASS_CONTROL_ALPHA
+import com.wander.android.ui.components.LocalDockGlass
 import com.wander.android.ui.components.rememberHaptics
 
 /**
@@ -63,6 +65,10 @@ internal fun DockSearchField(
         }
     }
 
+    // On the dock's glass the field lets some of it through too, or the glass is only a rim.
+    val container = MaterialTheme.colorScheme.surfaceContainerLowest.let {
+        if (LocalDockGlass.current == null) it else it.copy(alpha = GLASS_CONTROL_ALPHA)
+    }
     TextField(
         value = query,
         onValueChange = onQueryChange,
@@ -114,8 +120,8 @@ internal fun DockSearchField(
         ),
         shape = if (isFocused) CircleShape else MaterialTheme.shapes.extraLarge,
         colors = TextFieldDefaults.colors(
-            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+            focusedContainerColor = container,
+            unfocusedContainerColor = container,
             focusedIndicatorColor = Color.Transparent,
             unfocusedIndicatorColor = Color.Transparent,
             disabledIndicatorColor = Color.Transparent
