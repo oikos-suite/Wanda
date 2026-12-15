@@ -175,6 +175,28 @@ scroll_test settings_scroll
 idle settings
 back_home
 
+# --- The same still screens with frosted glass turned off -----------------------------------------
+glass_off=0
+ui tap "Settings" > /dev/null && sleep 3
+ui tap "Look and feel" "Appearance" > /dev/null && sleep 3
+for _ in 1 2 3 4 5; do
+  if ui tap "Frosted glass" > /dev/null 2>&1; then glass_off=1; break; fi
+  swipe_up
+done
+shot glass-switch
+if [ "$glass_off" = 1 ]; then
+  sleep 2
+  back_home
+  idle home_playing_glass_off
+  ui tap "Library" > /dev/null && sleep 3
+  idle library_tracks_playing_glass_off
+  ui tap "Settings" > /dev/null 2>&1 || true
+  back_home
+else
+  log "no Frosted glass switch"
+  back_home
+fi
+
 # --- Screen off while it plays: the battery a listening hour actually costs ----------------------
 adb shell input keyevent KEYCODE_SLEEP; sleep 5
 measure_cpu cpu_screen_off_playing 60
