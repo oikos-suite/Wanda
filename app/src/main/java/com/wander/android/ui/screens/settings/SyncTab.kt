@@ -44,7 +44,7 @@ internal fun LazyListScope.syncTab(
                         else -> actions.onAgroPair
                     },
                     destructive = state.agroConnection is AgroConnectionState.Rejected,
-                    leading = { AgroBadge(SettingsCategory.SYNC.hue) }
+                    leading = { AgroBadge(SettingsCategory.SYNC.tone) }
                 )
             })
         )
