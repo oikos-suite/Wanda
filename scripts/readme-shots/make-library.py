@@ -27,7 +27,7 @@ def get(url, tries=4):
             with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=30) as r:
                 return r.read()
         except Exception as error:  # noqa: BLE001 - retried, then raised
-            if attempt == tries - 1:
+            if attempt == tries - 1 or getattr(error, "code", None) == 404:
                 raise
             print(f"retrying {url}: {error}", file=sys.stderr)
             time.sleep(3 * (attempt + 1))
