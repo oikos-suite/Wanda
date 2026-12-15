@@ -1,7 +1,6 @@
 package com.wander.android.ui.screens.settings
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
@@ -23,22 +23,29 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.wander.android.ui.components.rememberHaptics
 
+/**
+ * A section's label, as the Oikos design system sets it: bold, in the primary, lined up with the
+ * rows' own content (the card's 16 dp plus the row's 20 dp) rather than with the card's edge.
+ */
 @Composable
 fun SettingsSection(title: String, modifier: Modifier = Modifier) {
     Text(
         text = title,
         style = MaterialTheme.typography.labelLarge,
+        fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.primary,
-        modifier = modifier.padding(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 4.dp)
+        modifier = modifier.padding(start = 36.dp, end = 20.dp, top = 16.dp, bottom = 8.dp)
     )
 }
 
 /**
  * A setting row's glyph, on a plain tonal circle — discreet rather than the settings hub's own
- * per-category coloured badge ([SettingsCategoryRow]): one setting has no hue of its own to give
+ * per-page tone ([SettingsCategoryTile]): one setting has no colour of its own to give
  * it, so every row has the same neutral circle and the theme's primary glyph, as the menus' link
  * rows do, rather than a colour invented per icon. Still a real circle behind it, not a bare
  * floating glyph, so a page of a dozen rows reads as a column of distinct controls instead of a
@@ -56,7 +63,7 @@ private fun SettingsIconBadge(
             .size(IconBadgeSize)
             .background(
                 MaterialTheme.colorScheme.surfaceContainerHighest
-                    .copy(alpha = if (enabled) 1f else DisabledAlpha),
+                    .copy(alpha = if (enabled) 1f else DISABLED_ALPHA),
                 CircleShape
             )
     ) {
@@ -64,7 +71,7 @@ private fun SettingsIconBadge(
             imageVector = icon,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary
-                .copy(alpha = if (enabled) 1f else DisabledAlpha),
+                .copy(alpha = if (enabled) 1f else DISABLED_ALPHA),
             modifier = Modifier.size(IconGlyphSize)
         )
     }
@@ -124,7 +131,7 @@ fun SettingsRow(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
                 color = when {
-                    !enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = DisabledAlpha)
+                    !enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = DISABLED_ALPHA)
                     destructive -> MaterialTheme.colorScheme.error
                     else -> Color.Unspecified
                 }
@@ -134,7 +141,7 @@ fun SettingsRow(
                     text = subtitle,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
-                        .copy(alpha = if (enabled) 1f else DisabledAlpha)
+                        .copy(alpha = if (enabled) 1f else DISABLED_ALPHA)
                 )
             }
         }
@@ -158,19 +165,14 @@ fun SettingsToggle(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
-            .then(
-                if (enabled) {
-                    Modifier.clickable {
-                        // The row and the switch are one control, so the tick fires here rather
-                        // than only on the `Switch` — tapping the label must feel like tapping the
-                        // switch, because it is.
-                        haptics.toggled(!checked)
-                        onCheckedChange(!checked)
-                    }
-                } else {
-                    Modifier
-                }
-            )
+            // The row and the switch are one control, and say so: the row is the toggle, with the
+            // switch's role, so a screen reader reads one switch with its label and state instead
+            // of a button and then a second, unlabelled switch. The tick fires here for the same
+            // reason: tapping the label must feel like tapping the switch, because it is.
+            .toggleable(value = checked, enabled = enabled, role = Role.Switch) {
+                haptics.toggled(it)
+                onCheckedChange(it)
+            }
             .padding(horizontal = 20.dp, vertical = 16.dp)
     ) {
         if (icon != null) {
@@ -184,7 +186,7 @@ fun SettingsToggle(
                 color = if (enabled) {
                     Color.Unspecified
                 } else {
-                    MaterialTheme.colorScheme.onSurface.copy(alpha = DisabledAlpha)
+                    MaterialTheme.colorScheme.onSurface.copy(alpha = DISABLED_ALPHA)
                 }
             )
             if (subtitle != null) {
@@ -192,13 +194,14 @@ fun SettingsToggle(
                     text = subtitle,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
-                        .copy(alpha = if (enabled) 1f else DisabledAlpha)
+                        .copy(alpha = if (enabled) 1f else DISABLED_ALPHA)
                 )
             }
         }
         Switch(
             checked = checked,
-            onCheckedChange = onCheckedChange,
+            // Null: the row above already toggles, and a second target would read twice.
+            onCheckedChange = null,
             enabled = enabled,
             // An icon in the thumb, on and off, like the menus' toggles: the state reads without colour.
             thumbContent = {
@@ -213,4 +216,4 @@ fun SettingsToggle(
 }
 
 /** Material's standard disabled opacity. */
-private const val DisabledAlpha = 0.38f
+private const val DISABLED_ALPHA = 0.38f

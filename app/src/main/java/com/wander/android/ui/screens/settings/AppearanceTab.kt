@@ -57,8 +57,9 @@ internal fun LazyListScope.appearanceTab(
         }
     }
 
+    // Colours, then motion, in the Oikos order: wallpaper colours, frosted glass, true black, motion.
     lookSection(key = "colours", title = R.string.settings_section_colours, index = 3) {
-        listOf(
+        listOfNotNull<@Composable () -> Unit>(
             {
                 SettingsChoiceRow(
                     title = stringResource(R.string.settings_theme_mode),
@@ -87,6 +88,20 @@ internal fun LazyListScope.appearanceTab(
                     icon = Icons.Rounded.AutoAwesome
                 )
             },
+            // Only where the phone can blur what lies behind a view: elsewhere there is no glass.
+            if (isGlassSupported()) {
+                {
+                    SettingsToggle(
+                        title = stringResource(R.string.settings_glass),
+                        subtitle = stringResource(R.string.settings_glass_subtitle),
+                        checked = state.glass,
+                        onCheckedChange = actions.onGlassChange,
+                        icon = Icons.Rounded.BlurLinear
+                    )
+                }
+            } else {
+                null
+            },
             {
                 SettingsToggle(
                     title = stringResource(R.string.settings_true_black),
@@ -100,12 +115,16 @@ internal fun LazyListScope.appearanceTab(
     }
 
     lookSection(key = "motion", title = R.string.settings_section_motion_effects, index = 4) {
-        listOfNotNull<@Composable () -> Unit>(
+        listOf(
             {
                 SettingsToggle(
                     title = stringResource(R.string.settings_reduce_motion),
                     subtitle = stringResource(
-                        if (state.systemReduceMotion) R.string.settings_reduce_motion_already_off else R.string.settings_reduce_motion_sub
+                        if (state.systemReduceMotion) {
+                            R.string.settings_reduce_motion_already_off
+                        } else {
+                            R.string.settings_reduce_motion_sub
+                        }
                     ),
                     checked = state.reduceMotion || state.systemReduceMotion,
                     onCheckedChange = actions.onReduceMotionChange,
@@ -121,20 +140,6 @@ internal fun LazyListScope.appearanceTab(
                     onCheckedChange = actions.onBackBlurChange,
                     icon = Icons.Rounded.BlurOn
                 )
-            },
-            // Only where the phone can blur what lies behind a view: elsewhere there is no glass.
-            if (isGlassSupported()) {
-                {
-                    SettingsToggle(
-                        title = stringResource(R.string.settings_glass),
-                        subtitle = stringResource(R.string.settings_glass_subtitle),
-                        checked = state.glass,
-                        onCheckedChange = actions.onGlassChange,
-                        icon = Icons.Rounded.BlurLinear
-                    )
-                }
-            } else {
-                null
             }
         )
     }
