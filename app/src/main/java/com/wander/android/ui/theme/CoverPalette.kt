@@ -3,6 +3,7 @@ package com.wander.android.ui.theme
 import android.graphics.Bitmap
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialExpressiveTheme
@@ -25,6 +26,8 @@ import coil3.request.allowHardware
 import coil3.request.allowRgb565
 import coil3.request.bitmapConfig
 import coil3.toBitmap
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 // ---------------------------------------------------------------------------
 // Bitmap loading + colour extraction
@@ -43,9 +46,14 @@ private val seedColorCache = java.util.Collections.synchronizedMap(
  *
  * Caches extracted seeds in an LRU memory cache so when the player is expanded, the colour scheme
  * applies instantly without falling back to default theme during the decode.
+ *
+ * The palette is worked out off the main thread: on it, the first menu opened on a cover froze for
+ * the length of the extraction, right as the sheet started to rise. [crossfade] false hands the
+ * colour over at once instead of over [SeedTweenMs]: a whole theme fed a colour that changes every
+ * frame recomposes everything under it every frame.
  */
 @Composable
-fun rememberCoverSeedColor(url: String?): Color? {
+fun rememberCoverSeedColor(url: String?, crossfade: Boolean = true): Color? {
     val context = LocalContext.current
     var seedColor by remember { mutableStateOf(url?.let { seedColorCache[it] }) }
 
@@ -70,7 +78,7 @@ fun rememberCoverSeedColor(url: String?): Color? {
         val result = loader.execute(request)
         if (result is SuccessResult) {
             val bitmap = result.image.toBitmap()
-            val extracted = extractSeedColor(bitmap)
+            val extracted = withContext(Dispatchers.Default) { extractSeedColor(bitmap) }
             if (extracted != null) {
                 seedColorCache[url] = extracted
                 seedColor = extracted
@@ -80,7 +88,7 @@ fun rememberCoverSeedColor(url: String?): Color? {
 
     val animated by animateColorAsState(
         targetValue = seedColor ?: Color.Transparent,
-        animationSpec = tween(SeedTweenMs),
+        animationSpec = if (crossfade) tween(SeedTweenMs) else snap(),
         label = "coverSeed"
     )
     return if (seedColor == null) null else animated
@@ -150,6 +158,8 @@ fun CoverTintedTheme(
     base: ColorScheme,
     dark: Boolean,
     amoled: Boolean,
+    /** False to take a new seed at once: see [rememberCoverSeedColor]'s `crossfade`. */
+    crossfade: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val root = LocalTintRoot.current
@@ -159,12 +169,12 @@ fun CoverTintedTheme(
     val motion = MaterialTheme.motionScheme
     val seed by animateColorAsState(
         ownOrOuterSeed ?: untinted.primary,
-        motion.slowEffectsSpec(),
+        if (crossfade) motion.slowEffectsSpec() else snap(),
         label = "coverSeed",
     )
     val strength by animateFloatAsState(
         if (ownOrOuterSeed != null) 1f else 0f,
-        motion.slowEffectsSpec(),
+        if (crossfade) motion.slowEffectsSpec() else snap(),
         label = "coverTintStrength",
     )
 

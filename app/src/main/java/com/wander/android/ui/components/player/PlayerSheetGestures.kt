@@ -57,15 +57,12 @@ internal fun SheetTravelEffect(
 
 @Composable
 internal fun SheetBackHandler(sheetState: PlayerSheetState) {
-    val haptics = rememberHaptics()
     PredictiveBackHandler(enabled = sheetState.isBackHandlerEnabled) { progressFlow ->
         try {
             progressFlow.collect { backEvent ->
                 sheetState.updatePredictiveBackProgress(backEvent.progress, backEvent.swipeEdge)
             }
-            // The swipe let go past the point of no return: the same "released into place" a
-            // dragged collapse gets, answered at the commit rather than when the spring lands.
-            haptics.settled()
+            // No tick: opening and closing the player is silent, however it is done.
             sheetState.collapse()
         } catch (e: CancellationException) {
             sheetState.expand()
@@ -86,9 +83,6 @@ private class SheetDragSession {
 
     /** Finger travel since landing, for a rest-started drag; positive is down. */
     var pullPx = 0f
-
-    /** The sheet moved within its own travel at some point, not only into the rubber band. */
-    var leftRest = false
 }
 
 /**
@@ -118,7 +112,6 @@ internal fun Modifier.sheetDraggable(
         state = rememberDraggableState { delta ->
             if (session.fromRest) {
                 session.pullPx = (session.pullPx + delta).coerceAtLeast(-sheetState.maxOffsetPx)
-                if (session.pullPx < 0f) session.leftRest = true
             }
             scope.launch {
                 when {
@@ -140,7 +133,6 @@ internal fun Modifier.sheetDraggable(
             session.fromRest = sheetState.offset.value >= sheetState.maxOffsetPx
             session.canDismiss = session.fromRest && dismiss != null && dismiss.isAllowed()
             session.pullPx = 0f
-            session.leftRest = !session.fromRest
         },
         onDragStopped = { velocity ->
             val dismissing = session.canDismiss &&
@@ -150,12 +142,9 @@ internal fun Modifier.sheetDraggable(
                 scope.launch { sheetState.slideOutDocked(sheetHeightPx, velocity, slideSpec) }
                 dismiss.onDismiss()
             } else {
-                // Only a sheet the finger actually carried between anchors buzzes on landing: a
-                // strip springing back out of the rubber band has not changed state, and a settle
-                // interrupted by another animation never reaches the line below.
-                scope.launch {
-                    if (sheetState.settle(velocity) && session.leftRest) haptics.settled()
-                }
+                // Landing open or docked is silent: the tick each time felt like a notch, not a
+                // reward. Only dismissing the player (above) is confirmed by touch.
+                scope.launch { sheetState.settle(velocity) }
             }
         }
     )

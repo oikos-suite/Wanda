@@ -13,6 +13,8 @@ on:
       - 'app/src/test/java/com/wander/android/ui/components/PremiumMenuShotPage.kt'
       - 'app/src/test/java/com/wander/android/ui/navigation/*Shot*.kt'
       - 'app/src/main/java/com/wander/android/ui/components/Glass.kt'
+      - 'app/src/main/java/com/wander/android/ui/components/SharedArtwork.kt'
+      - 'app/src/main/java/com/wander/android/ui/components/ImmersiveHero.kt'
       - 'app/src/main/java/com/wander/android/ui/components/SubPageLayout.kt'
       - 'app/src/test/java/com/wander/android/ui/screens/social/*Shot*.kt'
       - 'app/src/test/java/com/wander/android/ui/screens/stats/*Shot*.kt'
@@ -57,6 +59,7 @@ jobs:
             --tests 'com.wander.android.ui.navigation.DockGlassScreenshotTest' \
             --tests 'com.wander.android.ui.navigation.HeaderGlassScreenshotTest' \
             --tests 'com.wander.android.ui.navigation.BackCardScreenshotTest' \
+            --tests 'com.wander.android.ui.navigation.AlbumFlightScreenshotTest' \
             --tests 'com.wander.android.ui.screens.social.FriendsDetailsScreenshotTest' \
             --tests 'com.wander.android.ui.screens.stats.StatsDetailsScreenshotTest' \
             --tests 'com.wander.android.ui.screens.settings.SettingsScreenshotTest'

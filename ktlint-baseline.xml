@@ -2247,10 +2247,10 @@
         <error line="112" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/theme/CoverPalette.kt">
-        <error line="90" column="19" source="standard:property-naming" />
-        <error line="174" column="21" source="standard:no-multi-spaces" />
-        <error line="176" column="16" source="standard:no-multi-spaces" />
-        <error line="177" column="20" source="standard:no-multi-spaces" />
+        <error line="98" column="19" source="standard:property-naming" />
+        <error line="184" column="21" source="standard:no-multi-spaces" />
+        <error line="186" column="16" source="standard:no-multi-spaces" />
+        <error line="187" column="20" source="standard:no-multi-spaces" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/theme/CoverTinting.kt">
         <error line="29" column="5" source="standard:spacing-between-declarations-with-comments" />

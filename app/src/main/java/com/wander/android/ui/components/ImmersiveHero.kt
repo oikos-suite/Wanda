@@ -1,6 +1,7 @@
 package com.wander.android.ui.components
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -22,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
@@ -115,8 +117,13 @@ fun ImmersiveHero(
     backdrop: @Composable BoxScope.() -> Unit,
     caption: @Composable ColumnScope.() -> Unit
 ) {
+    val padBase = MaterialTheme.colorScheme.surfaceContainerHigh
+    val pad = glow?.let { lerp(padBase, it.copy(alpha = 1f), PAD_TINT) } ?: padBase
     Column(modifier = modifier.fillMaxWidth()) {
-        Box(modifier = Modifier.fillMaxWidth().aspectRatio(aspect)) {
+        // The picture's place is filled in the picture's colour: while a cover flies in (or out) it
+        // is drawn elsewhere, and the sheet's rounded top sat on bare page, the sheet's own colour,
+        // so its corners vanished. This reads as the frame the cover is about to fill.
+        Box(modifier = Modifier.fillMaxWidth().aspectRatio(aspect).background(pad)) {
             backdrop()
             Box(
                 modifier = Modifier
@@ -133,9 +140,8 @@ fun ImmersiveHero(
             shape = HeroSheetShape,
             // With a glow, the glow draws the sheet's surface itself, under the glow.
             color = if (glow != null) Color.Transparent else surface,
-            // Over the cover that rises behind it, including while that cover is still flying in.
+            // With its page, not over a flying cover: the cover's flight leaves room for it.
             modifier = Modifier
-                .aboveSharedArtwork()
                 .fillMaxWidth()
                 .riseBy(HeroSheetOverlap)
                 .then(
@@ -177,7 +183,10 @@ fun Modifier.riseBy(rise: Dp): Modifier = layout { measurable, constraints ->
 }
 
 /** The title sheet's rounded top — M3 Expressive's extra-large-increased corner. */
-val HeroSheetShape = RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp)
+val HeroSheetCorner = 36.dp
+
+/** The title sheet's shape: [HeroSheetCorner] at the top. */
+val HeroSheetShape = RoundedCornerShape(topStart = HeroSheetCorner, topEnd = HeroSheetCorner)
 
 /** How far the title sheet rises over the picture. */
 val HeroSheetOverlap = 40.dp
@@ -186,3 +195,6 @@ val HeroSheetOverlap = 40.dp
 const val DEFAULT_HERO_ASPECT = 0.9f
 
 private val DecodeSize = 480.dp
+
+/** How much of the cover's colour the landing frame under a flying cover takes. */
+private const val PAD_TINT = 0.45f
