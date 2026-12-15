@@ -38,19 +38,10 @@ class AlbumFlightScreenshotTest {
         film.frame(PAUSE)
         film.tap(checkNotNull(windowTextBounds(activity, "Verdure")) { "No card for Verdure" }.center)
         film.frame(SETTLE * 2)
-        flightLog("back t=${android.os.SystemClock.uptimeMillis()}")
         activity.onBackPressedDispatcher.onBackPressed()
-        repeat(SETTLE * 2) {
-            flightLog("frame ${it + 62} t=${android.os.SystemClock.uptimeMillis()}")
-            film.frame()
-        }
+        film.frame(SETTLE * 2)
     }
 }
 
 private const val PAUSE = 12
 private const val SETTLE = 24
-
-internal fun flightLog(line: String) {
-    File("build/feature-shots").mkdirs()
-    File("build/feature-shots/flight-log.txt").appendText(line + "\n")
-}
