@@ -19,13 +19,23 @@ import androidx.compose.ui.Modifier
  *
  * [MarqueeAnimationMode.Immediately] rather than the default `WhileFocused`: nothing in a music
  * player takes focus, so the default would never run at all.
+ *
+ * [SCROLL_PASSES] passes, then it rests on its start. It used to scroll forever, and a title that
+ * scrolls is a screen redrawn every frame: one long title in the mini player, which is on screen the
+ * whole time something plays, kept the phone drawing at its full refresh rate for as long as the
+ * app was open, and since the frosted glass each of those frames also redraws the blur under the
+ * dock and the mini player. A row scrolled back into view, or a new song in the mini player,
+ * scrolls again.
  */
 internal fun Modifier.scrollingTitle(): Modifier = basicMarquee(
-    iterations = Int.MAX_VALUE,
+    iterations = SCROLL_PASSES,
     animationMode = MarqueeAnimationMode.Immediately,
     repeatDelayMillis = REPEAT_DELAY_MS,
     initialDelayMillis = INITIAL_DELAY_MS
 )
+
+/** Twice: enough to read a title through, and then the screen is still again. */
+private const val SCROLL_PASSES = 2
 
 /** Long enough to read the start of the title before it moves. */
 private const val INITIAL_DELAY_MS = 1_500
