@@ -34,6 +34,9 @@ palette = "1.0.0"
 # that are fiddly to hand-roll — auto-scroll at the list edges, and keeping the drag from fighting
 # the list's own scroll — are exactly what this provides.
 reorderable = "3.1.0"
+# Frosted glass under the dock and the docked mini player: blurs what scrolls beneath them. Compose
+# has no first-party backdrop blur (`Modifier.blur` blurs a node's own content, not what is behind it).
+haze = "2.2.0"
 coroutines = "1.11.0"
 serialization = "1.11.0"
 # LiteRT (formerly TensorFlow Lite) — runs models/wanda_embedder.tflite for neural
@@ -114,6 +117,8 @@ coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" 
 coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coil" }
 palette-ktx = { module = "androidx.palette:palette-ktx", version.ref = "palette" }
 reorderable = { module = "sh.calvin.reorderable:reorderable", version.ref = "reorderable" }
+haze = { module = "dev.chrisbanes.haze:haze", version.ref = "haze" }
+haze-blur = { module = "dev.chrisbanes.haze:haze-blur", version.ref = "haze" }
 
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }

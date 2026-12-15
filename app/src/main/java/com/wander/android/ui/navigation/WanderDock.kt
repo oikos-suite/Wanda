@@ -1,6 +1,7 @@
 package com.wander.android.ui.navigation
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -8,9 +9,14 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.lerp as lerpDp
 import androidx.compose.ui.unit.dp
+import com.wander.android.ui.components.LocalDockGlass
+import com.wander.android.ui.components.dockGlass
+import com.wander.android.ui.components.glassEdgeColor
 
 /**
  * How far the dock travels (scaled by progress) as the player opens above it — the full height of
@@ -82,15 +88,22 @@ fun WanderDock(
         label = "dockPairedness"
     )
 
+    val shape = RoundedCornerShape(
+        topStart = lerpDp(AloneCorner, InteriorCorner, pairedness),
+        topEnd = lerpDp(AloneCorner, InteriorCorner, pairedness),
+        bottomStart = lerpDp(AloneCorner, ExteriorCorner, pairedness),
+        bottomEnd = lerpDp(AloneCorner, ExteriorCorner, pairedness)
+    )
+    // Frosted glass where the platform blurs (see `LocalDockGlass`): the card's colour moves into
+    // the blur's tint, and the shadow gives way to a hairline — under a see-through card a shadow
+    // reads as a grey smudge across the middle of it rather than a lift off the screen.
+    val glass = LocalDockGlass.current
+    val fill = MaterialTheme.colorScheme.surfaceContainerHigh
     Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shape = RoundedCornerShape(
-            topStart = lerpDp(AloneCorner, InteriorCorner, pairedness),
-            topEnd = lerpDp(AloneCorner, InteriorCorner, pairedness),
-            bottomStart = lerpDp(AloneCorner, ExteriorCorner, pairedness),
-            bottomEnd = lerpDp(AloneCorner, ExteriorCorner, pairedness)
-        ),
-        shadowElevation = 6.dp,
+        color = if (glass == null) fill else Color.Transparent,
+        shape = shape,
+        shadowElevation = if (glass == null) 6.dp else 0.dp,
+        border = if (glass == null) null else BorderStroke(1.dp, glassEdgeColor()),
         modifier = modifier
             .padding(horizontal = 12.dp)
             .graphicsLayer {
@@ -101,6 +114,9 @@ fun WanderDock(
                 alpha = (1f - p).coerceAtLeast(0f)
                 translationY = RecedeDistance.toPx() * p
             }
+            .clip(shape)
+            // Fades with the card as the player opens over it, and stops blurring once it is gone.
+            .dockGlass(glass, fill) { (1f - progress()).coerceIn(0f, 1f) }
     ) {
         WanderDockRow(
             currentRoute = currentRoute,
