@@ -36,7 +36,6 @@ import com.wander.android.ui.components.TrackDownloadViewModel
 import com.wander.android.ui.components.attachedBarOf
 import com.wander.android.ui.components.backdropBlur
 import com.wander.android.ui.components.dockSpec
-import com.wander.android.ui.components.followsMenuDrag
 import com.wander.android.ui.components.height
 import com.wander.android.ui.components.player.MiniPlayerShadowInset
 import com.wander.android.ui.components.player.PlayerSheet
@@ -199,7 +198,7 @@ fun WanderApp(
                     val contentPadding = remember(padding, extraBottom, direction, railInset) {
                         padding.plusBottom(extraBottom, direction).withMinStart(railInset, direction)
                     }
-                    SharedArtworkLayout(Modifier.fillMaxSize().nestedScroll(dockAway.connection).followsMenuDrag()) {
+                    SharedArtworkLayout(Modifier.fillMaxSize().nestedScroll(dockAway.connection)) {
                         NavHost(
                             navController = navController,
                             startDestination = if (setupDone) {
