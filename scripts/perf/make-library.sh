@@ -28,4 +28,16 @@ for a in $(seq 1 "$albums"); do
   done
   rm "$cover"
 done
+# One album whose titles never fit a phone's row, so the scrolling titles have something to scroll.
+ffmpeg -loglevel error -y -f lavfi -i "mandelbrot=size=600x600" -frames:v 1 -vf "hue=h=200" "$out/cover-long.jpg"
+for t in 1 2; do
+  ffmpeg -loglevel error -y \
+    -f lavfi -i "sine=frequency=$((300 + t * 20)):duration=$seconds:sample_rate=44100" -i "$out/cover-long.jpg" \
+    -map 0:a -map 1:v -c:a libmp3lame -b:a 64k -ac 1 -c:v mjpeg -id3v2_version 3 \
+    -metadata title="Bench Long $t, A Title Far Too Long To Fit In Any Row On A Phone Screen" \
+    -metadata artist="Bench Artist With A Name That Also Runs On And On" \
+    -metadata album="Bench Album Long" -metadata track="$t" -metadata:s:v comment="Cover (front)" \
+    "$out/long-t0$t.mp3"
+done
+rm "$out/cover-long.jpg"
 ls "$out" | wc -l
