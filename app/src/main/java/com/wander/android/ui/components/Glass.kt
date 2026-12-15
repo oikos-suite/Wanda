@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wander.android.ui.theme.LocalDarkTheme
 import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.HazePerformanceMode
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.blur.HazeBlurDefaults
 import dev.chrisbanes.haze.blur.HazeBlurStyle
@@ -72,6 +73,17 @@ const val GLASS_CONTROL_ALPHA = 0.55f
 private val GlassBlurRadius = 24.dp
 
 /**
+ * How far into opening the player the mini player's blur is gone and its own colour is whole. The
+ * blur is redrawn every frame over the card's whole area, so a card growing to the full screen
+ * while still blurring cost a full-screen blur a frame for the whole opening: the lag felt on
+ * expanding the player.
+ */
+const val GLASS_HANDOFF = 0.2f
+
+/** How much of the glass is left [progress] of the way into opening; see [GLASS_HANDOFF]. */
+fun glassLeft(progress: Float): Float = (1f - progress / GLASS_HANDOFF).coerceIn(0f, 1f)
+
+/**
  * Blurs what [state]'s source draws under this node, tinted by [fill] at [GLASS_FILL_ALPHA] (none
  * when null, for a caller that paints its own colour). The caller clips to its shape first: the
  * blur fills the node's bounds. [alpha] is read while drawing, so a fade that changes every frame
@@ -79,6 +91,10 @@ private val GlassBlurRadius = 24.dp
  *
  * The backdrop is first painted with the screen's own background: where nothing is drawn under the
  * card, the blur would otherwise be transparent, letting the sharp content show through it.
+ *
+ * Blurred from a half-size copy of what is under it ([HazePerformanceMode.Performance]): at this
+ * radius the result looks the same, and it is a quarter of the pixels to blur every frame
+ * something scrolls under the dock and the mini player.
  */
 @Composable
 fun Modifier.glass(state: HazeState?, fill: Color?, alpha: () -> Float = { 1f }): Modifier {
@@ -92,7 +108,7 @@ fun Modifier.glass(state: HazeState?, fill: Color?, alpha: () -> Float = { 1f })
             alpha(alpha())
         }
     }
-    return hazeBlur(input = HazeInput.Sources(state), style = style)
+    return hazeBlur(input = HazeInput.Sources(state), style = style, performanceMode = HazePerformanceMode.Performance)
 }
 
 /** The hairline that keeps a glass card's edge crisp now that it has no shadow to draw it. */

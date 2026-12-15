@@ -3,15 +3,16 @@ package com.wander.android.ui.components
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.BoundsTransform
 import androidx.compose.animation.EnterExitState
-import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
@@ -23,6 +24,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 
@@ -67,10 +69,17 @@ const val HERO_ARTWORK_CORNER = 0f
  *   end's) to [travelCorner] (the other end's) with the page's own transition, so both ends draw
  *   the same corner at every frame. Clipping to the card's own shape instead flew its press morph,
  *   half way to a circle at the moment of the tap, and grew it to the hero's size.
+ * - Where one end is a hero ([HERO_ARTWORK_CORNER]), the hero's title sheet rises over its foot.
+ *   The cover flies over the whole page, so a sheet drawn under it vanished as the cover landed,
+ *   and one drawn over it hid the cover for most of its trip. Instead the flight cuts the sheet's
+ *   rounded top out of its own foot, growing as it nears the hero ([CornerClip]): it lands
+ *   exactly into the frame the sheet leaves for it, with the sheet fading in with its page.
  * - Both ends are laid out at the moving size, not scaled, so a card's corners are not blown up
  *   with it; each picture fades quickly to the other.
- * - The bounds move on a spring that does not overshoot: one that did grew the cover past the hero
- *   before settling, and held the page's transition (and its taps) open for its long tail.
+ * - The bounds move on a softly bouncing spring ([FlightSpring]): it lands a touch past the end and
+ *   settles back. The standard one, which never passes its target, read as a flat, linear slide.
+ *   A spring, not a timed curve: the page under the cover scales in as it flies, moving the
+ *   target every frame, and a timed curve restarts on each move, so the cover jumped about.
  *
  * [key] null, no shell around it, or a key already flying from elsewhere on this screen (an album
  * listed twice) leaves the artwork where it is: two covers answering to one key flicker.
@@ -82,15 +91,20 @@ fun Modifier.sharedArtwork(key: String?, restingCorner: Float, travelCorner: Flo
     val destination = LocalDestinationScope.current
     if (shared == null || destination == null || key == null) return this
     val claimed = rememberSharedKeyClaim(key)
-    val corner by destination.transition.animateFloat(label = "artworkCorner") { state ->
+    // At the flight's own pace, so the corner squares off as the cover grows, not before.
+    val corner by destination.transition.animateFloat(
+        transitionSpec = { spring(stiffness = Spring.StiffnessMediumLow) },
+        label = "artworkCorner"
+    ) { state ->
         if (state == EnterExitState.Visible) restingCorner else travelCorner
     }
     val clip = remember { CornerClip() }
     clip.fraction = { corner }
+    // How far toward the hero the flight is, where one end is a hero: 0 at the other end, 1 there.
+    val widest = maxOf(restingCorner, travelCorner)
+    val heroEnd = minOf(restingCorner, travelCorner) == HERO_ARTWORK_CORNER && widest > 0f
+    clip.heroness = if (heroEnd) ({ 1f - corner / widest }) else ({ 0f })
     val effects = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
-    // Not the expressive scheme's: its spatial springs overshoot, which reads as the cover
-    // swelling past the hero; the standard one settles without passing its target.
-    val bounds = remember { MotionScheme.standard().defaultSpatialSpec<Rect>() }
     return if (!claimed) {
         this
     } else {
@@ -100,7 +114,7 @@ fun Modifier.sharedArtwork(key: String?, restingCorner: Float, travelCorner: Flo
                 animatedVisibilityScope = destination,
                 enter = fadeIn(effects),
                 exit = fadeOut(effects),
-                boundsTransform = BoundsTransform { _, _ -> bounds },
+                boundsTransform = FlightTransform,
                 resizeMode = SharedTransitionScope.ResizeMode.RemeasureToBounds,
                 clipInOverlayDuringTransition = clip
             )
@@ -108,10 +122,27 @@ fun Modifier.sharedArtwork(key: String?, restingCorner: Float, travelCorner: Flo
     }
 }
 
-/** A rounded rectangle over the moving bounds, its corner a share of their shorter side. */
+/** The cover's flight: a spring that lands just past the end and settles back. */
+@OptIn(ExperimentalSharedTransitionApi::class)
+private val FlightTransform = BoundsTransform { _, _ -> FlightSpring }
+
+/** Bouncier than the standard spring, softer than the expressive one, which swelled past the hero. */
+private val FlightSpring = spring(
+    dampingRatio = 0.78f,
+    stiffness = Spring.StiffnessMediumLow,
+    visibilityThreshold = Rect.VisibilityThreshold
+)
+
+/**
+ * A rounded rectangle over the moving bounds, its corner a share of their shorter side, less the
+ * hero sheet's rounded top across its foot, [heroness] of the way to the sheet's full rise.
+ */
 @OptIn(ExperimentalSharedTransitionApi::class)
 private class CornerClip : SharedTransitionScope.OverlayClip {
     var fraction: () -> Float = { 0f }
+    var heroness: () -> Float = { 0f }
+    private val card = Path()
+    private val sheet = Path()
     private val path = Path()
 
     override fun getClipPath(
@@ -121,18 +152,40 @@ private class CornerClip : SharedTransitionScope.OverlayClip {
         density: Density
     ): Path {
         val radius = bounds.minDimension * fraction().coerceIn(0f, 0.5f)
+        card.reset()
+        card.addRoundRect(RoundRect(bounds, CornerRadius(radius)))
+        // Cubed: only the last stretch toward the hero cuts anything, so a cover still card-sized
+        // is never eaten by a sheet's worth of rise.
+        val share = heroness().coerceIn(0f, 1f).let { it * it * it }
+        if (share <= 0f) return card
+        val rise = minOf(with(density) { HeroSheetOverlap.toPx() }, bounds.height * MAX_CUT) * share
+        val top = with(density) { HeroSheetCorner.toPx() } * share
+        sheet.reset()
+        sheet.addRoundRect(
+            RoundRect(
+                left = bounds.left,
+                top = bounds.bottom - rise,
+                right = bounds.right,
+                bottom = bounds.bottom + top,
+                topLeftCornerRadius = CornerRadius(top),
+                topRightCornerRadius = CornerRadius(top)
+            )
+        )
         path.reset()
-        path.addRoundRect(RoundRect(bounds, CornerRadius(radius)))
+        path.op(card, sheet, PathOperation.Difference)
         return path
     }
 }
 
+/** The most of a flying cover's height the sheet's cut may take: a sheet's rise over a hero. */
+private const val MAX_CUT = 0.12f
+
 /**
- * Keeps this above a travelling cover. The cover flies in the shared layout's overlay, over the
- * whole page, so the hero's sheet and the top bar sat under it until it landed; while a cover is in
- * flight these are drawn in that overlay too, above it ([layer]: higher draws later). Whole from
- * the first frame of an opening, so the cover never shows through them, and gone quickly on the
- * way out, so they do not linger over the screen coming back.
+ * Keeps this above a travelling cover: the top bar's back button, which a cover landing in the
+ * hero under it would otherwise hide until it landed. While a cover is in flight it is drawn in
+ * the shared layout's overlay ([layer]: higher draws later), which the page's own fade does not
+ * reach, so it fades in and out itself, in step with the page. Whole from the first frame, it
+ * sat over the screen being left, a second top bar over the first.
  */
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
@@ -145,7 +198,7 @@ fun Modifier.aboveSharedArtwork(layer: Float = 1f): Modifier {
         with(destination) {
             this@aboveSharedArtwork
                 .renderInSharedTransitionScopeOverlay(zIndexInOverlay = layer)
-                .animateEnterExit(enter = EnterTransition.None, exit = fadeOut(effects))
+                .animateEnterExit(enter = fadeIn(effects), exit = fadeOut(effects))
         }
     }
 }
