@@ -1,7 +1,7 @@
 name: Performance Benchmark
 
 # Runs the same journeys (scroll, album page, player, settings, idle playback, screen off) on an
-# emulator against several Wanda versions, built as `fastDebug` (release speed, debug key), and
+# emulator against main and this branch (or tags put in the matrix), built as `fastDebug` (release speed, debug key), and
 # puts their frame times, jank, idle redraws and CPU side by side. The emulator draws in software,
 # so the numbers only mean something next to each other, not as a phone's absolute figures.
 on:
@@ -27,13 +27,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # v1.9.17: frosted glass alone, before the lag round (v1.9.18) and the Oikos settings.
-        ref: [ v1.9.17, main ]
+        # main against this branch, which carries the fixes being measured.
+        ref: [ main, branch ]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with:
-          ref: ${{ matrix.ref == 'main' && github.event.pull_request.base.sha || matrix.ref }}
+          ref: ${{ matrix.ref == 'main' && github.event.pull_request.base.sha || github.event.pull_request.head.sha || github.sha }}
           path: src
       - uses: actions/setup-java@v4
         with:

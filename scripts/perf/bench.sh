@@ -168,6 +168,20 @@ back_home
 idle home_playing
 measure_cpu cpu_screen_on_playing_home 30
 
+# --- A title too long for the mini player ------------------------------------------------------
+ui tap "Library" > /dev/null && sleep 3
+ui tap "Tracks" > /dev/null 2>&1; sleep 2
+for _ in 1 2 3; do swipe_down; done
+if ui tap "Bench Long 1" > /dev/null; then
+  sleep 3
+  back_home
+  # Long enough for titles that scroll a few times and then rest to have come to rest.
+  sleep 25
+  idle home_playing_long_title
+else
+  log "no long title"
+fi
+
 # --- Settings ----------------------------------------------------------------------------------
 ui tap "Settings" || log "no Settings entry"
 sleep 3
