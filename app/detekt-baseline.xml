@@ -559,15 +559,12 @@
     <ID>FunctionNaming:SelectedArtworkMark.kt:@Composable internal fun SelectedArtworkMark</ID>
     <ID>FunctionNaming:SessionSheet.kt:@Composable private fun LiveBadge</ID>
     <ID>FunctionNaming:SessionSheet.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun SessionSheet</ID>
-    <ID>FunctionNaming:SettingsCategoryRow.kt:@Composable internal fun SettingsCategoryRow</ID>
-    <ID>FunctionNaming:SettingsCategoryScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun SettingsCategoryScreen</ID>
     <ID>FunctionNaming:SettingsChoiceRow.kt:@Composable internal fun &lt;T&gt; SettingsChoiceRow</ID>
     <ID>FunctionNaming:SettingsDialogs.kt:@Composable internal fun SettingsDialogs</ID>
     <ID>FunctionNaming:SettingsRows.kt:@Composable fun SettingsRow</ID>
     <ID>FunctionNaming:SettingsRows.kt:@Composable fun SettingsSection</ID>
     <ID>FunctionNaming:SettingsRows.kt:@Composable fun SettingsToggle</ID>
     <ID>FunctionNaming:SettingsRows.kt:@Composable private fun SettingsIconBadge</ID>
-    <ID>FunctionNaming:SettingsScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun SettingsScreen</ID>
     <ID>FunctionNaming:SettingsSearch.kt:@Composable internal fun SettingsSearchField</ID>
     <ID>FunctionNaming:ShareChooserSheet.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun ShareChooserSheet</ID>
     <ID>FunctionNaming:ShareDomainDialog.kt:@Composable internal fun ShareDomainDialog</ID>
@@ -785,7 +782,6 @@
     <ID>LongMethod:SearchLyricsSection.kt:internal fun LazyListScope.lyricMatchesSection</ID>
     <ID>LongMethod:SearchScreen.kt:@Composable fun SearchScreen</ID>
     <ID>LongMethod:SessionSheet.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun SessionSheet</ID>
-    <ID>LongMethod:SettingsCategoryRow.kt:@Composable internal fun SettingsCategoryRow</ID>
     <ID>LongMethod:SettingsDialogs.kt:@Composable internal fun SettingsDialogs</ID>
     <ID>LongMethod:SettingsHost.kt:@Composable internal fun rememberSettingsHost: SettingsHost</ID>
     <ID>LongMethod:SettingsNavGraph.kt:internal fun NavGraphBuilder.settingsNavGraph</ID>
@@ -1209,7 +1205,6 @@
     <ID>MaxLineLength:AppModule.kt:AppModule$@Provides fun provideTrackEmbeddingDao: com.wander.android.core.database.dao.TrackEmbeddingDao</ID>
     <ID>MaxLineLength:AppModule.kt:AppModule$@Provides fun provideTrackFeatureDao: com.wander.android.core.database.dao.TrackFeatureDao</ID>
     <ID>MaxLineLength:AppModule.kt:AppModule$@Provides fun provideTrackLyricsDao: com.wander.android.core.database.dao.TrackLyricsDao</ID>
-    <ID>MaxLineLength:AppearanceTab.kt:if (state.systemReduceMotion) R.string.settings_reduce_motion_already_off else R.string.settings_reduce_motion_sub</ID>
     <ID>MaxLineLength:AppleMusicPlaylistParser.kt:AppleMusicPlaylistParser.Companion$val JSON_LD_REGEX = Regex("""&lt;script\s+type=["']application/ld\+json["']&gt;(.*?)&lt;/script&gt;""", RegexOption.DOT_MATCHES_ALL)</ID>
     <ID>MaxLineLength:AudioEmbedder.kt:AudioEmbedder.Companion$/** Identifies which model produced a stored vector; see [com.wander.android.data.repository.EmbeddingRepository]. */</ID>
     <ID>MaxLineLength:BackupCodec.kt:BackupCodec$private fun gunzip: ByteArray</ID>
@@ -2064,10 +2059,6 @@
     <ID>TopLevelPropertyNaming:ReplayVisuals.kt:private const val BackdropTurnMs = 40_000</ID>
     <ID>TopLevelPropertyNaming:ReplayVisuals.kt:private const val FullTurn = 360f</ID>
     <ID>TopLevelPropertyNaming:ReplayVisuals.kt:private const val InitialAlpha = 0.22f</ID>
-    <ID>TopLevelPropertyNaming:SettingsCategoryRow.kt:/** * Enough tint to read as a coloured badge, little enough that the glyph over it stays the thing you * see. The same value in both themes: it is an alpha, so it lightens a dark surface and darkens a * light one by exactly the amount that keeps the contrast. */ private const val BadgeAlpha = 0.16f</ID>
-    <ID>TopLevelPropertyNaming:SettingsCategoryRow.kt:private const val WiggleDegrees = 12f</ID>
-    <ID>TopLevelPropertyNaming:SettingsCategoryRow.kt:private const val WiggleScale = 0.10f</ID>
-    <ID>TopLevelPropertyNaming:SettingsRows.kt:/** Material's standard disabled opacity. */ private const val DisabledAlpha = 0.38f</ID>
     <ID>TopLevelPropertyNaming:ShapedButtons.kt:/** Half the short side: a circle, or a pill on a wide button. */ private const val PausedCorner = 0.5f</ID>
     <ID>TopLevelPropertyNaming:ShapedButtons.kt:/** The reference's rounded rectangle: roughly 28dp on the player's 92dp toggle. */ private const val PlayingCorner = 0.3f</ID>
     <ID>TopLevelPropertyNaming:ShapedButtons.kt:private const val PausedPressedCorner = 0.4f</ID>
