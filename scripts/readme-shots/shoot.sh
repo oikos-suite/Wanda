@@ -53,9 +53,11 @@ sleep 2
 ui tap-nth 1 "Sign in" || log "no Sign in"
 ui wait 15 "Server address" || log "no login screen"
 shot 02-login 1
-ui tap "Server address" && type_text "http://10.0.2.2:4533"
-ui tap "Username" && type_text "$user"
-ui tap "Password" && type_text "$password"
+# Each field is focused a moment after its tap: type only once it is.
+field() { ui tap "$1" && sleep 1.5 && type_text "$2" && sleep 1; }
+field "Server address" "http://10.0.2.2:4533"
+field "Username" "$user"
+field "Password" "$password"
 adb shell input keyevent KEYCODE_ESCAPE
 sleep 1
 ui tap "Sign in" || log "no Sign in on the login screen"
