@@ -30,7 +30,6 @@ import com.wander.android.ui.components.ConnectedGroup
 import com.wander.android.ui.components.ConnectedSize
 import com.wander.android.ui.components.MenuAction
 import com.wander.android.ui.components.PillButton
-import com.wander.android.ui.components.pageGlow
 
 /**
  * What Search shows under an empty field: the last few searches as grouped rows, then the mood
@@ -54,11 +53,12 @@ internal fun SearchStartPage(
     onLikedRadio: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val listState = rememberLazyListState()
+    // No page glow: under the kind and source rows the glow's surface rose with the scroll over
+    // them, leaving a blank gap at the top, and the mood tiles bring colour enough of their own.
     LazyColumn(
-        state = listState,
+        state = rememberLazyListState(),
         contentPadding = contentPadding,
-        modifier = modifier.fillMaxSize().pageGlow(listState)
+        modifier = modifier.fillMaxSize()
     ) {
         if (recentSearches.isNotEmpty()) {
             recentSearchesSection(recentSearches, onSearch, onRemoveSearch, onClearSearches)
