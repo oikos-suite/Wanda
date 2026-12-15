@@ -38,6 +38,7 @@ import com.wander.android.ui.components.CompactHeroTopBar
 import com.wander.android.ui.components.EmptyState
 import com.wander.android.ui.components.TrackActionsSheet
 import com.wander.android.ui.components.collapsingTitleSource
+import com.wander.android.ui.components.glassSource
 import com.wander.android.ui.components.listInset
 import com.wander.android.ui.components.rememberAlbumDownload
 import com.wander.android.ui.components.rememberCollapsingTitleState
@@ -116,7 +117,7 @@ internal fun ArtistScreen(
                     contentPadding = contentPadding.listInset(),
                     // No blanket item spacing: it also landed between the grouped song rows, which
                     // are meant to sit 2 dp apart as one group. Section titles carry the room instead.
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.fillMaxSize().glassSource(titleState.glass)
                         // The list carries the side insets; the hero inside it must not add them again.
                         .consumeWindowInsets(contentPadding.listInset())
                 ) {

@@ -1,7 +1,6 @@
 package com.wander.android.ui.screens.social
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -22,8 +21,8 @@ import com.wander.android.R
 import com.wander.android.core.permissions.rememberNearbyGate
 import com.wander.android.ui.components.SectionOverline
 import com.wander.android.ui.components.SubPageHeader
-import com.wander.android.ui.components.headerInset
-import com.wander.android.ui.components.listInset
+import com.wander.android.ui.components.SubPageLayout
+import com.wander.android.ui.components.nestedListInset
 import com.wander.android.ui.components.rememberHaptics
 import com.wander.android.ui.components.staticPageGlow
 
@@ -45,22 +44,25 @@ internal fun OffGridScreen(
     DisposableEffect(Unit) { onDispose { viewModel.onScreenLeft() } }
 
     val listState = rememberLazyListState()
-    Column(modifier = Modifier.fillMaxSize().staticPageGlow()) {
-        SubPageHeader(
-            title = stringResource(R.string.common_off_grid),
-            onBack = onBack,
-            modifier = Modifier.padding(contentPadding.headerInset()),
-            lifted = listState.canScrollBackward
-        )
-
+    SubPageLayout(
+        insets = contentPadding,
+        modifier = Modifier.fillMaxSize().staticPageGlow(),
+        header = {
+            SubPageHeader(
+                title = stringResource(R.string.common_off_grid),
+                onBack = onBack,
+                lifted = listState.canScrollBackward
+            )
+        }
+    ) { top ->
         if (!state.isSupported) {
-            UnsupportedNotice()
-            return
+            Box(Modifier.padding(top = top)) { UnsupportedNotice() }
+            return@SubPageLayout
         }
 
         LazyColumn(
             state = listState,
-            contentPadding = contentPadding.listInset(),
+            contentPadding = contentPadding.nestedListInset(top),
             modifier = Modifier.fillMaxSize()
         ) {
             item(key = "explainer") { OffGridExplainer() }

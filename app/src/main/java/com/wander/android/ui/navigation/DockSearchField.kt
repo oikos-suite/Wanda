@@ -36,7 +36,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import com.wander.android.R
 import com.wander.android.ui.components.GLASS_CONTROL_ALPHA
-import com.wander.android.ui.components.LocalDockGlass
+import com.wander.android.ui.components.LocalGlass
 import com.wander.android.ui.components.rememberHaptics
 
 /**
@@ -67,7 +67,7 @@ internal fun DockSearchField(
 
     // On the dock's glass the field lets some of it through too, or the glass is only a rim.
     val container = MaterialTheme.colorScheme.surfaceContainerLowest.let {
-        if (LocalDockGlass.current == null) it else it.copy(alpha = GLASS_CONTROL_ALPHA)
+        if (LocalGlass.current == null) it else it.copy(alpha = GLASS_CONTROL_ALPHA)
     }
     TextField(
         value = query,

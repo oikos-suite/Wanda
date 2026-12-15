@@ -67,6 +67,7 @@ internal val SettingsSearchIndex: List<SettingsSearchEntry> = listOf(
     SettingsSearchEntry(R.string.settings_true_black, APPEARANCE, "look_colours"),
     SettingsSearchEntry(R.string.settings_reduce_motion, APPEARANCE, "look_motion"),
     SettingsSearchEntry(R.string.settings_back_blur, APPEARANCE, "look_motion"),
+    SettingsSearchEntry(R.string.settings_glass, APPEARANCE, "look_motion"),
     SettingsSearchEntry(R.string.settings_immersive_player, APPEARANCE, "look_now_playing"),
     SettingsSearchEntry(R.string.settings_letter_letter_lyrics, APPEARANCE, "look_now_playing"),
     SettingsSearchEntry(R.string.settings_track_relief, APPEARANCE, "look_now_playing"),

@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
@@ -39,6 +38,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
+import com.wander.android.ui.components.GlassSurface
+import com.wander.android.ui.components.LocalGlass
 
 /**
  * A dock button's shortcuts, floating just above it and aligned to its end, so the finger that
@@ -75,7 +76,8 @@ internal fun DockShortcutPopover(
                 transformOrigin = TransformOrigin(1f, 1f)
             )
         ) {
-            Surface(
+            GlassSurface(
+                state = LocalGlass.current,
                 shape = RoundedCornerShape(PopoverCorner),
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 shadowElevation = 8.dp,

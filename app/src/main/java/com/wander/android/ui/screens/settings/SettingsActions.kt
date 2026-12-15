@@ -41,6 +41,7 @@ internal data class SettingsActions(
     val onMonetChange: (Boolean) -> Unit,
     val onAmoledChange: (Boolean) -> Unit,
     val onBackBlurChange: (Boolean) -> Unit,
+    val onGlassChange: (Boolean) -> Unit,
     val onImmersivePlayerChange: (Boolean) -> Unit,
     val onCoverArtThemeChange: (Boolean) -> Unit,
     val onReduceMotionChange: (Boolean) -> Unit,

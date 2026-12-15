@@ -34,12 +34,12 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.wander.android.ui.components.LocalDockGlass
-import com.wander.android.ui.components.dockGlassSource
+import com.wander.android.ui.components.LocalGlass
 import com.wander.android.ui.components.player.PlayerSheet
 import com.wander.android.ui.components.player.SheetDock
 import com.wander.android.ui.components.player.rememberPlayerSheetState
-import com.wander.android.ui.components.rememberDockGlass
+import com.wander.android.ui.components.rememberGlass
+import com.wander.android.ui.components.shellGlassSource
 import com.wander.android.ui.theme.WanderTheme
 
 /**
@@ -50,9 +50,9 @@ import com.wander.android.ui.theme.WanderTheme
 @Composable
 internal fun DockGlassShotPage(glass: Boolean) {
     WanderTheme(dynamicColor = false, darkTheme = false) {
-        CompositionLocalProvider(LocalDockGlass provides if (glass) rememberDockGlass() else null) {
+        CompositionLocalProvider(LocalGlass provides rememberGlass(glass)) {
             Box(Modifier.fillMaxSize()) {
-                ScrollingCovers(Modifier.fillMaxSize().dockGlassSource())
+                ScrollingCovers(Modifier.fillMaxSize().shellGlassSource())
                 WanderDock(
                     currentRoute = null,
                     query = "",
@@ -91,18 +91,22 @@ private fun ScrollingCovers(modifier: Modifier) {
             item {
                 Text("Bonsoir", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
             }
-            items(ROWS) { (title, artist, colors) ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        Modifier.size(64.dp).clip(RoundedCornerShape(16.dp))
-                            .background(Brush.linearGradient(colors))
-                    )
-                    Column(Modifier.padding(start = 16.dp)) {
-                        Text(title, style = MaterialTheme.typography.titleMedium)
-                        Text(artist, style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
-            }
+            items(SHOT_ROWS) { (title, artist, colors) -> ShotRow(title, artist, colors) }
+        }
+    }
+}
+
+/** A bright cover, a title and an artist: what the films scroll under the glass. */
+@Composable
+internal fun ShotRow(title: String, artist: String, colors: List<Color>) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            Modifier.size(64.dp).clip(RoundedCornerShape(16.dp))
+                .background(Brush.linearGradient(colors))
+        )
+        Column(Modifier.padding(start = 16.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(artist, style = MaterialTheme.typography.bodyMedium)
         }
     }
 }
@@ -129,7 +133,7 @@ private val BOTTOM_INSET = 24.dp
 private const val SCROLL_PX = 2600f
 private const val SCROLL_MS = 4000
 
-private val ROWS = listOf(
+internal val SHOT_ROWS = listOf(
     Triple("Plage de nuit", "Lune Rousse", listOf(Color(0xFFFF9A8B), Color(0xFFFF6A88))),
     Triple("Ciel de craie", "Les Arpents", listOf(Color(0xFF4FACFE), Color(0xFF00F2FE))),
     Triple("Le grand bleu", "Inès Malo", listOf(Color(0xFF0F2027), Color(0xFF2C5364))),
