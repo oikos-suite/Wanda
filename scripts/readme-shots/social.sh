@@ -20,7 +20,12 @@ pair_agro() {
   shot pair-prompt 1
   ui tap "Pair" || log "no Pair"
   shot after-pair 10
-  ui tap "Not now" > /dev/null 2>&1 || true
+  # The app keeps the link as its intent and asks again whenever the theme change recreates it:
+  # start it afresh from the launcher, paired.
+  adb shell am force-stop "$pkg"
+  adb shell monkey -p "$pkg" -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1
+  sleep 10
+  unstick
 }
 
 social() {
@@ -37,7 +42,8 @@ social() {
   sleep 2
   ui tap "Sync" || log "no Sync"
   sleep 3
-  swipe 1800 900
+  swipe 1800 700
+  swipe 1800 1100
   both devices
   back_to "Quick picks"
   back_to "Quick picks"
@@ -49,9 +55,12 @@ social() {
   both friends-2
   back_to "Quick picks"
 
-  # The jam this account hosts, with its queue and the suggestions still being voted on.
-  adb shell am start -a android.intent.action.VIEW -d wanda://jam-room "$pkg" > /dev/null
-  both jam 8
+  # The jam this account hosts, opened from its card on Friends, with its queue and the
+  # suggestions still being voted on.
+  ui tap "Friends" || log "no Friends"
+  sleep 3
+  ui tap "Open" || log "no jam card"
+  both jam 6
   swipe 1800 900
   both jam-2
   back_to "Quick picks"
@@ -67,6 +76,9 @@ social() {
   both visibility-sheet
   ui tap "Friends" || log "no Friends visibility"
   sleep 8
+  # Publishing opens the system's share sheet with the new link: put it away.
+  shot shared-link 1
+  back
   shot shared-playlist 1
   ui tap "Share" || log "no Share on the copy"
   both shared-sheet
