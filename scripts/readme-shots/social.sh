@@ -32,12 +32,13 @@ social() {
   adb shell cmd uimode night no
   sleep 4
   back_to "Quick picks"
-  python3 "$here/agro.py" live http://localhost:8700 "$tracks" "$agro/state.json" "$user" || log "no live Agro"
   pair_agro
   back_to "Quick picks"
   shot home-agro 8
 
-  # This account's tablet and desktop, the desktop mid-song.
+  # This account's tablet and desktop, the desktop mid-song. Live now: a device the server has
+  # not heard from for 45 seconds shows as away.
+  python3 "$here/agro.py" live http://localhost:8700 "$tracks" "$agro/state.json" "$user" || log "no live Agro"
   ui tap "Settings" || log "no Settings"
   sleep 2
   ui tap "Sync" || log "no Sync"
