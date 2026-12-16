@@ -43,10 +43,10 @@ jobs:
       - name: Start Navidrome
         run: |
           mkdir -p "$RUNNER_TEMP/navidrome"
-          docker run -d --name navidrome -p 4533:4533 \
+          docker run -d --name navidrome -p 80:4533 \
             -v "$RUNNER_TEMP/music/server:/music:ro" -v "$RUNNER_TEMP/navidrome:/data" \
             -e ND_SCANSCHEDULE=0 -e ND_LOGLEVEL=info deluan/navidrome:latest
-          python3 scripts/readme-shots/navidrome.py http://localhost:4533 "$ND_USER" "$ND_PASSWORD"
+          python3 scripts/readme-shots/navidrome.py http://localhost "$ND_USER" "$ND_PASSWORD"
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

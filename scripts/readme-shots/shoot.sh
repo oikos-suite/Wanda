@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Takes the README's screenshots on a running emulator: installs Wanda, signs it in to the runner's
-# Navidrome (reached from the emulator at 10.0.2.2), gives it local files too, plays a few songs so
+# Navidrome (reached from the emulator at 10.0.2.2, on port 80: the keyboard drops digits typed after a colon), gives it local files too, plays a few songs so
 # Home has a past, then visits each screen the README shows and saves it, with its node tree beside
 # it to aim the next run's taps.
 #
@@ -54,7 +54,7 @@ ui wait 15 "Server address" || log "no login screen"
 shot 02-login 1
 # A field's name sits above its text box and takes no tap itself: tap the box under it.
 field() { ui tap-under 55 "$1" && sleep 1.5 && type_text "$2" && sleep 1; }
-field "Server address" "http://10.0.2.2:4533"
+field "Server address" "http://10.0.2.2"
 field "Username" "$user"
 field "Password" "$password"
 adb shell input keyevent KEYCODE_ESCAPE
