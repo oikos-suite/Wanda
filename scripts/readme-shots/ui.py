@@ -5,6 +5,7 @@ Usage: ui.py tap <label> [<label> ...]      taps the first match (exact, then pr
        ui.py tap-nth <n> <label> [...]      taps the n-th exact match, top to bottom, from 1
        ui.py tap-lowest <label> [...]       taps the exact match lowest on screen (the mini player)
        ui.py tap-under <dy> <label>         taps dy pixels below the label (a field under its name)
+       ui.py hold <label> [...]             presses and holds the first match, as a long press
        ui.py wait <seconds> <label> [...]   waits until one of the labels is on screen; exit 1 if not
        ui.py dump <file>                    saves the screen's node tree, to see what can be tapped
 """
@@ -66,6 +67,13 @@ def main():
                 return
             time.sleep(1)
         sys.exit(f"ui: none of {args[1:]} after {args[0]}s")
+    if command == "hold":
+        found = matches(args, exact=True)
+        if not found:
+            sys.exit(f"ui: none of {args} on screen")
+        x, y = map(str, found[0])
+        subprocess.run(["adb", "shell", "input", "swipe", x, y, x, y, "900"], check=True)
+        return
     if command == "tap-lowest":
         found = sorted(matches(args, exact=True), key=lambda p: p[1])
         if not found:

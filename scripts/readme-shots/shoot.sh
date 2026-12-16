@@ -82,40 +82,85 @@ search() {
   adb shell input keyevent KEYCODE_ESCAPE
   shot "$2" 10
 }
+swipe() { adb shell input swipe 540 "$1" 540 "$2" 400; sleep 2; }
+# Scrolls the page up until the label is on screen.
+reach() { for _ in 1 2 3 4 5 6 7 8; do ui wait 1 "$1" && return 0; swipe 1700 1000; done; return 1; }
+
 journey() {
   local t="$1"
   shot "$t-home" 3
 
-  # Library, an album, and its second song playing.
+  # Library, an album, its menu and artist, and its second song playing.
   ui tap "Library" || log "no Library"
   ui tap "Albums" > /dev/null 2>&1 || true
   shot "$t-library" 3
   ui tap "Ask That God" || log "no Ask That God"
   shot "$t-album" 4
+  ui hold "Changes" || log "no Changes to hold"
+  shot "$t-hold-menu" 3
+  back
+  ui tap "Artist" || log "no Artist row"
+  shot "$t-artist" 5
+  back
   ui tap "Cherry Blossom" || log "no Cherry Blossom"
   sleep 20
 
-  # Now Playing and its lyrics.
+  # Now Playing, its lyrics and the queue.
   ui tap-lowest "Cherry Blossom" || log "no mini player"
   shot "$t-player" 4
   ui tap "Lyrics" || log "no Lyrics"
   shot "$t-lyrics" 6
   back
+  ui tap "Open queue" || log "no queue"
+  shot "$t-queue" 3
+  back
   back
   back
 
-  # Search across sources, from the Library tab, then back Home. Never swipe down at the top of
-  # Home: that pulls it back in time, to an earlier hour's page.
+  # The library's other ways in: playlists, genres, history.
+  ui tap "Playlists" || log "no Playlists tab"
+  shot "$t-playlists" 3
+  ui tap "Late night drive" || log "no Late night drive"
+  shot "$t-playlist" 4
+  back
+  ui tap "Genres" || log "no Genres tab"
+  shot "$t-genres" 3
+  ui tap "Listening history" || log "no history"
+  shot "$t-history" 3
+  back
+  ui tap "Albums" > /dev/null 2>&1 || true
+
+  # Search across sources, from the Library tab, then back Home and into Settings. Never swipe
+  # down at the top of Home: that pulls it back in time, to an earlier hour's page.
   ui tap "Search here" || log "no Search here"
   sleep 2
   search "sun" "$t-search"
   back
   back
   shot "$t-home-playing" 3
+  ui tap "Settings" || log "no Settings"
+  shot "$t-settings" 3
+  back
 }
 
 journey light
 adb shell cmd uimode night yes
 sleep 6
 journey dark
+
+# --- A second album in dark: a soundtrack, and lower down Home ------------------------------------
+ui tap "Library" || log "no Library"
+reach "Outer Wilds (Original Soundtrack)" && ui tap "Outer Wilds (Original Soundtrack)"
+shot dark-album-2 4
+ui tap "Timber Hearth" || log "no Timber Hearth"
+sleep 8
+ui tap-lowest "Timber Hearth" || log "no mini player"
+shot dark-player-2 4
+back
+back
+back
+swipe 1800 900
+shot dark-home-2 2
+swipe 1800 900
+shot dark-home-3 2
 log done
