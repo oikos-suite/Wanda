@@ -49,12 +49,15 @@ internal class AppIntentHandler @Inject constructor(
      * moment stays up: it waits in `LinkConfirmations`, outside the activity.
      */
     fun handleIntent(scope: CoroutineScope, intent: Intent?, firstDelivery: Boolean) {
-        if (!firstDelivery) return
-        if (intent?.action == MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH) {
+        if (!firstDelivery || intent == null) return
+        if (intent.action == MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH) {
             playFromSearch(scope, intent)
-            return
+        } else {
+            intent.data?.let { uri -> openLink(scope, uri) }
         }
-        val uri = intent?.data ?: return
+    }
+
+    private fun openLink(scope: CoroutineScope, uri: Uri) {
         val entity = linkRepository.sharedEntity(uri)
         when {
             // "Open with": the manifest only routes audio files here on these two schemes.
