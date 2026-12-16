@@ -94,6 +94,13 @@ swipe() { adb shell input swipe 540 "$1" 540 "$2" 400; sleep 2; }
 # Scrolls the page up until the label is on screen.
 reach() { for _ in 1 2 3 4 5 6 7 8; do ui wait 1 "$1" && return 0; swipe 1700 1000; done; return 1; }
 
+# Presses back until the label is on screen, and never once more: a back too many on Home leaves
+# the app. A page under the player still shows in the node tree, so aim at a label it lacks.
+back_to() {
+  for _ in 1 2 3 4 5; do ui wait 1 "$1" > /dev/null 2>&1 && return 0; back; done
+  log "never got back to $1"
+}
+
 journey() {
   local t="$1"
   shot "$t-home" 3
@@ -118,12 +125,11 @@ journey() {
   shot "$t-player" 4
   ui tap "Lyrics" || log "no Lyrics"
   shot "$t-lyrics" 6
-  back
+  ui tap "Lyrics" > /dev/null 2>&1 || true
+  sleep 1
   ui tap "Open queue" || log "no queue"
   shot "$t-queue" 3
-  back
-  back
-  back
+  back_to "Playlists"
 
   # The library's other ways in: playlists, genres, history.
   ui tap "Playlists" || log "no Playlists tab"
@@ -143,8 +149,7 @@ journey() {
   ui tap "Search here" || log "no Search here"
   sleep 2
   search "sun" "$t-search"
-  back
-  back
+  back_to "Quick picks"
   shot "$t-home-playing" 3
   ui tap "Settings" || log "no Settings"
   shot "$t-settings" 3
@@ -164,9 +169,8 @@ ui tap "Timber Hearth" || log "no Timber Hearth"
 sleep 8
 ui tap-lowest "Timber Hearth" || log "no mini player"
 shot dark-player-2 4
-back
-back
-back
+back_to "Playlists"
+back_to "Quick picks"
 swipe 1800 900
 shot dark-home-2 2
 swipe 1800 900
