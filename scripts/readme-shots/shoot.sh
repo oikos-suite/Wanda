@@ -33,7 +33,8 @@ adb shell cmd overlay enable com.android.internal.systemui.navbar.gestural > /de
 adb shell settings put global sysui_demo_allowed 1
 demo() { adb shell am broadcast -a com.android.systemui.demo -e command "$@" > /dev/null; }
 demo enter
-demo clock -e hhmm 0941
+# The real time, frozen: Home greets by the hour, and a fixed 9:41 would contradict it.
+demo clock -e hhmm "$(adb shell date +%H%M | tr -d '\r')"
 demo battery -e level 100 -e plugged false
 demo network -e wifi show -e level 4 -e mobile hide
 demo notifications -e visible false
@@ -105,18 +106,14 @@ ui tap "Search here" || log "no Search here"
 sleep 2
 search "sun" 12-search-sun
 search "beside you" 13-search-lyric
-ui tap "Subsonic" && shot 14-search-lyric-subsonic 4
+ui tap "Subsonic" && shot 14-search-lyric-subsonic 12
 back
 back
 
-# --- Home again, now with a past, and Settings ----------------------------------------------------
+# --- Home again, now with a past ----------------------------------------------------
 # Never swipe down at the top of Home: that pulls it back in time, to an earlier hour's page.
 shot 15-home-playing 3
 swipe() { adb shell input swipe 540 "$1" 540 "$2" 400; sleep 2; }
 swipe 1800 900; shot 16-home-2 1
 swipe 1800 900; shot 17-home-3 1
-back
-shot 18-after-home-back 1
-ui tap "Settings" || log "no Settings"
-shot 19-settings 3
 log done
