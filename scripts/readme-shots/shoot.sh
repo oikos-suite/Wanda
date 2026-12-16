@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Takes the README's screenshots on a running emulator: installs Wanda, signs it in to the runner's
+# Takes the README's screenshots, in light then dark theme, on a running emulator: installs Wanda, signs it in to the runner's
 # Navidrome (reached from the emulator at 10.0.2.2, on port 80: the keyboard drops digits typed after a colon), gives it local files too, plays a few songs so
 # Home has a past, then visits each screen the README shows and saves it, with its node tree beside
 # it to aim the next run's taps.
@@ -74,27 +74,7 @@ shot 04-home-first 3
 sleep 40
 shot 05-home 2
 
-# --- Library, an album, and its second song playing -----------------------------------------------
-ui tap "Library" || log "no Library"
-ui tap "Albums" > /dev/null 2>&1 || true
-shot 06-library 3
-ui tap "Ask That God" || log "no Ask That God"
-shot 07-album 4
-ui tap "Cherry Blossom" || log "no Cherry Blossom"
-sleep 20
-
-# --- Now Playing and its lyrics -------------------------------------------------------------------
-ui tap-lowest "Cherry Blossom" || log "no mini player"
-shot 08-player 4
-ui tap "Lyrics" || log "no Lyrics"
-shot 09-lyrics 6
-back
-shot 10-player-after-lyrics 1
-back
-back
-
-# --- Search across sources, from the Library tab ---------------------------------------------------
-shot 11-library-playing 1
+# --- The README's screens, from Home and back to it, in one theme ----------------------------------
 search() {
   ui tap "Clear search" > /dev/null 2>&1 || true
   sleep 1
@@ -102,18 +82,40 @@ search() {
   adb shell input keyevent KEYCODE_ESCAPE
   shot "$2" 10
 }
-ui tap "Search here" || log "no Search here"
-sleep 2
-search "sun" 12-search-sun
-search "beside you" 13-search-lyric
-ui tap "Subsonic" && shot 14-search-lyric-subsonic 12
-back
-back
+journey() {
+  local t="$1"
+  shot "$t-home" 3
 
-# --- Home again, now with a past ----------------------------------------------------
-# Never swipe down at the top of Home: that pulls it back in time, to an earlier hour's page.
-shot 15-home-playing 3
-swipe() { adb shell input swipe 540 "$1" 540 "$2" 400; sleep 2; }
-swipe 1800 900; shot 16-home-2 1
-swipe 1800 900; shot 17-home-3 1
+  # Library, an album, and its second song playing.
+  ui tap "Library" || log "no Library"
+  ui tap "Albums" > /dev/null 2>&1 || true
+  shot "$t-library" 3
+  ui tap "Ask That God" || log "no Ask That God"
+  shot "$t-album" 4
+  ui tap "Cherry Blossom" || log "no Cherry Blossom"
+  sleep 20
+
+  # Now Playing and its lyrics.
+  ui tap-lowest "Cherry Blossom" || log "no mini player"
+  shot "$t-player" 4
+  ui tap "Lyrics" || log "no Lyrics"
+  shot "$t-lyrics" 6
+  back
+  back
+  back
+
+  # Search across sources, from the Library tab, then back Home. Never swipe down at the top of
+  # Home: that pulls it back in time, to an earlier hour's page.
+  ui tap "Search here" || log "no Search here"
+  sleep 2
+  search "sun" "$t-search"
+  back
+  back
+  shot "$t-home-playing" 3
+}
+
+journey light
+adb shell cmd uimode night yes
+sleep 6
+journey dark
 log done
