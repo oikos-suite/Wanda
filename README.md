@@ -123,6 +123,10 @@ Every backend implements a single interface (`IMusicSource`) declaring explicit 
 * **YouTube Music**: Direct InnerTube integration with Opus (itag 251) stream extraction, artist discovery, and personalized mixes. Works completely signed out or with optional in-app sign-in.
 * **Deezer**: High-fidelity FLAC and 320kbps MP3 streaming with on-the-fly decryption, artist catalogs, search, and personal library integration.
 
+<p align="center">
+  <img width="1600" height="1000" alt="Wanda's library of albums, a Subsonic playlist and the genres of the library" src="docs/promo-wanda-library.jpg" />
+</p>
+
 ---
 
 ## Key Capabilities
@@ -135,6 +139,10 @@ Every backend implements a single interface (`IMusicSource`) declaring explicit 
 * **Incognito Mode**: Stops recording play history and search history, and stops scrobbling, now-playing updates and Agro presence. Audio already streamed may still be kept in the local playback cache.
 * **Material 3 Expressive UI**: Fluid spring animations, edge-to-edge window insets, predictive back gestures, cover-art dynamic color tinting, and pure OLED black theming.
 * **Conversation Notifications**: A song a friend sends you lands as a conversation with them, with their avatar, the cover and quick actions, filed under Android's Conversations.
+
+<p align="center">
+  <img width="1600" height="1000" alt="Wanda's hold menu on a track, the queue and the settings" src="docs/promo-wanda-control.jpg" />
+</p>
 
 ### Gestures & Feel
 
