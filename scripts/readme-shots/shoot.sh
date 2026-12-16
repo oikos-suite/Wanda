@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Takes the README's screenshots, in light then dark theme, on a running emulator: installs Wanda, signs it in to the runner's
-# Navidrome (reached from the emulator at 10.0.2.2, on port 80: the keyboard drops digits typed after a colon), gives it local files too, plays a few songs so
-# Home has a past, then visits each screen the README shows and saves it, with its node tree beside
-# it to aim the next run's taps.
+# Takes the README's screenshots on a running emulator: installs Wanda, signs it in to the runner's
+# Navidrome (reached from the emulator at 10.0.2.2, on port 80: the keyboard drops digits typed
+# after a colon), gives it local files too, then visits each screen the README shows, in light and
+# then dark theme, and saves it with its node tree beside it to aim the next run's taps.
 #
 # Usage: shoot.sh <apk> <device-music-folder> <out-folder> <navidrome-user> <navidrome-password>
 set -uo pipefail
