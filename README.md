@@ -162,11 +162,6 @@ Every backend implements a single interface (`IMusicSource`) declaring explicit 
   <img width="1600" height="1000" alt="Wanda in dark theme with the Outer Wilds soundtrack: its album, Now Playing tinted by the cover, and search" src="docs/promo-wanda-soundtracks.jpg" />
 </p>
 
-<p align="center">
-  <img width="1600" height="1000" alt="With Agro: Wander on a desktop beside two Wanda phones, sharing playback and stats" src="docs/promo-agro-devices.jpg" />
-  <br><sub>With Agro: playback and stats shared between Wanda and Wander.</sub>
-</p>
-
 ---
 
 ## Battery & Privacy Discipline
