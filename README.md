@@ -33,7 +33,7 @@ Designed for digital sovereignty and hardened operating systems like GrapheneOS:
 Wanda is a complete player on its own. Connect it to [Agro](https://github.com/oikos-suite/Agro), the optional server, for Jam rooms, friends, E2EE listen-along and real-time handoff with [Wander](https://github.com/oikos-suite/Wander) on desktop.
 
 <p align="center">
-  <img width="1600" height="1000" alt="Wanda showing a Subsonic daily mix, an artist page and search across sources" src="docs/promo-wanda-sources.jpg" />
+  <img width="1600" height="1000" alt="Wanda showing an album from a Subsonic server, Home mixing server and local music, and search across sources" src="docs/promo-wanda-sources.jpg" />
 </p>
 
 ---
@@ -147,7 +147,7 @@ Every backend implements a single interface (`IMusicSource`) declaring explicit 
 * **Small touches**: Rubber-band edges on the queue and lyrics, a tick per letter on the fast scroller, and a soft haptic when a swipe or sheet settles.
 
 <p align="center">
-  <img width="1600" height="1000" alt="Wanda importing a playlist, recognising a song and showing synced lyrics" src="docs/promo-wanda-discovery.jpg" />
+  <img width="1600" height="1000" alt="Wanda showing the library, Now Playing and synced lyrics" src="docs/promo-wanda-discovery.jpg" />
 </p>
 
 <p align="center">
