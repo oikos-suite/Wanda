@@ -69,13 +69,9 @@ unstick
 ui tap "Don't show again" > /dev/null 2>&1 || true
 shot 04-home-first 3
 
-# --- Home, once the server's shelves are in -----------------------------------------------------
+# --- Let the server's shelves come in ------------------------------------------------------------
 sleep 40
-swipe() { adb shell input swipe 540 "$1" 540 "$2" 400; sleep 2; }
 shot 05-home 2
-swipe 1800 900; shot 05-home-2 1
-swipe 1800 900; shot 05-home-3 1
-swipe 600 2000; swipe 600 2000; swipe 600 2000
 
 # --- Library, an album, and its second song playing -----------------------------------------------
 ui tap "Library" || log "no Library"
@@ -98,21 +94,29 @@ back
 
 # --- Search across sources, from the Library tab ---------------------------------------------------
 shot 11-library-playing 1
+search() {
+  ui tap "Clear search" > /dev/null 2>&1 || true
+  sleep 1
+  type_text "$1"
+  adb shell input keyevent KEYCODE_ESCAPE
+  shot "$2" 10
+}
 ui tap "Search here" || log "no Search here"
 sleep 2
-type_text "sun"
-adb shell input keyevent KEYCODE_ESCAPE
-shot 12-search-sun 10
-ui tap "Clear search" > /dev/null 2>&1 || true
-sleep 1
-type_text "golden"
-adb shell input keyevent KEYCODE_ESCAPE
-shot 13-search-golden 10
+search "sun" 12-search-sun
+search "beside you" 13-search-lyric
+ui tap "Subsonic" && shot 14-search-lyric-subsonic 4
 back
 back
 
-# --- Home again, playing, and Settings ------------------------------------------------------------
-shot 14-after-search 1
+# --- Home again, now with a past, and Settings ----------------------------------------------------
+# Never swipe down at the top of Home: that pulls it back in time, to an earlier hour's page.
+shot 15-home-playing 3
+swipe() { adb shell input swipe 540 "$1" 540 "$2" 400; sleep 2; }
+swipe 1800 900; shot 16-home-2 1
+swipe 1800 900; shot 17-home-3 1
+back
+shot 18-after-home-back 1
 ui tap "Settings" || log "no Settings"
-shot 15-settings 3
+shot 19-settings 3
 log done
