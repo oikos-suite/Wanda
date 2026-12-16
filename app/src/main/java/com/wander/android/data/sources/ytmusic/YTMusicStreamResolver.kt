@@ -62,7 +62,7 @@ class YTMusicStreamResolver @Inject constructor(
         bitrateKbps: Int
     ): StreamInfo {
         // The web variant hands back a scrambled signature and a throttled URL; both are fixed
-        // here. The headset variants arrive ready to fetch.
+        // here. The Vision Pro variant arrives ready to fetch.
         val rawUrl = try {
             streamUrlResolver.resolve(format, videoId, response.variant)
         } catch (e: IOException) {
