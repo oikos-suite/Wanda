@@ -33,7 +33,7 @@ internal data class PlayerResponse(
 )
 
 /**
- * Resolves playable stream formats and manifests using ANDROID_VR, WEB_REMIX, and VISIONOS variants.
+ * Resolves playable stream formats and manifests using the VISIONOS and WEB_REMIX variants.
  */
 @Singleton
 internal class InnerTubePlayerResolver @Inject constructor(
@@ -62,32 +62,25 @@ internal class InnerTubePlayerResolver @Inject constructor(
     ).getOrNull()?.visitorData()
 
     /**
-     * Cheapest identity that works, in order: the headset (plain URL, no token), the Vision Pro
-     * (plain URL too, and the only one that serves a livestream manifest), then the web client,
-     * which needs a PO Token and the signature cipher and so comes last.
+     * Cheapest identity that works, in order: the Vision Pro (plain URL, no token, and the only one
+     * that serves a livestream manifest), then the web client, which needs a PO Token and the
+     * signature cipher and so comes last.
      *
-     * A livestream never reaches the web client: the Vision Pro answers it.
+     * The Quest headset (`ANDROID_VR`) used to come first. YouTube now hands it a URL that
+     * googlevideo refuses with 403 a few hundred kilobytes in, so a track played a few seconds and
+     * then failed as "Stream expired". zemer-app measured the same and retired it (abef104a).
      */
     suspend fun resolvePlayer(videoId: String): Result<PlayerResponse> {
-        val vr = playerAs(videoId, InnerTubeVariant.ANDROID_VR)
-        vr.getOrNull()?.takeIf { it.hlsManifestUrl == null }?.let { return Result.success(it) }
-
         val vision = playerAs(videoId, InnerTubeVariant.VISIONOS)
-        vision.getOrNull()?.let { return Result.success(it.skipping("ANDROID_VR" to vr)) }
+        vision.getOrNull()?.let { return Result.success(it) }
 
         val web = playerAs(videoId, InnerTubeVariant.WEB_REMIX)
-        web.getOrNull()?.takeIf { it.hlsManifestUrl == null }?.let {
-            return Result.success(it.skipping("ANDROID_VR" to vr, "VISIONOS" to vision))
-        }
-
-        vr.getOrNull()?.let { return Result.success(it) }
-        web.getOrNull()?.let { return Result.success(it) }
+        web.getOrNull()?.let { return Result.success(it.skipping("VISIONOS" to vision)) }
 
         return Result.failure(
             IOException(
-                "ANDROID_VR: ${vr.exceptionOrNull()?.message ?: "failed"} | " +
-                    "WEB_REMIX: ${web.exceptionOrNull()?.message ?: "failed"} | " +
-                    "VISIONOS: ${vision.exceptionOrNull()?.message ?: "failed"}"
+                "VISIONOS: ${vision.exceptionOrNull()?.message ?: "failed"} | " +
+                    "WEB_REMIX: ${web.exceptionOrNull()?.message ?: "failed"}"
             )
         )
     }
@@ -101,7 +94,7 @@ internal class InnerTubePlayerResolver @Inject constructor(
         )
 
     private fun Result<PlayerResponse>.failureReason(): String =
-        exceptionOrNull()?.message ?: "returned a livestream manifest"
+        exceptionOrNull()?.message ?: "failed"
 
     private suspend fun playerAs(videoId: String, variant: InnerTubeVariant): Result<PlayerResponse> {
         val isWeb = variant == InnerTubeVariant.WEB_REMIX
@@ -135,13 +128,6 @@ internal class InnerTubePlayerResolver @Inject constructor(
                         put("gl", transport.deviceCountry())
                         when (variant) {
                             InnerTubeVariant.WEB_REMIX -> put("visitorData", sessionId)
-                            InnerTubeVariant.ANDROID_VR -> {
-                                put("androidSdkVersion", ANDROID_VR_SDK_VERSION)
-                                put("osName", "Android")
-                                put("osVersion", ANDROID_VR_OS_VERSION)
-                                put("deviceMake", "Oculus")
-                                put("deviceModel", "Quest 3")
-                            }
                             InnerTubeVariant.VISIONOS -> {
                                 put("osName", "visionOS")
                                 put("osVersion", VISIONOS_OS_VERSION)

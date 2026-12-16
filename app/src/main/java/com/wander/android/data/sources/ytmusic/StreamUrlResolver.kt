@@ -24,8 +24,8 @@ import javax.inject.Singleton
  *   connects, then trickles at a few kB/s — a stall that looks like a slow network rather than a
  *   bug, so it is applied to every web URL.
  *
- * The headset identities (`ANDROID_VR`, `VISIONOS`) are served a plain `url` that needs neither,
- * so they never touch the cipher: a rotated player must not be able to stop them playing.
+ * The Vision Pro identity ([InnerTubeVariant.VISIONOS]) is served a plain `url` that needs neither,
+ * so it never touches the cipher: a rotated player must not be able to stop it playing.
  */
 @Singleton
 class StreamUrlResolver @Inject constructor() {

@@ -11,11 +11,12 @@ package com.wander.android.data.sources.ytmusic
  * `ANDROID_MUSIC` and `WEB_REMIX` player calls now require a PO Token (BotGuard/DroidGuard
  * attestation) YouTube does not hand out to third-party apps; without one, `/player` refuses even
  * playable, unrestricted videos with LOGIN_REQUIRED/UNPLAYABLE. `WEB_EMBEDDED` returns
- * `playabilityStatus: ERROR` with no formats. So `ANDROID_VR` is the sole playback identity for
- * ordinary tracks, and `WEB_REMIX` is kept only for the signed-in surfaces — search, browse,
- * library, likes.
+ * `playabilityStatus: ERROR` with no formats. So [VISIONOS] is the playback identity, and
+ * `WEB_REMIX` plays only when it fails — otherwise it serves the signed-in surfaces: search,
+ * browse, library, likes.
  *
- * Livestreams are the exception, and [VISIONOS] exists for them alone — see its own note.
+ * The Quest headset identity (`ANDROID_VR`) was the playback identity until YouTube began
+ * refusing its stream URLs with 403 a few hundred kilobytes in; it was removed.
  */
 enum class InnerTubeVariant(
     /** `X-YouTube-Client-Name` header value / INNERTUBE_CONTEXT_CLIENT_NAME. */
@@ -42,24 +43,13 @@ enum class InnerTubeVariant(
     ),
 
     /**
-     * Playback, and the only client used for it: the Quest headset identity. PO-Token-exempt, and
-     * its formats carry a plain `url` rather than the `signatureCipher` the web identities return.
-     */
-    ANDROID_VR(
-        clientId = "28",
-        contextClientName = "ANDROID_VR",
-        clientVersion = "1.65.10",
-        userAgent = "com.google.android.apps.youtube.vr.oculus/1.65.10 " +
-            "(Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip",
-        apiBaseUrl = "https://www.youtube.com/youtubei/v1"
-    ),
-
-    /**
-     * Livestreams, and nothing else.
+     * Playback, ordinary tracks and livestreams alike: no PO Token, and its formats carry a plain
+     * `url` rather than the `signatureCipher` the web identities return. Verified Dec 2026 serving
+     * whole tracks past the first megabyte, where the Quest headset identity was refused.
      *
      * A live video has no format list at all — it is served through an HLS manifest, and
      * `streamingData.hlsManifestUrl` is the only thing in a `/player` response that can play it.
-     * [ANDROID_VR] is a headset identity that never returns that field, and [WEB_REMIX] refuses
+     * The Quest headset identity never returned that field, and [WEB_REMIX] refuses
      * the call outright without a PO Token, so between them a livestream had no route to a
      * manifest and every one of them failed with a flat "will not play this track".
      *
