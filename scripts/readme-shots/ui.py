@@ -3,6 +3,7 @@
 
 Usage: ui.py tap <label> [<label> ...]      taps the first match (exact, then prefix); exit 1 if none
        ui.py tap-nth <n> <label> [...]      taps the n-th exact match, top to bottom, from 1
+       ui.py tap-under <dy> <label>         taps dy pixels below the label (a field under its name)
        ui.py wait <seconds> <label> [...]   waits until one of the labels is on screen; exit 1 if not
        ui.py dump <file>                    saves the screen's node tree, to see what can be tapped
 """
@@ -64,6 +65,12 @@ def main():
                 return
             time.sleep(1)
         sys.exit(f"ui: none of {args[1:]} after {args[0]}s")
+    if command == "tap-under":
+        found = matches(args[1:], exact=True)
+        if not found:
+            sys.exit(f"ui: none of {args[1:]} on screen")
+        tap((found[0][0], found[0][1] + int(args[0])))
+        return
     if command == "tap-nth":
         found = sorted(matches(args[1:], exact=True), key=lambda p: (p[1], p[0]))
         index = int(args[0]) - 1

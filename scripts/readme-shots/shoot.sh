@@ -48,13 +48,12 @@ ui wait 60 "Skip setup" "Next" || log "no welcome screen"
 shot 01-welcome
 
 # --- Setup: this phone's files, then the server ---------------------------------------------------
-ui tap "Grant access" || log "no Grant access"
 sleep 2
 ui tap-nth 1 "Sign in" || log "no Sign in"
 ui wait 15 "Server address" || log "no login screen"
 shot 02-login 1
-# Each field is focused a moment after its tap: type only once it is.
-field() { ui tap "$1" && sleep 1.5 && type_text "$2" && sleep 1; }
+# A field's name sits above its text box and takes no tap itself: tap the box under it.
+field() { ui tap-under 55 "$1" && sleep 1.5 && type_text "$2" && sleep 1; }
 field "Server address" "http://10.0.2.2:4533"
 field "Username" "$user"
 field "Password" "$password"
