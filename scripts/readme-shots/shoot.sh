@@ -15,19 +15,24 @@ log() { echo "[shots] $*"; }
 mkdir -p "$out/trees"
 shot() {
   sleep "${2:-2}"
+  unstick
   adb exec-out screencap -p > "$out/$1.png" 2>/dev/null || true
   ui dump "$out/trees/$1.xml" || true
   log "shot $1"
 }
 type_text() { adb shell input text "$(printf '%s' "$1" | sed 's/ /%s/g')"; }
 back() { adb shell input keyevent KEYCODE_BACK; sleep 1.5; }
-unstick() { ui tap "Wait" > /dev/null 2>&1 && log "dismissed a not-responding dialog"; true; }
+# The emulator's launcher sometimes stops answering under the load of a boot, and its dialog sits
+# over the app: close the launcher (the app is in front anyway), and before every screenshot.
+unstick() { ui tap "Close app" > /dev/null 2>&1 && log "closed a not-responding app"; true; }
 
 # --- A phone at rest: light theme, gesture bar, a tidy status bar ---------------------------------
 sleep 40
 unstick
 adb shell locksettings set-disabled true > /dev/null 2>&1 || true
 adb shell svc power stayon true
+# No not-responding or crash dialogs at all, where the system honours it.
+adb shell settings put global hide_error_dialogs 1
 adb shell cmd uimode night no
 adb shell cmd overlay enable com.android.internal.systemui.navbar.gestural > /dev/null 2>&1 || true
 adb shell settings put global sysui_demo_allowed 1
@@ -45,11 +50,14 @@ adb push "$music/." /sdcard/Music/ > /dev/null
 adb shell content call --uri content://media --method scan_volume --arg external_primary > /dev/null
 sleep 5
 adb shell monkey -p "$pkg" -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1
+sleep 8
+unstick
 ui wait 60 "Skip setup" "Next" || log "no welcome screen"
 shot 01-welcome
 
 # --- Setup: this phone's files, then the server ---------------------------------------------------
 sleep 2
+unstick
 ui tap-nth 1 "Sign in" || log "no Sign in"
 ui wait 15 "Server address" || log "no login screen"
 shot 02-login 1
