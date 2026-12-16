@@ -1,10 +1,7 @@
 package com.wander.android.ui.components
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -29,7 +26,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -117,22 +115,24 @@ internal fun ReplayOfferCard(
     }
 }
 
-/** A burst that turns slowly behind the confetti, still when the system asks for less motion. */
+/**
+ * A burst that makes one slow turn as the card arrives, then rests; still when the system asks for
+ * less motion. It used to turn forever, and the card sits over every screen through the season:
+ * the whole window redrawn at the phone's refresh rate until the card was dismissed.
+ */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ReplayEmblem() {
     val reduced = LocalReducedMotion.current
-    val rotation by rememberInfiniteTransition(label = "replayEmblem").animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(tween(TurnMillis, easing = LinearEasing), RepeatMode.Restart),
-        label = "replayEmblemTurn"
-    )
+    val turn = remember { Animatable(0f) }
+    LaunchedEffect(reduced) {
+        if (!reduced) turn.animateTo(FULL_TURN, tween(TURN_MILLIS, easing = FastOutSlowInEasing))
+    }
     Box(contentAlignment = Alignment.Center, modifier = Modifier.size(EmblemSize)) {
         Box(
             modifier = Modifier
                 .size(EmblemSize)
-                .graphicsLayer { rotationZ = if (reduced) 0f else rotation }
+                .graphicsLayer { rotationZ = turn.value }
                 .clip(MaterialShapes.SoftBurst.toShape())
                 .background(MaterialTheme.colorScheme.primary)
         )
@@ -147,5 +147,6 @@ private fun ReplayEmblem() {
 
 private val EmblemSize = 64.dp
 private val IconSize = 30.dp
-private const val TurnMillis = 12_000
+private const val TURN_MILLIS = 2_400
 private const val HintAlpha = 0.8f
+private const val FULL_TURN = 360f
