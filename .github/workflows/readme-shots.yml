@@ -3,7 +3,7 @@ name: README Screenshots
 # Takes the README's screenshots from the real app on an emulator, signed in to a real Navidrome
 # that serves real albums (track lists, covers and synced lyrics fetched at run time, audio a quiet
 # tone of each track's length), with local files beside it. Nothing fetched is committed: the
-# screenshots come back as the "readme-shots" artifact, for a person to pick and frame.
+# screenshots come back as the "readme-shots" artifact; frame.py makes the README images from them.
 on:
   pull_request:
     branches: [ main ]
