@@ -33,7 +33,7 @@ Designed for digital sovereignty and hardened operating systems like GrapheneOS:
 Wanda is a complete player on its own. Connect it to [Agro](https://github.com/oikos-suite/Agro), the optional server, for Jam rooms, friends, E2EE listen-along and real-time handoff with [Wander](https://github.com/oikos-suite/Wander) on desktop.
 
 <p align="center">
-  <img width="1600" height="1000" alt="Wanda showing a Subsonic daily mix, an artist page and search across sources" src="docs/promo-wanda-sources.jpg" />
+  <img width="1600" height="1000" alt="Wanda showing an album from a Subsonic server, Home mixing server and local music, and search across sources" src="docs/promo-wanda-sources.jpg" />
 </p>
 
 ---
@@ -123,6 +123,10 @@ Every backend implements a single interface (`IMusicSource`) declaring explicit 
 * **YouTube Music**: Direct InnerTube integration with Opus (itag 251) stream extraction, artist discovery, and personalized mixes. Works completely signed out or with optional in-app sign-in.
 * **Deezer**: High-fidelity FLAC and 320kbps MP3 streaming with on-the-fly decryption, artist catalogs, search, and personal library integration.
 
+<p align="center">
+  <img width="1600" height="1000" alt="Wanda's library of albums, a Subsonic playlist and the genres of the library" src="docs/promo-wanda-library.jpg" />
+</p>
+
 ---
 
 ## Key Capabilities
@@ -136,6 +140,10 @@ Every backend implements a single interface (`IMusicSource`) declaring explicit 
 * **Material 3 Expressive UI**: Fluid spring animations, edge-to-edge window insets, predictive back gestures, cover-art dynamic color tinting, and pure OLED black theming.
 * **Conversation Notifications**: A song a friend sends you lands as a conversation with them, with their avatar, the cover and quick actions, filed under Android's Conversations.
 
+<p align="center">
+  <img width="1600" height="1000" alt="Wanda's hold menu on a track, the queue and the settings" src="docs/promo-wanda-control.jpg" />
+</p>
+
 ### Gestures & Feel
 
 * **Predictive back everywhere**: In-screen pages (a conversation, a genre, search results, importer steps) shrink into a card that leans away from your swipe while the screen underneath comes forward, its scroll kept. Covers fly from the grid into the album or playlist page and back with your finger.
@@ -147,7 +155,11 @@ Every backend implements a single interface (`IMusicSource`) declaring explicit 
 * **Small touches**: Rubber-band edges on the queue and lyrics, a tick per letter on the fast scroller, and a soft haptic when a swipe or sheet settles.
 
 <p align="center">
-  <img width="1600" height="1000" alt="Wanda importing a playlist, recognising a song and showing synced lyrics" src="docs/promo-wanda-discovery.jpg" />
+  <img width="1600" height="1000" alt="Wanda showing the library, Now Playing and synced lyrics" src="docs/promo-wanda-discovery.jpg" />
+</p>
+
+<p align="center">
+  <img width="1600" height="1000" alt="Wanda in dark theme with the Outer Wilds soundtrack: its album, Now Playing tinted by the cover, and search" src="docs/promo-wanda-soundtracks.jpg" />
 </p>
 
 <p align="center">
