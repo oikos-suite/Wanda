@@ -69,39 +69,50 @@ unstick
 ui tap "Don't show again" > /dev/null 2>&1 || true
 shot 04-home-first 3
 
-# --- A past: play a few songs, a little of each ---------------------------------------------------
-ui tap "Library" || log "no Library"
-sleep 3
-ui tap "Albums" > /dev/null 2>&1 || true
-shot 05-library 3
-ui tap "Ask That God" || log "no Ask That God"
-shot 06-album 4
-ui tap "Cherry Blossom" || log "no Cherry Blossom"
-sleep 6
-for _ in 1 2 3; do adb shell input keyevent KEYCODE_MEDIA_NEXT; sleep 6; done
-back; back
-ui tap "Golden" > /dev/null 2>&1 || true
+# --- Home, once the server's shelves are in -----------------------------------------------------
+sleep 40
+swipe() { adb shell input swipe 540 "$1" 540 "$2" 400; sleep 2; }
+shot 05-home 2
+swipe 1800 900; shot 05-home-2 1
+swipe 1800 900; shot 05-home-3 1
+swipe 600 2000; swipe 600 2000; swipe 600 2000
 
-# --- Search across sources ------------------------------------------------------------------------
-ui tap "Search here" || log "no Search here"
-sleep 2
-type_text "golden"
-adb shell input keyevent KEYCODE_ESCAPE
-shot 07-search 4
-back; back
+# --- Library, an album, and its second song playing -----------------------------------------------
+ui tap "Library" || log "no Library"
+ui tap "Albums" > /dev/null 2>&1 || true
+shot 06-library 3
+ui tap "Ask That God" || log "no Ask That God"
+shot 07-album 4
+ui tap "Cherry Blossom" || log "no Cherry Blossom"
+sleep 20
 
 # --- Now Playing and its lyrics -------------------------------------------------------------------
-shot 08-home-playing 3
-ui tap "Cherry Blossom" "Changes" "Music On The Radio" > /dev/null 2>&1 || log "no mini player title"
-shot 09-player 4
+ui tap-lowest "Cherry Blossom" || log "no mini player"
+shot 08-player 4
 ui tap "Lyrics" || log "no Lyrics"
-shot 10-lyrics 5
-back; back
-
-# --- Settings and Stats, to see where they are ----------------------------------------------------
-ui tap "Settings" || log "no Settings"
-shot 11-settings 3
+shot 09-lyrics 6
 back
-ui tap "Stats" > /dev/null 2>&1 || log "no Stats on Home"
-shot 12-stats 3
+shot 10-player-after-lyrics 1
+back
+back
+
+# --- Search across sources, from the Library tab ---------------------------------------------------
+shot 11-library-playing 1
+ui tap "Search here" || log "no Search here"
+sleep 2
+type_text "sun"
+adb shell input keyevent KEYCODE_ESCAPE
+shot 12-search-sun 10
+ui tap "Clear search" > /dev/null 2>&1 || true
+sleep 1
+type_text "golden"
+adb shell input keyevent KEYCODE_ESCAPE
+shot 13-search-golden 10
+back
+back
+
+# --- Home again, playing, and Settings ------------------------------------------------------------
+shot 14-after-search 1
+ui tap "Settings" || log "no Settings"
+shot 15-settings 3
 log done
