@@ -2,12 +2,14 @@
 # Takes the README's screenshots on a running emulator: installs Wanda, signs it in to the runner's
 # Navidrome (reached from the emulator at 10.0.2.2, on port 80: the keyboard drops digits typed
 # after a colon), gives it local files too, then visits each screen the README shows, in light and
-# then dark theme, and saves it with its node tree beside it to aim the next run's taps.
+# then dark theme, and saves it with its node tree beside it to aim the next run's taps. Last, it
+# pairs with the runner's Agro for the social screens (social.sh). SOCIAL_ONLY=1 takes only those.
 #
 # Usage: shoot.sh <apk> <device-music-folder> <out-folder> <navidrome-user> <navidrome-password>
+#                 <agro-folder> <tracks.json>
 set -uo pipefail
 
-apk="$1"; music="$2"; out="$3"; user="$4"; password="$5"
+apk="$1"; music="$2"; out="$3"; user="$4"; password="$5"; agro="$6"; tracks="$7"
 pkg=com.wander.android.debug
 here="$(cd "$(dirname "$0")" && pwd)"
 ui() { python3 "$here/ui.py" "$@"; }
@@ -154,6 +156,14 @@ journey() {
   back
 }
 
+# shellcheck source=social.sh
+. "$here/social.sh"
+if [ "${SOCIAL_ONLY:-0}" = 1 ]; then
+  social
+  log done
+  exit 0
+fi
+
 journey light
 adb shell cmd uimode night yes
 sleep 6
@@ -176,4 +186,5 @@ swipe 1800 900
 shot dark-home-2 2
 swipe 1800 900
 shot dark-home-3 2
+social
 log done
