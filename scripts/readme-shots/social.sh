@@ -20,12 +20,6 @@ pair_agro() {
   shot pair-prompt 1
   ui tap "Pair" || log "no Pair"
   shot after-pair 10
-  # The app keeps the link as its intent and asks again whenever the theme change recreates it:
-  # start it afresh from the launcher, paired.
-  adb shell am force-stop "$pkg"
-  adb shell monkey -p "$pkg" -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1
-  sleep 10
-  unstick
 }
 
 social() {

@@ -42,19 +42,26 @@ internal class AppIntentHandler @Inject constructor(
      * YouTube/YouTube Music track someone shared, a `wanda://listen` handoff, a `wanda://inbox`
      * notification, or a Jam invite link `https://frwd.top/jam?code=...` / `wanda://jam?code=...`.
      *
-     * [firstDelivery] is false when the activity was recreated with the intent it already had:
-     * a voice request or an opened file is not played a second time because the screen rotated.
+     * [firstDelivery] is false when the activity was recreated with the intent it already had — the
+     * screen rotated, or the theme changed — and that intent was acted on then. Nothing is done
+     * twice: a voice request or an opened file is not played again, a shared playlist is not saved
+     * again, and a pairing or friend link does not ask again. A prompt still unanswered at that
+     * moment stays up: it waits in `LinkConfirmations`, outside the activity.
      */
     fun handleIntent(scope: CoroutineScope, intent: Intent?, firstDelivery: Boolean) {
-        if (intent?.action == MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH) {
-            if (firstDelivery) playFromSearch(scope, intent)
-            return
+        if (!firstDelivery || intent == null) return
+        if (intent.action == MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH) {
+            playFromSearch(scope, intent)
+        } else {
+            intent.data?.let { uri -> openLink(scope, uri) }
         }
-        val uri = intent?.data ?: return
+    }
+
+    private fun openLink(scope: CoroutineScope, uri: Uri) {
         val entity = linkRepository.sharedEntity(uri)
         when {
             // "Open with": the manifest only routes audio files here on these two schemes.
-            uri.scheme == "content" || uri.scheme == "file" -> if (firstDelivery) openedFiles.play(scope, uri)
+            uri.scheme == "content" || uri.scheme == "file" -> openedFiles.play(scope, uri)
             uri.scheme == "agro" -> confirmedLinks.handleAgroPairing(uri)
             // A drop notification, or its conversation shortcut, names whose thread to open.
             uri.scheme == "wanda" && uri.host == "inbox" -> deepLinkRouter.request(

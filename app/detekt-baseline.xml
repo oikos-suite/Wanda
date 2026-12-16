@@ -19,7 +19,7 @@
     <ID>CyclomaticComplexMethod:AgroSessionViewModel.kt:AgroSessionViewModel$suspend fun observeLiveUpdates</ID>
     <ID>CyclomaticComplexMethod:AgroUploader.kt:AgroUploader$private fun begin: Result&lt;Begin&gt;</ID>
     <ID>CyclomaticComplexMethod:AlbumScreen.kt:@Composable fun AlbumScreen</ID>
-    <ID>CyclomaticComplexMethod:AppIntentHandler.kt:AppIntentHandler$fun handleIntent</ID>
+    <ID>CyclomaticComplexMethod:AppIntentHandler.kt:AppIntentHandler$private fun openLink</ID>
     <ID>CyclomaticComplexMethod:CarouselPlaybackSync.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable internal fun CarouselPlaybackSync</ID>
     <ID>CyclomaticComplexMethod:ConnectionsTab.kt:internal fun LazyListScope.connectionsTab</ID>
     <ID>CyclomaticComplexMethod:DownloadWorker.kt:DownloadWorker$override suspend fun doWork: Result</ID>
