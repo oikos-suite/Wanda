@@ -2,8 +2,10 @@ name: README Screenshots
 
 # Takes the README's screenshots from the real app on an emulator, signed in to a real Navidrome
 # that serves real albums (track lists, covers and synced lyrics fetched at run time, audio a quiet
-# tone of each track's length), with local files beside it. Nothing fetched is committed: the
-# screenshots come back as the "readme-shots" artifact; frame.py makes the README images from them.
+# tone of each track's length), with local files beside it, and to an Agro (the latest release)
+# holding made-up friends, a jam and the account's other devices for the social screens. Nothing
+# fetched is committed: the screenshots come back as the "readme-shots" artifact; frame.py makes
+# the README images from them.
 on:
   pull_request:
     branches: [ main ]
@@ -11,6 +13,11 @@ on:
       - 'scripts/readme-shots/**'
       - '.github/workflows/readme-shots.yml'
   workflow_dispatch:
+    inputs:
+      social_only:
+        description: Take only the screens that need Agro
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -23,7 +30,7 @@ jobs:
   shots:
     name: Take README screenshots
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 80
     env:
       ND_USER: wanda
       ND_PASSWORD: readme-shots
@@ -47,12 +54,27 @@ jobs:
             -v "$RUNNER_TEMP/music/server:/music:ro" -v "$RUNNER_TEMP/navidrome:/data" \
             -e ND_SCANSCHEDULE=0 -e ND_LOGLEVEL=info deluan/navidrome:latest
           python3 scripts/readme-shots/navidrome.py http://localhost "$ND_USER" "$ND_PASSWORD"
+      - name: Start Agro
+        run: |
+          mkdir -p "$RUNNER_TEMP/agro/music" && cd "$RUNNER_TEMP/agro"
+          release=https://github.com/oikos-suite/agro/releases/latest/download
+          curl -fsSL -o agro "$release/agro-linux-amd64"
+          curl -fsSL "$release/agro-linux-amd64.sha256" | awk '{print $1"  agro"}' | sha256sum -c -
+          chmod +x agro
+          RUST_LOG=info AGRO_SIGNUP=invite PORT=8700 AGRO_LIBRARY_ROOT="$RUNNER_TEMP/agro/music" \
+            AGRO_SPOOL_ROOT="$RUNNER_TEMP/agro/spool" nohup ./agro > agro.log 2>&1 &
+          cd "$GITHUB_WORKSPACE"
+          python3 scripts/readme-shots/agro.py seed http://localhost:8700 "$RUNNER_TEMP/music/tracks.json" \
+            "$RUNNER_TEMP/agro/state.json" "$ND_USER" "$RUNNER_TEMP/agro/agro.log" http://10.0.2.2:8700 \
+            > "$RUNNER_TEMP/agro/link"
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Take the screenshots
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          SOCIAL_ONLY: ${{ inputs.social_only && '1' || '0' }}
         with:
           api-level: 34
           target: google_apis
@@ -61,10 +83,12 @@ jobs:
           ram-size: 4096M
           disable-animations: true
           emulator-options: -no-window -no-audio -no-boot-anim -camera-back none
-          script: bash scripts/readme-shots/shoot.sh app/build/outputs/apk/fastDebug/app-fastDebug.apk "$RUNNER_TEMP/music/device" "$RUNNER_TEMP/shots" "$ND_USER" "$ND_PASSWORD"
-      - name: Navidrome log
+          script: bash scripts/readme-shots/shoot.sh app/build/outputs/apk/fastDebug/app-fastDebug.apk "$RUNNER_TEMP/music/device" "$RUNNER_TEMP/shots" "$ND_USER" "$ND_PASSWORD" "$RUNNER_TEMP/agro" "$RUNNER_TEMP/music/tracks.json"
+      - name: Navidrome and Agro logs
         if: always()
-        run: docker logs navidrome 2>&1 | tail -40
+        run: |
+          docker logs navidrome 2>&1 | tail -40
+          grep -v -i "setup" "$RUNNER_TEMP/agro/agro.log" | tail -60 || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
