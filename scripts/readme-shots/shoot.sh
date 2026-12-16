@@ -91,8 +91,6 @@ search() {
   shot "$2" 10
 }
 swipe() { adb shell input swipe 540 "$1" 540 "$2" 400; sleep 2; }
-# Scrolls the page up until the label is on screen.
-reach() { for _ in 1 2 3 4 5 6 7 8; do ui wait 1 "$1" && return 0; swipe 1700 1000; done; return 1; }
 
 # Presses back until the label is on screen, and never once more: a back too many on Home leaves
 # the app. A page under the player still shows in the node tree, so aim at a label it lacks.
@@ -161,9 +159,12 @@ adb shell cmd uimode night yes
 sleep 6
 journey dark
 
-# --- A second album in dark: a soundtrack, and lower down Home ------------------------------------
+# --- A second album in dark: a soundtrack, found by search, and lower down Home -------------------
 ui tap "Library" || log "no Library"
-reach "Outer Wilds (Original Soundtrack)" && ui tap "Outer Wilds (Original Soundtrack)"
+ui tap "Search here" || log "no Search here"
+sleep 2
+search "outer wilds" dark-search-2
+ui tap "Outer Wilds (Original Soundtrack)" || log "no Outer Wilds album"
 shot dark-album-2 4
 ui tap "Timber Hearth" || log "no Timber Hearth"
 sleep 8
