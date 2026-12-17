@@ -118,6 +118,7 @@ internal fun QueueScreen(
             LocalQueueContent(
                 entries = entries,
                 playerConnection = playerConnection,
+                isAudible = state.isPlaying,
                 onTrackLongPress = { actionsFor = it },
                 onToggleLike = { queueViewModel.toggleLike(it) }
             )

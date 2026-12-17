@@ -1146,8 +1146,8 @@
         <error line="87" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/components/TrackRow.kt">
-        <error line="216" column="121" source="standard:max-line-length" />
-        <error line="224" column="19" source="standard:property-naming" />
+        <error line="218" column="121" source="standard:max-line-length" />
+        <error line="226" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/components/TrackSheetPageIndicator.kt">
         <error line="23" column="20" source="standard:property-naming" />
