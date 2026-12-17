@@ -15,6 +15,7 @@ import com.wander.android.data.model.UnifiedAlbum
 import com.wander.android.data.model.UnifiedPlaylist
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.data.repository.ArtistCredits
+import com.wander.android.data.repository.LibrarySearchIndex
 import com.wander.android.data.sources.IMusicSource
 import com.wander.android.data.sources.SourceCapabilities
 import com.wander.android.data.sources.StreamInfo
@@ -42,7 +43,8 @@ class LocalMusicSource @Inject constructor(
     private val trackDao: TrackDao,
     private val playlistDao: PlaylistDao,
     private val secureStorage: SecureStorage,
-    private val lyricsReader: LocalLyricsReader
+    private val lyricsReader: LocalLyricsReader,
+    private val librarySearch: LibrarySearchIndex
 ) : IMusicSource {
 
     override val sourceType = SourceType.LOCAL
@@ -114,7 +116,7 @@ class LocalMusicSource @Inject constructor(
 
     override suspend fun search(query: String): Result<List<UnifiedTrack>> =
         Result.success(
-            trackDao.searchTracksInSource(SourceType.LOCAL, query).map(TrackEntity::toUnifiedTrack)
+            librarySearch.tracks(query, SEARCH_LIMIT, SourceType.LOCAL).map(TrackEntity::toUnifiedTrack)
         )
 
     override suspend fun getStreamInfo(trackId: String): Result<StreamInfo> {
@@ -244,3 +246,6 @@ class LocalMusicSource @Inject constructor(
         return Result.success(Unit)
     }
 }
+
+/** As many as the search screen lists from any one source. */
+private const val SEARCH_LIMIT = 50

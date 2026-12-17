@@ -22,6 +22,7 @@ import kotlinx.coroutines.withContext
 internal class SearchAndDiscoveryRepository(
     private val trackDao: TrackDao,
     private val albumDao: AlbumDao,
+    private val librarySearch: LibrarySearchIndex,
     private val searchableSources: () -> List<IMusicSource>,
     private val activeSources: () -> List<IMusicSource>,
     private val sources: Set<IMusicSource>,
@@ -85,7 +86,7 @@ internal class SearchAndDiscoveryRepository(
         // Your own records, from Room, ahead of what the backends returned. Music searches only:
         // an album is not an answer to a search for videos or episodes.
         val libraryAlbums = if (kind == SearchKind.TRACKS) {
-            albumDao.searchLibraryAlbums(query, MAX_LIBRARY_ALBUMS)
+            librarySearch.albums(query, MAX_LIBRARY_ALBUMS)
                 .map(AlbumEntity::toUnifiedAlbum)
                 .filter { it.source in allowedTypes }
         } else {
@@ -124,7 +125,7 @@ internal class SearchAndDiscoveryRepository(
     ): List<UnifiedTrack> = when (kind) {
         // Podcast episodes are not songs, and a downloaded one must not slip into this list
         // through the `isDownloaded` allowance below.
-        SearchKind.TRACKS -> trackDao.searchTracks(query)
+        SearchKind.TRACKS -> librarySearch.tracks(query, MAX_LIBRARY_TRACKS)
             .map(TrackEntity::toUnifiedTrack)
             .filter { it.source != SourceType.PODCAST && (it.source in allowedTypes || it.isDownloaded) }
         // Subscribed episodes live only in Room and have no backend to ask, so this is the
@@ -204,5 +205,6 @@ internal class SearchAndDiscoveryRepository(
     private companion object {
         const val TAG = "SearchAndDiscovery"
         const val MAX_LIBRARY_ALBUMS = 20
+        const val MAX_LIBRARY_TRACKS = 50
     }
 }

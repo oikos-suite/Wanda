@@ -109,32 +109,6 @@ interface TrackLibraryQueries {
     @Query("SELECT * FROM tracks WHERE isLiked = 1")
     suspend fun getLikedTracksOnce(): List<TrackEntity>
 
-    @Query(
-        """
-        SELECT * FROM tracks
-        WHERE source != 'UNRESOLVED'
-          AND (title LIKE '%' || :query || '%'
-            OR artist LIKE '%' || :query || '%'
-            OR album LIKE '%' || :query || '%')
-        ORDER BY playCount DESC
-        LIMIT :limit
-        """
-    )
-    suspend fun searchTracks(query: String, limit: Int = 50): List<TrackEntity>
-
-    @Query(
-        """
-        SELECT * FROM tracks
-        WHERE source = :source
-          AND (title LIKE '%' || :query || '%'
-            OR artist LIKE '%' || :query || '%'
-            OR album LIKE '%' || :query || '%')
-        ORDER BY playCount DESC
-        LIMIT :limit
-        """
-    )
-    suspend fun searchTracksInSource(source: SourceType, query: String, limit: Int = 50): List<TrackEntity>
-
     @Query("SELECT * FROM tracks WHERE source = :source AND isEpisode = 0 AND $IN_COLLECTION ORDER BY addedTimestamp DESC LIMIT :limit")
     suspend fun getRecentlyAddedInSource(source: SourceType, limit: Int): List<TrackEntity>
 

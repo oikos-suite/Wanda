@@ -125,14 +125,13 @@
     </file>
     <file name="app/src/main/java/com/wander/android/core/database/dao/TrackLibraryQueries.kt">
         <error line="51" column="121" source="standard:max-line-length" />
-        <error line="138" column="120" source="standard:max-line-length" />
-        <error line="155" column="120" source="standard:max-line-length" />
-        <error line="158" column="120" source="standard:max-line-length" />
-        <error line="190" column="121" source="standard:max-line-length" />
-        <error line="196" column="120" source="standard:max-line-length" />
-        <error line="202" column="120" source="standard:max-line-length" />
-        <error line="205" column="120" source="standard:max-line-length" />
-        <error line="213" column="120" source="standard:max-line-length" />
+        <error line="112" column="120" source="standard:max-line-length" />
+        <error line="129" column="120" source="standard:max-line-length" />
+        <error line="132" column="120" source="standard:max-line-length" />
+        <error line="164" column="121" source="standard:max-line-length" />
+        <error line="170" column="120" source="standard:max-line-length" />
+        <error line="176" column="120" source="standard:max-line-length" />
+        <error line="179" column="120" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/core/database/dao/TrackLyricsDao.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -535,10 +534,10 @@
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/com/wander/android/data/repository/MusicRepository.kt">
-        <error line="154" column="121" source="standard:max-line-length" />
-        <error line="155" column="121" source="standard:max-line-length" />
-        <error line="165" column="121" source="standard:max-line-length" />
-        <error line="177" column="121" source="standard:max-line-length" />
+        <error line="156" column="121" source="standard:max-line-length" />
+        <error line="157" column="121" source="standard:max-line-length" />
+        <error line="167" column="121" source="standard:max-line-length" />
+        <error line="179" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/data/repository/OffGridListenAlongPoller.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -2365,11 +2364,11 @@
         <error line="130" column="121" source="standard:max-line-length" />
         <error line="131" column="121" source="standard:max-line-length" />
         <error line="132" column="121" source="standard:max-line-length" />
-        <error line="133" column="121" source="standard:max-line-length" />
         <error line="134" column="121" source="standard:max-line-length" />
+        <error line="135" column="121" source="standard:max-line-length" />
         <error line="136" column="121" source="standard:max-line-length" />
-        <error line="137" column="121" source="standard:max-line-length" />
         <error line="138" column="121" source="standard:max-line-length" />
+        <error line="139" column="121" source="standard:max-line-length" />
         <error line="140" column="121" source="standard:max-line-length" />
         <error line="141" column="121" source="standard:max-line-length" />
         <error line="142" column="121" source="standard:max-line-length" />
@@ -2380,25 +2379,23 @@
         <error line="147" column="121" source="standard:max-line-length" />
         <error line="148" column="121" source="standard:max-line-length" />
         <error line="149" column="121" source="standard:max-line-length" />
-        <error line="150" column="121" source="standard:max-line-length" />
-        <error line="151" column="121" source="standard:max-line-length" />
+        <error line="153" column="121" source="standard:max-line-length" />
         <error line="155" column="121" source="standard:max-line-length" />
-        <error line="157" column="121" source="standard:max-line-length" />
-        <error line="158" column="121" source="standard:max-line-length" />
+        <error line="156" column="121" source="standard:max-line-length" />
+        <error line="161" column="121" source="standard:max-line-length" />
+        <error line="162" column="121" source="standard:max-line-length" />
         <error line="163" column="121" source="standard:max-line-length" />
         <error line="164" column="121" source="standard:max-line-length" />
         <error line="165" column="121" source="standard:max-line-length" />
-        <error line="166" column="121" source="standard:max-line-length" />
         <error line="167" column="121" source="standard:max-line-length" />
-        <error line="169" column="121" source="standard:max-line-length" />
-        <error line="170" column="121" source="standard:max-line-length" />
+        <error line="168" column="121" source="standard:max-line-length" />
+        <error line="171" column="121" source="standard:max-line-length" />
         <error line="173" column="121" source="standard:max-line-length" />
-        <error line="175" column="121" source="standard:max-line-length" />
+        <error line="181" column="121" source="standard:max-line-length" />
         <error line="183" column="121" source="standard:max-line-length" />
+        <error line="184" column="121" source="standard:max-line-length" />
         <error line="185" column="121" source="standard:max-line-length" />
-        <error line="186" column="121" source="standard:max-line-length" />
         <error line="187" column="121" source="standard:max-line-length" />
-        <error line="189" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/test/java/com/wander/android/EpisodeSupportTest.kt">
         <error line="54" column="22" source="standard:property-wrapping" />

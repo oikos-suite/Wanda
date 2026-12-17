@@ -106,4 +106,5 @@ abstract class WanderDatabase : RoomDatabase() {
     abstract fun remotePlaylistDao(): com.wander.android.core.database.dao.RemotePlaylistDao
     abstract fun likeSyncDao(): com.wander.android.core.database.dao.LikeSyncDao
     abstract fun trackSkipDao(): com.wander.android.core.database.dao.TrackSkipDao
+    abstract fun librarySearchDao(): com.wander.android.core.database.dao.LibrarySearchDao
 }
