@@ -48,6 +48,10 @@ internal fun rememberShelfArtworkShape(isPressed: Boolean): Shape {
  * without reading the list's actual scroll velocity. Critically damped either way: an overshoot
  * has to un-overshoot before it's done, which is exactly the kind of lag this is trying to avoid.
  *
+ * Not while the page itself is moving in (a destination entering, or coming back on a back): the
+ * page's own transition is the motion then, and a cover flying home to its card
+ * ([sharedArtwork]) landed on a card still popping in, which restarted the flight from two rows up.
+ *
  * This is one of the few animations in the app that doesn't read `MaterialTheme.motionScheme` —
  * the stagger `delay()` in particular has nothing to do with a spec — so it checks
  * [LocalReducedMotion] directly rather than being covered for free by the theme's scheme swap.
@@ -56,8 +60,10 @@ internal fun rememberShelfArtworkShape(isPressed: Boolean): Shape {
 internal fun rememberShelfEntranceScale(index: Int): Float {
     if (LocalReducedMotion.current) return 1f
 
-    var appeared by remember { mutableStateOf(false) }
+    val page = LocalDestinationScope.current?.transition
+    var appeared by remember { mutableStateOf(page != null && page.currentState != page.targetState) }
     LaunchedEffect(Unit) {
+        if (appeared) return@LaunchedEffect
         delay(index.coerceAtMost(MaxStaggeredIndex) * StaggerStepMs)
         appeared = true
     }
