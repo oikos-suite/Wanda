@@ -9,7 +9,7 @@ import re
 import subprocess
 import sys
 
-STAT = re.compile(r"^(\d+) \((.*)\) \S+ (?:\S+ ){10}(\d+) (\d+)")
+STAT = re.compile(r"^(\d+) \((.*)\) \S+ (?:\S+ ){10}(\d+) (\d+) \S+ \S+ \S+ (-?\d+)")
 
 
 def snap(package, path):
@@ -23,8 +23,9 @@ def snap(package, path):
             for line in stats.splitlines():
                 match = STAT.match(line)
                 if match:
-                    tid, name, utime, stime = match.groups()
-                    out.write(f"{tid}\t{name}\t{int(utime) + int(stime)}\n")
+                    tid, name, utime, stime, nice = match.groups()
+                    # Named with its nice value, so work kept in the background shows as such.
+                    out.write(f"{tid}\t{name} nice={nice}\t{int(utime) + int(stime)}\n")
 
 
 def load(path):
@@ -41,7 +42,7 @@ def diff(before_path, after_path, seconds):
     by_name = collections.Counter()
     for tid, (name, ticks) in after.items():
         # A thread born in the window counts from zero.
-        by_name[re.sub(r"[-#]?\d+$", "", name)] += ticks - before.get(tid, (name, 0))[1]
+        by_name[re.sub(r"[-#]?\d+( nice=)", r"\1", name)] += ticks - before.get(tid, (name, 0))[1]
     for name, ticks in by_name.most_common(12):
         if ticks > 0:
             print(f"    {ticks / float(seconds):6.1f}%  {name}")

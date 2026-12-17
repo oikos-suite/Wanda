@@ -17,6 +17,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
 
 /**
  * Handles audio decoding, feature extraction, contour indexing, and neural embedding for a single track.
@@ -41,13 +42,15 @@ class FingerprintTrackProcessor @Inject constructor(
      * its reason (shown on the Fingerprints screen) and the lane moves on to the next. An exception
      * thrown out of here used to fail the whole batch, and since the failing track had no attempt
      * recorded it came first again in the next run, and failed it again.
+     *
+     * All of it runs on [AnalysisThreads], in the background, whoever asks.
      */
     suspend fun processTrack(
         track: TrackEntity,
         needsFeatures: Boolean,
         needsEmbedding: Boolean,
         needsRelief: Boolean = false
-    ) {
+    ) = withContext(AnalysisThreads.dispatcher) {
         progress.started(track.id)
         try {
             val failure = try {
@@ -87,7 +90,7 @@ class FingerprintTrackProcessor @Inject constructor(
         // nineteen minutes of decode, and of memory, for samples that are then thrown away.
         val maxSeconds = if (wanted.wholeTrack) AudioEmbedder.MAX_INDEXED_SECONDS else PcmDecoder.DEFAULT_MAX_SECONDS
         val decoded = audioSourceFor(track)
-            ?.let { source -> atBackgroundPriority { decode(source, maxSeconds) } }
+            ?.let { source -> decode(source, maxSeconds) }
             ?: Decoded.failed(AnalysisFailure.UNREACHABLE)
         val samples = decoded.samples
         return when {
