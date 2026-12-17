@@ -1,8 +1,8 @@
 package com.wander.android.core.network
 
-import okhttp3.Dns
 import java.net.Inet4Address
 import java.net.InetAddress
+import okhttp3.Dns
 
 /**
  * Resolves YouTube's hosts to IPv4 only, when they have IPv4 addresses at all.

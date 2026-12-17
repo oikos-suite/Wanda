@@ -1,11 +1,11 @@
 package com.wander.android.data.sources.ytmusic
 
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Asks googlevideo for the first byte of a freshly minted stream URL, before the player gets it.
