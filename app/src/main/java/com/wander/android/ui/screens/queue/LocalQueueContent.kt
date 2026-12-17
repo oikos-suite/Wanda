@@ -23,6 +23,7 @@ import com.wander.android.ui.components.TrackRow
 internal fun LocalQueueContent(
     entries: List<QueueEntry>,
     playerConnection: PlayerConnection,
+    isAudible: Boolean,
     onTrackLongPress: (QueueEntry) -> Unit,
     onToggleLike: (UnifiedTrack) -> Unit
 ) {
@@ -49,6 +50,7 @@ internal fun LocalQueueContent(
                 TrackRow(
                     track = entry.track,
                     isPlaying = entry.role == QueueItemRole.CURRENT,
+                    isAudible = isAudible,
                     onPlay = { playerConnection.seekToIndex(entry.queueIndex) },
                     onToggleLike = { onToggleLike(entry.track) },
                     onLongPress = { onTrackLongPress(entry) },

@@ -1,34 +1,40 @@
 package com.wander.android.ui.components
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 
 /**
- * Kinetic dancing equalizer bars for tracks that are currently playing.
+ * Kinetic dancing equalizer bars for the track that is playing.
  *
- * Replaces static equalizer icons with a breathing, lively 3-bar kinetic wave. When playback
- * pauses, the bars smoothly settle to resting dots rather than freezing in place.
+ * Three bars breathe while [isPlaying] and settle to resting dots when playback pauses.
+ *
+ * ## Why it is drawn, not laid out
+ *
+ * It used to be three `Box`es whose heights came from three infinite transitions read in
+ * composition and fed into three springs retargeted every frame: the whole row recomposed and
+ * re-measured at the display's refresh rate for as long as the song was on screen, and kept doing
+ * so while paused, because the transitions ran either way. Now the clock and the settle are read
+ * only inside the draw block, so a tick redraws these few pixels and nothing else, the clock stops
+ * while paused, and it ticks at [FRAME_STEP_MS] rather than every vsync, which is plenty for bars
+ * three pixels wide.
  */
 @Composable
 fun KineticEqualizer(
@@ -39,79 +45,57 @@ fun KineticEqualizer(
     barWidth: Dp = 3.dp,
     minHeight: Dp = 3.dp
 ) {
-    val transition = rememberInfiniteTransition(label = "kineticEqualizer")
+    var clockMs by remember { mutableLongStateOf(0L) }
+    val level = remember { Animatable(if (isPlaying) 1f else 0f) }
+    val settleSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
 
-    val bar1Phase by transition.animateFloat(
-        initialValue = 0.2f,
-        targetValue = 0.95f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 440, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "eqBar1"
-    )
+    LaunchedEffect(isPlaying) {
+        level.animateTo(if (isPlaying) 1f else 0f, settleSpec)
+    }
+    LaunchedEffect(isPlaying) {
+        if (!isPlaying) return@LaunchedEffect
+        // Resumes where it paused, so the bars do not jump on play.
+        val origin = withFrameMillis { it } - clockMs
+        while (true) {
+            clockMs = withFrameMillis { it } - origin
+            delay(FRAME_STEP_MS)
+        }
+    }
 
-    val bar2Phase by transition.animateFloat(
-        initialValue = 0.9f,
-        targetValue = 0.25f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 330, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "eqBar2"
-    )
-
-    val bar3Phase by transition.animateFloat(
-        initialValue = 0.35f,
-        targetValue = 1.0f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 520, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "eqBar3"
-    )
-
-    val heightSpec = MaterialTheme.motionScheme.fastSpatialSpec<Dp>()
-    val dynamicBar1 by animateDpAsState(
-        targetValue = if (isPlaying) minHeight + (maxHeight - minHeight) * bar1Phase else minHeight,
-        animationSpec = heightSpec,
-        label = "bar1Height"
-    )
-    val dynamicBar2 by animateDpAsState(
-        targetValue = if (isPlaying) minHeight + (maxHeight - minHeight) * bar2Phase else minHeight,
-        animationSpec = heightSpec,
-        label = "bar2Height"
-    )
-    val dynamicBar3 by animateDpAsState(
-        targetValue = if (isPlaying) minHeight + (maxHeight - minHeight) * bar3Phase else minHeight,
-        animationSpec = heightSpec,
-        label = "bar3Height"
-    )
-
-    Row(
-        verticalAlignment = Alignment.Bottom,
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
-        modifier = modifier
-            .height(maxHeight)
-            .width(barWidth * 3 + 4.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .width(barWidth)
-                .height(dynamicBar1)
-                .background(color, CircleShape)
-        )
-        Box(
-            modifier = Modifier
-                .width(barWidth)
-                .height(dynamicBar2)
-                .background(color, CircleShape)
-        )
-        Box(
-            modifier = Modifier
-                .width(barWidth)
-                .height(dynamicBar3)
-                .background(color, CircleShape)
-        )
+    Canvas(modifier = modifier.size(width = barWidth * BARS.size + BAR_GAP * (BARS.size - 1), height = maxHeight)) {
+        val width = barWidth.toPx()
+        val gap = BAR_GAP.toPx()
+        val low = minHeight.toPx()
+        val travel = size.height - low
+        val radius = CornerRadius(width / 2f)
+        BARS.forEachIndexed { index, bar ->
+            val height = low + travel * bar.at(clockMs) * level.value
+            drawRoundRect(
+                color = color,
+                topLeft = Offset(index * (width + gap), size.height - height),
+                size = Size(width, height),
+                cornerRadius = radius
+            )
+        }
     }
 }
+
+/** One bar's swing: from [from] to [to] and back, eased, over [halfPeriodMs] each way. */
+private class Bar(val from: Float, val to: Float, val halfPeriodMs: Long) {
+    fun at(clockMs: Long): Float {
+        val position = (clockMs % (halfPeriodMs * 2)).toFloat() / halfPeriodMs
+        val fraction = if (position <= 1f) position else 2f - position
+        return from + (to - from) * FastOutSlowInEasing.transform(fraction)
+    }
+}
+
+private val BARS = listOf(
+    Bar(from = 0.2f, to = 0.95f, halfPeriodMs = 440),
+    Bar(from = 0.9f, to = 0.25f, halfPeriodMs = 330),
+    Bar(from = 0.35f, to = 1.0f, halfPeriodMs = 520)
+)
+
+private val BAR_GAP = 2.dp
+
+/** About 30 updates a second. */
+private const val FRAME_STEP_MS = 33L

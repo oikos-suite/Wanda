@@ -130,8 +130,6 @@ class EmbeddingRecordingIdentityTest {
         override fun getTracksByArtistFlow(artist: String): kotlinx.coroutines.flow.Flow<List<com.wander.android.core.database.entity.TrackEntity>> = kotlinx.coroutines.flow.emptyFlow()
         override suspend fun getTracksByArtistOnce(artist: String): List<com.wander.android.core.database.entity.TrackEntity> = emptyList()
         override suspend fun getLikedTracksOnce(): List<com.wander.android.core.database.entity.TrackEntity> = emptyList()
-        override suspend fun searchTracks(query: String, limit: Int): List<com.wander.android.core.database.entity.TrackEntity> = emptyList()
-        override suspend fun searchTracksInSource(source: com.wander.android.data.model.SourceType, query: String, limit: Int): List<com.wander.android.core.database.entity.TrackEntity> = emptyList()
         override suspend fun deleteUnreferencedUnresolved(): Int = 0
         override suspend fun searchSubscribedEpisodes(query: String, limit: Int): List<com.wander.android.core.database.entity.TrackEntity> = emptyList()
         override suspend fun getRecentlyAddedInSource(source: com.wander.android.data.model.SourceType, limit: Int): List<com.wander.android.core.database.entity.TrackEntity> = emptyList()

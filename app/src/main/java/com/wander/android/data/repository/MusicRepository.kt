@@ -45,6 +45,8 @@ class MusicRepository @Inject constructor(
     private val likeOutbox: LikeOutbox,
     private val likeSyncDao: com.wander.android.core.database.dao.LikeSyncDao,
     private val skipHistory: SkipHistory,
+    private val librarySearch: LibrarySearchIndex,
+    private val playlistEdits: com.wander.android.core.database.dao.PlaylistEditDao,
     val sources: Set<@JvmSuppressWildcards IMusicSource>
 ) {
     private val reachability = SourceReachability(connectivity, secureStorage)
@@ -102,12 +104,13 @@ class MusicRepository @Inject constructor(
         activeSources = ::activeSources,
         persist = ::persist,
         recordingRules = recordingRules,
-        remotePlaylists = RemotePlaylistStore(remotePlaylistDao, trackDao)
+        remotePlaylists = RemotePlaylistStore(remotePlaylistDao, trackDao, playlistEdits)
     )
 
     private val searchRepo = SearchAndDiscoveryRepository(
         trackDao = trackDao,
         albumDao = albumDao,
+        librarySearch = librarySearch,
         searchableSources = ::searchableSources,
         activeSources = ::activeSources,
         sources = sources,

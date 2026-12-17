@@ -1,10 +1,10 @@
 package com.wander.android.core.playback.browse
 
-import com.wander.android.core.database.dao.AlbumDao
 import com.wander.android.core.database.dao.TrackDao
 import com.wander.android.core.database.entity.TrackEntity
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.data.repository.LibraryBrowseRepository
+import com.wander.android.data.repository.LibrarySearchIndex
 import com.wander.android.data.repository.MusicRepository
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -23,7 +23,7 @@ import javax.inject.Singleton
 @Singleton
 internal class VoiceSearch @Inject constructor(
     private val trackDao: TrackDao,
-    private val albumDao: AlbumDao,
+    private val librarySearch: LibrarySearchIndex,
     private val libraryBrowse: LibraryBrowseRepository,
     private val musicRepository: MusicRepository
 ) {
@@ -38,7 +38,7 @@ internal class VoiceSearch @Inject constructor(
 
     /** The best-matching library album, in its own order. */
     private suspend fun libraryAlbum(name: String): List<UnifiedTrack>? =
-        albumDao.searchLibraryAlbums(name, 1).firstOrNull()
+        librarySearch.albums(name, 1).firstOrNull()
             ?.let { trackDao.getTracksInAlbum(it.id) }
             ?.takeIf { it.isNotEmpty() }
             ?.map(TrackEntity::toUnifiedTrack)
@@ -53,7 +53,7 @@ internal class VoiceSearch @Inject constructor(
             ?.map(TrackEntity::toUnifiedTrack)
 
     private suspend fun byText(query: String): List<UnifiedTrack> {
-        val library = trackDao.searchTracks(query, MAX_TRACKS).map(TrackEntity::toUnifiedTrack)
+        val library = librarySearch.tracks(query, MAX_TRACKS).map(TrackEntity::toUnifiedTrack)
         return library.ifEmpty { musicRepository.searchAllSources(query).take(MAX_TRACKS) }
     }
 

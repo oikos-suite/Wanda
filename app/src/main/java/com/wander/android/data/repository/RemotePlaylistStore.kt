@@ -1,5 +1,6 @@
 package com.wander.android.data.repository
 
+import com.wander.android.core.database.dao.PlaylistEditDao
 import com.wander.android.core.database.dao.RemotePlaylistDao
 import com.wander.android.core.database.dao.TrackDao
 import com.wander.android.core.database.dao.getTracksByIdsChunked
@@ -20,7 +21,8 @@ import kotlinx.coroutines.flow.map
  */
 internal class RemotePlaylistStore(
     private val dao: RemotePlaylistDao,
-    private val trackDao: TrackDao
+    private val trackDao: TrackDao,
+    private val edits: PlaylistEditDao
 ) {
     /** Every stored backend playlist, in the order each backend listed them. */
     fun observe(): Flow<List<UnifiedPlaylist>> = dao.observeAll()
@@ -36,9 +38,16 @@ internal class RemotePlaylistStore(
         )
     }
 
-    /** The tracks [playlistId] was just opened with; its tracks must already be in `tracks`. */
-    suspend fun rememberTracks(playlistId: String, tracks: List<UnifiedTrack>) {
-        dao.setTracks(playlistId, tracks.joinToString(",") { it.id }, tracks.size)
+    /**
+     * Stores the tracks [playlistId] was just opened with, which must already be in `tracks`, and
+     * answers them with the edits still owed to its backend on top ([PlaylistEditOutbox]): opened
+     * online before those were sent, it would otherwise show them undone.
+     */
+    suspend fun rememberTracks(playlistId: String, tracks: List<UnifiedTrack>): List<UnifiedTrack> {
+        val owed = edits.pendingFor(playlistId)
+        val edited = if (owed.isEmpty()) tracks else inOrder(PlaylistEditOverlay.applyAll(tracks.map { it.id }, owed))
+        dao.setTracks(playlistId, edited.joinToString(",") { it.id }, edited.size)
+        return edited
     }
 
     suspend fun playlist(playlistId: String): UnifiedPlaylist? = dao.getById(playlistId)?.toUnifiedPlaylist()
@@ -46,6 +55,10 @@ internal class RemotePlaylistStore(
     /** The tracks [playlistId] last opened with, or null when it never was opened here. */
     suspend fun tracks(playlistId: String): List<UnifiedTrack>? {
         val ids = dao.getById(playlistId)?.storedTrackIds() ?: return null
+        return inOrder(ids)
+    }
+
+    private suspend fun inOrder(ids: List<String>): List<UnifiedTrack> {
         val byId = trackDao.getTracksByIdsChunked(ids).associateBy { it.id }
         return ids.mapNotNull { byId[it]?.let(TrackEntity::toUnifiedTrack) }
     }

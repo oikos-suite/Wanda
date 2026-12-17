@@ -39,6 +39,15 @@ interface RemotePlaylistDao {
     @Query("UPDATE remote_playlists SET trackIds = :trackIds, songCount = :songCount WHERE id = :id")
     suspend fun setTracks(id: String, trackIds: String, songCount: Int)
 
+    @Query("UPDATE remote_playlists SET name = :name, comment = :comment WHERE id = :id")
+    suspend fun setDetails(id: String, name: String, comment: String?)
+
+    @Query("UPDATE remote_playlists SET songCount = :songCount WHERE id = :id")
+    suspend fun setSongCount(id: String, songCount: Int)
+
+    @Query("DELETE FROM remote_playlists WHERE id = :id")
+    suspend fun delete(id: String)
+
     @Query("DELETE FROM remote_playlists WHERE source = :source")
     suspend fun deleteSource(source: SourceType)
 

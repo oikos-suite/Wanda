@@ -43,6 +43,8 @@ fun TrackRow(
     onPlay: () -> Unit,
     modifier: Modifier = Modifier,
     isPlaying: Boolean = false,
+    /** Whether the player is sounding, so the equalizer on the [isPlaying] row rests while paused. */
+    isAudible: Boolean = true,
     onToggleLike: (() -> Unit)? = null,
     /**
      * Whether this row paints its own "now playing" background. False in the queue, where the
@@ -204,7 +206,7 @@ fun TrackRow(
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.error
                 )
-                isPlaying -> KineticEqualizer(isPlaying = true)
+                isPlaying -> KineticEqualizer(isPlaying = isAudible)
                 // A heart mid-selection would be a second tap target that does something else.
                 onToggleLike != null && selected == null -> LikeButton(isLiked = track.isLiked, onToggle = onToggleLike)
             }

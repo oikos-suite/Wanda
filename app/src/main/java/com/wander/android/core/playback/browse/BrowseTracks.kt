@@ -7,6 +7,7 @@ import com.wander.android.data.model.LibrarySort
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.data.repository.EpisodeProgressRepository
 import com.wander.android.data.repository.LibraryBrowseRepository
+import com.wander.android.data.repository.LibrarySearchIndex
 import com.wander.android.data.repository.SmartMixRepository
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -24,6 +25,7 @@ import kotlinx.coroutines.flow.first
 @Singleton
 internal class BrowseTracks @Inject constructor(
     private val trackDao: TrackDao,
+    private val librarySearch: LibrarySearchIndex,
     private val playlists: BrowsePlaylists,
     private val libraryBrowse: LibraryBrowseRepository,
     private val smartMixes: SmartMixRepository,
@@ -44,9 +46,9 @@ internal class BrowseTracks @Inject constructor(
         BrowseId.Root, BrowseId.Home, BrowseId.Library, BrowseId.Playlists, BrowseId.Albums -> null
     }
 
-    /** Library tracks matching [query] by title, artist or album, most played first. */
+    /** Library tracks matching [query] by title, artist or album, best match first. */
     suspend fun search(query: String): List<UnifiedTrack> =
-        if (query.isBlank()) emptyList() else trackDao.searchTracks(query.trim(), SEARCH_LIMIT).toTracks()
+        if (query.isBlank()) emptyList() else librarySearch.tracks(query, SEARCH_LIMIT).toTracks()
 
     suspend fun track(trackId: String): UnifiedTrack? = trackDao.getTrackById(trackId)?.toUnifiedTrack()
 
