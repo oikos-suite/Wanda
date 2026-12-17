@@ -157,8 +157,9 @@ internal class CatalogCollectionRepository(
         // A followed playlist's tracks are already in Room, and are someone else's picks:
         // persisting them as library would put them in this user's own collection.
         if (type != SourceType.AGRO) persist(tracks, true)
-        if (type !in RemotePlaylistStore.ROOM_NATIVE) remotePlaylists.rememberTracks(playlistId, tracks)
-        return Result.success(tracks)
+        return Result.success(
+            if (type in RemotePlaylistStore.ROOM_NATIVE) tracks else remotePlaylists.rememberTracks(playlistId, tracks)
+        )
     }
 
     suspend fun getPlaylistById(playlistId: String): UnifiedPlaylist? = withContext(Dispatchers.IO) {

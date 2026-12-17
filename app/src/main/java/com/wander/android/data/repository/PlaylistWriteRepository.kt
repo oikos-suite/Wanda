@@ -38,7 +38,8 @@ class PlaylistWriteRepository @Inject constructor(
     private val shared: SharedPlaylistRepository,
     private val sharedEditor: SharedPlaylistEditor,
     private val runner: SharedPlaylistRunner,
-    private val outcomes: PlaylistPublicationRepository
+    private val outcomes: PlaylistPublicationRepository,
+    private val serverEdits: ServerPlaylistEdits
 ) {
     private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 1)
 
@@ -93,7 +94,8 @@ class PlaylistWriteRepository @Inject constructor(
      * A local playlist stores bare id strings, and the read path resolves them through Room. A
      * track that only ever existed as a search hit has no row there, so adding it to a universal
      * playlist would leave an id that resolves to nothing and the track would silently vanish from
-     * the playlist. Persist it first, exactly as `MusicRepository.toggleLike` does for a like.
+     * the playlist. Persist it first, exactly as `MusicRepository.toggleLike` does for a like. A
+     * server's playlist needs the same while an addition is still owed: Room's copy lists it by id.
      */
     private suspend fun persistForUniversalPlaylist(tracks: List<UnifiedTrack>) {
         if (tracks.isEmpty()) return
@@ -114,7 +116,10 @@ class PlaylistWriteRepository @Inject constructor(
             ?: return@withContext Result.failure(
                 IllegalStateException("${playlist.source} cannot modify playlists")
             )
-        if (playlist.source == SourceType.LOCAL) persistForUniversalPlaylist(tracks)
+        persistForUniversalPlaylist(tracks)
+        if (playlist.source != SourceType.LOCAL) {
+            return@withContext serverEdit(playlist) { serverEdits.add(playlist, trackIds) }
+        }
         source.addToPlaylist(playlist.id, trackIds)
             .onSuccess { syncIfPublished(playlist.id) }
             .onSuccess { _messages.tryEmit("Added to \"${playlist.name}\".") }
@@ -135,7 +140,13 @@ class PlaylistWriteRepository @Inject constructor(
             ?: return Result.failure(IllegalStateException("${playlist.source} cannot delete playlists"))
         // A published Wanda playlist goes from Agro first, so its followers lose it too. Deleting
         // only the playlist here left it on Agro, in their libraries, with no owner to remove it.
-        shared.agroIdFor(playlist.id)?.let { agroId -> shared.remove(agroId).onFailure { return Result.failure(it) } }
+        val agroId = shared.agroIdFor(playlist.id)
+        agroId?.let { shared.remove(it).onFailure { error -> return Result.failure(error) } }
+        // A server's playlist is deleted from Room at once and on the server once it is reachable.
+        if (playlist.source != SourceType.LOCAL && agroId == null) {
+            serverEdits.delete(playlist)
+            return Result.success(Unit)
+        }
         return source.deletePlaylist(playlist.id)
     }
 
@@ -145,7 +156,7 @@ class PlaylistWriteRepository @Inject constructor(
             return@withContext sharedOutcome(sharedEditor.remove(agroId, index), R.string.shared_playlist_removed, playlist.name)
         }
         if (playlist.source != SourceType.LOCAL) {
-            return@withContext remoteEdit(playlist) { it.removeFromPlaylist(playlist.id, index) }
+            return@withContext serverEdit(playlist) { serverEdits.remove(playlist, index) }
         }
         rewriteLocal(playlist.id) { ids -> ids.toMutableList().apply { if (index in indices) removeAt(index) } }
     }
@@ -156,7 +167,7 @@ class PlaylistWriteRepository @Inject constructor(
             return@withContext sharedOutcome(sharedEditor.move(agroId, from, to), null, playlist.name)
         }
         if (playlist.source != SourceType.LOCAL) {
-            return@withContext remoteEdit(playlist) { it.moveInPlaylist(playlist.id, from, to) }
+            return@withContext serverEdit(playlist) { serverEdits.move(playlist, from, to) }
         }
         rewriteLocal(playlist.id) { ids ->
             ids.toMutableList().apply { if (from in indices && to in indices) add(to, removeAt(from)) }
@@ -175,6 +186,9 @@ class PlaylistWriteRepository @Inject constructor(
         withContext(Dispatchers.IO) {
             val source = writableSource(playlist.source).takeIf { playlist.source != SourceType.AGRO }
                 ?: return@withContext Result.failure(IllegalStateException("${playlist.source} cannot modify playlists"))
+            if (playlist.source != SourceType.LOCAL) {
+                return@withContext serverEdit(playlist) { serverEdits.details(playlist, name.trim(), comment?.trim()) }
+            }
             source.updatePlaylistDetails(playlist.id, name.trim(), comment?.trim())
                 .onFailure { outcomes.report(R.string.playlist_edit_failed, playlist.name) }
         }
@@ -182,16 +196,16 @@ class PlaylistWriteRepository @Inject constructor(
     /** Whether the entries of a playlist on [type] can be removed and moved, outside Agro. */
     fun canEditEntries(type: SourceType): Boolean = type == SourceType.LOCAL || writableSource(type) != null
 
-    /** A playlist on a server (Navidrome) is edited there; failure is said, not swallowed. */
-    private suspend fun remoteEdit(
-        playlist: UnifiedPlaylist,
-        edit: suspend (IMusicSource) -> Result<Unit>
-    ): Result<Unit> {
-        val source = writableSource(playlist.source)
-            ?: return Result.failure(IllegalStateException("${playlist.source} cannot modify playlists"))
-        return edit(source)
-            .onSuccess { syncIfPublished(playlist.id) }
-            .onFailure { outcomes.report(R.string.playlist_edit_failed, playlist.name) }
+    /**
+     * A server's playlist is edited in Room at once and sent through [ServerPlaylistEdits], so the
+     * edit never waits on the server and is not lost when it is out of reach.
+     */
+    private suspend fun serverEdit(playlist: UnifiedPlaylist, edit: suspend () -> Boolean): Result<Unit> {
+        if (writableSource(playlist.source) == null) {
+            return Result.failure(IllegalStateException("${playlist.source} cannot modify playlists"))
+        }
+        if (edit()) syncIfPublished(playlist.id)
+        return Result.success(Unit)
     }
 
     private suspend fun rewriteLocal(playlistId: String, change: (List<String>) -> List<String>): Result<Unit> {

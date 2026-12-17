@@ -89,6 +89,9 @@ object AppModule {
 
     @Provides fun provideLikeSyncDao(db: WanderDatabase): com.wander.android.core.database.dao.LikeSyncDao = db.likeSyncDao()
 
+    @Provides fun providePlaylistEditDao(db: WanderDatabase): com.wander.android.core.database.dao.PlaylistEditDao =
+        db.playlistEditDao()
+
     @Provides fun provideTrackSkipDao(db: WanderDatabase): com.wander.android.core.database.dao.TrackSkipDao =
         db.trackSkipDao()
 
