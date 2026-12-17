@@ -8,6 +8,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
+import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -42,6 +43,10 @@ class InnerTubeClient @Inject internal constructor(
 
     internal suspend fun player(videoId: String): Result<PlayerResponse> =
         playerResolver.resolvePlayer(videoId)
+
+    /** The web client alone; [refused] says why the Vision Pro's answer was not used. */
+    internal suspend fun webPlayer(videoId: String, refused: String): Result<PlayerResponse> =
+        playerResolver.resolveWeb(videoId, Result.failure(IOException(refused)))
 
     /**
      * The account's own home feed. `FEmusic_home` is the browse id behind music.youtube.com's

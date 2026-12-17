@@ -34,11 +34,12 @@ class YTMusicSource @Inject constructor(
     constructor(
         accountManager: GoogleAccountManager,
         innerTube: InnerTubeClient,
-        streamUrlResolver: StreamUrlResolver
+        streamUrlResolver: StreamUrlResolver,
+        streamProbe: StreamProbe
     ) : this(
         accountManager = accountManager,
         innerTube = innerTube,
-        streamResolver = YTMusicStreamResolver(innerTube, streamUrlResolver),
+        streamResolver = YTMusicStreamResolver(innerTube, streamUrlResolver, streamProbe),
         catalogLoader = YTMusicCatalogLoader(innerTube),
         playlistWriter = YTMusicPlaylistWriter(innerTube)
     )

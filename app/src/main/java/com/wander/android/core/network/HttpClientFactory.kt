@@ -30,6 +30,8 @@ object HttpClientFactory {
             .readTimeout(30, TimeUnit.SECONDS)
             .writeTimeout(15, TimeUnit.SECONDS)
             .retryOnConnectionFailure(true)
+            // Stream URLs are bound to the caller's address; see [YouTubeIpv4Dns].
+            .dns(YouTubeIpv4Dns)
             // A network interceptor, so it sees every request that actually goes out: redirects,
             // and URLs rewritten by interceptors added further down the chain, such as the Agro
             // proxy. An application interceptor only ever saw the first request.

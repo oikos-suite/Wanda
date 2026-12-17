@@ -14,11 +14,42 @@ import javax.inject.Singleton
 @Singleton
 class YTMusicStreamResolver @Inject constructor(
     private val innerTube: InnerTubeClient,
-    private val streamUrlResolver: StreamUrlResolver
+    private val streamUrlResolver: StreamUrlResolver,
+    private val streamProbe: StreamProbe
 ) {
+    /**
+     * The audio stream of [trackId]. A Vision Pro URL is probed first ([StreamProbe]): one that
+     * googlevideo refuses is asked for again once, and after a second refusal the web client is
+     * used instead. The web client's URL goes to the player unprobed — it is the last resort, and
+     * a refusal there is reported as it is.
+     */
     suspend fun getStreamInfo(trackId: String): Result<StreamInfo> {
         val videoId = trackId.removePrefix(YTM_PREFIX)
-        return innerTube.player(videoId).mapCatching { response ->
+        val first = audioStream(innerTube.player(videoId), videoId).probed()
+        if (first.exceptionOrNull() !is RefusedStream) return first
+
+        val second = audioStream(innerTube.player(videoId), videoId).probed().map { it.withNote(REFUSED_ONCE) }
+        return if (second.exceptionOrNull() is RefusedStream) {
+            audioStream(innerTube.webPlayer(videoId, REFUSED_TWICE), videoId)
+        } else {
+            second
+        }
+    }
+
+    private suspend fun Result<StreamInfo>.probed(): Result<StreamInfo> = mapCatching { stream ->
+        val probe = stream.client == InnerTubeVariant.VISIONOS.name && stream.format != MimeTypes.APPLICATION_M3U8
+        if (probe && streamProbe.refuses(stream.uri, stream.headers)) throw RefusedStream()
+        stream
+    }
+
+    /** googlevideo answered the probe of a freshly minted URL with a refusal. */
+    private class RefusedStream : IOException("googlevideo refused the stream URL")
+
+    private fun StreamInfo.withNote(added: String) =
+        copy(note = listOfNotNull(added, note).joinToString(" · "))
+
+    private suspend fun audioStream(player: Result<PlayerResponse>, videoId: String): Result<StreamInfo> =
+        player.mapCatching { response ->
             // A livestream is the manifest and nothing else: there is no signature to unscramble
             // and no throttling nonce, and appending a PO Token to a manifest URL invalidates it.
             response.hlsManifestUrl?.let { manifest ->
@@ -36,7 +67,6 @@ class YTMusicStreamResolver @Inject constructor(
             val bitrate = format["bitrate"].text()?.toIntOrNull()?.div(1000) ?: 160
             signedStream(response, format, videoId, mime, bitrate)
         }
-    }
 
     /**
      * The video-only stream of [trackId], for the clip shown in place of the cover. Fails rather
@@ -85,5 +115,10 @@ class YTMusicStreamResolver @Inject constructor(
             note = response.fallbackNote,
             loudnessGainDb = response.loudnessGainDb
         )
+    }
+
+    private companion object {
+        const val REFUSED_ONCE = "VISIONOS: googlevideo refused the first URL"
+        const val REFUSED_TWICE = "googlevideo refused two VISIONOS URLs"
     }
 }
