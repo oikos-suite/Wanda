@@ -66,14 +66,20 @@ internal class InnerTubePlayerResolver @Inject constructor(
      * that serves a livestream manifest), then the web client, which needs a PO Token and the
      * signature cipher and so comes last.
      *
-     * The Quest headset (`ANDROID_VR`) used to come first. YouTube now hands it a URL that
-     * googlevideo refuses with 403 a few hundred kilobytes in, so a track played a few seconds and
-     * then failed as "Stream expired". zemer-app measured the same and retired it (abef104a).
+     * The Quest headset (`ANDROID_VR`) used to come first; zemer-app found its URLs refused by
+     * googlevideo and retired it (abef104a), and so did Wanda.
      */
     suspend fun resolvePlayer(videoId: String): Result<PlayerResponse> {
         val vision = playerAs(videoId, InnerTubeVariant.VISIONOS)
         vision.getOrNull()?.let { return Result.success(it) }
+        return resolveWeb(videoId, vision)
+    }
 
+    /**
+     * The web client alone, for when the Vision Pro answered but googlevideo refused what it was
+     * given (see `YTMusicStreamResolver`). [vision] is why it was passed over.
+     */
+    suspend fun resolveWeb(videoId: String, vision: Result<PlayerResponse>): Result<PlayerResponse> {
         val web = playerAs(videoId, InnerTubeVariant.WEB_REMIX)
         web.getOrNull()?.let { return Result.success(it.skipping("VISIONOS" to vision)) }
 
