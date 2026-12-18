@@ -1,23 +1,18 @@
 package com.wander.android.core.database
 
-import android.content.Context
-import androidx.room.Room
 import androidx.sqlite.db.SupportSQLiteDatabase
-import androidx.test.core.app.ApplicationProvider
-import com.wander.android.core.database.entity.TrackEntity
 import com.wander.android.core.database.entity.TrackFoldEntity
-import com.wander.android.data.model.LibrarySort
-import com.wander.android.data.model.SourceType
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
-/** The Library's lists with `track_folds` applied: one row per song, never none. */
+/** `track_folds` itself: the migration, the writes, and what `LibraryFold` reads back. */
 @RunWith(KeystoreRobolectricRunner::class)
 @Config(sdk = [35])
 class TrackFoldRoomTest {
@@ -25,61 +20,13 @@ class TrackFoldRoomTest {
 
     @Before
     fun open() {
-        val context = ApplicationProvider.getApplicationContext<Context>()
-        db = Room.inMemoryDatabaseBuilder(context, WanderDatabase::class.java)
-            .allowMainThreadQueries()
-            .build()
-        runBlocking {
-            db.trackDao().insertNewTracks(
-                listOf(
-                    track("navidrome:1", "One More Time", SourceType.NAVIDROME, liked = true),
-                    track("ytm:2", "One More Time (Lyrics)", SourceType.YTMUSIC, liked = true),
-                    track("ytm:3", "Around the World", SourceType.YTMUSIC, library = false),
-                    track("navidrome:4", "Around the World (Official Video)", SourceType.NAVIDROME),
-                    track("navidrome:5", "Digital Love", SourceType.NAVIDROME)
-                )
-            )
-            db.trackFoldDao().replaceAll(
-                listOf(TrackFoldEntity("ytm:2", "navidrome:1"), TrackFoldEntity("navidrome:4", "ytm:3"))
-            )
-        }
+        db = foldDatabase()
     }
 
     @After
     fun close() = db.close()
 
-    private fun ids(sources: List<SourceType> = SourceType.entries) = runBlocking {
-        db.libraryBrowseDao().libraryTrackIds(LibrarySort.TITLE.name, sources).toSet()
-    }
-
-    @Test
-    fun aFoldedCopyLeavesTheTracksTab() {
-        assertEquals(setOf("navidrome:1", "ytm:3", "navidrome:5"), ids())
-    }
-
-    /** The clean row stands in for the copy the user added, even when it is not itself theirs. */
-    @Test
-    fun theRowShownCountsAsTheUsersWhenACopyOfItIs() = runBlocking {
-        assertEquals(3, db.libraryBrowseDao().observeLibraryTrackCount(SourceType.entries).first())
-    }
-
-    /** Narrowed to one source, a song whose shown row is elsewhere keeps its own row there. */
-    @Test
-    fun aSourceFilterNeverLosesTheSong() {
-        assertEquals(setOf("navidrome:1", "navidrome:4", "navidrome:5"), ids(listOf(SourceType.NAVIDROME)))
-    }
-
-    @Test
-    fun likedShowsOneHeartPerSong() = runBlocking {
-        val liked = db.libraryBrowseDao().observeLikedTracks(LibrarySort.TITLE.name, SourceType.entries).first()
-        assertEquals(listOf("navidrome:1"), liked.map { it.id })
-    }
-
-    @Test
-    fun foldMatesAreFoundFromEitherSide() = runBlocking {
-        assertEquals(listOf("ytm:2"), db.trackFoldDao().foldMatesOf("navidrome:1"))
-        assertEquals(listOf("navidrome:1"), db.trackFoldDao().foldMatesOf("ytm:2").filter { it != "ytm:2" })
-    }
+    private val folds get() = db.trackFoldDao()
 
     /** The migration must build exactly the table Room expects, or upgraded installs fail to open. */
     @Test
@@ -89,6 +36,81 @@ class TrackFoldRoomTest {
         sqlite.execSQL("DROP TABLE track_folds")
         MIGRATION_54_55.migrate(sqlite)
         assertEquals(expected, schema(sqlite))
+    }
+
+    @Test
+    fun theMigrationRunsTwiceWithoutFailing() {
+        val sqlite = db.openHelper.writableDatabase
+        MIGRATION_54_55.migrate(sqlite)
+        MIGRATION_54_55.migrate(sqlite)
+    }
+
+    @Test
+    fun theMigrationIsRegistered() {
+        assertTrue(WANDER_MIGRATIONS.any { it.startVersion == 54 && it.endVersion == 55 })
+    }
+
+    @Test
+    fun replaceAllReplacesEveryFold() = runBlocking {
+        folds.replaceAll(listOf(TrackFoldEntity("a", "k"), TrackFoldEntity("b", "k")))
+        folds.replaceAll(listOf(TrackFoldEntity("c", "j")))
+        assertEquals(listOf(TrackFoldEntity("c", "j")), folds.getAllOnce())
+    }
+
+    @Test
+    fun replaceAllWithNothingClearsTheTable() = runBlocking {
+        folds.replaceAll(listOf(TrackFoldEntity("a", "k")))
+        folds.replaceAll(emptyList())
+        assertTrue(folds.getAllOnce().isEmpty())
+    }
+
+    @Test
+    fun foldMatesAreFoundFromEitherSide() = runBlocking {
+        folds.replaceAll(listOf(TrackFoldEntity("a", "k"), TrackFoldEntity("b", "k"), TrackFoldEntity("x", "y")))
+        assertEquals(setOf("a", "b"), folds.foldMatesOf("k").toSet())
+        assertEquals(setOf("a", "b", "k"), folds.foldMatesOf("a").toSet())
+        assertTrue(folds.foldMatesOf("lonely").isEmpty())
+    }
+
+    @Test
+    fun candidatesAreTheUsersSongsOnly() = runBlocking {
+        db.trackDao().insertNewTracks(
+            listOf(
+                foldRow("navidrome:1", "In the library"),
+                foldRow("ytm:2", "Liked", library = false, liked = true),
+                foldRow("ytm:3", "Downloaded", library = false, downloaded = true),
+                foldRow("ytm:4", "Seen in a search", library = false),
+                foldRow("podcast:5", "An episode", episode = true)
+            )
+        )
+        assertEquals(setOf("navidrome:1", "ytm:2", "ytm:3"), folds.candidates().map { it.id }.toSet())
+    }
+
+    @Test
+    fun theStampMovesWithWhatAFoldDependsOn() = runBlocking {
+        val tracks = db.trackDao()
+        tracks.insertNewTracks(listOf(foldRow("navidrome:1", "One More Time")))
+        val start = folds.observeStamp().first()
+
+        tracks.insertNewTracks(listOf(foldRow("ytm:2", "One More Time (Lyrics)")))
+        val added = folds.observeStamp().first()
+        tracks.setLiked("ytm:2", true)
+        val liked = folds.observeStamp().first()
+        db.recordingSplitDao().upsert(
+            listOf(com.wander.android.core.database.entity.RecordingSplitEntity("navidrome:1", "ytm:2", 0))
+        )
+        val pinned = folds.observeStamp().first()
+
+        assertEquals(4, setOf(start, added, liked, pinned).size)
+    }
+
+    @Test
+    fun theStampIgnoresRowsThatAreNotTheUsers() = runBlocking {
+        val tracks = db.trackDao()
+        tracks.insertNewTracks(listOf(foldRow("navidrome:1", "One More Time")))
+        val start = folds.observeStamp().first()
+        tracks.insertNewTracks(listOf(foldRow("ytm:9", "A search hit", library = false)))
+        assertEquals(start, folds.observeStamp().first())
     }
 
     private fun schema(sqlite: SupportSQLiteDatabase): List<String> {
@@ -104,32 +126,4 @@ class TrackFoldRoomTest {
         }
         return columns + indices.sorted()
     }
-
-    private fun track(
-        id: String,
-        title: String,
-        source: SourceType,
-        liked: Boolean = false,
-        library: Boolean = true
-    ) = TrackEntity(
-        id = id,
-        sourceTrackId = id.substringAfter(':'),
-        source = source,
-        title = title,
-        artist = "Daft Punk",
-        album = null,
-        albumId = null,
-        artistId = null,
-        durationMs = 300_000,
-        artworkUrl = null,
-        streamUri = null,
-        trackNumber = null,
-        discNumber = null,
-        year = null,
-        genre = null,
-        bitRateKbps = null,
-        format = null,
-        isLiked = liked,
-        isLibrary = library
-    )
 }
