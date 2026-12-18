@@ -42,6 +42,8 @@ class WanderApplication : Application(), Configuration.Provider, SingletonImageL
 
     @Inject lateinit var likedTrackCacheProtector: com.wander.android.data.repository.LikedTrackCacheProtector
 
+    @Inject lateinit var libraryFold: com.wander.android.data.repository.LibraryFold
+
     @Inject @field:com.wander.android.di.ArtworkHttpClient
     lateinit var artworkHttpClient: okhttp3.OkHttpClient
 
@@ -110,6 +112,7 @@ class WanderApplication : Application(), Configuration.Provider, SingletonImageL
         // work: pairing, sign-out, subscriptions and a restored setting all take effect without a restart.
         periodicSyncGate.start(applicationScope)
         likedTrackCacheProtector.start(applicationScope)
+        libraryFold.start(applicationScope)
         // Follows the setting rather than the switch that sets it: a restore can turn it on too, and a
         // fresh install restored from a backup has the setting but never had the daily job.
         applicationScope.launch {

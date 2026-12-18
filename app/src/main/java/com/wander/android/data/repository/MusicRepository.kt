@@ -47,6 +47,7 @@ class MusicRepository @Inject constructor(
     private val skipHistory: SkipHistory,
     private val librarySearch: LibrarySearchIndex,
     private val playlistEdits: com.wander.android.core.database.dao.PlaylistEditDao,
+    private val libraryFold: LibraryFold,
     val sources: Set<@JvmSuppressWildcards IMusicSource>
 ) {
     private val reachability = SourceReachability(connectivity, secureStorage)
@@ -126,7 +127,8 @@ class MusicRepository @Inject constructor(
         scrobbleSuppression = scrobbleSuppression,
         scrobbleSyncScheduler = scrobbleSyncScheduler,
         scrobbleForwardScheduler = scrobbleForwardScheduler,
-        likeOutbox = likeOutbox
+        likeOutbox = likeOutbox,
+        foldMatesOf = libraryFold::foldMatesOf
     )
 
     private val remoteLikes = RemoteLikesImport(likeSyncDao, ::activeSources, ::persist)

@@ -107,7 +107,9 @@ class RecordingMergePreview @Inject constructor(
         }
         // The user's pins come first: a pair kept apart must not reappear in the preview, or the
         // one confirmation that the override took effect is missing from the screen that offers it.
-        val groups = recordingRules.current().group(tracks)
+        // The Library's own grouping, so a lyric video folded into its song shows here and can be
+        // kept apart like any other merge.
+        val groups = RecordingFold.groups(tracks, recordingRules.current())
 
         val merges = groups
             .filter { it.size > 1 }
