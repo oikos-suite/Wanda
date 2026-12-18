@@ -16,11 +16,15 @@ import com.wander.android.data.model.UnifiedTrack
  */
 internal object UploadTitle {
 
-    /** Read from folded text, so brackets, dashes and case are already gone. */
-    private val RELEASE_NOISE = Regex(
-        """\b(official\s+(hd\s+|4k\s+)?(music\s+|lyrics?\s+)?(video|audio|visuali[sz]er)""" +
-            """|lyrics?(\s+video)?|visuali[sz]er|mv)\b"""
+    /** One marker each, read from folded text, so brackets, dashes and case are already gone. */
+    private val RELEASE_TERMS = listOf(
+        """official\s+(hd\s+|4k\s+)?(music\s+|lyrics?\s+)?(video|audio|visuali[sz]er)""",
+        """lyrics?(\s+video)?""",
+        "visuali[sz]er",
+        "mv"
     )
+
+    private val RELEASE_NOISE = Regex("""\b(${RELEASE_TERMS.joinToString("|")})\b""")
 
     /** " - ", " – " or " — " between the uploader's guess at the artist and the song. */
     private val ARTIST_SEPARATOR = Regex("""\s[-–—]\s""")
