@@ -30,8 +30,26 @@ internal const val TRACK_ORDER = """
     title COLLATE NOCASE ASC, id ASC
 """
 
-/** The Tracks tab's rows: the user's own songs, no episodes. */
-internal const val LIBRARY_TRACKS = "isLibrary = 1 AND isEpisode = 0 AND source IN (:sources)"
+/**
+ * A row `LibraryFold` folded into another one this list shows instead. Only when that row is in
+ * one of the chosen sources: narrowed to Subsonic, a song whose clean copy is on YouTube Music
+ * shows its Subsonic row rather than nothing.
+ */
+internal const val FOLDED_AWAY = """id IN (
+    SELECT f.trackId FROM track_folds f JOIN tracks k ON k.id = f.keeperId WHERE k.source IN (:sources)
+)"""
+
+/**
+ * The Tracks tab's rows: the user's own songs, no episodes, one row per song. The row shown for a
+ * song may be a copy outside the collection (a clean YouTube Music row for a lyric video the user
+ * added), so a row counts as the user's when it, or a copy folded into it, is.
+ */
+internal const val LIBRARY_TRACKS = """isEpisode = 0 AND source IN (:sources) AND NOT $FOLDED_AWAY AND (
+    isLibrary = 1 OR id IN (
+        SELECT f.keeperId FROM track_folds f JOIN tracks m ON m.id = f.trackId
+        WHERE m.isLibrary = 1 AND m.source IN (:sources)
+    )
+)"""
 
 /**
  * Read queries behind the Library's lists, each in the order and for the sources the user chose.
@@ -75,7 +93,10 @@ interface LibraryBrowseDao {
 
     @Transaction
     @Query(
-        "SELECT * FROM tracks WHERE isLiked = 1 AND isEpisode = 0 AND source IN (:sources) ORDER BY $TRACK_ORDER"
+        """
+        SELECT * FROM tracks WHERE isLiked = 1 AND isEpisode = 0 AND source IN (:sources) AND NOT $FOLDED_AWAY
+        ORDER BY $TRACK_ORDER
+        """
     )
     fun observeLikedTracks(sort: String, sources: List<SourceType>): Flow<List<TrackEntity>>
 
@@ -84,6 +105,10 @@ interface LibraryBrowseDao {
         """
         SELECT * FROM tracks
         WHERE isDownloaded = 1 AND isEpisode = 0 AND source != 'LOCAL' AND source IN (:sources)
+            AND id NOT IN (
+                SELECT f.trackId FROM track_folds f JOIN tracks k ON k.id = f.keeperId
+                WHERE k.source IN (:sources) AND k.isDownloaded = 1 AND k.source != 'LOCAL'
+            )
         ORDER BY $TRACK_ORDER
         """
     )

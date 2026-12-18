@@ -27,7 +27,9 @@ internal class LikesAndHistoryRepository(
     private val scrobbleSuppression: ScrobbleSuppression,
     private val scrobbleSyncScheduler: ScrobbleSyncScheduler,
     private val scrobbleForwardScheduler: com.wander.android.core.sync.ScrobbleForwardScheduler,
-    private val likeOutbox: LikeOutbox
+    private val likeOutbox: LikeOutbox,
+    /** The rows the Library shows as one song with a given row; see [LibraryFold]. */
+    private val foldMatesOf: suspend (String) -> List<String>
 ) {
     private fun sourceFor(type: SourceType) = sources.firstOrNull { it.sourceType == type }
 
@@ -47,6 +49,7 @@ internal class LikesAndHistoryRepository(
         trackDao.upsertTracks(listOf(TrackEntity.fromUnifiedTrack(track)))
         trackDao.setLiked(track.id, liked)
         renditionsOf(track).forEach { trackDao.setLiked(it.id, liked) }
+        foldMatesOf(track.id).forEach { trackDao.setLiked(it, liked) }
         val source = sourceFor(track.source)
         if (source == null || !source.capabilities.likes) return@withContext Result.success(Unit)
 

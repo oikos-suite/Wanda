@@ -92,6 +92,9 @@ object AppModule {
     @Provides fun providePlaylistEditDao(db: WanderDatabase): com.wander.android.core.database.dao.PlaylistEditDao =
         db.playlistEditDao()
 
+    @Provides fun provideTrackFoldDao(db: WanderDatabase): com.wander.android.core.database.dao.TrackFoldDao =
+        db.trackFoldDao()
+
     @Provides fun provideTrackSkipDao(db: WanderDatabase): com.wander.android.core.database.dao.TrackSkipDao =
         db.trackSkipDao()
 
