@@ -2,6 +2,7 @@ package com.wander.android.data.repository
 
 import android.content.Context
 import android.util.Log
+import com.wander.android.core.audio.fingerprint.AnalysisThreads
 import com.wander.android.core.audio.fingerprint.AudioEmbedder
 import com.wander.android.core.audio.fingerprint.EmbeddingModelManager
 import com.wander.android.core.audio.fingerprint.SegmentVectors
@@ -44,9 +45,10 @@ class EmbeddingRepository @Inject constructor(
      *
      * Returns how many segments were stored — 0 when nothing was, because the model is not
      * available or the track embeds to nothing — so the caller can tell a finished track from one
-     * that will only come back on the next run.
+     * that will only come back on the next run. Embedded on [AnalysisThreads], in the background,
+     * rather than on the Default threads the screen's own work waits on.
      */
-    suspend fun index(trackId: String, samples: FloatArray): Int = withContext(Dispatchers.Default) {
+    suspend fun index(trackId: String, samples: FloatArray): Int = withContext(AnalysisThreads.dispatcher) {
         if (!embedder.isAvailable()) return@withContext 0
         val vectors = embedder.embed(samples)
         if (vectors.isEmpty()) return@withContext 0
