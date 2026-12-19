@@ -1,18 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="sleep_timer_after_track">Après « %1$s »</string>
-    <string name="queue_timeline_ends_at">Fin à %1$s</string>
-    <string name="queue_timeline_stops_at">Arrêt à %1$s · après « %2$s »</string>
-    <string name="queue_timeline_known_until">Durées connues jusqu’à %1$s</string>
-    <string name="queue_timeline_untimed_title">Pas de frise pour cette file</string>
-    <string name="queue_timeline_untimed_message">Le titre en cours n’a pas de durée connue : impossible de dessiner la soirée à partir de lui.</string>
+    <!-- Sleep timer badge and sheet row when playback stops after a given track, picked on the queue's timeline. %1$s is the track's title. -->
+    <string name="sleep_timer_after_track">After “%1$s”</string>
+    <!-- On the stop line at the bottom of the queue's timeline, when nothing stops playback early. %1$s is a localized time, such as 21:47 or 9:47 PM. -->
+    <string name="queue_timeline_ends_at">Ends at %1$s</string>
+    <!-- On the stop line at the bottom of the queue's timeline when the timeline stops before the queue does, because the next track has no known length. %1$s is a localized time. -->
+    <string name="queue_timeline_known_until">Lengths known until %1$s</string>
+    <!-- On the stop line of the queue's timeline, and beside "Up next", once the line is dragged up to stop playback early. %1$s is a localized time; %2$s is the title of the last track that plays. -->
+    <string name="queue_timeline_stops_at">Stops at %1$s · after “%2$s”</string>
+    <!-- Title shown instead of the queue's timeline when the track playing now has no known length. -->
+    <string name="queue_timeline_untimed_title">No timeline for this queue</string>
+    <!-- Message under it. -->
+    <string name="queue_timeline_untimed_message">The track playing now has no known length, so the evening can’t be drawn from it.</string>
+    <!-- Under the queue's timeline when it stops before the end of the queue: the next track has no known length, so it and every track after it are left off rather than drawn at a guessed size. %1$d is how many. -->
     <plurals name="queue_timeline_untimed_after">
-        <item quantity="one">Puis %1$d titre sans durée connue, hors de la frise</item>
-        <item quantity="other">Puis %1$d titres, à partir d’un titre sans durée connue, hors de la frise</item>
+        <item quantity="one">Then %1$d track with no known length, left off the timeline</item>
+        <item quantity="other">Then %1$d tracks, from one with no known length, left off the timeline</item>
     </plurals>
-    <string name="queue_timeline_show">Afficher en frise</string>
-    <string name="queue_timeline_hide">Afficher en liste</string>
-    <string name="queue_timeline_stop_line">Trait d’arrêt. Faites-le remonter pour arrêter la lecture après un titre plus tôt.</string>
-    <string name="queue_timeline_stop_earlier">Arrêter un titre plus tôt</string>
-    <string name="queue_timeline_stop_later">Arrêter un titre plus tard</string>
+    <!-- Accessibility action on the Up next list that turns it into the hour-by-hour timeline (the gesture is a pinch). -->
+    <string name="queue_timeline_show">Show as a timeline</string>
+    <!-- Accessibility action on the timeline that turns it back into the list (the gesture is spreading two fingers). -->
+    <string name="queue_timeline_hide">Show as a list</string>
+    <!-- Spoken label of the stop line on the queue's timeline. -->
+    <string name="queue_timeline_stop_line">Stop line. Drag it up to stop playback after an earlier track.</string>
+    <!-- Accessibility actions on the stop line. -->
+    <string name="queue_timeline_stop_earlier">Stop one track earlier</string>
+    <string name="queue_timeline_stop_later">Stop one track later</string>
 </resources>
