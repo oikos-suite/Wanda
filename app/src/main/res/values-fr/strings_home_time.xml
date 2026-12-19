@@ -1,19 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="home_time_pull_refresh">Tirez pour actualiser</string>
-    <string name="home_time_release_refresh">Lâchez pour actualiser</string>
-    <string name="home_time_yesterday">Hier</string>
-    <string name="home_time_week">Il y a une semaine</string>
-    <string name="home_time_month">Il y a un mois</string>
-    <string name="home_time_year">Il y a un an</string>
-    <string name="home_time_nothing">Rien d’écouté à cette heure-là</string>
-    <string name="home_time_back_to_now">Revenir à maintenant</string>
-    <string name="home_time_listening_then">À cette heure-là, vous écoutiez</string>
+    <!-- Shown at the top of Home while it is being pulled down, before the pull is long enough to do anything. -->
+    <string name="home_time_pull_refresh">Pull to refresh</string>
+    <!-- Shown at the top of Home once the pull is long enough to refresh when let go. Pulling further goes back in time. -->
+    <string name="home_time_release_refresh">Release to refresh</string>
+    <!-- Notches of Home's pull, past refresh: each shows what was playing at the same time of day, this far back. -->
+    <string name="home_time_yesterday">Yesterday</string>
+    <string name="home_time_week">A week ago</string>
+    <string name="home_time_month">A month ago</string>
+    <string name="home_time_year">A year ago</string>
+    <!-- On the dial while pulling, when nothing was played at that time. -->
+    <string name="home_time_nothing">Nothing played around then</string>
+    <!-- Button at the top of a past moment on Home that returns to today's Home. -->
+    <string name="home_time_back_to_now">Back to now</string>
+    <!-- Heading above the tracks played at a past moment. -->
+    <string name="home_time_listening_then">Around this time, you were listening to</string>
+    <!-- Heading above the track a past moment played most, with how many times it played. -->
     <plurals name="home_time_on_repeat">
-        <item quantity="one">En boucle · %1$d écoute</item>
-        <item quantity="other">En boucle · %1$d écoutes</item>
+        <item quantity="one">On repeat · played %1$d time</item>
+        <item quantity="other">On repeat · played %1$d times</item>
     </plurals>
-    <string name="home_time_nothing_message">Aucune écoute enregistrée sur ce téléphone dans l’heure et demie autour de ce moment.</string>
-    <string name="home_time_play_all">Rejouer ce moment</string>
-    <string name="home_time_open_a11y">Remonter le temps : %1$s</string>
+    <!-- Message on a past moment when nothing was played then. -->
+    <string name="home_time_nothing_message">No plays were recorded on this phone in the hour and a half either side of that moment.</string>
+    <!-- Button under a past moment's date that plays everything that was playing then, in order. -->
+    <string name="home_time_play_all">Replay this moment</string>
+    <!-- Accessibility action on Home's greeting, one per step back; %1$s is the step, such as "Yesterday". Does what pulling Home down to that step does. -->
+    <string name="home_time_open_a11y">Go back in time: %1$s</string>
 </resources>

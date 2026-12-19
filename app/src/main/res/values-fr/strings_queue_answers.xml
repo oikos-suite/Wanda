@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="menu_answer_next">Ensuite</string>
-    <string name="menu_answer_queued">Ajouté</string>
-    <string name="mini_answer_next">Ensuite : %1$s</string>
-    <string name="mini_answer_queued">Dans la file : %1$s</string>
+    <string name="menu_answer_next">Up next</string>
+    <string name="menu_answer_queued">Queued</string>
+    <string name="mini_answer_next">Next: %1$s</string>
+    <string name="mini_answer_queued">In the queue: %1$s</string>
 </resources>

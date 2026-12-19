@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="dock_shortcuts">Raccourcis</string>
-    <string name="dock_shortcut_liked">Titres aimés</string>
+    <string name="dock_shortcuts">Shortcuts</string>
+    <string name="dock_shortcut_liked">Liked songs</string>
 </resources>

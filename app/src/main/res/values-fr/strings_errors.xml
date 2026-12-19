@@ -1,28 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Shown for any failure to reach a server: no connection, timeout, unknown host -->
-    <string name="error_network">Connexion impossible. Vérifiez votre connexion et réessayez.</string>
+    <string name="error_network">Couldn\'t connect. Check your connection and try again.</string>
     <!-- Shown when a server refused the account: sign-in expired, wrong credentials, not active -->
-    <string name="error_auth">Votre connexion a été refusée. Reconnectez-vous dans les réglages.</string>
+    <string name="error_auth">Your sign-in was refused. Sign in again in Settings.</string>
     <!-- Shown when a server answered but couldn't complete the request -->
-    <string name="error_server">Le serveur n’a pas pu aller au bout. Réessayez plus tard.</string>
+    <string name="error_server">The server couldn\'t complete that. Try again later.</string>
     <!-- Shown for any other failure -->
-    <string name="error_unknown">Un problème est survenu. Réessayez.</string>
+    <string name="error_unknown">Something went wrong. Try again.</string>
     <!-- Title over the reason when an album's or playlist's tracks could not be loaded -->
-    <string name="collection_tracks_load_failed">Impossible de charger les titres</string>
+    <string name="collection_tracks_load_failed">Couldn\'t load the tracks</string>
     <!-- Title of an error state when something could not be loaded -->
-    <string name="error_load_title">Impossible de charger ceci</string>
+    <string name="error_load_title">Couldn\'t load this</string>
     <!-- Friend search: the server would not take the friend request (existing, blocked or unknown alike) -->
-    <string name="social_request_not_sent">La demande n’a pas pu être envoyée.</string>
+    <string name="social_request_not_sent">That request could not be sent.</string>
     <!-- Off-grid sharing errors -->
-    <string name="offgrid_error_serve">Ce téléphone n’a pas pu commencer à diffuser l’audio.</string>
-    <string name="offgrid_error_broadcast">Ce téléphone n’a pas pu commencer à se signaler. Vérifiez que le Bluetooth est activé et que Wanda peut utiliser les appareils à proximité.</string>
-    <string name="offgrid_error_scan">Ce téléphone n’a pas pu chercher les autres. Vérifiez que le Bluetooth est activé et que Wanda peut utiliser les appareils à proximité.</string>
-    <string name="offgrid_error_no_link">Aucun lien direct n’a pu être établi. Vérifiez que le Wi-Fi est activé et que Wanda peut utiliser les appareils à proximité, puis réessayez.</string>
-    <string name="offgrid_error_wrong_peer">Le lien a atteint un autre appareil que celui choisi, il a donc été coupé.</string>
-    <string name="offgrid_error_unreadable">Cet appareil a répondu avec quelque chose que ce téléphone ne sait pas ouvrir.</string>
-    <string name="offgrid_error_no_answer">Cet appareil n’a pas répondu.</string>
-    <string name="offgrid_error_listen_along">Impossible de suivre ce que joue cet appareil.</string>
+    <string name="offgrid_error_serve">This phone could not start serving audio.</string>
+    <string name="offgrid_error_broadcast">This phone could not start broadcasting. Check that Bluetooth is on and Wanda may use nearby devices.</string>
+    <string name="offgrid_error_scan">This phone could not look for others. Check that Bluetooth is on and Wanda may use nearby devices.</string>
+    <string name="offgrid_error_no_link">No direct link could be formed. Check that Wi-Fi is on and Wanda may use nearby devices, then try again.</string>
+    <string name="offgrid_error_wrong_peer">The link reached a different device than the one you picked, so it was dropped.</string>
+    <string name="offgrid_error_unreadable">That device answered with something this phone could not open.</string>
+    <string name="offgrid_error_no_answer">That device did not answer.</string>
+    <string name="offgrid_error_listen_along">Could not follow what that device is playing.</string>
     <!-- Retry button on an error state -->
     <string name="error_retry">Try again</string>
 </resources>
