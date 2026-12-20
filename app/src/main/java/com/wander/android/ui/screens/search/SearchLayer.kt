@@ -2,6 +2,7 @@ package com.wander.android.ui.screens.search
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -36,6 +37,7 @@ fun SearchLayer(
     // An empty field with focus is someone about to search: the start page — recent searches,
     // shortcuts, moods — is more use to them than the screen underneath.
     val searching = query.isNotBlank() || fieldFocused
+    LaunchedEffect(searching) { if (searching) searchViewModel.prepareLibrary() }
 
     val focusManager = LocalFocusManager.current
     val endSearch = {

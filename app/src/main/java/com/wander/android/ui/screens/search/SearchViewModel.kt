@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import com.wander.android.data.repository.CatalogTrackResolver
+import com.wander.android.data.repository.LibrarySearchIndex
 import com.wander.android.data.repository.LyricSearch
 import com.wander.android.data.repository.PlaylistSearch
 import kotlinx.coroutines.launch
@@ -49,7 +50,8 @@ class SearchViewModel @Inject constructor(
     private val shareRepository: ShareRepository,
     private val queryHolder: SearchQueryHolder,
     private val catalogTracks: CatalogTrackResolver,
-    private val searchHistory: SearchHistoryRepository
+    private val searchHistory: SearchHistoryRepository,
+    private val librarySearch: LibrarySearchIndex
 ) : ViewModel() {
 
     /**
@@ -107,6 +109,9 @@ class SearchViewModel @Inject constructor(
     private val attempt = MutableStateFlow(0)
 
     fun retry() { attempt.update { it + 1 } }
+
+    /** Reads the library into search's index once the field is in use, so the first search won't wait for it. */
+    fun prepareLibrary() = librarySearch.warm()
 
     /** Empties the dock's field, which is what ends a search — see `SearchLayer`. */
     fun clearQuery() = queryHolder.set("")
