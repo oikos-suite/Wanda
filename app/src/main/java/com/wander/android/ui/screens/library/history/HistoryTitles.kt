@@ -17,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -24,7 +25,6 @@ import androidx.compose.ui.unit.sp
 import com.wander.android.ui.theme.heroTitle
 import java.time.DayOfWeek
 import java.time.format.TextStyle
-import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -77,7 +77,7 @@ private fun YearTitle(state: HistoryZoom, mover: HistoryMover) {
 @Composable
 private fun MonthTitle(state: HistoryZoom, geometry: CalendarGeometry, firstDay: DayOfWeek) {
     val month = state.shownMonth
-    val locale = Locale.getDefault()
+    val locale = LocalConfiguration.current.locales[0]
     val arriving: GraphicsLayerScope.() -> Unit = {
         val here = (state.zoom.value * 2f - 1f).coerceIn(0f, 1f)
         alpha = here
@@ -89,7 +89,7 @@ private fun MonthTitle(state: HistoryZoom, geometry: CalendarGeometry, firstDay:
             modifier = Modifier.padding(start = 20.dp).graphicsLayer { alpha = pageFade(state.month.value) }
         ) {
             Text(
-                text = monthName(month.month),
+                text = monthName(month.month, locale),
                 style = MaterialTheme.typography.heroTitle,
                 modifier = Modifier.alignByBaseline()
             )

@@ -13,6 +13,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -26,6 +27,7 @@ import com.wander.android.data.model.YearLog
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -46,10 +48,11 @@ internal fun CalendarTouch(
         CustomAccessibilityAction(stringResource(R.string.history_next)) { mover.step(1).let { true } },
         CustomAccessibilityAction(stringResource(R.string.history_previous)) { mover.step(-1).let { true } }
     )
-    val spots = remember(state.level, state.shownMonth, log, geometry) {
+    val locale = LocalConfiguration.current.locales[0]
+    val spots = remember(state.level, state.shownMonth, log, geometry, locale) {
         when (state.level) {
-            HistoryLevel.YEAR -> log.monthSpots(geometry, mover)
-            HistoryLevel.MONTH -> log.daySpots(state.shownMonth, geometry, mover)
+            HistoryLevel.YEAR -> log.monthSpots(geometry, mover, locale)
+            HistoryLevel.MONTH -> log.daySpots(state.shownMonth, geometry, mover, locale)
             HistoryLevel.DAY -> emptyList()
         }
     }
@@ -95,22 +98,29 @@ internal fun CalendarTouch(
 /** Somewhere on the calendar that can be opened. */
 private class Spot(val name: String, val plays: Int, val place: Rect, val onClick: () -> Unit)
 
-private fun YearLog.monthSpots(geometry: CalendarGeometry, mover: HistoryMover): List<Spot> =
+private fun YearLog.monthSpots(geometry: CalendarGeometry, mover: HistoryMover, locale: Locale): List<Spot> =
     (1..CalendarGeometry.MONTHS).map { YearMonth.of(year, it) }.map { month ->
         val index = CalendarGeometry.index(month)
         val left = geometry.blockX(index)
         val top = geometry.blockY(index)
         Spot(
-            name = "${monthName(month.month)} $year",
+            name = "${monthName(month.month, locale)} $year",
             plays = playsIn(month.monthValue),
             place = Rect(left, top, left + geometry.blockWidth, top + geometry.blockHeight).inflate(SPOT_MARGIN)
         ) { mover.showMonth(index) }
     }
 
-private fun YearLog.daySpots(month: YearMonth, geometry: CalendarGeometry, mover: HistoryMover): List<Spot> =
-    days.entries.filter { (day, _) -> YearMonth.from(day) == month }.sortedBy { it.key }.map { (day, log) ->
-        Spot(day.format(DayName), log.plays, geometry.dayRect(day)) { mover.showDay(day) }
+private fun YearLog.daySpots(
+    month: YearMonth,
+    geometry: CalendarGeometry,
+    mover: HistoryMover,
+    locale: Locale
+): List<Spot> {
+    val name = DateTimeFormatter.ofPattern("d MMMM", locale)
+    return days.entries.filter { (day, _) -> YearMonth.from(day) == month }.sortedBy { it.key }.map { (day, log) ->
+        Spot(day.format(name), log.plays, geometry.dayRect(day)) { mover.showDay(day) }
     }
+}
 
 /** The day of [month] whose square is at ([x], [y]) with the month in view, if anything was played on it. */
 internal fun YearLog.dayAt(month: YearMonth, geometry: CalendarGeometry, x: Float, y: Float): LocalDate? =
@@ -120,7 +130,6 @@ internal fun YearLog.dayAt(month: YearMonth, geometry: CalendarGeometry, x: Floa
         )
     }
 
-private val DayName: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMMM")
 private val SpotCorner = 14.dp
 private const val SPOT_MARGIN = 4f
 

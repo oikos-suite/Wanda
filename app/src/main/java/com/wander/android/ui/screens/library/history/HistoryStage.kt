@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
@@ -44,7 +45,6 @@ import com.wander.android.ui.components.selection.TrackSelectionState
 import dev.chrisbanes.haze.HazeState
 import java.time.LocalDate
 import java.time.temporal.WeekFields
-import java.util.Locale
 
 /** What is known of the parts of History in view; each stays null or absent until it has been read. */
 @Immutable
@@ -68,7 +68,8 @@ internal fun HistoryStage(
     val start = contentPadding.calculateStartPadding(LocalLayoutDirection.current)
     val inset = contentPadding.calculateTopPadding()
     val bottom = contentPadding.calculateBottomPadding()
-    val firstDay = remember { WeekFields.of(Locale.getDefault()).firstDayOfWeek }
+    val locale = LocalConfiguration.current.locales[0]
+    val firstDay = remember(locale) { WeekFields.of(locale).firstDayOfWeek }
     val glass = rememberPageGlass()
     val haptics = rememberHaptics()
     val density = LocalDensity.current

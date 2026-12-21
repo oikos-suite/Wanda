@@ -1,6 +1,7 @@
 package com.wander.android.ui.screens.library.history
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.wander.android.R
@@ -9,7 +10,6 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 /** The part of a day most of its listening fell in. */
 internal enum class DayPart(val mostly: Int, val replay: Int) {
@@ -53,7 +53,7 @@ internal fun daySummary(plays: List<HistoryTrack>, zone: ZoneId): String {
 @Composable
 internal fun dayTitle(day: LocalDate): String {
     val today = LocalDate.now()
-    val locale = Locale.getDefault()
+    val locale = LocalConfiguration.current.locales[0]
     return when {
         day == today -> stringResource(R.string.common_today)
         day == today.minusDays(1) -> stringResource(R.string.common_yesterday)

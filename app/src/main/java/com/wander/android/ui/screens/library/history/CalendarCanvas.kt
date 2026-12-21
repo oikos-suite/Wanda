@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
@@ -50,7 +51,9 @@ internal fun CalendarCanvas(
     )
     val measurer = rememberTextMeasurer()
     val type = MaterialTheme.typography
-    val labels = remember(measurer, type) { CalendarLabels(measurer, type.labelMedium, type.labelMedium) }
+    val locale = LocalConfiguration.current.locales[0]
+    val labels =
+        remember(measurer, type, locale) { CalendarLabels(measurer, type.labelMedium, type.labelMedium, locale) }
 
     Canvas(modifier.fillMaxSize()) {
         val zoom = state.zoom.value
@@ -157,10 +160,11 @@ private class CalendarInk(val empty: Color, val waiting: Color, val label: Color
 private class CalendarLabels(
     measurer: TextMeasurer,
     name: TextStyle,
-    number: TextStyle
+    number: TextStyle,
+    locale: Locale
 ) {
     val months: List<TextLayoutResult> = Month.entries.map {
-        measurer.measure(monthName(it), name.copy(fontWeight = FontWeight.SemiBold))
+        measurer.measure(monthName(it, locale), name.copy(fontWeight = FontWeight.SemiBold))
     }
     val days: List<TextLayoutResult> = (1..LONGEST_MONTH).map {
         measurer.measure(it.toString(), number.copy(fontWeight = FontWeight.Bold))
@@ -168,10 +172,8 @@ private class CalendarLabels(
 }
 
 /** "December", as a title: some languages write their months small. */
-internal fun monthName(month: Month): String {
-    val locale = Locale.getDefault()
-    return month.getDisplayName(NameStyle.FULL_STANDALONE, locale).replaceFirstChar { it.titlecase(locale) }
-}
+internal fun monthName(month: Month, locale: Locale): String =
+    month.getDisplayName(NameStyle.FULL_STANDALONE, locale).replaceFirstChar { it.titlecase(locale) }
 
 private const val ROUND = 0.3f
 private val NumberShade = Color.Black.copy(alpha = 0.7f)
