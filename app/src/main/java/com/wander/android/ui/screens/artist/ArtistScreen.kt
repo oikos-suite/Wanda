@@ -1,6 +1,5 @@
 package com.wander.android.ui.screens.artist
 
-import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -35,7 +34,9 @@ import com.wander.android.ui.components.AddToPlaylistController
 import com.wander.android.ui.components.AddToPlaylistHost
 import com.wander.android.ui.components.AlbumActionsSheet
 import com.wander.android.ui.components.CompactHeroTopBar
+import com.wander.android.ui.components.ContentSwap
 import com.wander.android.ui.components.EmptyState
+import com.wander.android.ui.components.PagePhase
 import com.wander.android.ui.components.TrackActionsSheet
 import com.wander.android.ui.components.collapsingTitleSource
 import com.wander.android.ui.components.glassSource
@@ -88,19 +89,15 @@ internal fun ArtistScreen(
         // including while a refresh is still running underneath it. The page fades up through
         // its skeleton rather than replacing it in one frame.
         val phase = when {
-            state.isLoading -> ArtistPhase.LOADING
-            state.isEmpty -> ArtistPhase.EMPTY
-            else -> ArtistPhase.PAGE
+            state.isLoading -> PagePhase.LOADING
+            state.isEmpty -> PagePhase.EMPTY
+            else -> PagePhase.PAGE
         }
-        Crossfade(
-            phase,
-            animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-            label = "artistPhase"
-        ) { shown ->
+        ContentSwap(phase, kind = { it }) { shown ->
             when (shown) {
-                ArtistPhase.LOADING -> ArtistSkeleton(contentPadding.listInset())
+                PagePhase.LOADING -> ArtistSkeleton(contentPadding.listInset())
 
-                ArtistPhase.EMPTY -> Box(
+                PagePhase.EMPTY -> Box(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(contentPadding),
@@ -112,7 +109,7 @@ internal fun ArtistScreen(
                     )
                 }
 
-                ArtistPhase.PAGE -> LazyColumn(
+                PagePhase.PAGE -> LazyColumn(
                     state = listState,
                     contentPadding = contentPadding.listInset(),
                     // No blanket item spacing: it also landed between the grouped song rows, which
@@ -211,8 +208,6 @@ internal fun ArtistScreen(
         )
     }
 }
-
-private enum class ArtistPhase { LOADING, EMPTY, PAGE }
 
 @Composable
 private fun artistSubtitle(albumCount: Int, trackCount: Int): String = listOfNotNull(

@@ -8,7 +8,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -26,6 +25,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.data.model.LibrarySort
+import com.wander.android.ui.components.WandaMenu
 
 private val TrackSorts = listOf(
     LibrarySort.TITLE,
@@ -107,7 +107,7 @@ internal fun LibrarySortMenu(
             Text(text = label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
             Icon(Icons.Rounded.ArrowDropDown, contentDescription = null, modifier = Modifier.size(20.dp))
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        WandaMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             tab.sortOptions.forEach { option ->
                 DropdownMenuItem(
                     text = { Text(stringResource(tab.sortLabel(option))) },

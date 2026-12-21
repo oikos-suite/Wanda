@@ -9,7 +9,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -34,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.data.model.SourceType
 import com.wander.android.data.model.shortNameRes
+import com.wander.android.ui.components.WandaMenu
 import com.wander.android.ui.components.color
 
 /**
@@ -97,11 +97,9 @@ private fun SourceMenu(
     onDismiss: () -> Unit,
     onSelect: (SourceType?) -> Unit
 ) {
-    DropdownMenu(
+    WandaMenu(
         expanded = expanded,
-        onDismissRequest = onDismiss,
-        shape = RoundedCornerShape(18.dp),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+        onDismissRequest = onDismiss
     ) {
         (listOf<SourceType?>(null) + sources).forEach { source ->
             val chosen = source == selected

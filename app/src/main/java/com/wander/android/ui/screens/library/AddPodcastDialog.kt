@@ -1,7 +1,6 @@
 package com.wander.android.ui.screens.library
 
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -14,13 +13,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import com.wander.android.R
+import com.wander.android.ui.components.WandaDialog
 
 /** Asks for a feed address. The repository decides whether it is one; this only needs it non-empty. */
 @Composable
 internal fun AddPodcastDialog(onConfirm: (String) -> Unit, onDismiss: () -> Unit) {
     var url by remember { mutableStateOf("") }
 
-    AlertDialog(
+    WandaDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.podcasts_add)) },
         text = {

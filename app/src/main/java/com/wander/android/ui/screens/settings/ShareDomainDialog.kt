@@ -3,7 +3,6 @@ package com.wander.android.ui.screens.settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -18,6 +17,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
+import com.wander.android.ui.components.WandaDialog
 
 /**
  * The domain the user's share links go out on.
@@ -34,7 +34,7 @@ internal fun ShareDomainDialog(
 ) {
     var domain by rememberSaveable(current) { mutableStateOf(current) }
 
-    AlertDialog(
+    WandaDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.settings_share_links)) },
         text = {

@@ -3,14 +3,13 @@ package com.wander.android.ui.screens.settings
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.stringResource
 import com.wander.android.R
 import com.wander.android.core.permissions.rememberPermissionGate
 import com.wander.android.data.model.SourceType
 import com.wander.android.ui.components.GroupedCard
 import com.wander.android.ui.components.SourceIcon
-import com.wander.android.ui.components.rememberShelfEntranceScale
+import com.wander.android.ui.components.arrives
 
 /**
  * Where the music comes from: one row per backend, each saying whether it is connected.
@@ -24,7 +23,7 @@ internal fun LazyListScope.connectionsTab(
             items = listOf<@Composable () -> Unit>(
                 {
                     SettingsRow(
-                        modifier = Modifier.scale(rememberShelfEntranceScale(0)),
+                        modifier = Modifier.arrives(0),
                         title = stringResource(R.string.common_navidrome),
                         // With settings sync on, an unconnected Navidrome still knows where it
                         // should point — the user just needs telling it's ready, not how it got
@@ -40,7 +39,7 @@ internal fun LazyListScope.connectionsTab(
                 },
                 {
                     SettingsRow(
-                        modifier = Modifier.scale(rememberShelfEntranceScale(1)),
+                        modifier = Modifier.arrives(1),
                         title = stringResource(R.string.common_youtube_music),
                         subtitle = if (state.youTube) {
                             // A Google account can hold several YouTube channels and only the
@@ -58,7 +57,7 @@ internal fun LazyListScope.connectionsTab(
                 },
                 {
                     SettingsRow(
-                        modifier = Modifier.scale(rememberShelfEntranceScale(2)),
+                        modifier = Modifier.arrives(2),
                         title = stringResource(R.string.deezer_account),
                         subtitle = if (state.deezer) {
                             val account = state.deezerAccount.takeIf { it.isNotBlank() }
@@ -84,7 +83,7 @@ internal fun LazyListScope.connectionsTab(
                     // localReady lags a fresh grant until that scan runs; the gate does not.
                     val needsAccess = !state.localReady && !audioGate.hasAudio
                     SettingsRow(
-                        modifier = Modifier.scale(rememberShelfEntranceScale(3)),
+                        modifier = Modifier.arrives(3),
                         title = stringResource(R.string.common_music_device),
                         subtitle = when {
                             needsAccess && audioGate.audioBlocked -> stringResource(R.string.settings_local_access_blocked)
@@ -111,7 +110,7 @@ internal fun LazyListScope.connectionsTab(
             SettingsSection(stringResource(R.string.settings_section_stream_quality))
         }
         item(key = "stream_quality") {
-            val scale = Modifier.scale(rememberShelfEntranceScale(4))
+            val scale = Modifier.arrives(4)
             GroupedCard(
                 items = buildList<@Composable () -> Unit> {
                     if (state.navidrome) {

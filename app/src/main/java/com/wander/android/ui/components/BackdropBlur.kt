@@ -6,6 +6,7 @@ import android.os.Build
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.spring
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
@@ -101,7 +102,11 @@ fun BackdropBlurSource(amount: () -> Float) {
  */
 @Composable
 fun Modifier.enteringBlur(scope: AnimatedVisibilityScope): Modifier {
-    val blur = scope.transition.animateFloat(label = "enteringBlur") { state ->
+    val swipe = rememberBackSwipe()
+    val blur = scope.transition.animateFloat(
+        transitionSpec = { if (swipe.isActive) backSwipeSpec() else spring() },
+        label = "enteringBlur"
+    ) { state ->
         if (state == EnterExitState.PreEnter) 1f else 0f
     }
     return backdropBlur(LocalBackBlurEnabled.current) { blur.value }

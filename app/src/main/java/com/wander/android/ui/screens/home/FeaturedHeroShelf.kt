@@ -31,10 +31,10 @@ import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.Artwork
+import com.wander.android.ui.components.arrives
 import com.wander.android.ui.components.isPlayableNow
 import com.wander.android.ui.components.rememberPressScale
 import com.wander.android.ui.components.rememberShelfArtworkShape
-import com.wander.android.ui.components.rememberShelfEntranceScale
 import com.wander.android.ui.components.scrollingTitle
 
 /**
@@ -100,13 +100,12 @@ private fun HeroCard(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val scale by rememberPressScale(interactionSource, label = "heroCardPress")
-    val entranceScale = rememberShelfEntranceScale(0)
     val artworkShape = rememberShelfArtworkShape(isPressed)
 
     Column(
         modifier = Modifier
             .width(HeroWidth)
-            .scale(scale * entranceScale)
+            .arrives(0).scale(scale)
             .graphicsLayer { alpha = if (enabled) 1f else DisabledAlpha }
             .combinedClickable(
                 interactionSource = interactionSource,

@@ -11,6 +11,7 @@ on:
       - 'app/src/test/java/com/wander/android/ui/screens/library/soundmap/*Shot*.kt'
       - 'app/src/test/java/com/wander/android/ui/components/MenuDetailsScreenshotTest.kt'
       - 'app/src/test/java/com/wander/android/ui/components/PremiumMenuShotPage.kt'
+      - 'app/src/test/java/com/wander/android/ui/components/Motion*.kt'
       - 'app/src/test/java/com/wander/android/ui/navigation/*Shot*.kt'
       - 'app/src/main/java/com/wander/android/ui/components/Glass.kt'
       - 'app/src/main/java/com/wander/android/ui/components/SharedArtwork.kt'
@@ -55,6 +56,7 @@ jobs:
           ./gradlew :app:testDebugUnitTest \
             --tests 'com.wander.android.ui.screens.library.soundmap.SoundMapScreenshotTest' \
             --tests 'com.wander.android.ui.components.MenuDetailsScreenshotTest' \
+            --tests 'com.wander.android.ui.components.MotionScreenshotTest' \
             --tests 'com.wander.android.ui.navigation.DockShortcutsScreenshotTest' \
             --tests 'com.wander.android.ui.navigation.DockGlassScreenshotTest' \
             --tests 'com.wander.android.ui.navigation.HeaderGlassScreenshotTest' \

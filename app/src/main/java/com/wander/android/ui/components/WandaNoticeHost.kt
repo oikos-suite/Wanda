@@ -1,13 +1,11 @@
 package com.wander.android.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -35,9 +33,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -66,12 +66,13 @@ class NoticeVisuals(
 
 /**
  * Every in-app notice: a tonal pill dropped in from under the status bar on the theme's spatial
- * spring, flicked back up to dismiss — Phalanx's notice, driven by the same [SnackbarHostState] the
- * screens already post to, so actions (Undo) and their results are unchanged.
+ * spring, following the finger that takes it and flicked back up to dismiss ([NoticeHold]) —
+ * Phalanx's notice, driven by the same [SnackbarHostState] the screens already post to, so actions
+ * (Undo) and their results are unchanged.
  *
  * Replaces the stock snackbar, an inverse-surface bar that read as a white slab over a dark app.
  * The host times notices itself, as `SnackbarHost` would: 4 s, 10 s with an action, stretched by
- * the user's accessibility timeout.
+ * the user's accessibility timeout. A notice under a finger waits for it, then starts its time over.
  *
  * Over [glass] the notice is frosted (see [GlassSurface]). Only a host floating over that glass's
  * source, outside it, can pass one: the app-wide host does, over the shell's screens.
@@ -82,8 +83,10 @@ fun WandaNoticeHost(hostState: SnackbarHostState, modifier: Modifier = Modifier,
     // Kept while the exit animation runs, after the host already cleared it.
     val shown = rememberLastLive(data, live = data != null)
     val accessibility = LocalAccessibilityManager.current
-    LaunchedEffect(data) {
+    val hold = rememberNoticeHold(shown)
+    LaunchedEffect(data, hold.held) {
         val current = data ?: return@LaunchedEffect
+        if (hold.held) return@LaunchedEffect
         val base = when (current.visuals.duration) {
             SnackbarDuration.Short -> SHORT_MILLIS
             SnackbarDuration.Long -> LONG_MILLIS
@@ -101,13 +104,13 @@ fun WandaNoticeHost(hostState: SnackbarHostState, modifier: Modifier = Modifier,
         modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
         Box(Modifier.fillMaxWidth(), Alignment.TopCenter) {
-            shown?.let { NoticeCard(it, glass) }
+            shown?.let { NoticeCard(it, hold, glass) }
         }
     }
 }
 
 @Composable
-private fun NoticeCard(data: SnackbarData, glass: HazeState?) {
+private fun NoticeCard(data: SnackbarData, hold: NoticeHold, glass: HazeState?) {
     val kind = (data.visuals as? NoticeVisuals)?.kind ?: NoticeKind.INFO
     val colors = MaterialTheme.colorScheme
     val (container, content, accent) = when (kind) {
@@ -122,19 +125,21 @@ private fun NoticeCard(data: SnackbarData, glass: HazeState?) {
         shadowElevation = 6.dp,
         contentColor = content,
         modifier = Modifier
+            .noticeHold(hold, onDismiss = data::dismiss)
             .widthIn(max = 560.dp)
             .semantics { liveRegion = LiveRegionMode.Polite }
-            .draggable(
-                orientation = Orientation.Vertical,
-                state = rememberDraggableState { delta -> if (delta < DISMISS_DRAG_PX) data.dismiss() }
-            )
     ) {
         Row(
             modifier = Modifier.padding(start = 10.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Surface(shape = MaterialShapes.Cookie9Sided.toShape(), color = accent, contentColor = container) {
+            Surface(
+                shape = MaterialShapes.Cookie9Sided.toShape(),
+                color = accent,
+                contentColor = container,
+                modifier = Modifier.badgeTurnsIn(data)
+            ) {
                 Icon(
                     imageVector = when (kind) {
                         NoticeKind.INFO -> Icons.Rounded.Info
@@ -164,8 +169,22 @@ private fun NoticeCard(data: SnackbarData, glass: HazeState?) {
     }
 }
 
+/** The badge rolls into place behind the notice's own drop, once for each notice ([key]). */
+@Composable
+private fun Modifier.badgeTurnsIn(key: Any): Modifier {
+    val turn = remember(key) { Animatable(1f) }
+    val spring = MaterialTheme.motionScheme.slowSpatialSpec<Float>()
+    LaunchedEffect(turn) { turn.animateTo(0f, spring) }
+    return graphicsLayer {
+        rotationZ = turn.value * BADGE_TURN
+        val scale = 1f - turn.value * BADGE_GROWS_BY
+        scaleX = scale
+        scaleY = scale
+    }
+}
+
+private const val BADGE_TURN = -120f
+private const val BADGE_GROWS_BY = 0.5f
+
 private const val SHORT_MILLIS = 4_000L
 private const val LONG_MILLIS = 10_000L
-
-/** An upward flick this fast, per frame, puts the notice away. */
-private const val DISMISS_DRAG_PX = -24f

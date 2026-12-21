@@ -2,13 +2,13 @@ package com.wander.android.ui.screens.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
+import com.wander.android.ui.components.WandaDialog
 
 /**
  * What "Forget all credentials" could not finish. The credentials themselves are always erased;
@@ -18,7 +18,7 @@ import com.wander.android.R
  */
 @Composable
 internal fun ForgetFailuresDialog(steps: List<Int>, onDismiss: () -> Unit) {
-    AlertDialog(
+    WandaDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.forget_failed_title)) },
         text = {

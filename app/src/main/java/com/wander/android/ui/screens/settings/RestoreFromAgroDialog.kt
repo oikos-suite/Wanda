@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -27,6 +26,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.data.sources.agro.VaultBackup
+import com.wander.android.ui.components.WandaDialog
 
 /**
  * Choosing which backup on Agro to restore. Nothing is restored until one is picked and confirmed,
@@ -36,7 +36,7 @@ import com.wander.android.data.sources.agro.VaultBackup
 internal fun RestoreFromAgroDialog(backups: List<VaultBackup>, onRestore: (String) -> Unit, onDismiss: () -> Unit) {
     var chosen by remember(backups) { mutableStateOf(backups.firstOrNull()?.id) }
     val context = LocalContext.current
-    AlertDialog(
+    WandaDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.cloud_backup_restore)) },
         text = {

@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +23,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.core.backup.BackupSection
+import com.wander.android.ui.components.WandaDialog
 
 /**
  * Which parts go into the backup. Everything is ticked to start with — a backup that silently
@@ -37,7 +37,7 @@ internal fun BackupSectionsDialog(
 ) {
     var chosen by remember { mutableStateOf(BackupSection.defaults) }
 
-    AlertDialog(
+    WandaDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.backup_choose_title)) },
         text = {

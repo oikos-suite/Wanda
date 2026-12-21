@@ -13,12 +13,11 @@ import androidx.compose.material.icons.rounded.Podcasts
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.wander.android.R
 import com.wander.android.ui.components.GroupedCard
-import com.wander.android.ui.components.rememberShelfEntranceScale
+import com.wander.android.ui.components.arrives
 
 internal fun LazyListScope.playbackStorageTab(
     state: SettingsUiState,
@@ -30,7 +29,7 @@ internal fun LazyListScope.playbackStorageTab(
             items = listOf<@Composable () -> Unit>(
                 {
                     SettingsToggle(
-                        modifier = Modifier.scale(rememberShelfEntranceScale(0)),
+                        modifier = Modifier.arrives(0),
                         title = stringResource(R.string.settings_offline_mode),
                         // Worth saying, because the app now flips this for you if you agree:
                         // without the second sentence the toggle looks like it moved on its own.
@@ -42,7 +41,7 @@ internal fun LazyListScope.playbackStorageTab(
                 },
                 {
                     SettingsToggle(
-                        modifier = Modifier.scale(rememberShelfEntranceScale(1)),
+                        modifier = Modifier.arrives(1),
                         title = stringResource(R.string.settings_ready_next_track),
                         // Said plainly: it is a real cost and the honest reason to turn it off.
                         subtitle = stringResource(R.string.settings_fetch_first_couple_seconds_ahead),
@@ -53,7 +52,7 @@ internal fun LazyListScope.playbackStorageTab(
                 },
                 {
                     SettingsToggle(
-                        modifier = Modifier.scale(rememberShelfEntranceScale(2)),
+                        modifier = Modifier.arrives(2),
                         title = stringResource(R.string.settings_skip_silence),
                         subtitle = stringResource(R.string.settings_skip_silence_summary),
                         checked = state.skipSilence,
@@ -74,7 +73,7 @@ internal fun LazyListScope.playbackStorageTab(
             items = listOf<@Composable () -> Unit>(
                 {
                     SettingsRow(
-                        modifier = Modifier.scale(rememberShelfEntranceScale(2)),
+                        modifier = Modifier.arrives(2),
                         title = stringResource(R.string.settings_measure_library_now),
                         // Named for what it produces rather than for the machinery.
                         // "Fingerprint" means nothing to most people; recognising a song and
@@ -86,7 +85,7 @@ internal fun LazyListScope.playbackStorageTab(
                 },
                 {
                     SettingsToggle(
-                        modifier = Modifier.scale(rememberShelfEntranceScale(3)),
+                        modifier = Modifier.arrives(3),
                         title = stringResource(R.string.settings_measure_over_mobile_data),
                         // The cost stated in the units it is actually paid in. "Uses data" is
                         // not something anyone can weigh; "a minute per song" is.
@@ -101,7 +100,7 @@ internal fun LazyListScope.playbackStorageTab(
                     // while one runs; this is where the pause is found, and lifted, the rest of
                     // the time.
                     SettingsToggle(
-                        modifier = Modifier.scale(rememberShelfEntranceScale(4)),
+                        modifier = Modifier.arrives(4),
                         title = stringResource(R.string.settings_pause_measuring),
                         subtitle = stringResource(R.string.settings_pause_measuring_sub),
                         checked = state.measuringPaused,
@@ -111,7 +110,7 @@ internal fun LazyListScope.playbackStorageTab(
                 },
                 {
                     SettingsRow(
-                        modifier = Modifier.scale(rememberShelfEntranceScale(4)),
+                        modifier = Modifier.arrives(4),
                         title = stringResource(R.string.settings_what_has_been_measured),
                         subtitle = stringResource(R.string.settings_see_which_songs_wanda_can),
                         onClick = actions.onOpenFingerprints,
@@ -123,7 +122,7 @@ internal fun LazyListScope.playbackStorageTab(
     }
 
     item(key = "sec_downloads") { SettingsSection(stringResource(R.string.settings_section_downloads)) }
-    item(key = "downloads") { DownloadSettingsCard(modifier = Modifier.scale(rememberShelfEntranceScale(5))) }
+    item(key = "downloads") { DownloadSettingsCard(modifier = Modifier.arrives(5)) }
 
     item(key = "sec_storage") { SettingsSection(stringResource(R.string.settings_section_storage)) }
     item(key = "storage") {
@@ -133,7 +132,7 @@ internal fun LazyListScope.playbackStorageTab(
                 items = listOf<@Composable () -> Unit>(
                     {
                         SettingsToggle(
-                            modifier = Modifier.scale(rememberShelfEntranceScale(5)),
+                            modifier = Modifier.arrives(5),
                             title = stringResource(R.string.settings_pause_downloads),
                             subtitle = stringResource(R.string.settings_pause_downloads_sub),
                             checked = state.downloadingPaused,
@@ -141,20 +140,20 @@ internal fun LazyListScope.playbackStorageTab(
                             icon = Icons.Rounded.PauseCircle
                         )
                     },
-                    { StreamCacheSizeRow(modifier = Modifier.scale(rememberShelfEntranceScale(6))) }
+                    { StreamCacheSizeRow(modifier = Modifier.arrives(6)) }
                 )
             )
             StorageActions(
                 cacheInUse = stringResource(R.string.settings_cache_in_use, formatBytes(state.cacheBytes)),
                 onDownloadLiked = actions.onDownloadLiked,
                 onClearCache = actions.onClearCache,
-                modifier = Modifier.scale(rememberShelfEntranceScale(6))
+                modifier = Modifier.arrives(6)
             )
         }
     }
 
     item(key = "storage_butler") {
-        StorageButlerSection(modifier = Modifier.scale(rememberShelfEntranceScale(7)))
+        StorageButlerSection(modifier = Modifier.arrives(7))
     }
 }
 

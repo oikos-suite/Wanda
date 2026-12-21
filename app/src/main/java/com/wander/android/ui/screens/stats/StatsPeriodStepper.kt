@@ -13,7 +13,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.ArrowDropDown
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -33,6 +32,7 @@ import com.wander.android.R
 import com.wander.android.data.sources.agro.StatsPeriod
 import com.wander.android.ui.components.ConnectedGap
 import com.wander.android.ui.components.ConnectedSegment
+import com.wander.android.ui.components.WandaMenu
 
 /**
  * The period and the step either side of it as one connected group: ‹ period ▾ ›. The arrows are
@@ -149,7 +149,7 @@ private fun RowScope.PeriodSegment(period: StatsPeriod, joined: Boolean, onClick
 
 @Composable
 private fun PeriodMenu(expanded: Boolean, onDismiss: () -> Unit, onPeriod: (StatsPeriod) -> Unit) {
-    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+    WandaMenu(expanded = expanded, onDismissRequest = onDismiss) {
         StatsPeriod.entries.forEach { entry ->
             DropdownMenuItem(
                 text = { Text(stringResource(statsPeriodLabel(entry))) },

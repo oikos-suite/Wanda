@@ -17,6 +17,7 @@ import coil3.fetch.Fetcher
 import coil3.fetch.ImageFetchResult
 import coil3.request.Options
 import kotlin.coroutines.EmptyCoroutineContext
+import kotlinx.coroutines.delay
 
 /**
  * Covers for the films, which have no network: the app's own image loader, with every
@@ -41,14 +42,19 @@ internal fun forgetShotCovers() = SingletonImageLoader.reset()
 /** The cover of the film track with [id]. */
 internal fun shotCover(id: String) = "$SCHEME://cover/$id"
 
-private class ShotCoverFetcher(private val colors: IntArray) : Fetcher {
+/** The same cover, as if it came over the network: a moment late, and marked as downloaded. */
+internal fun shotNetworkCover(id: String) = "$SCHEME://$NETWORK/$id"
+
+private class ShotCoverFetcher(private val colors: IntArray, private val late: Boolean) : Fetcher {
     override suspend fun fetch(): FetchResult {
+        if (late) delay(NETWORK_MS)
         val bitmap = Bitmap.createBitmap(COVER_PX, COVER_PX, Bitmap.Config.ARGB_8888)
         val paint = Paint().apply {
             shader = LinearGradient(0f, 0f, COVER_PX.toFloat(), COVER_PX.toFloat(), colors, null, Shader.TileMode.CLAMP)
         }
         Canvas(bitmap).drawPaint(paint)
-        return ImageFetchResult(bitmap.asImage(), isSampled = false, dataSource = DataSource.MEMORY)
+        val source = if (late) DataSource.NETWORK else DataSource.MEMORY
+        return ImageFetchResult(bitmap.asImage(), isSampled = false, dataSource = source)
     }
 
     object Factory : Fetcher.Factory<Uri> {
@@ -56,12 +62,14 @@ private class ShotCoverFetcher(private val colors: IntArray) : Fetcher {
             if (data.scheme != SCHEME) return null
             val id = data.path.orEmpty().substringAfterLast('/')
             val colors = checkNotNull(CoverColors[id]) { "No film cover for track $id" }
-            return ShotCoverFetcher(colors.map { it.toInt() }.toIntArray())
+            return ShotCoverFetcher(colors.map { it.toInt() }.toIntArray(), late = data.authority == NETWORK)
         }
     }
 }
 
 private const val SCHEME = "shot"
+private const val NETWORK = "network"
+private const val NETWORK_MS = 400L
 private const val COVER_PX = 256
 
 /** Each film track's cover: three stops from its light corner to its dark one. */

@@ -24,7 +24,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -36,9 +35,9 @@ import com.wander.android.ui.components.ConfirmDialog
 import com.wander.android.ui.components.EmptyState
 import com.wander.android.ui.components.SubPageLayout
 import com.wander.android.ui.components.WandaNoticeHost
+import com.wander.android.ui.components.arrives
 import com.wander.android.ui.components.nestedListInset
 import com.wander.android.ui.components.pageGlow
-import com.wander.android.ui.components.rememberShelfEntranceScale
 
 private const val OPML_MIME = "text/x-opml"
 private const val OPML_FILE_NAME = "wanda-podcasts.opml"
@@ -150,7 +149,7 @@ private fun SubscriptionList(
                     count = subscriptions.size,
                     onRemove = { onRemove(podcast) },
                     onAutoDownloadChange = { onAutoDownloadChange(podcast.feedUrl, it) },
-                    modifier = Modifier.animateItem().scale(rememberShelfEntranceScale(index))
+                    modifier = Modifier.animateItem().arrives(index)
                 )
             }
         }

@@ -31,7 +31,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -46,10 +45,10 @@ import com.wander.android.ui.components.EmptyState
 import com.wander.android.ui.components.PlaylistActionsSheet
 import com.wander.android.ui.components.ScrollToTopOnReselect
 import com.wander.android.ui.components.SkeletonRow
+import com.wander.android.ui.components.arrives
 import com.wander.android.ui.components.groupedListItem
 import com.wander.android.ui.components.nestedListInset
 import com.wander.android.ui.components.playlistArtKey
-import com.wander.android.ui.components.rememberShelfEntranceScale
 import com.wander.android.ui.screens.library.blend.BlendInvites
 
 private const val PLAYLISTS_PAGE_SIZE = 30
@@ -203,7 +202,7 @@ internal fun PlaylistList(
                 onMore = { actionsForPlaylist = playlist },
                 modifier = Modifier
                     .animateItem()
-                    .scale(rememberShelfEntranceScale(index))
+                    .arrives(index)
                     .groupedListItem(index, visiblePlaylists.size)
             )
         }

@@ -1,6 +1,5 @@
 package com.wander.android.ui.components
 
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -17,7 +16,7 @@ internal fun UpdateAvailableDialog(
     onDismiss: () -> Unit
 ) {
     val uriHandler = LocalUriHandler.current
-    AlertDialog(
+    WandaDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.common_update_available)) },
         text = { Text(stringResource(R.string.common_wanda_available, update.version)) },
