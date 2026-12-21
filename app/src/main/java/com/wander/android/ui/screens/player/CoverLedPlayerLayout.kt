@@ -17,7 +17,12 @@ import com.wander.android.core.playback.PlaybackState
 import com.wander.android.core.playback.PlayerConnection
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.Artwork
+import com.wander.android.ui.screens.player.lens.LensReadout
+import com.wander.android.ui.screens.player.lens.LensSong
+import com.wander.android.ui.screens.player.lens.SeekLens
+import com.wander.android.ui.screens.player.lens.rememberSeekLens
 import com.wander.android.ui.screens.player.lyrics.LyricsOpening
+import com.wander.android.ui.screens.player.relief.rememberTrackSound
 
 /**
  * The Now Playing layout: the cover is the screen's top, edge to edge and up behind the status bar,
@@ -65,6 +70,12 @@ internal fun CoverLedPlayerLayout(
     artworkSlot: (@Composable (url: String?, contentDescription: String) -> Unit)?,
     modifier: Modifier = Modifier
 ) {
+    val lens = rememberSeekLens()
+    val sound = rememberTrackSound(viewModel, track, state.durationMs)
+    val scrubLyricAt = rememberScrubLyricLookup(viewModel, track.id)
+    val song = remember(sound, scrubLyricAt, state.durationMs) {
+        LensSong(state.durationMs, sound.refrains, scrubLyricAt)
+    }
     val cover: @Composable () -> Unit = {
         PlayerCover(
             track = track,
@@ -96,6 +107,9 @@ internal fun CoverLedPlayerLayout(
             track = track,
             previewIndex = previewIndex,
             isLiked = isLiked,
+            lens = lens,
+            sound = sound,
+            song = song,
             onOpenArtist = onOpenArtist,
             onOpenAlbum = onOpenAlbum,
             onOpenQueue = onOpenQueue,
@@ -106,10 +120,12 @@ internal fun CoverLedPlayerLayout(
     CoverLedLayout(
         immersive = immersive,
         lyricsOpening = lyricsOpening,
+        lens = lens,
         cover = cover,
         // Leaves with the rest as the sheet goes down, and the travelling cover shows from under it.
         lyrics = { Box(Modifier.fillMaxSize().graphicsLayer { alpha = contentAlpha() }) { lyrics() } },
         overlay = overlay,
+        readout = { LensReadout(lens, song) },
         panel = panel,
         modifier = modifier
     )
@@ -119,26 +135,32 @@ internal fun CoverLedPlayerLayout(
  * Panel first, at the height it needs; the overlay gets exactly what is left above it, and the
  * cover that plus [PanelOverlap] — or the whole height when [immersive]. As the lyrics open over
  * the cover, the panel slides off the foot of the screen and the overlay fades from the top of it.
+ * The lens's readout stands between the cover and the panel, whose seek bar the lens is.
  */
 @Composable
 internal fun CoverLedLayout(
     immersive: Boolean,
     lyricsOpening: LyricsOpening,
+    lens: SeekLens,
     cover: @Composable () -> Unit,
     lyrics: @Composable () -> Unit,
     overlay: @Composable () -> Unit,
+    readout: @Composable () -> Unit,
     panel: @Composable () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val lyricsWhileShown: @Composable () -> Unit = { if (lyricsOpening.isShown) lyrics() }
+    val readoutWhileShown: @Composable () -> Unit = { if (lens.isShown) readout() }
     Layout(
-        contents = listOf(cover, lyricsWhileShown, overlay, panel),
+        contents = listOf(cover, lyricsWhileShown, overlay, readoutWhileShown, panel),
         modifier = modifier.fillMaxSize(),
-        measurePolicy = remember(immersive, lyricsOpening) { coverLedMeasurePolicy(immersive, lyricsOpening) }
+        measurePolicy = remember(immersive, lyricsOpening, lens) {
+            coverLedMeasurePolicy(immersive, lyricsOpening, lens)
+        }
     )
 }
 
-private fun coverLedMeasurePolicy(immersive: Boolean, lyricsOpening: LyricsOpening) =
+private fun coverLedMeasurePolicy(immersive: Boolean, lyricsOpening: LyricsOpening, lens: SeekLens) =
     MultiContentMeasurePolicy { measurables, constraints ->
         val (coverMeasurables, lyricsMeasurables, overlayMeasurables) = measurables
         val width = constraints.maxWidth
@@ -150,14 +172,18 @@ private fun coverLedMeasurePolicy(immersive: Boolean, lyricsOpening: LyricsOpeni
         lyricsOpening.coverHeight = coverHeight
         val coverPlaceable = coverMeasurables.single().measure(Constraints.fixed(width, coverHeight))
         val lyricsPlaceable = lyricsMeasurables.firstOrNull()?.measure(Constraints.fixed(width, height))
+        val readoutPlaceable = measurables[READOUT].firstOrNull()?.measure(Constraints.fixed(width, height))
         val overlayPlaceable = overlayMeasurables.single().measure(Constraints.fixed(width, visibleHeight))
         layout(width, height) {
             // In this order on purpose: the panel is drawn over the foot of the cover it overlaps.
             coverPlaceable.place(0, 0)
             lyricsPlaceable?.place(0, 0)
             if (!lyricsOpening.isUnderWay) {
-                overlayPlaceable.placeWithLayer(0, 0) { alpha = 1f - lyricsOpening.amount / OVERLAY_GONE_AT }
+                overlayPlaceable.placeWithLayer(0, 0) {
+                    alpha = (1f - maxOf(lyricsOpening.amount, lens.open) / OVERLAY_GONE_AT).coerceAtLeast(0f)
+                }
             }
+            readoutPlaceable?.place(0, 0)
             if (!lyricsOpening.isWhole) {
                 panelPlaceable.placeWithLayer(0, height - panelPlaceable.height) {
                     translationY = lyricsOpening.amount * panelPlaceable.height
@@ -213,7 +239,10 @@ private fun PlayerCover(
     }
 }
 
-/** How far open the lyrics are when nothing is left of what floats on the cover. */
+/** Which of the layout's contents the lens's readout is. */
+private const val READOUT = 3
+
+/** How far open the lyrics, or the lens, are when nothing is left of what floats on the cover. */
 internal const val OVERLAY_GONE_AT = 0.3f
 
 /** Decode size for the cover this draws itself when no slot is passed; see [Artwork]. */

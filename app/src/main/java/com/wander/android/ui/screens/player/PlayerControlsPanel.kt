@@ -3,6 +3,7 @@ package com.wander.android.ui.screens.player
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,19 +14,33 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.dp
 import com.wander.android.core.playback.PlaybackState
 import com.wander.android.core.playback.PlayerConnection
 import com.wander.android.core.playback.indexInPlayOrder
 import com.wander.android.core.playback.orderedIndices
 import com.wander.android.core.playback.playPosition
+import com.wander.android.core.playback.progressOf
 import com.wander.android.data.model.UnifiedTrack
+import com.wander.android.ui.components.rememberHaptics
 import com.wander.android.ui.components.sheetGlow
+import com.wander.android.ui.screens.player.lens.LensCalls
+import com.wander.android.ui.screens.player.lens.LensSong
+import com.wander.android.ui.screens.player.lens.LensedSeekBar
+import com.wander.android.ui.screens.player.lens.SeekLens
+import com.wander.android.ui.screens.player.lens.TrackPlace
+import com.wander.android.ui.screens.player.lens.clearsFor
+import com.wander.android.ui.screens.player.relief.ReliefPlace
 import com.wander.android.ui.screens.player.relief.ReliefSeekBar
-import com.wander.android.ui.screens.player.relief.rememberTrackRelief
+import com.wander.android.ui.screens.player.relief.TrackSound
 
 /**
  * The panel that holds everything you touch, overlapping the foot of the cover on its large rounded
@@ -44,6 +59,9 @@ internal fun PlayerControlsPanel(
     track: UnifiedTrack,
     previewIndex: Int?,
     isLiked: Boolean,
+    lens: SeekLens,
+    sound: TrackSound,
+    song: LensSong,
     onOpenArtist: ((String, String?) -> Unit)?,
     onOpenAlbum: ((String) -> Unit)?,
     onOpenQueue: () -> Unit,
@@ -51,9 +69,11 @@ internal fun PlayerControlsPanel(
     modifier: Modifier = Modifier
 ) {
     val surface = MaterialTheme.colorScheme.surfaceContainer
+    var panelHeight by remember { mutableIntStateOf(0) }
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .onSizeChanged { panelHeight = it.height }
             .keepTouchesOffCover()
             // Before the background, so the panel's surface fades in with its contents while the
             // sheet opens rather than standing solid over the cover that is still travelling.
@@ -63,7 +83,8 @@ internal fun PlayerControlsPanel(
                 container = if (translucent) surface.copy(alpha = TRANSLUCENT_ALPHA) else surface,
                 glow = MaterialTheme.colorScheme.primary,
                 shape = PanelShape,
-                top = { 0f }
+                // Drops away under the lens, which stays where the bar was.
+                top = { lens.open * panelHeight }
             )
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
             .padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 16.dp)
@@ -85,15 +106,16 @@ internal fun PlayerControlsPanel(
             isLiked = isLiked,
             onToggleLike = viewModel::toggleLike,
             onOpenArtist = onOpenArtist,
-            onOpenAlbum = onOpenAlbum
+            onOpenAlbum = onOpenAlbum,
+            modifier = Modifier.clearsFor(lens, TitleDrop)
         )
 
-        PanelSeekBar(playerConnection, viewModel, state, track, Modifier.padding(top = 18.dp))
+        PanelSeekBar(playerConnection, state, track, lens, sound, song, Modifier.padding(top = 18.dp))
 
         PlayerControls(
             state = state,
             connection = playerConnection,
-            modifier = Modifier.padding(top = 16.dp)
+            modifier = Modifier.padding(top = 16.dp).clearsFor(lens, ControlsDrop)
         )
 
         UpNextBar(
@@ -101,46 +123,61 @@ internal fun PlayerControlsPanel(
             next = state.indexInPlayOrder(1)?.let(state.queue::getOrNull),
             isRadioMode = state.isRadioMode,
             onOpenQueue = onOpenQueue,
-            modifier = Modifier.padding(top = 20.dp)
+            modifier = Modifier.padding(top = 20.dp).clearsFor(lens, NextDrop)
         )
     }
 }
 
 /**
  * The seek bar: the track's own shape when the relief is on and the track is measured, the wave
- * otherwise.
+ * otherwise. Either opens into the lens under a finger.
  */
 @Composable
 private fun PanelSeekBar(
     playerConnection: PlayerConnection,
-    viewModel: NowPlayingViewModel,
     state: PlaybackState,
     track: UnifiedTrack,
+    lens: SeekLens,
+    sound: TrackSound,
+    song: LensSong,
     modifier: Modifier
 ) {
-    val scrubLyricAt = rememberScrubLyricLookup(viewModel, track.id)
-    val relief = rememberTrackRelief(viewModel, track, state.durationMs)
-    if (relief != null) {
-        ReliefSeekBar(
-            relief = relief,
-            playerConnection = playerConnection,
-            durationMs = state.durationMs,
-            onSeek = playerConnection::seekTo,
-            isSeekable = state.isSeekable,
-            scrubLyricAt = scrubLyricAt,
-            modifier = modifier
-        )
-    } else {
-        PlayerSeekBar(
-            playerConnection = playerConnection,
-            durationMs = state.durationMs,
-            onSeek = playerConnection::seekTo,
-            modifier = modifier,
-            isLive = track.isLive,
-            isPlaying = state.isPlaying,
-            isSeekable = state.isSeekable,
-            scrubLyricAt = scrubLyricAt
-        )
+    val relief = sound.shape?.takeIf { sound.isBarRelief }
+    val haptics = rememberHaptics()
+    LensedSeekBar(
+        lens = lens,
+        song = song,
+        shape = sound.shape,
+        place = if (relief != null) ReliefPlace else WavePlace,
+        isSeekable = state.isSeekable && !track.isLive,
+        calls = LensCalls(
+            playing = { progressOf(playerConnection.currentPositionMs() ?: 0L, state.durationMs) },
+            onGrab = sound.onMeasure,
+            onSeek = { fraction ->
+                haptics.settled()
+                playerConnection.seekTo((fraction * state.durationMs).toLong())
+            }
+        ),
+        modifier = modifier
+    ) {
+        if (relief != null) {
+            ReliefSeekBar(
+                relief = relief,
+                playerConnection = playerConnection,
+                durationMs = state.durationMs,
+                onSeek = playerConnection::seekTo,
+                isSeekable = state.isSeekable
+            )
+        } else {
+            PlayerSeekBar(
+                playerConnection = playerConnection,
+                durationMs = state.durationMs,
+                onSeek = playerConnection::seekTo,
+                isLive = track.isLive,
+                isPlaying = state.isPlaying,
+                isSeekable = state.isSeekable
+            )
+        }
     }
 }
 
@@ -159,7 +196,15 @@ private fun Modifier.keepTouchesOffCover(): Modifier = pointerInput(Unit) {
 /** How far the panel rides up over the foot of the cover — its own top corner radius. */
 internal val PanelOverlap = 36.dp
 
-private val PanelShape = RoundedCornerShape(topStart = PanelOverlap, topEnd = PanelOverlap)
+internal val PanelShape = RoundedCornerShape(topStart = PanelOverlap, topEnd = PanelOverlap)
 
 /** Enough of the cover through it to read as the same screen, not so much the title gets lost. */
 private const val TRANSLUCENT_ALPHA = 0.82f
+
+/** How far each part of the panel goes as it clears out of the lens's way. */
+internal val TitleDrop = 40.dp
+internal val ControlsDrop = 170.dp
+internal val NextDrop = 120.dp
+
+/** The slider's track, over the row of times. */
+internal val WavePlace = TrackPlace(PaddingValues(bottom = 16.dp), inset = TrackInset)

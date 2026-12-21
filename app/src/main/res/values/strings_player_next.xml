@@ -19,4 +19,9 @@
     <string name="lyrics_rest" translatable="false">♪</string>
     <!-- Button on the lyrics: follow the song or read them as a block, and correct their timing -->
     <string name="lyrics_tune">Reading and timing</string>
+    <!-- Under the seek bar while a finger holds it: how to move it in smaller steps, then how much smaller they are now. -->
+    <string name="lens_finer_hint">Raise your finger for finer steps</string>
+    <string name="lens_finer">%1$d× finer</string>
+    <!-- Beside the time a finger has the seek bar at, where nothing is sung in a song with lyrics. -->
+    <string name="lens_no_words">No words here</string>
 </resources>

@@ -2,10 +2,10 @@ package com.wander.android.ui.screens.player.relief
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,7 +25,6 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
@@ -33,15 +32,14 @@ import com.wander.android.core.playback.PlayerConnection
 import com.wander.android.core.playback.rememberPlaybackPosition
 import com.wander.android.data.model.TrackRelief
 import com.wander.android.ui.components.rememberHaptics
-import com.wander.android.ui.screens.player.ScrubTooltip
 import com.wander.android.ui.screens.player.TimeLabel
 import com.wander.android.ui.screens.player.formatTime
-import kotlin.math.roundToInt
+import com.wander.android.ui.screens.player.lens.TrackPlace
 
 /**
  * The player's seek bar drawn as the track itself: its loudness along the way, played part lit,
- * refrains in the accent colour with their names above, tapped to jump to. Tap or drag sideways to
- * seek, as on the ordinary bar, with the same bubble naming the time and line under the finger.
+ * refrains in the accent colour with their names above, tapped to jump to. The lens over it takes
+ * every other touch (`LensedSeekBar`).
  */
 @Composable
 internal fun ReliefSeekBar(
@@ -50,54 +48,33 @@ internal fun ReliefSeekBar(
     durationMs: Long,
     onSeek: (Long) -> Unit,
     isSeekable: Boolean,
-    scrubLyricAt: ((Long) -> String?)?,
     modifier: Modifier = Modifier
 ) {
     val position by rememberPlaybackPosition(playerConnection, intervalMs = POSITION_INTERVAL_MS)
-    val scrub = remember { ReliefScrub() }
     val haptics = rememberHaptics()
     val canSeek = isSeekable && durationMs > 0L
-    val shownMs = scrub.fraction?.let { (it * durationMs).toLong() } ?: position.positionMs
-    val played = if (durationMs > 0L) (shownMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f
+    val played = if (durationMs > 0L) (position.positionMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f
     val refrains = relief.refrains
     val starts = remember(refrains, durationMs) {
         refrains.map { if (durationMs > 0L) it.startMs.toFloat() / durationMs else 0f }
     }
     val seekTo = { fraction: Float ->
-        scrub.land(fraction)
         haptics.settled()
         onSeek((fraction * durationMs).toLong())
     }
-    val holdAt = { fraction: Float ->
-        val before = scrub.held?.let { ReliefBars.refrainAt(refrains, (it * durationMs).toLong()) }
-        scrub.hold(fraction)
-        if (before != null && before != ReliefBars.refrainAt(refrains, (fraction * durationMs).toLong())) haptics.tick()
-    }
-    SettleScrub(scrub, durationMs) { position.positionMs }
 
     val a11y = reliefSemantics(starts, played, canSeek, seekTo)
 
     Column(modifier = modifier.fillMaxWidth()) {
         RefrainLabels(
             starts = starts,
-            current = ReliefBars.refrainAt(refrains, shownMs),
+            current = ReliefBars.refrainAt(refrains, position.positionMs),
             enabled = canSeek,
             onJump = { seekTo(starts[it]) }
         )
-        ReliefTrack(
-            relief = relief,
-            durationMs = durationMs,
-            starts = starts,
-            played = played,
-            scrub = scrub,
-            canSeek = canSeek,
-            onHold = holdAt,
-            onSeek = seekTo,
-            scrubLyricAt = scrubLyricAt,
-            modifier = a11y
-        )
+        ReliefTrack(relief, durationMs, starts, played, a11y)
         Row(modifier = Modifier.fillMaxWidth()) {
-            TimeLabel(formatTime(shownMs), modifier = Modifier.weight(1f))
+            TimeLabel(formatTime(position.positionMs), modifier = Modifier.weight(1f))
             TimeLabel(if (durationMs > 0L) formatTime(durationMs) else "--:--")
         }
     }
@@ -135,18 +112,13 @@ private fun reliefSemantics(
     }
 }
 
-/** The bars themselves, with the gestures and the scrub bubble. */
+/** The bars themselves. */
 @Composable
 private fun ReliefTrack(
     relief: TrackRelief,
     durationMs: Long,
     starts: List<Float>,
     played: Float,
-    scrub: ReliefScrub,
-    canSeek: Boolean,
-    onHold: (Float) -> Unit,
-    onSeek: (Float) -> Unit,
-    scrubLyricAt: ((Long) -> String?)?,
     modifier: Modifier = Modifier
 ) {
     var width by remember { mutableIntStateOf(0) }
@@ -166,24 +138,13 @@ private fun ReliefTrack(
             .fillMaxWidth()
             .height(TrackHeight)
             .onSizeChanged { width = it.width }
-            .reliefScrubbing(canSeek, mirrored, scrub, onHold, onSeek)
             .drawBehind { with(painter) { paint(heights, sung, starts, played, mirrored) } }
-    ) {
-        val held = scrub.held
-        val heldMs = ((held ?: played) * durationMs).toLong()
-        Box(Modifier.offset { IntOffset((played * width).roundToInt(), 0) }) {
-            ScrubTooltip(
-                visible = held != null,
-                time = formatTime(heldMs),
-                line = if (held != null) scrubLyricAt?.invoke(heldMs) else null,
-                fraction = played,
-                barWidthPx = { width },
-                thumbInset = 0.dp
-            )
-        }
-    }
+    )
 }
 
 /** Tall enough to read the shape and to land a finger on; a little under the ordinary slider's. */
 private val TrackHeight = 40.dp
+
+/** The refrains' names above the bars, and the times under them, which the lens leaves alone. */
+internal val ReliefPlace = TrackPlace(PaddingValues(top = LabelRowHeight, bottom = 16.dp), inset = 0.dp)
 private const val POSITION_INTERVAL_MS = 250L

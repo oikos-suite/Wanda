@@ -32,7 +32,7 @@ internal fun lyricLineIndexAt(
 }
 
 /**
- * The text of the synced line at [songTimeMs], for the scrub bubble; null when there is nothing
+ * The text of the synced line at [songTimeMs], for the seek bar's lens; null when there is nothing
  * worth showing — no synced lyrics, a position before the first line, or a blank line (the gaps
  * that mark an instrumental break, where showing the line before it would name the wrong words).
  */

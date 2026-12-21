@@ -58,8 +58,7 @@ internal fun PlayerLyrics(
                 isPlaying = state.isPlaying,
                 isSeekable = state.isSeekable,
                 // One short row rather than a two-line block: the words keep the room.
-                inlineLabels = true,
-                showScrubTooltip = false
+                inlineLabels = true
             )
         },
         wordByWord = wordByWord,

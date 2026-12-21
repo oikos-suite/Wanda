@@ -1,6 +1,7 @@
 package com.wander.android.ui.screens.player.relief
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -15,20 +16,26 @@ import com.wander.android.data.repository.Refrains
 import com.wander.android.ui.screens.player.LyricsOffsetViewModel
 import com.wander.android.ui.screens.player.NowPlayingViewModel
 
+/** What the player knows of how the playing track goes: its loudness and its refrains. */
+@Immutable
+internal class TrackSound(
+    /** Null until it is measured. */
+    val shape: TrackRelief?,
+    val refrains: List<Refrain>,
+    /** Whether the seek bar is to be drawn as the shape. */
+    val isBarRelief: Boolean,
+    /** Asks for the shape to be measured, for a listener who has shown an interest in it. */
+    val onMeasure: () -> Unit
+)
+
 /**
- * The playing track's relief for the seek bar, or null for the ordinary bar: the relief is off, the
- * track is a live stream, or its shape is not measured yet.
- *
  * The refrains come from the lyrics the player already loaded, with the track's timing correction,
- * so turning this on never asks anyone for lyrics; a track without synced ones has no refrains.
+ * so this never asks anyone for lyrics; a track without synced ones has no refrains.
  */
 @Composable
-internal fun rememberTrackRelief(
-    viewModel: NowPlayingViewModel,
-    track: UnifiedTrack,
-    durationMs: Long
-): TrackRelief? {
+internal fun rememberTrackSound(viewModel: NowPlayingViewModel, track: UnifiedTrack, durationMs: Long): TrackSound {
     val reliefViewModel: TrackReliefViewModel = hiltViewModel()
+    val isBarRelief by reliefViewModel.enabled.collectAsStateWithLifecycle()
     val shape by remember(reliefViewModel, track.id) { reliefViewModel.shape(track.id) }
         .collectAsStateWithLifecycle(initialValue = null)
     val lyrics by viewModel.lyrics.collectAsStateWithLifecycle()
@@ -36,8 +43,9 @@ internal fun rememberTrackRelief(
     val offsets by offsetViewModel.offsets.collectAsStateWithLifecycle()
     val offsetMs = offsets[track.id] ?: 0L
     val measured = shape.takeUnless { track.isLive }
-    return remember(measured, lyrics, offsetMs, durationMs) {
-        measured?.copy(refrains = refrainsIn(lyrics, offsetMs, durationMs))
+    return remember(measured, lyrics, offsetMs, durationMs, isBarRelief) {
+        val refrains = refrainsIn(lyrics, offsetMs, durationMs)
+        TrackSound(measured?.copy(refrains = refrains), refrains, isBarRelief) { reliefViewModel.measure(track.id) }
     }
 }
 

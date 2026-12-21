@@ -34,6 +34,7 @@ import com.wander.android.ui.screens.player.CoverLedLayout
 import com.wander.android.ui.screens.player.PlayerCoverOverlay
 import com.wander.android.ui.screens.player.PlayerSeekBar
 import com.wander.android.ui.screens.player.PlayerStatus
+import com.wander.android.ui.screens.player.lens.rememberSeekLens
 import com.wander.android.ui.theme.WanderTheme
 import com.wander.android.ui.theme.rememberCoverLights
 
@@ -53,6 +54,7 @@ internal fun LyricsShotPage(cover: String, dark: Boolean) {
         CoverLedLayout(
             immersive = false,
             lyricsOpening = opening,
+            lens = rememberSeekLens(),
             cover = {
                 Artwork(
                     url = url,
@@ -75,8 +77,7 @@ internal fun LyricsShotPage(cover: String, dark: Boolean) {
                             durationMs = SONG_MS,
                             onSeek = { positionMs = it },
                             isPlaying = isPlaying,
-                            inlineLabels = true,
-                            showScrubTooltip = false
+                            inlineLabels = true
                         )
                     },
                     wordByWord = true
@@ -92,6 +93,7 @@ internal fun LyricsShotPage(cover: String, dark: Boolean) {
                     overlayAlpha = { 1f }
                 )
             },
+            readout = {},
             panel = { StandInPanel(positionMs, isPlaying) }
         )
     }

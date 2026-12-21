@@ -151,7 +151,7 @@ Every backend implements a single interface (`IMusicSource`) declaring explicit 
 * **Hold menu**: Hold a track, album or playlist for a sheet of its actions; swipe across a track's to see its details. On Home, keep moving after the hold to carry the cover off for a bridge.
 * **Home's cards**: What is worth picking up now, stacked at the top: a session on another device, your lead shelf, a friend's open jam, a new album on the server, your Replay. Swipe to turn them, tap one to grow it into its page, pull it down to put it back; scrolling folds them into the top bar.
 * **History you can zoom**: Pinch or tap from a year of covers to a month to one day, and play that day again in the order you heard it.
-* **Now Playing**: Double-tap the cover to like it; hold skip to fast-forward or rewind; while scrubbing, a bubble shows the time and the synced lyric line at that point.
+* **Now Playing**: Double-tap the cover to like it; hold skip to fast-forward or rewind; hold the seek bar and it opens into a lens that spreads the song out under your finger, with the time, the chorus and the synced lyric line there; raise your finger for finer steps.
 * **Mini player**: Swipe sideways to skip, pull down to pause and tuck it away (with Undo).
 * **Tap the tab you are on** to go back to its root, or to the top of its list.
 * **Small touches**: Rubber-band edges on the queue and lyrics, a tick per letter on the fast scroller, and a soft haptic when a swipe or sheet settles.
