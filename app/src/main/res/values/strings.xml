@@ -1218,12 +1218,7 @@
     <string name="backup_section_episodes_detail">Where you left each episode</string>
     <string name="backup_exported_verified">Backup written and verified: it was read back and every part checked out. Keep it somewhere you trust.</string>
 
-    <string name="replay_offer_title">Your %1$d is ready</string>
-    <string name="replay_offer_subtitle">A year of listening, one card at a time</string>
-    <string name="replay_offer_open">Open</string>
-    <string name="replay_offer_later">Later</string>
     <string name="replay_offer_never">Don\'t show again</string>
-    <string name="replay_offer_settings_hint">You can open it anytime in Settings › About.</string>
 
     <string name="replay_intro_kicker">Agro Replay</string>
     <string name="replay_intro_scope_fleet">Everything you played, across every device on your Agro account.</string>

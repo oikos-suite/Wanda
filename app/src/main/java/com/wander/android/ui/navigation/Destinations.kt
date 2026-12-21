@@ -40,7 +40,7 @@ object Routes {
      * Agro Replay: a year's listening as a story.
      *
      * A destination rather than a sheet. It owns the whole window, has to survive a rotation
-     * mid-story, and is reached from two places — the seasonal offer and Settings — which one
+     * mid-story, and is reached from two places — its card on Home and Settings — which one
      * route serves and two copies of the screen would not.
      */
     const val REPLAY = "replay/{year}"

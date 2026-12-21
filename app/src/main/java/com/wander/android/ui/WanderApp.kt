@@ -161,7 +161,8 @@ fun WanderApp(
             LocalBackBlurEnabled provides isBackBlurEnabled,
             LocalBackdropBlur provides backdropBlur,
             LocalTabReselection provides tabReselection,
-            LocalMenuCoverTint provides isCoverArtThemeEnabled
+            LocalMenuCoverTint provides isCoverArtThemeEnabled,
+            LocalDockCover provides dockAway.cover
         ) {
             Box(
                 modifier = Modifier
@@ -182,15 +183,13 @@ fun WanderApp(
                         }
                     }
                 ) { padding ->
-                    // `!showChrome` used to snap this straight to `0.dp` instead of falling through
-                    // to `dockBottom` — a hard cut the instant a route like History hid the chrome,
+                    // `!showChrome` used to snap this straight to `0.dp`, not fall through to
+                    // `dockBottom`: a hard cut the instant a route like History hid the chrome,
                     // while the dock row and mini player themselves kept sliding away underneath on
                     // their own spring for another few frames. The content above them jumped to fill
                     // the space immediately; the chrome leaving it was still visibly catching up.
-                    // `dockBottom` already resolves to the right (small, system-inset-only) target
-                    // for a chromeless route on its own — see `calculateDockMetrics`'s `else -> 0.dp`
-                    // branch — and it is already animated, so routing through it here instead keeps
-                    // this on the same spring rather than a second, un-animated one.
+                    // `dockBottom` already resolves to the right, system-inset-only target for a
+                    // chromeless route (see `calculateDockMetrics`) and it is already animated.
                     val extraBottom = when {
                         !showChrome || attachedBar == null -> dockBottom + MiniPlayerShadowInset
                         else -> dockBottom + attachedBar.height + MiniPlayerShadowInset
@@ -289,6 +288,7 @@ fun WanderApp(
                     shell = ShellOverlayState(
                         showChrome = showChrome,
                         isPlayingHere = isPlayingHere,
+                        onHome = currentRoute == TopLevelDestination.HOME.route,
                         dockBottom = dockBottom,
                         attachedBar = attachedBar
                     )

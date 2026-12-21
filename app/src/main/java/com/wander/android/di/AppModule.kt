@@ -10,7 +10,6 @@ import com.wander.android.core.database.dao.ArtistDao
 import com.wander.android.core.database.dao.DropDao
 import com.wander.android.core.database.dao.FriendDao
 import com.wander.android.core.database.dao.HistoryDao
-import com.wander.android.core.database.dao.PastListeningDao
 import com.wander.android.core.database.dao.ShelfDao
 import com.wander.android.core.database.dao.TrackDao
 import com.wander.android.core.database.dao.TrackReliefDao
@@ -68,8 +67,6 @@ object AppModule {
     @Provides fun provideArtistDao(db: WanderDatabase): ArtistDao = db.artistDao()
 
     @Provides fun provideHistoryDao(db: WanderDatabase): HistoryDao = db.historyDao()
-
-    @Provides fun providePastListeningDao(db: WanderDatabase): PastListeningDao = db.pastListeningDao()
 
     @Provides fun provideTrackReliefDao(db: WanderDatabase): TrackReliefDao = db.trackReliefDao()
 

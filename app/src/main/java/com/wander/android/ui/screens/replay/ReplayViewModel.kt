@@ -6,18 +6,15 @@ import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.wander.android.R
-import com.wander.android.core.security.SecureStorage
 import com.wander.android.data.replay.ReplayArchivist
 import com.wander.android.data.replay.ReplayArtwork
 import com.wander.android.data.replay.ReplayArtworkResolver
-import com.wander.android.data.replay.ReplayAvailability
 import com.wander.android.data.replay.ReplayReport
 import com.wander.android.data.replay.ReplayRepository
 import com.wander.android.data.replay.ReplayServerTooOld
 import com.wander.android.data.replay.ReplaySong
 import com.wander.android.data.replay.ReplaySoundtrack
 import dagger.hilt.android.lifecycle.HiltViewModel
-import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -52,7 +49,6 @@ internal class ReplayViewModel @Inject constructor(
     private val repository: ReplayRepository,
     private val archivist: ReplayArchivist,
     private val artworkResolver: ReplayArtworkResolver,
-    private val secureStorage: SecureStorage,
     private val soundtrack: ReplaySoundtrack
 ) : ViewModel() {
 
@@ -82,15 +78,6 @@ internal class ReplayViewModel @Inject constructor(
     fun load(year: Int) {
         if (_state.value.year == year && !_state.value.isLoading) return
         _state.value = ReplayUiState(year = year, years = years, isLoading = true)
-
-        // Written on open rather than on finish: a recap dismissed on the second card should not
-        // be waiting again at the next launch. Only for a year whose recap is due, though — peeking
-        // at the year in progress from the picker must not use up this December's offer.
-        val today = LocalDate.now()
-        val isDue = year < today.year || ReplayAvailability.offeredYear(today) == year
-        if (isDue && year > secureStorage.lastSeenReplayYear) {
-            secureStorage.lastSeenReplayYear = year
-        }
 
         viewModelScope.launch {
             if (years.isEmpty()) years = repository.availableYears()
