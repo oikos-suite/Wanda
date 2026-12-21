@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- History as a calendar: a year, a month, a day. -->
+<resources>
+    <!-- The switch between the three. -->
+    <string name="history_level_year">Year</string>
+    <string name="history_level_month">Month</string>
+    <string name="history_level_day">Day</string>
+    <string name="history_month_best">Your top songs this month</string>
+    <string name="history_month_empty">Nothing played this month</string>
+    <!-- Beside a song: how often it was played. -->
+    <plurals name="history_times">
+        <item quantity="one">%1$,d time</item>
+        <item quantity="other">%1$,d times</item>
+    </plurals>
+    <!-- Screen reader: a month or a day of the calendar. %1$s is its name, %2$s one of the counts below. -->
+    <string name="history_place_plays">%1$s, %2$s</string>
+    <plurals name="history_plays">
+        <item quantity="one">%1$,d play</item>
+        <item quantity="other">%1$,d plays</item>
+    </plurals>
+    <!-- Screen reader: actions on the calendar. -->
+    <string name="history_next">Next</string>
+    <string name="history_previous">Previous</string>
+    <!-- Under a day's name: how many songs and how long. -->
+    <string name="history_day_summary">%1$s, %2$s</string>
+    <!-- The same, when most of it was at one time of day. %3$s is one of the texts below. -->
+    <string name="history_day_summary_when">%1$s, %2$s, %3$s</string>
+    <string name="history_mostly_morning">mostly in the morning</string>
+    <string name="history_mostly_afternoon">mostly in the afternoon</string>
+    <string name="history_mostly_evening">mostly in the evening</string>
+    <string name="history_mostly_night">mostly at night</string>
+    <string name="history_minutes">%1$d min</string>
+    <!-- Hours and minutes: 1 h 05. -->
+    <string name="history_hours">%1$d h %2$02d</string>
+    <string name="history_replay_day">Listen to this day again</string>
+    <string name="history_replay_morning">Listen to this morning again</string>
+    <string name="history_replay_afternoon">Listen to this afternoon again</string>
+    <string name="history_replay_evening">Listen to this evening again</string>
+    <string name="history_replay_night">Listen to this night again</string>
+    <!-- Above the name of the last day before this one with something played. -->
+    <string name="history_day_before">The time before</string>
+    <string name="history_day_emptied">Nothing left in History for this day</string>
+</resources>

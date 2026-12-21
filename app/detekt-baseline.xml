@@ -20,11 +20,15 @@
     <ID>CyclomaticComplexMethod:AgroUploader.kt:AgroUploader$private fun begin: Result&lt;Begin&gt;</ID>
     <ID>CyclomaticComplexMethod:AlbumScreen.kt:@Composable fun AlbumScreen</ID>
     <ID>CyclomaticComplexMethod:AppIntentHandler.kt:AppIntentHandler$private fun openLink</ID>
+    <ID>CyclomaticComplexMethod:CalendarGestures.kt:internal fun Modifier.zoomsHistory: Modifier</ID>
     <ID>CyclomaticComplexMethod:CarouselPlaybackSync.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable internal fun CarouselPlaybackSync</ID>
     <ID>CyclomaticComplexMethod:ConnectionsTab.kt:internal fun LazyListScope.connectionsTab</ID>
+    <ID>CyclomaticComplexMethod:DeckCard.kt:@Composable internal fun DeckCard</ID>
+    <ID>CyclomaticComplexMethod:DeckWords.kt:@Composable internal fun deckWords: DeckWords</ID>
     <ID>CyclomaticComplexMethod:DownloadWorker.kt:DownloadWorker$override suspend fun doWork: Result</ID>
     <ID>CyclomaticComplexMethod:ElasticSwipeBox.kt:@Composable fun ElasticSwipeBox</ID>
     <ID>CyclomaticComplexMethod:EmbeddingMatcher.kt:EmbeddingMatcher$suspend fun match: EmbeddingRepository.Match?</ID>
+    <ID>CyclomaticComplexMethod:HomeScreen.kt:@Composable fun HomeScreen</ID>
     <ID>CyclomaticComplexMethod:HomeScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun HomeScreen</ID>
     <ID>CyclomaticComplexMethod:Id3Lyrics.kt:Id3Lyrics$fun read: FileLyrics?</ID>
     <ID>CyclomaticComplexMethod:Id3Lyrics.kt:Id3Lyrics$internal fun decodeSylt: List&lt;LyricLine&gt;</ID>
@@ -70,6 +74,7 @@
     <ID>CyclomaticComplexMethod:WanderApp.kt:@Composable fun WanderApp</ID>
     <ID>CyclomaticComplexMethod:WanderAppOverlays.kt:@Composable internal fun BoxScope.WanderAppOverlays</ID>
     <ID>CyclomaticComplexMethod:YouTubeEntityLinks.kt:internal fun youTubeEntity: YouTubeEntity?</ID>
+    <ID>DestructuringDeclarationWithTooManyEntries:DeckCard.kt:val (scenes, pages, texts, buttons, progress) = slots</ID>
     <ID>EmptyFunctionBlock:EmbeddingRecordingIdentityTest.kt:EmbeddingRecordingIdentityTest.FakeTrackDao${ }</ID>
     <ID>EmptyFunctionBlock:EmbeddingRecordingIdentityTest.kt:EmbeddingRecordingIdentityTest.FakeTrackDao${}</ID>
     <ID>EmptyFunctionBlock:EmbeddingRecordingIdentityTest.kt:EmbeddingRecordingIdentityTest.FakeTrackEmbeddingDao${}</ID>
@@ -702,6 +707,9 @@
     <ID>LongMethod:ConnectionsTab.kt:internal fun LazyListScope.connectionsTab</ID>
     <ID>LongMethod:CuteAvatarFeatures.kt:internal fun DrawScope.drawEyes</ID>
     <ID>LongMethod:DatabaseTooOldScreen.kt:@Composable internal fun DatabaseTooOldScreen</ID>
+    <ID>LongMethod:DayCard.kt:@Composable internal fun DayCard</ID>
+    <ID>LongMethod:DeckCard.kt:@Composable internal fun DeckCard</ID>
+    <ID>LongMethod:DeckCards.kt:@Composable internal fun DeckCards</ID>
     <ID>LongMethod:DiscoveredPlaylistsGrid.kt:@Composable private fun ExpressiveConnectedBanner</ID>
     <ID>LongMethod:DockSearchField.kt:@Composable internal fun DockSearchField</ID>
     <ID>LongMethod:DownloadSettingsCard.kt:@Composable internal fun DownloadSettingsCard</ID>
@@ -711,7 +719,10 @@
     <ID>LongMethod:FingerprintsScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun FingerprintsScreen</ID>
     <ID>LongMethod:FullScreenLyrics.kt:@Composable private fun LyricsScaffold</ID>
     <ID>LongMethod:GesturePreview.kt:@Composable internal fun GesturePreview</ID>
+    <ID>LongMethod:HistoryStage.kt:@Composable internal fun HistoryStage</ID>
     <ID>LongMethod:HomeEditBar.kt:@Composable internal fun HomeEditBar</ID>
+    <ID>LongMethod:HomeFeed.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun HomeFeed</ID>
+    <ID>LongMethod:HomeScreen.kt:@Composable fun HomeScreen</ID>
     <ID>LongMethod:HomeScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun HomeScreen</ID>
     <ID>LongMethod:HomeShelves.kt:internal fun LazyListScope.homeSection</ID>
     <ID>LongMethod:ImmersivePlayerLayout.kt:@Composable internal fun ImmersivePlayerLayout</ID>
@@ -852,6 +863,7 @@
     <ID>MagicNumber:BlendBanner.kt:5</ID>
     <ID>MagicNumber:BlendInvites.kt:3</ID>
     <ID>MagicNumber:BlendInvites.kt:4</ID>
+    <ID>MagicNumber:CalendarCanvas.kt:0.01f</ID>
     <ID>MagicNumber:CatalogVectorCodec.kt:CatalogVectorCodec$16</ID>
     <ID>MagicNumber:CatalogVectorCodec.kt:CatalogVectorCodec$4</ID>
     <ID>MagicNumber:CircleAnthemCard.kt:0.02f</ID>
@@ -900,6 +912,30 @@
     <ID>MagicNumber:CuteAvatarFeatures.kt:3</ID>
     <ID>MagicNumber:CuteAvatarFeatures.kt:4</ID>
     <ID>MagicNumber:CuteAvatarFeatures.kt:5</ID>
+    <ID>MagicNumber:DayCard.kt:1.1f</ID>
+    <ID>MagicNumber:DayCard.kt:2.4f</ID>
+    <ID>MagicNumber:DaySummary.kt:11</ID>
+    <ID>MagicNumber:DaySummary.kt:12</ID>
+    <ID>MagicNumber:DaySummary.kt:17</ID>
+    <ID>MagicNumber:DaySummary.kt:18</ID>
+    <ID>MagicNumber:DaySummary.kt:23</ID>
+    <ID>MagicNumber:DaySummary.kt:5</ID>
+    <ID>MagicNumber:DeckCard.kt:0.01f</ID>
+    <ID>MagicNumber:DeckCard.kt:0.5f</ID>
+    <ID>MagicNumber:DeckCard.kt:0.67f</ID>
+    <ID>MagicNumber:DeckCard.kt:2.4f</ID>
+    <ID>MagicNumber:DeckCard.kt:3f</ID>
+    <ID>MagicNumber:DeckCards.kt:0.5f</ID>
+    <ID>MagicNumber:DeckScenes.kt:0.016f</ID>
+    <ID>MagicNumber:DeckScenes.kt:0.02f</ID>
+    <ID>MagicNumber:DeckScenes.kt:0.17f</ID>
+    <ID>MagicNumber:DeckScenes.kt:0.5f</ID>
+    <ID>MagicNumber:DeckScenes.kt:0.84f</ID>
+    <ID>MagicNumber:DeckWords.kt:11</ID>
+    <ID>MagicNumber:DeckWords.kt:12</ID>
+    <ID>MagicNumber:DeckWords.kt:17</ID>
+    <ID>MagicNumber:DeckWords.kt:5</ID>
+    <ID>MagicNumber:DeckWords.kt:60</ID>
     <ID>MagicNumber:DecryptingRelayStream.kt:DecryptingRelayStream$0xFF</ID>
     <ID>MagicNumber:DeezerAccountTier.kt:DeezerAccountTier.FREE$128</ID>
     <ID>MagicNumber:DeezerAccountTier.kt:DeezerAccountTier.HIFI$1411</ID>
@@ -926,6 +962,7 @@
     <ID>MagicNumber:FriendCodePanel.kt:3</ID>
     <ID>MagicNumber:GesturePreview.kt:0.5f</ID>
     <ID>MagicNumber:GesturePreview.kt:3f</ID>
+    <ID>MagicNumber:HistoryTitles.kt:1.8f</ID>
     <ID>MagicNumber:HomeSectionOps.kt:11</ID>
     <ID>MagicNumber:HomeSectionOps.kt:12</ID>
     <ID>MagicNumber:HomeSectionOps.kt:17</ID>
@@ -1148,10 +1185,14 @@
     <ID>MatchingDeclarationName:AddToPlaylistHost.kt:AddToPlaylistController</ID>
     <ID>MatchingDeclarationName:AgroPairingDialog.kt:AgroPairingMode</ID>
     <ID>MatchingDeclarationName:CollapsingHeaderState.kt:CollapsingTitleState</ID>
+    <ID>MatchingDeclarationName:DayPage.kt:DayPageActions</ID>
+    <ID>MatchingDeclarationName:DaySummary.kt:DayPart</ID>
     <ID>MatchingDeclarationName:DeezerQualityRow.kt:DeezerQualityChoice</ID>
     <ID>MatchingDeclarationName:ElasticSwipeBox.kt:SwipeSide</ID>
     <ID>MatchingDeclarationName:EpisodePanels.kt:EpisodePanel</ID>
     <ID>MatchingDeclarationName:HeroActionButton.kt:HeroActionTint</ID>
+    <ID>MatchingDeclarationName:HistoryActions.kt:HistoryPress</ID>
+    <ID>MatchingDeclarationName:HistoryStage.kt:HistoryView</ID>
     <ID>MatchingDeclarationName:HomeShelves.kt:HomeShelfStates</ID>
     <ID>MatchingDeclarationName:InnerTubeAlbumParsing.kt:AlbumHeader</ID>
     <ID>MatchingDeclarationName:LibraryPages.kt:LibraryPageActions</ID>
@@ -1673,6 +1714,7 @@
     <ID>ReturnCount:FileLyrics.kt:FileLyrics$fun toLyricsData: LyricsData?</ID>
     <ID>ReturnCount:FingerprintBatchPlanner.kt:FingerprintBatchPlanner$fun isBackedOff: Boolean</ID>
     <ID>ReturnCount:FingerprintTrackProcessor.kt:FingerprintTrackProcessor$private suspend fun audioSourceFor: Pair&lt;String, Map&lt;String, String&gt;&gt;?</ID>
+    <ID>ReturnCount:FreshAlbum.kt:internal fun freshAlbumOf: FreshAlbum?</ID>
     <ID>ReturnCount:FriendKeyDirectory.kt:FriendKeyDirectory$suspend fun keysFor: Map&lt;String, String&gt;</ID>
     <ID>ReturnCount:GrantBinding.kt:GrantBinding$fun sealingKey: String?</ID>
     <ID>ReturnCount:HomeSectionOps.kt:internal fun List&lt;HomeSection&gt;.withSection: List&lt;HomeSection&gt;</ID>
@@ -1869,7 +1911,9 @@
     <ID>TooManyFunctions:DropDao.kt:DropDao</ID>
     <ID>TooManyFunctions:DropNotifier.kt:DropNotifier</ID>
     <ID>TooManyFunctions:HistoryDao.kt:HistoryDao : HistoryEditQueries</ID>
+    <ID>TooManyFunctions:HistoryMover.kt:HistoryMover : PulledPage</ID>
     <ID>TooManyFunctions:HomeLayoutActions.kt:HomeLayoutActions</ID>
+    <ID>TooManyFunctions:HomeShelfRepository.kt:HomeShelfRepository</ID>
     <ID>TooManyFunctions:HomeViewModel.kt:HomeViewModel : ViewModel</ID>
     <ID>TooManyFunctions:IMusicSource.kt:IMusicSource</ID>
     <ID>TooManyFunctions:InnerTubeParsing.kt:com.wander.android.data.sources.ytmusic.InnerTubeParsing.kt</ID>

@@ -93,7 +93,10 @@ class HomeShelfRepository @Inject constructor(
     }
 
     /** How many times something was played in each month of [year], January first. */
-    suspend fun getMonthlyPlays(year: Int, zone: ZoneId = ZoneId.systemDefault()): List<Int> = withContext(Dispatchers.IO) {
+    suspend fun getMonthlyPlays(
+        year: Int,
+        zone: ZoneId = ZoneId.systemDefault()
+    ): List<Int> = withContext(Dispatchers.IO) {
         val start = LocalDate.of(year, 1, 1)
         val counts = IntArray(MONTHS)
         historyDao.getPlayTimesBetween(

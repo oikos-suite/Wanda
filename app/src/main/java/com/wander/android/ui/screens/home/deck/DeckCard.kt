@@ -113,7 +113,8 @@ internal fun DeckCard(
         val text = texts.map { it.measure(Constraints(maxWidth = textWidth)) }
         val button = buttons.map { it.measure(Constraints()) }
         val line = progress.map {
-            it.measure(Constraints.fixed((width - ProgressEnd.roundToPx() - TextInset.roundToPx()).coerceAtLeast(0), 4.dp.roundToPx()))
+            val length = (width - ProgressEnd.roundToPx() - TextInset.roundToPx()).coerceAtLeast(0)
+            it.measure(Constraints.fixed(length, 4.dp.roundToPx()))
         }
         val back = backs.map { it.measure(Constraints()) }
 
@@ -127,6 +128,9 @@ internal fun DeckCard(
                         transformOrigin = TransformOrigin(0f, 0f)
                         scaleX = grown
                         scaleY = grown
+                        // Drawn for the top of a card, it comes down to the middle of the page's taller head.
+                        val spare = hero - WordsOverlap.toPx() - width * SCENE_HEIGHT
+                        translationY += opened * (spare / 2).coerceAtLeast(0f)
                     }
                 }
             }
@@ -146,12 +150,15 @@ internal fun DeckCard(
             val shown = lettering * (1f - opened * 4f).coerceIn(0f, 1f)
             if (shown > 0.01f) {
                 button.forEach {
-                    it.placeWithLayer(width - it.width - ButtonInset.roundToPx(), height - it.height - ButtonFoot.roundToPx()) {
+                    val x = width - it.width - ButtonInset.roundToPx()
+                    it.placeWithLayer(x, height - it.height - ButtonFoot.roundToPx()) {
                         alpha = shown
                     }
                 }
                 line.forEach {
-                    it.placeWithLayer(TextInset.roundToPx(), height - it.height - TextInset.roundToPx()) { alpha = shown }
+                    it.placeWithLayer(TextInset.roundToPx(), height - it.height - TextInset.roundToPx()) {
+                        alpha = shown
+                    }
                 }
             }
             if (opened > 0.67f) {
@@ -193,6 +200,9 @@ private val SheetRise = 150.dp
 
 /** How far up the head picture the words start: just inside the sheet that overlaps it. */
 private val WordsOverlap = 16.dp
+
+/** How far down a drawn scene reaches, as a share of the card's width. */
+private const val SCENE_HEIGHT = 0.6f
 
 /** The words are gone well before the card is a thumbnail. */
 private const val LETTERING_FOLD = 3.2f

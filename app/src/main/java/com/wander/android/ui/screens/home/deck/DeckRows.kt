@@ -62,7 +62,9 @@ private fun SongRows(card: HomeCard, tracks: List<UnifiedTrack>, opening: () -> 
 @Composable
 private fun ReplayRows(opening: () -> Float) {
     when (val summary = LocalReplaySummary.current) {
-        ReplaySummary.Loading -> Column { repeat(REPLAY_ROWS) { SkeletonRow(leadingSize = 44.dp, leadingShape = CoverShape) } }
+        ReplaySummary.Loading -> Column {
+            repeat(REPLAY_ROWS) { SkeletonRow(leadingSize = 44.dp, leadingShape = CoverShape) }
+        }
         ReplaySummary.Failed -> Text(
             text = stringResource(R.string.replay_error_load),
             style = MaterialTheme.typography.bodyMedium,
@@ -118,7 +120,13 @@ private fun <T> RowGroup(
 
 @Composable
 private fun TrackLine(title: String, detail: String, artworkUrl: String?) {
-    Artwork(url = artworkUrl, contentDescription = null, sizeDp = 44.dp, shape = CoverShape, modifier = Modifier.size(44.dp))
+    Artwork(
+        url = artworkUrl,
+        contentDescription = null,
+        sizeDp = 44.dp,
+        shape = CoverShape,
+        modifier = Modifier.size(44.dp)
+    )
     RowWords(title, detail)
 }
 
@@ -152,7 +160,9 @@ internal fun Modifier.risesWith(opening: () -> Float, order: Int): Modifier = gr
 /** The track a session is on, then what it had queued after it. */
 private fun HomeCard.Resume.upNext(): List<Triple<String, String, String?>> =
     listOf(Triple(session.trackTitle, session.artistName, artworkUrl)) +
-        session.queue.drop(session.queueIndex + 1).take(QUEUE_SHOWN).map { Triple(it.trackTitle, it.artistName, it.artworkUrl) }
+        session.queue.drop(session.queueIndex + 1).take(QUEUE_SHOWN).map {
+            Triple(it.trackTitle, it.artistName, it.artworkUrl)
+        }
 
 /** The Replay card's page content, read only once that page is opened. */
 internal val LocalReplaySummary = compositionLocalOf<ReplaySummary> { ReplaySummary.Loading }

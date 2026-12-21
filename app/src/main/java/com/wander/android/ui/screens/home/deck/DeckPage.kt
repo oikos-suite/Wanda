@@ -87,7 +87,9 @@ private fun pageButtons(card: HomeCard, actions: DeckActions, busy: DeckBusy): L
     is HomeCard.Resume -> listOf(
         MenuAction(
             icon = Icons.Rounded.PlayArrow,
-            label = stringResource(if (busy.isResuming) R.string.session_finding_here else R.string.session_continue_here),
+            label = stringResource(
+                if (busy.isResuming) R.string.session_finding_here else R.string.session_continue_here
+            ),
             emphasis = ActionEmphasis.PRIMARY,
             onClick = { actions.resume(card.session) }
         ),

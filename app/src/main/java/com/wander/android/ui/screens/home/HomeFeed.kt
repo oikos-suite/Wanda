@@ -111,7 +111,9 @@ internal fun HomeFeed(
 
                 // The cards are drawn over the list; this is only the room they rest in.
                 if (deck.isShown) {
-                    item(key = "deck", contentType = "deck") { Spacer(Modifier.height((CARD_TOP_ROOM + CARD_HEIGHT).dp)) }
+                    item(key = "deck", contentType = "deck") {
+                        Spacer(Modifier.height((CARD_TOP_ROOM + CARD_HEIGHT).dp))
+                    }
                 }
 
                 // Only earns its row when there is more than one backend to choose between.

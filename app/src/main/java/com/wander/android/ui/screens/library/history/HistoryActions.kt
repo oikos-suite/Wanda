@@ -1,4 +1,4 @@
-package com.wander.android.ui.screens.library
+package com.wander.android.ui.screens.library.history
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckBox
@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.wander.android.R
 import com.wander.android.data.model.HistoryTrack
+import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.data.repository.artistIdFor
 import com.wander.android.ui.components.ActionEmphasis
 import com.wander.android.ui.components.AddToPlaylistController
@@ -18,18 +19,21 @@ import com.wander.android.ui.components.rememberConfirmState
 import com.wander.android.ui.components.selection.SelectedTrack
 import com.wander.android.ui.components.selection.SelectionAction
 
-/** The long-press sheet for one play in History, with Remove from history. */
+/** What a long press in History is about: a track, and the one play of it that was pressed, if it was one. */
+internal class HistoryPress(val track: UnifiedTrack, val entry: HistoryTrack? = null)
+
+/** The long-press sheet in History; for one play, with Remove from history and Select. */
 @Composable
 internal fun HistoryTrackActions(
-    entry: HistoryTrack,
+    press: HistoryPress,
     viewModel: HistoryViewModel,
     addToPlaylist: AddToPlaylistController,
     onOpenArtist: (String, String?) -> Unit,
     onOpenAlbum: (String) -> Unit,
-    onSelect: () -> Unit,
+    onSelect: (HistoryTrack) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val track = entry.track
+    val track = press.track
     TrackActionsSheet(
         track = track,
         isLiked = track.isLiked,
@@ -38,7 +42,7 @@ internal fun HistoryTrackActions(
         onStartRadio = { viewModel.startRadio(track) },
         onToggleLike = { viewModel.toggleLike(track) },
         // This one play, not every play of the track: the log is one row per listen.
-        onRemove = { viewModel.removeEntry(entry) },
+        onRemove = press.entry?.let { { viewModel.removeEntry(it) } },
         removeLabel = stringResource(R.string.history_remove_entry),
         onOpenArtist = track.artist
             .takeIf { it.isNotBlank() }
@@ -51,7 +55,7 @@ internal fun HistoryTrackActions(
         } else {
             null
         },
-        onSelect = onSelect
+        onSelect = press.entry?.let { { onSelect(it) } }
     )
 }
 
@@ -66,27 +70,29 @@ internal fun historySelectionActions(viewModel: HistoryViewModel): List<Selectio
 )
 
 /**
- * The header's Select and Clear history, as a small connected group. Clear stays behind a
- * confirmation: one tap from the header must not empty the log. Select starts a selection on the
- * newest play, the same selection a long press starts.
+ * What the bar offers at [level]: on a day's page, to start a selection on its newest play, the same
+ * selection a long press starts; over the calendar, to clear the whole history, behind a
+ * confirmation, since one tap must not empty the log.
  */
 @Composable
-internal fun historyHeaderActions(onSelect: () -> Unit, onClear: () -> Unit): List<MenuAction> {
+internal fun historyBarActions(level: HistoryLevel, onSelect: (() -> Unit)?, onClear: () -> Unit): List<MenuAction> {
     val confirm = rememberConfirmState()
     val title = stringResource(R.string.history_clear_confirm_title)
     val message = stringResource(R.string.history_clear_confirm_message)
     val action = stringResource(R.string.history_clear_confirm_action)
+    if (level == HistoryLevel.DAY) {
+        val select = stringResource(R.string.selection_select)
+        return listOfNotNull(
+            onSelect?.let {
+                MenuAction(Icons.Rounded.CheckBox, select, ActionEmphasis.ICON, onClick = it)
+            }
+        )
+    }
     return listOf(
-        MenuAction(
-            icon = Icons.Rounded.CheckBox,
-            label = stringResource(R.string.selection_select),
-            emphasis = ActionEmphasis.ICON,
-            onClick = onSelect
-        ),
         MenuAction(
             icon = Icons.Rounded.DeleteSweep,
             label = stringResource(R.string.history_clear_all),
-            emphasis = ActionEmphasis.DANGER,
+            emphasis = ActionEmphasis.ICON,
             onClick = { confirm.ask(ConfirmRequest(title, message, action, onClear)) }
         )
     )

@@ -20,6 +20,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -39,6 +40,8 @@ import com.wander.android.ui.components.glassSource
 import com.wander.android.ui.components.rememberHaptics
 import com.wander.android.ui.components.rememberPageGlass
 import dev.chrisbanes.haze.HazeState
+import kotlin.math.abs
+import kotlinx.coroutines.launch
 
 /**
  * Home's [list] with its stack of cards over it. The list leaves an empty item where the stack
@@ -124,15 +127,17 @@ internal fun HomeDeck(
 private fun FoldSettle(deck: DeckState, listState: LazyListState, geometry: DeckGeometry, fold: () -> Float) {
     val density = LocalDensity.current
     val spec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
-    val isScrolling = listState.isScrollInProgress
-    LaunchedEffect(isScrolling, geometry) {
-        val folded = fold()
-        if (isScrolling || deck.openKey != null || folded <= 0f || folded >= 1f) return@LaunchedEffect
+    LaunchedEffect(deck, listState, geometry, fold, density, spec) {
         val travel = with(density) { geometry.foldTravel.dp.toPx() }
-        when {
-            folded < IN_BAR -> listState.animateScrollBy(-folded * travel, spec)
+        snapshotFlow { listState.isScrollInProgress }.collect { isScrolling ->
+            val folded = fold()
+            val left = if (folded < IN_BAR) -folded * travel else (1f - folded) * travel
+            val isAtRest = !isScrolling && deck.openKey == null
             // A page too short to scroll any further leaves them where they are.
-            listState.canScrollForward -> listState.animateScrollBy((1f - folded) * travel, spec)
+            val canMove = abs(left) >= 1f && (left < 0f || listState.canScrollForward)
+            if (!isAtRest || !canMove) return@collect
+            // On its own, so that a finger taking the list back ends this scroll and not the watch.
+            launch { listState.animateScrollBy(left, spec) }
         }
     }
 }

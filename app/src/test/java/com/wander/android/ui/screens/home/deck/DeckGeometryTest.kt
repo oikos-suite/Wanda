@@ -31,7 +31,11 @@ class DeckGeometryTest {
     @Test
     fun `a card a little further back is a little higher and smaller`() {
         val poses = List(3) { geometry.pose(it, 5, 0f, 0f) }
-        assertTrue(poses.zipWithNext().all { (near, far) -> far.y < near.y && far.scale < near.scale && far.dim > near.dim })
+        assertTrue(
+            poses.zipWithNext().all { (near, far) ->
+                far.y < near.y && far.scale < near.scale && far.dim > near.dim
+            }
+        )
         assertTrue(poses.zipWithNext().all { (near, far) -> far.layer < near.layer })
     }
 

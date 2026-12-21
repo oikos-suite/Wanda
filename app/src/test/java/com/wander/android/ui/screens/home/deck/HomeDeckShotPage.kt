@@ -87,7 +87,9 @@ internal fun HomeDeckShotPage(dark: Boolean) {
                                     label = SourceType::shortNameRes
                                 )
                             }
-                            items(ShotTracks.size * 3) { TrackRow(track = ShotTracks[it % ShotTracks.size], onPlay = {}) }
+                            items(ShotTracks.size * 3) {
+                                TrackRow(track = ShotTracks[it % ShotTracks.size], onPlay = {})
+                            }
                         }
                     }
                 }

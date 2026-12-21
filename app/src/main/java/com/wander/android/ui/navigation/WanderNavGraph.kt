@@ -10,10 +10,10 @@ import com.wander.android.core.playback.PlayerConnection
 import com.wander.android.ui.screens.album.AlbumScreen
 import com.wander.android.ui.screens.artist.ArtistScreen
 import com.wander.android.ui.screens.home.HomeScreen
-import com.wander.android.ui.screens.library.HistoryScreen
 import com.wander.android.ui.screens.library.LibraryScreen
 import com.wander.android.ui.screens.library.PodcastSearchScreen
 import com.wander.android.ui.screens.library.PodcastSubscriptionsScreen
+import com.wander.android.ui.screens.library.history.HistoryScreen
 import com.wander.android.ui.screens.playlist.PlaylistScreen
 import com.wander.android.ui.screens.queue.QueueScreen
 

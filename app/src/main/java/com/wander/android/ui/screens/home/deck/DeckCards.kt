@@ -1,6 +1,5 @@
 package com.wander.android.ui.screens.home.deck
 
-import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -26,8 +25,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
-import com.wander.android.ui.components.backResistance
-import kotlin.coroutines.cancellation.CancellationException
+import com.wander.android.ui.components.PulledPageBack
+import com.wander.android.ui.components.rememberPagePull
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -48,17 +47,9 @@ internal fun DeckCards(
     modifier: Modifier = Modifier
 ) {
     val cards = deck.cards
-    val pull = rememberPagePull(deck, mover)
+    val pull = rememberPagePull(mover)
     DeckArrival(deck)
-    PredictiveBackHandler(enabled = deck.isPageUp) { events ->
-        try {
-            events.collect { mover.pullTo(1f - backResistance(it.progress) * BACK_SHRINK) }
-            mover.close()
-        } catch (cancelled: CancellationException) {
-            mover.reopen()
-            throw cancelled
-        }
-    }
+    PulledPageBack(mover)
 
     Layout(
         content = {
@@ -145,7 +136,11 @@ private fun Modifier.deckTouch(
         enabled = deck.openKey == null,
         onClickLabel = stringResource(R.string.home_deck_open_card)
     ) {
-        if (isInReach) mover.open(card.key) else mover.turnBy(depthOf(index, deck.cards.size, deck.turn.value).roundToInt())
+        if (isInReach) {
+            mover.open(card.key)
+        } else {
+            mover.turnBy(depthOf(index, deck.cards.size, deck.turn.value).roundToInt())
+        }
     }
     return when {
         deck.openKey == card.key -> touchable
@@ -184,6 +179,5 @@ private fun DeckArrival(deck: DeckState) {
 internal const val IN_BAR = 0.5f
 private const val INVISIBLE = 0.01f
 private const val PRESS_SINK = 0.035f
-private const val BACK_SHRINK = 0.14f
 private const val DEAL_AFTER_MS = 120L
 private const val DEAL_STEP_MS = 70L

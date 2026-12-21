@@ -27,7 +27,12 @@ import com.wander.android.ui.components.MenuAction
  * here, so it has no edge where this item ends.
  */
 @Composable
-internal fun HomeHeader(greeting: String, actions: List<MenuAction>, actionsPinned: Boolean, modifier: Modifier = Modifier) {
+internal fun HomeHeader(
+    greeting: String,
+    actions: List<MenuAction>,
+    actionsPinned: Boolean,
+    modifier: Modifier = Modifier
+) {
     Column(modifier) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -60,7 +65,11 @@ internal fun HomeHeader(greeting: String, actions: List<MenuAction>, actionsPinn
  * exists, and the sheet behind it is where "still playing" actually means something.
  */
 @Composable
-internal fun homeActions(hasSession: Boolean, onOpenSessions: () -> Unit, onOpenSettings: () -> Unit): List<MenuAction> {
+internal fun homeActions(
+    hasSession: Boolean,
+    onOpenSessions: () -> Unit,
+    onOpenSettings: () -> Unit
+): List<MenuAction> {
     val settings = MenuAction(Icons.Rounded.Settings, stringResource(R.string.nav_settings), onClick = onOpenSettings)
     val devices = MenuAction(
         Icons.Rounded.Devices,

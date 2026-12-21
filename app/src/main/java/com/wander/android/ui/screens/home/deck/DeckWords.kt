@@ -66,7 +66,8 @@ private fun addedLabel(album: FreshAlbum): String {
         days == 1 -> stringResource(R.string.home_deck_added_yesterday)
         else -> pluralStringResource(R.plurals.home_deck_added_days, days, days)
     }
-    return if (album.source == SourceType.NAVIDROME) stringResource(R.string.home_deck_added_on_server, added) else added
+    if (album.source != SourceType.NAVIDROME) return added
+    return stringResource(R.string.home_deck_added_on_server, added)
 }
 
 private fun picksTitle(time: LocalTime): Int = when (time.hour) {

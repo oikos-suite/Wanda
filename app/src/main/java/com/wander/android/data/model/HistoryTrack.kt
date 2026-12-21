@@ -7,7 +7,7 @@ import androidx.compose.runtime.Immutable
  *
  * [UnifiedTrack] alone cannot carry this — a track is played many times, and the History screen's
  * whole point is showing each of those times, not the track's latest [UnifiedTrack.lastPlayedTimestamp].
- * [historyId] is the paging key, since a track's own id repeats once per play.
+ * [historyId] is what tells rows apart, since a track's own id repeats once per play.
  */
 @Immutable
 data class HistoryTrack(

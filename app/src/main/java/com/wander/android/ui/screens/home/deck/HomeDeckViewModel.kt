@@ -89,11 +89,11 @@ internal class HomeDeckViewModel @Inject constructor(
         cards.filterNotNull()
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MS), emptyList())
 
-    private val _summary = MutableStateFlow<ReplaySummary>(ReplaySummary.Loading)
-    val replaySummary: StateFlow<ReplaySummary> = _summary.asStateFlow()
+    private val _replaySummary = MutableStateFlow<ReplaySummary>(ReplaySummary.Loading)
+    val replaySummary: StateFlow<ReplaySummary> = _replaySummary.asStateFlow()
 
-    private val _joining = MutableStateFlow(false)
-    val isJoining: StateFlow<Boolean> = _joining.asStateFlow()
+    private val _isJoining = MutableStateFlow(false)
+    val isJoining: StateFlow<Boolean> = _isJoining.asStateFlow()
 
     /** Read each time Home comes on screen, never on a timer. */
     fun refresh() {
@@ -122,13 +122,13 @@ internal class HomeDeckViewModel @Inject constructor(
 
     /** Joins, then calls [onJoined]; a jam that ended meanwhile leaves the stack instead. */
     fun join(jam: FriendJam, onJoined: () -> Unit) {
-        if (_joining.value) return
-        _joining.value = true
+        if (_isJoining.value) return
+        _isJoining.value = true
         viewModelScope.launch {
             jams.joinFriendJam(jam.id)
                 .onSuccess { onJoined() }
                 .onFailure { refresh() }
-            _joining.value = false
+            _isJoining.value = false
         }
     }
 
@@ -142,16 +142,16 @@ internal class HomeDeckViewModel @Inject constructor(
 
     /** The year's album, artist and song, once its card is opened. */
     fun loadReplay(year: Int) {
-        if (_summary.value is ReplaySummary.Ready) return
-        _summary.value = ReplaySummary.Loading
+        if (_replaySummary.value is ReplaySummary.Ready) return
+        _replaySummary.value = ReplaySummary.Loading
         viewModelScope.launch {
             val report = replayArchive.saved(year) ?: replay.report(year).getOrElse { cause ->
                 Log.w(TAG, "Replay for $year could not be read: ${cause.javaClass.simpleName}")
-                _summary.value = ReplaySummary.Failed
+                _replaySummary.value = ReplaySummary.Failed
                 return@launch
             }
             val covers = replayArtwork.resolve(report)
-            _summary.value = ReplaySummary.Ready(
+            _replaySummary.value = ReplaySummary.Ready(
                 album = report.topAlbums.firstOrNull()?.let { ReplaySummary.Top(it.name, covers.albums[it.name]) },
                 artist = report.topArtists.firstOrNull()?.let { ReplaySummary.Top(it.name, covers.artists[it.name]) },
                 track = report.topTracks.firstOrNull()?.let { ReplaySummary.Top(it.name, covers.tracks[it.name]) }

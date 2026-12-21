@@ -80,7 +80,9 @@ internal fun DeckCardButton(
         is HomeCard.Resume -> PlayButton(look, busy.isResuming) { actions.resume(card.session) }
         is HomeCard.Picks -> PlayButton(look, false) { actions.play(card, card.tracks, 0) }
         is HomeCard.NewAlbum -> PlayButton(look, false) { actions.play(card, card.album.tracks, 0) }
-        is HomeCard.LiveJam -> WordButton(R.string.home_deck_jam_join, look, enabled = !busy.isJoining) { actions.join(card.jam) }
+        is HomeCard.LiveJam -> WordButton(R.string.home_deck_jam_join, look, enabled = !busy.isJoining) {
+            actions.join(card.jam)
+        }
         is HomeCard.Replay -> WordButton(R.string.home_deck_replay_open, look, enabled = true, onOpen)
     }
 }
