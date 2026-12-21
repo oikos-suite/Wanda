@@ -74,9 +74,10 @@ private fun ArtistAlbumLine(
     onOpenArtist: ((String, String?) -> Unit)?,
     onOpenAlbum: ((String) -> Unit)?
 ) {
+    // Scrolls as one line: each half scrolling on its own ran the album's name under the artist's.
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
+        modifier = Modifier.padding(top = 4.dp).scrollingTitle()
     ) {
         Text(
             text = track.artist,
@@ -84,8 +85,7 @@ private fun ArtistAlbumLine(
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.primary,
             maxLines = 1,
-            overflow = TextOverflow.Clip,
-            modifier = Modifier.scrollingTitle()
+            modifier = Modifier
                 // The name is the way to the artist's page, from the one screen that is always
                 // about the track playing.
                 .clip(MaterialTheme.shapes.extraSmall)
@@ -102,8 +102,7 @@ private fun ArtistAlbumLine(
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
-                overflow = TextOverflow.Clip,
-                modifier = Modifier.scrollingTitle()
+                modifier = Modifier
                     .clip(MaterialTheme.shapes.extraSmall)
                     .clickable(role = Role.Button, enabled = albumId != null && onOpenAlbum != null) {
                         albumId?.let { onOpenAlbum?.invoke(it) }

@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -39,13 +39,13 @@ internal fun MenuLinkGroup(actions: List<MenuAction>, modifier: Modifier = Modif
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(LinkHeight)
+                    .heightIn(min = LinkHeight)
                     .trackPress(morph)
                     .clip(morph.shape(index, actions.size))
                     .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                     .clickable(role = Role.Button, onClick = action.onClick)
                     .pressShrink(morph)
-                    .padding(start = 10.dp, end = 12.dp)
+                    .padding(start = 10.dp, end = 12.dp, top = 6.dp, bottom = 6.dp)
             ) {
                 Box(
                     contentAlignment = Alignment.Center,

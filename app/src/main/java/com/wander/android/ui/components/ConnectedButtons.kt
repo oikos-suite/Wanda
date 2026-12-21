@@ -10,11 +10,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -70,7 +73,7 @@ private fun RowScope.ConnectedButton(
                 modifier = Modifier.padding(horizontal = 6.dp)
             ) {
                 Icon(action.icon, contentDescription = null, modifier = Modifier.size(24.dp))
-                FittedText(text, MaterialTheme.typography.labelMedium, MinLabelSize, Modifier.padding(top = 6.dp))
+                FittedText(text, MaterialTheme.typography.labelMedium, smallestLabel(), Modifier.padding(top = 6.dp))
             }
         } else {
             Row(
@@ -83,7 +86,7 @@ private fun RowScope.ConnectedButton(
                 // An empty text leaves the icon alone, for a page's narrow segments beside a wide one.
                 if (text.isNotEmpty()) {
                     val style = if (hero) MaterialTheme.typography.titleMedium else MaterialTheme.typography.labelLarge
-                    FittedText(text, style, MinLabelSize, Modifier.padding(start = 8.dp))
+                    FittedText(text, style, smallestLabel(), Modifier.padding(start = 8.dp))
                 }
             }
         }
@@ -110,4 +113,10 @@ private fun connectedColors(action: MenuAction): Pair<Color, Color> {
 /** Whether a button starts or ends its group, and so has the group's round corners on that side. */
 private class Ends(val first: Boolean, val last: Boolean)
 
-private val MinLabelSize = 9.sp
+/**
+ * How far a segment's label steps down before it is cut: 9 dp on the glass whatever the phone's text
+ * size, so a long word in a narrow segment shrinks back to what it is by default, not less.
+ */
+@Composable
+@ReadOnlyComposable
+internal fun smallestLabel(): TextUnit = 9.sp / LocalDensity.current.fontScale

@@ -42,6 +42,7 @@ import com.wander.android.core.playback.PlayerConnection
 import com.wander.android.core.playback.progressOf
 import com.wander.android.core.playback.rememberPlaybackPosition
 import com.wander.android.data.model.UnifiedTrack
+import com.wander.android.ui.components.FixedHeightText
 import com.wander.android.ui.components.player.MiniBleedingCover
 import com.wander.android.ui.components.player.MiniCoverBleedWidth
 import com.wander.android.ui.components.player.MiniProgressHairline
@@ -150,14 +151,16 @@ fun MiniPlayer(
                     .padding(start = MiniTextInset, end = 8.dp)
                     .padding(vertical = MiniRowVerticalPadding)
             ) {
-                MiniStripText(
-                    track = track,
-                    contentAlpha = contentAlpha,
-                    swipeOffset = swipeOffset,
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(end = 8.dp)
-                )
+                FixedHeightText {
+                    MiniStripText(
+                        track = track,
+                        contentAlpha = contentAlpha,
+                        swipeOffset = swipeOffset,
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(end = 8.dp)
+                    )
+                }
                 MiniStripControls(
                     isPlaying = isPlaying,
                     isBuffering = isBuffering,

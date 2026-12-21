@@ -20,12 +20,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.ui.components.ActionEmphasis
 import com.wander.android.ui.components.PillButton
 import com.wander.android.ui.components.RoundBadge
+import com.wander.android.ui.components.largeText
 
 /**
  * One backend in the welcome flow, as a row of the sources group: a round badge, what it is, and
@@ -44,6 +44,8 @@ internal fun SourceSetupCard(
     leading: Boolean,
     modifier: Modifier = Modifier
 ) {
+    // Beside large text the pill left the description a word a line.
+    val below = largeText()
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -54,17 +56,13 @@ internal fun SourceSetupCard(
     ) {
         RoundBadge(icon)
         Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            Text(text = title, style = MaterialTheme.typography.bodyLarge)
             Text(
                 text = description,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            if (!isConfigured && below) SetUpButton(actionLabel, leading, onAction, Modifier.padding(top = 8.dp))
         }
         if (isConfigured) {
             Box(
@@ -78,12 +76,18 @@ internal fun SourceSetupCard(
                     modifier = Modifier.size(20.dp)
                 )
             }
-        } else {
-            PillButton(
-                text = actionLabel,
-                onClick = onAction,
-                emphasis = if (leading) ActionEmphasis.PRIMARY else ActionEmphasis.TONAL
-            )
+        } else if (!below) {
+            SetUpButton(actionLabel, leading, onAction)
         }
     }
+}
+
+@Composable
+private fun SetUpButton(label: String, leading: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    PillButton(
+        text = label,
+        onClick = onClick,
+        emphasis = if (leading) ActionEmphasis.PRIMARY else ActionEmphasis.TONAL,
+        modifier = modifier
+    )
 }

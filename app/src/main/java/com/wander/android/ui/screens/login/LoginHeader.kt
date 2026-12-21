@@ -29,7 +29,8 @@ internal fun LoginHeader(icon: ImageVector, title: String, note: String) {
             modifier = Modifier.padding(top = 18.dp)
         )
         Row(
-            verticalAlignment = Alignment.CenterVertically,
+            // On the first line, whatever the note's length.
+            verticalAlignment = Alignment.Top,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             modifier = Modifier.padding(top = 8.dp)
         ) {
@@ -37,7 +38,7 @@ internal fun LoginHeader(icon: ImageVector, title: String, note: String) {
                 Icons.Rounded.Lock,
                 contentDescription = null,
                 tint = scheme.onSurfaceVariant,
-                modifier = Modifier.size(16.dp)
+                modifier = Modifier.padding(top = 2.dp).size(16.dp)
             )
             Text(text = note, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
         }

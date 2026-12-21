@@ -45,6 +45,7 @@ import com.wander.android.R
 import com.wander.android.data.repository.MoodPreset
 import com.wander.android.ui.components.icon
 import com.wander.android.ui.components.label
+import com.wander.android.ui.components.largeText
 
 /** The moods two to a row, each a tile that starts its radio. */
 @Composable
@@ -110,7 +111,7 @@ private fun MoodTile(
         contentColor = MoodInk,
         border = if (playing) BorderStroke(3.dp, MoodInk) else null,
         modifier = modifier
-            .height(120.dp)
+            .height(if (largeText()) 168.dp else 120.dp)
             .semantics {
                 contentDescription = description
                 selected = playing

@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.core.database.dao.LibraryArtistRow
 import com.wander.android.ui.components.ArtistMonogram
+import com.wander.android.ui.components.largeText
 import com.wander.android.ui.components.nestedListInset
 
 /**
@@ -78,7 +79,7 @@ private fun ArtistCell(artist: LibraryArtistRow, onClick: () -> Unit) {
             text = artist.name,
             style = MaterialTheme.typography.titleSmall,
             textAlign = TextAlign.Center,
-            maxLines = 1,
+            maxLines = if (largeText()) 2 else 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(top = 8.dp)
         )

@@ -41,6 +41,9 @@ fi
 width="${size%x*}"; height="${size#*x}"
 # Up the page by about two thirds of a screen.
 down() { adb shell input swipe $((width / 2)) $((height * 3 / 4)) $((width / 2)) $((height / 5)) 500; sleep 1.5; }
+# To the top of a list, and a quarter of a screen further down it.
+top() { for _ in 1 2 3; do adb shell input swipe $((width / 2)) $((height * 2 / 5)) $((width / 2)) $((height * 9 / 10)) 200; done; sleep 1.5; }
+nudge() { adb shell input swipe $((width / 2)) $((height / 2)) $((width / 2)) $((height / 4)) 500; sleep 1.5; }
 # A page from its top to as far as the count of screens says.
 page() {
   shot "$1" "${3:-3}"
@@ -72,7 +75,7 @@ ui wait 2 "Sign in" > /dev/null 2>&1 || down
 ui tap-nth 1 "Sign in" || log "no Sign in"
 ui wait 15 "Server address" || log "no login screen"
 shot login 1
-# A field's name sits above its text box and takes no tap itself: tap the box under it.
+# The field is under its name: tap there, where the text goes.
 under=55; [ "$mode" = large ] && under=85; [ "$mode" = small ] && under=42
 field() { ui tap-under "$under" "$1" && sleep 1.5 && type_text "$2" && sleep 1; adb shell input keyevent KEYCODE_ESCAPE; sleep 1; }
 field "Server address" "http://10.0.2.2"
@@ -153,7 +156,10 @@ if tap "Settings"; then
   page settings 2
   for category in "Connections" "Sync" "Look and feel" "Playback and storage" "External" "Privacy" "About"; do
     ui wait 1 "$category" > /dev/null 2>&1 || { back_to "Settings"; tap "Settings"; sleep 1; }
-    ui wait 1 "$category" > /dev/null 2>&1 || down
+    # From the top each time, and clear of the mini player: a tap on a tile's edge under it opens
+    # the player instead.
+    top
+    for _ in 1 2 3; do ui wait 1 "$category" > /dev/null 2>&1 && break; down; nudge; done
     name="$(echo "$category" | tr '[:upper:] ' '[:lower:]-')"
     tap "$category" && { page "settings-$name" 4 2; back; }
   done

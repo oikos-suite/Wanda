@@ -35,6 +35,7 @@ import com.wander.android.data.sources.agro.AgroFriendNowPlaying
 import com.wander.android.data.sources.agro.AgroProfile
 import com.wander.android.ui.components.Artwork
 import com.wander.android.ui.components.CuteAvatar
+import com.wander.android.ui.components.FixedHeightText
 import com.wander.android.ui.components.PersonShape
 import com.wander.android.ui.theme.extraColors
 import com.wander.android.ui.theme.sectionTitle
@@ -95,7 +96,9 @@ internal fun ListeningNowCarousel(
         modifier = Modifier.fillMaxWidth().height(CardHeight)
     ) { index ->
         val (profile, now) = playing[index]
-        PresenceCard(profile, now, onOpen = { onOpenProfile(profile.username) })
+        FixedHeightText {
+            PresenceCard(profile, now, onOpen = { onOpenProfile(profile.username) })
+        }
     }
 }
 
