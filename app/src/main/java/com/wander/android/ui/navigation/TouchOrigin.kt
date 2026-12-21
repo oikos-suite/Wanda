@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.EnterExitState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -19,12 +20,22 @@ import java.lang.ref.WeakReference
  */
 internal object TouchOrigin {
     private var last: WeakReference<NavBackStackEntry>? = null
+    private var point = TransformOrigin.Center
 
     val entry: NavBackStackEntry? get() = last?.get()
 
-    fun set(entry: NavBackStackEntry?) {
+    /** Records a finger down on [entry], at [point] as shares of its width and height. */
+    fun set(entry: NavBackStackEntry?, point: TransformOrigin = TransformOrigin.Center) {
         last = entry?.let(::WeakReference)
+        this.point = point
     }
+
+    /**
+     * Where a page opened from [entry] unfolds from: the spot that was touched there, or the
+     * middle when what opened it was not on [entry] at all.
+     */
+    fun pointOn(entry: NavBackStackEntry): TransformOrigin =
+        if (this.entry == entry) point else TransformOrigin.Center
 }
 
 /**
@@ -36,7 +47,10 @@ internal fun Modifier.recordsTouchOrigin(entry: NavBackStackEntry): Modifier = p
     awaitPointerEventScope {
         while (true) {
             val event = awaitPointerEvent(PointerEventPass.Initial)
-            if (event.type == PointerEventType.Press) TouchOrigin.set(entry)
+            if (event.type == PointerEventType.Press && size.width > 0 && size.height > 0) {
+                val at = event.changes.first().position
+                TouchOrigin.set(entry, TransformOrigin(at.x / size.width, at.y / size.height))
+            }
         }
     }
 }

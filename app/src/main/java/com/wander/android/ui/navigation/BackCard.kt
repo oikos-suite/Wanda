@@ -2,76 +2,63 @@ package com.wander.android.ui.navigation
 
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.EnterExitState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.State
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.unit.dp
-import androidx.navigationevent.NavigationEventTransitionState
-import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
+import com.wander.android.ui.components.BACK_SWIPE_MILLIS
+import com.wander.android.ui.components.backMorph
+import com.wander.android.ui.components.backResistance
+import com.wander.android.ui.components.rememberBackSwipe
 
 /**
- * The page a back swipe is taking away, drawn as a card: as it shrinks with the finger its corners
- * round and it lifts off the page beneath on a soft shadow, so what is being dismissed reads as
- * one object being put down rather than a picture scaling away. The cover that opened it flies
- * back to its cell with the same swipe ([com.wander.android.ui.components.sharedArtwork]).
+ * The page a back swipe is taking away, held as a card: it shrinks, rounds its corners, lifts on a
+ * soft shadow and leans off the swiped edge exactly as far as the finger has gone, the same morph
+ * as a page opened inside a screen ([backMorph]). It stays opaque in the hand and fades only once
+ * let go, over the page beneath. The cover that opened it flies back to its cell with the same
+ * swipe ([com.wander.android.ui.components.sharedArtwork]).
  *
  * Only a swipe makes the card. A back press or a forward navigation leaves the way it always has:
- * the card is decided by whether a back gesture was in progress while this page was leaving.
+ * the card is decided by whether a back swipe was under way when this page began to leave.
  */
 @Composable
 internal fun Modifier.backCard(scope: AnimatedVisibilityScope): Modifier {
     val transition = scope.transition
-    val swipe = remember { SwipeMark() }
+    val gesture = rememberBackSwipe()
+    val leaving = transition.targetState == EnterExitState.PostExit
+    val swiped = remember(leaving) { leaving && gesture.isActive }
+    // The swipe itself, 0 to 1: a straight line over the transition a swipe seeks, so its value is
+    // the finger's own progress. Let go, it runs on to the end; abandoned, back to the start.
+    val swipe = transition.animateFloat(
+        transitionSpec = { if (swiped) tween(BACK_SWIPE_MILLIS, easing = LinearEasing) else snap() },
+        label = "backCard"
+    ) { state -> if (state == EnterExitState.PostExit) 1f else 0f }
+    if (!swiped) return this
+
+    val hold = remember { CardHold() }
     val page = MaterialTheme.colorScheme.background
-    val gesture = backGesture()
     return graphicsLayer {
-        val leaving = transition.targetState == EnterExitState.PostExit
-        if (!leaving) {
-            swipe.seen = false
-        } else if (gesture.value is NavigationEventTransitionState.InProgress) {
-            swipe.seen = true
+        if (gesture.isActive) {
+            hold.letGoAt = swipe.value
+            hold.lean = gesture.lean
         }
-        val total = transition.totalDurationNanos
-        val played = if (swipe.seen && total > 0) (transition.playTimeNanos.toFloat() / total).coerceIn(0f, 1f) else 0f
-        // The corners arrive in the first part of the swipe, so even a short one shows a card.
-        val card = (played * CARD_ROUNDS_BY).coerceAtMost(1f)
-        if (card > 0f) {
-            shape = RoundedCornerShape(CardCorner.toPx() * card)
-            clip = true
-            shadowElevation = CardElevation.toPx() * card
-        }
-    }.drawBehind {
+        val left = 1f - hold.letGoAt
+        alpha = if (left <= 0f) 1f else 1f - ((swipe.value - hold.letGoAt) / left).coerceIn(0f, 1f)
+    }
+        .backMorph(morph = { backResistance(swipe.value) }, lean = { hold.lean })
         // A page is see-through over the shell's own background. A card has to be opaque, or the
         // page it uncovers, and its shadow, would show through it.
-        val swiped = gesture.value is NavigationEventTransitionState.InProgress || swipe.seen
-        if (transition.targetState == EnterExitState.PostExit && swiped) drawRect(page)
-    }
+        .drawBehind { drawRect(page) }
 }
 
-/** Whether a back gesture is under way, from the dispatcher every back in the app goes through. */
-@Composable
-private fun backGesture(): State<NavigationEventTransitionState> {
-    val flow = LocalNavigationEventDispatcherOwner.current?.navigationEventDispatcher?.transitionState
-    return (flow ?: Idle).collectAsState()
+/** Where the finger last had the card. Not state: only the card's own layer reads and writes it. */
+private class CardHold {
+    var letGoAt = 0f
+    var lean = 0f
 }
-
-private val Idle: StateFlow<NavigationEventTransitionState> = MutableStateFlow(NavigationEventTransitionState.Idle)
-
-/** Whether a finger has been driving this page's way out. Not state: only the layer reads it. */
-private class SwipeMark {
-    var seen = false
-}
-
-private val CardCorner = 34.dp
-private val CardElevation = 12.dp
-
-/** How much sooner than the swipe itself the corners finish rounding. */
-private const val CARD_ROUNDS_BY = 4f

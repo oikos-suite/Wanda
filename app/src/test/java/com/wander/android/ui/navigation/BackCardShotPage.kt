@@ -29,7 +29,7 @@ internal fun BackCardShotPage() {
     WanderTheme(dynamicColor = false, darkTheme = true) {
         Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
             val nav = rememberNavController()
-            val motion = MaterialTheme.motionScheme
+            val motion = rememberPageMotion()
             SharedArtworkLayout(Modifier.fillMaxSize()) {
                 NavHost(navController = nav, startDestination = FRIENDS) {
                     detailDestination(motion, FRIENDS) {

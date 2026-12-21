@@ -91,9 +91,10 @@ fun Modifier.sharedArtwork(key: String?, restingCorner: Float, travelCorner: Flo
     val destination = LocalDestinationScope.current
     if (shared == null || destination == null || key == null) return this
     val claimed = rememberSharedKeyClaim(key)
+    val swipe = rememberBackSwipe()
     // At the flight's own pace, so the corner squares off as the cover grows, not before.
     val corner by destination.transition.animateFloat(
-        transitionSpec = { spring(stiffness = Spring.StiffnessMediumLow) },
+        transitionSpec = { if (swipe.isActive) backSwipeSpec() else spring(stiffness = Spring.StiffnessMediumLow) },
         label = "artworkCorner"
     ) { state ->
         if (state == EnterExitState.Visible) restingCorner else travelCorner
@@ -114,7 +115,7 @@ fun Modifier.sharedArtwork(key: String?, restingCorner: Float, travelCorner: Flo
                 animatedVisibilityScope = destination,
                 enter = fadeIn(effects),
                 exit = fadeOut(effects),
-                boundsTransform = FlightTransform,
+                boundsTransform = remember(swipe) { flightTransform(swipe) },
                 resizeMode = SharedTransitionScope.ResizeMode.RemeasureToBounds,
                 clipInOverlayDuringTransition = clip
             )
@@ -122,9 +123,14 @@ fun Modifier.sharedArtwork(key: String?, restingCorner: Float, travelCorner: Flo
     }
 }
 
-/** The cover's flight: a spring that lands just past the end and settles back. */
+/**
+ * The cover's flight: a spring that lands just past the end and settles back, or, on a back swipe,
+ * all the way home at the finger's own pace. The page a swipe uncovers stands still, so there the
+ * target never moves and a timed curve is safe.
+ */
 @OptIn(ExperimentalSharedTransitionApi::class)
-private val FlightTransform = BoundsTransform { _, _ -> FlightSpring }
+private fun flightTransform(swipe: BackSwipe) =
+    BoundsTransform { _, _ -> if (swipe.isActive) backSwipeSpec() else FlightSpring }
 
 /** Bouncier than the standard spring, softer than the expressive one, which swelled past the hero. */
 private val FlightSpring = spring(

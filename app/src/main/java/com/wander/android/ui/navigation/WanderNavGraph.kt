@@ -1,7 +1,6 @@
 package com.wander.android.ui.navigation
 
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.material3.MotionScheme
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -22,7 +21,7 @@ import com.wander.android.ui.screens.queue.QueueScreen
  */
 fun NavGraphBuilder.wanderNavGraph(
     navController: NavHostController,
-    motion: MotionScheme,
+    motion: PageMotion,
     playerConnection: PlayerConnection,
     contentPadding: PaddingValues,
     onCollapsePlayer: () -> Unit
