@@ -1,5 +1,7 @@
 package com.wander.android.data.repository
 
+import android.database.sqlite.SQLiteException
+import android.util.Log
 import com.wander.android.core.database.WanderDatabase
 import com.wander.android.core.database.dao.getTracksByIdsChunked
 import com.wander.android.core.database.entity.AlbumEntity
@@ -8,14 +10,18 @@ import com.wander.android.core.search.LibraryMatcher
 import com.wander.android.core.search.SearchEntry
 import com.wander.android.core.search.SearchField
 import com.wander.android.core.search.SearchQuery
+import com.wander.android.core.search.SearchText
 import com.wander.android.data.model.SourceType
+import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -27,14 +33,19 @@ import kotlinx.coroutines.withContext
  * this index, rather than with SQL `LIKE`, which found "Beyoncé" only when typed with its accent,
  * never matched words spread over title and artist ("daft one more"), and forgave no typo.
  *
- * The index is built on the first search, not at launch, and rebuilt when Room says the tables
- * changed, at most every [REBUILD_AFTER_MS]: the tracks table is written all the time (play counts,
- * analysis attempts), and refolding the library for each of those would cost more than it gives.
- * A row renamed since the last build is found by its old name for those few seconds; a row deleted
- * since is simply missing from the answer, which reads the matches back from Room.
+ * The index is read when the search screen opens ([warm]), not at launch. After that a search never
+ * waits for it to be read again: the tracks table is written all the time (play counts, analysis,
+ * every search's own results), so a search that finds it changed answers from the index it has and
+ * starts one rebuild behind it, at most every [REBUILD_AFTER_MS]. A rebuild folds only the text it
+ * has not folded before. A row added or renamed since the last build is found from the next search
+ * on; a row deleted since is simply missing from the answer, which reads the matches back from Room.
  */
 @Singleton
-class LibrarySearchIndex @Inject constructor(private val db: WanderDatabase) {
+class LibrarySearchIndex internal constructor(
+    private val db: WanderDatabase,
+    private val rebuildAfterMs: Long
+) {
+    @Inject constructor(db: WanderDatabase) : this(db, REBUILD_AFTER_MS)
 
     private val dao = db.librarySearchDao()
     private val trackDao = db.trackDao()
@@ -45,6 +56,8 @@ class LibrarySearchIndex @Inject constructor(private val db: WanderDatabase) {
         val tracks: List<SearchEntry>,
         val sources: Map<String, SourceType>,
         val albums: List<SearchEntry>,
+        /** Every text of this build, folded: the next build reuses them rather than refolding. */
+        val folds: Map<String, String>,
         val at: Long
     )
 
@@ -52,6 +65,12 @@ class LibrarySearchIndex @Inject constructor(private val db: WanderDatabase) {
 
     @Volatile private var stale = true
     private var watching = false
+    private val rebuilding = AtomicBoolean(false)
+
+    /** Reads the library into the index ahead of a first search, unless it is already there. */
+    fun warm() {
+        if (built == null) refresh()
+    }
 
     /** The library tracks matching [query], best first, from [source] only when one is given. */
     internal suspend fun tracks(query: String, limit: Int, source: SourceType? = null): List<TrackEntity> {
@@ -71,13 +90,35 @@ class LibrarySearchIndex @Inject constructor(private val db: WanderDatabase) {
         return inOrder(ids, dao.albumsByIds(ids), AlbumEntity::id)
     }
 
-    private suspend fun current(): Built = lock.withLock {
+    private suspend fun current(): Built {
+        built?.let { last ->
+            if (stale) refresh()
+            return last
+        }
+        return lock.withLock { built ?: rebuild() }
+    }
+
+    /** One rebuild in the background, no sooner than [rebuildAfterMs] after the last. */
+    private fun refresh() {
+        if (!rebuilding.compareAndSet(false, true)) return
+        scope.launch {
+            try {
+                built?.let { delay(it.at + rebuildAfterMs - System.currentTimeMillis()) }
+                lock.withLock { rebuild() }
+            } catch (e: SQLiteException) {
+                // Searches keep the index they have; the next one that finds it stale tries again.
+                Log.w(TAG, "Library search index not rebuilt: ${e.javaClass.simpleName}")
+            } finally {
+                rebuilding.set(false)
+            }
+        }
+    }
+
+    private suspend fun rebuild(): Built {
         watch()
-        val last = built
-        if (last != null && (!stale || System.currentTimeMillis() - last.at < REBUILD_AFTER_MS)) return last
         // Cleared before reading, so a write landing during the read marks the next search stale.
         stale = false
-        build().also { built = it }
+        return build(built?.folds.orEmpty()).also { built = it }
     }
 
     private fun watch() {
@@ -88,16 +129,18 @@ class LibrarySearchIndex @Inject constructor(private val db: WanderDatabase) {
             .launchIn(scope)
     }
 
-    private suspend fun build(): Built = withContext(Dispatchers.Default) {
+    private suspend fun build(previous: Map<String, String>): Built = withContext(Dispatchers.Default) {
+        val folds = HashMap<String, String>(previous.size)
+        val fold = { text: String -> folds.getOrPut(text) { previous[text] ?: SearchText.fold(text) } }
         val trackRows = dao.trackRows()
         val tracks = trackRows.map { row ->
             SearchEntry(
                 id = row.id,
                 rank = row.playCount,
                 fields = listOf(
-                    SearchField(row.title, LibraryMatcher.NAME_WEIGHT),
-                    SearchField(row.artist, LibraryMatcher.CREDIT_WEIGHT),
-                    SearchField(row.album, LibraryMatcher.RECORD_WEIGHT)
+                    SearchField(row.title, LibraryMatcher.NAME_WEIGHT, fold),
+                    SearchField(row.artist, LibraryMatcher.CREDIT_WEIGHT, fold),
+                    SearchField(row.album, LibraryMatcher.RECORD_WEIGHT, fold)
                 )
             )
         }
@@ -106,12 +149,12 @@ class LibrarySearchIndex @Inject constructor(private val db: WanderDatabase) {
                 id = row.id,
                 rank = 0,
                 fields = listOf(
-                    SearchField(row.title, LibraryMatcher.NAME_WEIGHT),
-                    SearchField(row.artist, LibraryMatcher.CREDIT_WEIGHT)
+                    SearchField(row.title, LibraryMatcher.NAME_WEIGHT, fold),
+                    SearchField(row.artist, LibraryMatcher.CREDIT_WEIGHT, fold)
                 )
             )
         }
-        Built(tracks, trackRows.associate { it.id to it.source }, albums, System.currentTimeMillis())
+        Built(tracks, trackRows.associate { it.id to it.source }, albums, folds, System.currentTimeMillis())
     }
 
     private fun <T> inOrder(ids: List<String>, rows: List<T>, id: (T) -> String): List<T> {
@@ -120,6 +163,7 @@ class LibrarySearchIndex @Inject constructor(private val db: WanderDatabase) {
     }
 
     private companion object {
+        const val TAG = "LibrarySearchIndex"
         const val TRACKS = "tracks"
         const val ALBUMS = "albums"
         const val REBUILD_AFTER_MS = 10_000L

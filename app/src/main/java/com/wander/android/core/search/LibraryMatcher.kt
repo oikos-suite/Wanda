@@ -5,9 +5,10 @@ package com.wander.android.core.search
  *
  * Only the folded text is kept, and words are found by scanning it, not split into lists: the
  * index holds every track of the library, and three strings a field would triple what it weighs.
+ * [fold] is [SearchText.fold] unless the caller keeps the folds of an earlier build to reuse.
  */
-internal class SearchField(text: String?, val weight: Int) {
-    val folded: String = SearchText.fold(text.orEmpty())
+internal class SearchField(text: String?, val weight: Int, fold: (String) -> String = SearchText::fold) {
+    val folded: String = fold(text.orEmpty())
 
     /** Whether [word] is one of this field's words. */
     fun hasWord(word: String): Boolean = anyWordStart { start ->

@@ -38,11 +38,12 @@ internal class SearchAndDiscoveryRepository(
         if (query.isBlank()) return@coroutineScope emptyList()
 
         val allowed = allowedSources(onlySources)
-        val cached = cachedTracks(query, kind, allowed.map(IMusicSource::sourceType).toSet())
-        val remote = allowed
+        // The backends are asked first, so the library is searched while they answer.
+        val asked = allowed
             .filter { it.capabilities.search }
             .map { source -> async { source.search(query, kind).getOrDefault(emptyList()) } }
-            .flatMap { it.await() }
+        val cached = cachedTracks(query, kind, allowed.map(IMusicSource::sourceType).toSet())
+        val remote = asked.flatMap { it.await() }
 
         persist(remote, false)
         TrackDeduplicator.deduplicate((cached + remote).distinctBy { it.id })
@@ -66,11 +67,24 @@ internal class SearchAndDiscoveryRepository(
 
         val allowed = allowedSources(onlySources)
         val allowedTypes = allowed.map(IMusicSource::sourceType).toSet()
-        val cached = cachedTracks(query, kind, allowedTypes)
-        val answers = allowed
+        // The backends are asked first, so the library is searched while they answer rather than
+        // before they are asked: the network is the slow part, and nothing local has to wait on it.
+        val asked = allowed
             .filter { it.capabilities.search }
             .map { source -> source.sourceType to async { source.searchCatalog(query, kind) } }
-            .map { (type, answer) -> type to answer.await() }
+        // Your own records, from Room, ahead of what the backends returned. Music searches only:
+        // an album is not an answer to a search for videos or episodes.
+        val libraryAlbums = async {
+            if (kind == SearchKind.TRACKS) {
+                librarySearch.albums(query, MAX_LIBRARY_ALBUMS)
+                    .map(AlbumEntity::toUnifiedAlbum)
+                    .filter { it.source in allowedTypes }
+            } else {
+                emptyList()
+            }
+        }
+        val cached = cachedTracks(query, kind, allowedTypes)
+        val answers = asked.map { (type, answer) -> type to answer.await() }
 
         // The type and a redacted message only: the exception text can carry the request URL,
         // and with it the query and the backend's credentials.
@@ -83,19 +97,9 @@ internal class SearchAndDiscoveryRepository(
         persist(remote, false)
         rememberAlbums(remoteAlbums)
 
-        // Your own records, from Room, ahead of what the backends returned. Music searches only:
-        // an album is not an answer to a search for videos or episodes.
-        val libraryAlbums = if (kind == SearchKind.TRACKS) {
-            librarySearch.albums(query, MAX_LIBRARY_ALBUMS)
-                .map(AlbumEntity::toUnifiedAlbum)
-                .filter { it.source in allowedTypes }
-        } else {
-            emptyList()
-        }
-
         SearchOutcome(
             tracks = TrackDeduplicator.deduplicate((cached + remote).distinctBy { it.id }),
-            albums = (libraryAlbums + remoteAlbums).distinctBy { it.id },
+            albums = (libraryAlbums.await() + remoteAlbums).distinctBy { it.id },
             artists = found.flatMap { it.artists }.distinctBy { it.id },
             playlists = found.flatMap { it.playlists }.distinctBy { it.id },
             askedSources = answers.map { it.first },
