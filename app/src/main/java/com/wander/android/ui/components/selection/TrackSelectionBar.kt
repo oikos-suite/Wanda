@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -38,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.ui.components.AddToPlaylistController
 import com.wander.android.ui.components.CompactHeroBarHeight
+import com.wander.android.ui.components.WandaMenu
 
 /** How many actions sit in the bar itself; the rest are behind its overflow. */
 private const val InlineActions = 3
@@ -110,7 +110,7 @@ private fun SelectionOverflow(actions: List<SelectionAction>, run: (SelectionAct
         IconButton(onClick = { open = true }) {
             Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.common_more_options))
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        WandaMenu(expanded = open, onDismissRequest = { open = false }) {
             actions.forEach { action ->
                 DropdownMenuItem(
                     text = { Text(stringResource(action.label)) },

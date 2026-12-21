@@ -8,11 +8,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -33,6 +31,7 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wander.android.R
+import com.wander.android.ui.components.WandaMenu
 
 /**
  * The playlist page's rarer actions, at the trailing end of its collapsing bar — the same menu
@@ -54,13 +53,10 @@ internal fun PlaylistOverflow(onEditDetails: (() -> Unit)?) {
         ) {
             Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.playlist_more_options))
         }
-        DropdownMenu(
+        WandaMenu(
             expanded = open,
             onDismissRequest = { open = false },
-            shape = RoundedCornerShape(20.dp),
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             offset = DpOffset(x = (-12).dp, y = 10.dp),
-            shadowElevation = 6.dp,
             modifier = Modifier.padding(horizontal = 6.dp)
         ) {
             OverflowEntry(R.string.playlist_edit_details, Icons.Rounded.Edit) {

@@ -27,9 +27,9 @@ import com.wander.android.data.model.nameRes
 import com.wander.android.ui.components.Artwork
 import com.wander.android.ui.components.CARD_ARTWORK_CORNER
 import com.wander.android.ui.components.HERO_ARTWORK_CORNER
+import com.wander.android.ui.components.arrives
 import com.wander.android.ui.components.rememberPressScale
 import com.wander.android.ui.components.rememberShelfArtworkShape
-import com.wander.android.ui.components.rememberShelfEntranceScale
 import com.wander.android.ui.components.scrollingTitle
 import com.wander.android.ui.components.sharedArtwork
 
@@ -52,14 +52,13 @@ fun PlaylistRow(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val pressScale by rememberPressScale(interactionSource, label = "playlistRowPress")
-    val entranceScale = rememberShelfEntranceScale(index)
     val artworkShape = rememberShelfArtworkShape(isPressed)
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
-            .scale(pressScale * entranceScale)
+            .arrives(index).scale(pressScale)
             .combinedClickable(
                 interactionSource = interactionSource,
                 indication = null,

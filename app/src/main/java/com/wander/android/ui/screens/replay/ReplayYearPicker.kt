@@ -8,7 +8,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -26,6 +25,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
+import com.wander.android.ui.components.WandaMenu
 
 /**
  * Which year the story is about, and a way to switch it — so any year with plays can be opened,
@@ -60,7 +60,7 @@ internal fun ReplayYearPicker(
                 Icon(Icons.Rounded.ArrowDropDown, contentDescription = null, modifier = Modifier.size(20.dp))
             }
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        WandaMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             years.forEach { option ->
                 DropdownMenuItem(
                     text = { Text(option.toString()) },

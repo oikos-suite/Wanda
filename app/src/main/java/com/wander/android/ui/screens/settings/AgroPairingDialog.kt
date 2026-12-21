@@ -2,7 +2,6 @@ package com.wander.android.ui.screens.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -15,6 +14,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.data.sources.agro.AgroAuthError
+import com.wander.android.ui.components.WandaDialog
 
 /** Whether the dialog is signing in to an existing account or making a new one. */
 internal enum class AgroPairingMode { PAIR, CREATE }
@@ -50,7 +50,7 @@ internal fun AgroPairingDialog(
     // A rate limit is the one failure where trying again immediately is guaranteed to fail too.
     val throttled = (state as? AgroPairingState.Failed)?.error is AgroAuthError.RateLimited
 
-    AlertDialog(
+    WandaDialog(
         onDismissRequest = { if (!busy) onDismiss() },
         title = {
             Text(

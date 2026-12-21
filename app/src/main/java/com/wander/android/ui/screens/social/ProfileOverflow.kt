@@ -5,12 +5,10 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.PersonRemove
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -36,6 +34,7 @@ import com.wander.android.data.sources.agro.FriendState
 import com.wander.android.ui.components.ConfirmRequest
 import com.wander.android.ui.components.ConnectedSegment
 import com.wander.android.ui.components.ConnectedSize
+import com.wander.android.ui.components.WandaMenu
 import com.wander.android.ui.components.rememberConfirmState
 
 /**
@@ -102,13 +101,10 @@ private fun ProfileMoreMenu(
     onRemove: () -> Unit,
     onBlock: () -> Unit
 ) {
-    DropdownMenu(
+    WandaMenu(
         expanded = expanded,
         onDismissRequest = onDismiss,
-        shape = RoundedCornerShape(20.dp),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         offset = DpOffset(x = (-12).dp, y = 10.dp),
-        shadowElevation = 6.dp,
         modifier = Modifier.padding(horizontal = 6.dp)
     ) {
         if (canUnfriend) {

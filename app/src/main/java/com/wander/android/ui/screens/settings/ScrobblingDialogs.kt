@@ -3,7 +3,6 @@ package com.wander.android.ui.screens.settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -19,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
+import com.wander.android.ui.components.WandaDialog
 
 /** Pasting a ListenBrainz user token. Checked with ListenBrainz before it is kept. */
 @Composable
@@ -30,7 +30,7 @@ internal fun ListenBrainzTokenDialog(
     onDismiss: () -> Unit
 ) {
     var token by remember { mutableStateOf("") }
-    AlertDialog(
+    WandaDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.scrobbling_lb_title)) },
         text = {
@@ -57,7 +57,7 @@ internal fun ListenBrainzTokenDialog(
 internal fun LastFmKeyDialog(onCreateKey: () -> Unit, onSave: (String, String) -> Unit, onDismiss: () -> Unit) {
     var key by remember { mutableStateOf("") }
     var secret by remember { mutableStateOf("") }
-    AlertDialog(
+    WandaDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.scrobbling_lfm_key_title)) },
         text = {
@@ -88,7 +88,7 @@ internal fun LastFmApproveDialog(
     onApproved: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
+    WandaDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.scrobbling_lfm_approve_title)) },
         text = {

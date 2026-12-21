@@ -81,10 +81,11 @@ fun FastScroller(
     val currentScrolling by rememberUpdatedState(isScrollInProgress)
     val currentLabelFor by rememberUpdatedState(labelFor)
     val haptics = rememberHaptics()
+    val scrolls = LocalScrollNote.current
     // Conflated: a fast drag asks for many indices a frame, and only the newest one matters.
     val jumps = remember { Channel<Int>(Channel.CONFLATED) }
 
-    LaunchedEffect(jumps) { jumps.consumeAsFlow().collect { currentJump(it) } }
+    LaunchedEffect(jumps) { jumps.consumeAsFlow().collect { scrolls?.note(); currentJump(it) } }
     LaunchedEffect(Unit) {
         snapshotFlow { currentScrolling() }.collectLatest { scrolling ->
             if (scrolling) {

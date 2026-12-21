@@ -10,15 +10,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wander.android.R
+import com.wander.android.ui.components.arrives
 import com.wander.android.ui.components.groupedListItem
-import com.wander.android.ui.components.rememberShelfEntranceScale
 
 /** The first step: where music comes from, plus the optional "restore instead" escape hatch. */
 @Composable
@@ -71,7 +70,7 @@ internal fun SourcesStep(
                 onAction = source.onAction,
                 leading = index == next,
                 modifier = Modifier
-                    .scale(rememberShelfEntranceScale(index))
+                    .arrives(index)
                     .groupedListItem(index, sources.size, horizontalInset = 0.dp)
             )
         }

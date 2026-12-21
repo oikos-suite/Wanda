@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
@@ -30,9 +29,6 @@ import com.wander.android.data.model.SourceType
 import com.wander.android.data.model.UnifiedAlbum
 import com.wander.android.ui.screens.library.AlbumCard
 import com.wander.android.ui.theme.WanderTheme
-
-/** What the page under the title holds. */
-internal enum class MotionScene { LOADING, ALBUMS, EMPTY }
 
 /**
  * A page that loads, lands and empties, built from the parts every page in the app shares: the

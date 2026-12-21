@@ -18,7 +18,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -36,6 +35,7 @@ import com.wander.android.ui.components.TrackActionsSheet
 import com.wander.android.ui.components.TrackDetailsHost
 import com.wander.android.ui.components.TrackRow
 import com.wander.android.ui.components.albumArtKey
+import com.wander.android.ui.components.arrives
 import com.wander.android.ui.components.collapsingTitleSource
 import com.wander.android.ui.components.glassSource
 import com.wander.android.ui.components.groupedListItem
@@ -43,7 +43,6 @@ import com.wander.android.ui.components.listInset
 import com.wander.android.ui.components.rememberCollapsingTitleState
 import com.wander.android.ui.components.rememberDownloadAll
 import com.wander.android.ui.components.rememberScrollFromTop
-import com.wander.android.ui.components.rememberShelfEntranceScale
 import com.wander.android.ui.components.selection.SelectedTrack
 import com.wander.android.ui.components.selection.TrackSelectionBar
 import com.wander.android.ui.components.selection.TrackSwipeBox
@@ -205,7 +204,7 @@ fun AlbumScreen(
                                 enabled = !selection.isActive,
                                 modifier = Modifier
                                     .animateItem()
-                                    .scale(rememberShelfEntranceScale(index))
+                                    .arrives(index)
                                     .groupedListItem(index, tracks.size)
                             ) {
                                 TrackRow(

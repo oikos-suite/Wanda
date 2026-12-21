@@ -5,11 +5,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.stringResource
 import com.wander.android.R
 import com.wander.android.ui.components.GroupedCard
-import com.wander.android.ui.components.rememberShelfEntranceScale
+import com.wander.android.ui.components.arrives
 
 internal fun LazyListScope.externalTab(
     state: SettingsUiState,
@@ -24,7 +23,7 @@ internal fun LazyListScope.externalTab(
             if (state.incognito) {
                 add {
                     SettingsRow(
-                        modifier = Modifier.scale(rememberShelfEntranceScale(0)),
+                        modifier = Modifier.arrives(0),
                         title = stringResource(R.string.settings_sharing_paused_incognito),
                         subtitle = stringResource(R.string.settings_custom_sharing_links_off_while)
                     )
@@ -32,7 +31,7 @@ internal fun LazyListScope.externalTab(
             }
             add {
                 SettingsRow(
-                    modifier = Modifier.scale(rememberShelfEntranceScale(1)),
+                    modifier = Modifier.arrives(1),
                     title = stringResource(R.string.settings_custom_share_domain),
                     subtitle = when {
                         state.agroShareDomain.isNotBlank() ->
@@ -71,7 +70,7 @@ internal fun LazyListScope.externalTab(
         GroupedCard(
             items = listOf<@Composable () -> Unit>({
                 ReleaseNotificationsToggle(
-                    modifier = Modifier.scale(rememberShelfEntranceScale(2)),
+                    modifier = Modifier.arrives(2),
                     checked = state.artistReleaseNotificationsEnabled,
                     onCheckedChange = actions.onArtistReleaseNotificationsChange
                 )

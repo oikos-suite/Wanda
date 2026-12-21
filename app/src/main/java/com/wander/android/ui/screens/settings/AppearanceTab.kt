@@ -16,12 +16,11 @@ import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Subtitles
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.stringResource
 import com.wander.android.R
 import com.wander.android.ui.components.GroupedCard
+import com.wander.android.ui.components.arrives
 import com.wander.android.ui.components.isGlassSupported
-import com.wander.android.ui.components.rememberShelfEntranceScale
 import com.wander.android.ui.theme.ThemeMode
 
 /**
@@ -177,7 +176,7 @@ private fun LazyListScope.lookSection(
     rows: @Composable () -> List<@Composable () -> Unit>
 ) {
     item(key = "look_$key") {
-        Column(modifier = Modifier.scale(rememberShelfEntranceScale(index))) {
+        Column(modifier = Modifier.arrives(index)) {
             SettingsSection(stringResource(title))
             GroupedCard(items = rows())
         }

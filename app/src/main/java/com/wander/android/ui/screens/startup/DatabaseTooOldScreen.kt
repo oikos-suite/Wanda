@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Warning
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -37,6 +36,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.core.database.DatabaseCompatibility
+import com.wander.android.ui.components.WandaDialog
 
 /**
  * Shown instead of the app when the database on the device is too old for any migration to upgrade.
@@ -94,7 +94,7 @@ internal fun DatabaseTooOldScreen() {
     }
 
     if (confirmingReset) {
-        AlertDialog(
+        WandaDialog(
             onDismissRequest = { confirmingReset = false },
             title = { Text(stringResource(R.string.db_too_old_reset_confirm_title)) },
             text = { Text(stringResource(R.string.db_too_old_reset_confirm_message)) },

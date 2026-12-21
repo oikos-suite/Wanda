@@ -20,8 +20,10 @@ internal fun scrollHomeJumpTarget(firstVisibleIndex: Int): Int? =
 @Composable
 internal fun ScrollToTopOnReselect(state: LazyListState) {
     val reducedMotion = LocalReducedMotion.current
+    val scrolls = LocalScrollNote.current
     ReselectEffect {
         scrollHome(
+            scrolls = scrolls,
             firstVisibleIndex = state.firstVisibleItemIndex,
             reducedMotion = reducedMotion,
             jumpTo = state::scrollToItem,
@@ -34,8 +36,10 @@ internal fun ScrollToTopOnReselect(state: LazyListState) {
 @Composable
 internal fun ScrollToTopOnReselect(state: LazyGridState) {
     val reducedMotion = LocalReducedMotion.current
+    val scrolls = LocalScrollNote.current
     ReselectEffect {
         scrollHome(
+            scrolls = scrolls,
             firstVisibleIndex = state.firstVisibleItemIndex,
             reducedMotion = reducedMotion,
             jumpTo = state::scrollToItem,
@@ -45,11 +49,13 @@ internal fun ScrollToTopOnReselect(state: LazyGridState) {
 }
 
 private suspend fun scrollHome(
+    scrolls: ScrollNote?,
     firstVisibleIndex: Int,
     reducedMotion: Boolean,
     jumpTo: suspend (Int) -> Unit,
     animateToTop: suspend () -> Unit
 ) {
+    scrolls?.note()
     if (reducedMotion) {
         jumpTo(0)
         return

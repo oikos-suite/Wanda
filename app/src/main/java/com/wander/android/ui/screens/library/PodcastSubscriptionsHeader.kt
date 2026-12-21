@@ -5,7 +5,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,6 +19,7 @@ import com.wander.android.ui.components.ActionEmphasis
 import com.wander.android.ui.components.HeaderActions
 import com.wander.android.ui.components.MenuAction
 import com.wander.android.ui.components.SubPageHeader
+import com.wander.android.ui.components.WandaMenu
 
 /**
  * "Podcasts" with how many are followed, and Search / Add / More as one connected group, the
@@ -60,7 +60,7 @@ internal fun PodcastSubscriptionsHeader(
                     )
                 )
             )
-            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            WandaMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.podcasts_refresh)) },
                     enabled = !busy,

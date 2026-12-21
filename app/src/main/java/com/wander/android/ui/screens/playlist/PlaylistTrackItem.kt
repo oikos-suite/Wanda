@@ -15,13 +15,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
+import com.wander.android.ui.components.arrives
 import com.wander.android.ui.components.groupedListItem
 import com.wander.android.ui.components.rememberHaptics
-import com.wander.android.ui.components.rememberShelfEntranceScale
 import sh.calvin.reorderable.ReorderableItem
 
 /**
@@ -43,7 +42,7 @@ internal fun LazyItemScope.PlaylistTrackItem(
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
-                .scale(rememberShelfEntranceScale(position))
+                .arrives(position)
                 .groupedListItem(position, count)
                 .then(
                     if (isDragging) {
