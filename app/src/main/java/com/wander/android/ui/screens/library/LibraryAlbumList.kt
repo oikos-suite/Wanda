@@ -35,11 +35,11 @@ import com.wander.android.ui.components.FastScroller
 import com.wander.android.ui.components.HERO_ARTWORK_CORNER
 import com.wander.android.ui.components.ScrollToTopOnReselect
 import com.wander.android.ui.components.albumArtKey
+import com.wander.android.ui.components.arrives
 import com.wander.android.ui.components.groupedListItem
 import com.wander.android.ui.components.nestedListInset
 import com.wander.android.ui.components.rememberPressScale
 import com.wander.android.ui.components.rememberShelfArtworkShape
-import com.wander.android.ui.components.rememberShelfEntranceScale
 import com.wander.android.ui.components.scrollingTitle
 import com.wander.android.ui.components.sharedArtwork
 
@@ -119,12 +119,11 @@ private fun AlbumRow(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val pressScale by rememberPressScale(interactionSource, label = "albumRowPress")
-    val entranceScale = rememberShelfEntranceScale(index)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
-            .scale(pressScale * entranceScale)
+            .arrives(index).scale(pressScale)
             .combinedClickable(
                 interactionSource = interactionSource,
                 indication = null,

@@ -2,7 +2,6 @@ package com.wander.android.ui.screens.settings
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -11,6 +10,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.wander.android.R
+import com.wander.android.ui.components.WandaDialog
 
 /**
  * Explains digital sovereignty and why Wanda is published under the European Union Public Licence (EUPL-1.2).
@@ -19,7 +19,7 @@ import com.wander.android.R
 internal fun SovereigntyDialog(
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
+    WandaDialog(
         onDismissRequest = onDismiss,
         icon = {
             Icon(

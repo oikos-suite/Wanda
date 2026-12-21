@@ -24,7 +24,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -36,9 +35,9 @@ import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.EmptyState
 import com.wander.android.ui.components.ScrollToTopOnReselect
 import com.wander.android.ui.components.TrackRow
+import com.wander.android.ui.components.arrives
 import com.wander.android.ui.components.groupedListItem
 import com.wander.android.ui.components.nestedListInset
-import com.wander.android.ui.components.rememberShelfEntranceScale
 import com.wander.android.ui.screens.home.HorizontalTrackCard
 import com.wander.android.ui.screens.home.SectionTitle
 
@@ -112,7 +111,7 @@ internal fun LibraryPodcastsPage(
                     onLongPress = { onLongPress(item.track) },
                     modifier = Modifier
                         .animateItem()
-                        .scale(rememberShelfEntranceScale(index))
+                        .arrives(index)
                         .groupedListItem(index, show.episodes.size)
                 )
             }

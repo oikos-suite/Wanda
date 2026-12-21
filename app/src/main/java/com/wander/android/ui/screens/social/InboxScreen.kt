@@ -21,7 +21,9 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wander.android.R
 import com.wander.android.ui.components.BackLayers
+import com.wander.android.ui.components.ContentSwap
 import com.wander.android.ui.components.EmptyState
+import com.wander.android.ui.components.PagePhase
 import com.wander.android.ui.components.WandaNoticeHost
 import com.wander.android.ui.components.headerInset
 import com.wander.android.ui.components.rememberLastLive
@@ -101,21 +103,27 @@ internal fun InboxScreen(
                 page = state.openWith,
                 onBack = viewModel::closeThread,
                 base = {
-                    when {
-                        state.loading && state.threads.isEmpty() ->
-                            InboxThreadListSkeleton(contentPadding = contentPadding)
+                    val phase = when {
+                        state.threads.isNotEmpty() -> PagePhase.PAGE
+                        state.loading -> PagePhase.LOADING
+                        else -> PagePhase.EMPTY
+                    }
+                    ContentSwap(phase, kind = { it }) { shown ->
+                        when (shown) {
+                            PagePhase.LOADING -> InboxThreadListSkeleton(contentPadding = contentPadding)
 
-                        state.threads.isEmpty() -> EmptyState(
-                            title = R.string.social_no_conversations_yet,
-                            message = R.string.social_press_hold_any_track_send
-                        )
+                            PagePhase.EMPTY -> EmptyState(
+                                title = R.string.social_no_conversations_yet,
+                                message = R.string.social_press_hold_any_track_send
+                            )
 
-                        else -> InboxThreadList(
-                            state = state,
-                            contentPadding = contentPadding,
-                            listState = listState,
-                            onOpenThread = viewModel::openThread
-                        )
+                            PagePhase.PAGE -> InboxThreadList(
+                                state = state,
+                                contentPadding = contentPadding,
+                                listState = listState,
+                                onOpenThread = viewModel::openThread
+                            )
+                        }
                     }
                 }
             ) { username ->

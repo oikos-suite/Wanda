@@ -18,7 +18,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -29,13 +28,16 @@ import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.data.repository.artistIdFor
 import com.wander.android.ui.components.AddToPlaylistHost
 import com.wander.android.ui.components.CompactHeroTopBar
+import com.wander.android.ui.components.ContentSwap
 import com.wander.android.ui.components.EmptyState
 import com.wander.android.ui.components.MenuAction
 import com.wander.android.ui.components.MenuLinkGroup
+import com.wander.android.ui.components.PagePhase
 import com.wander.android.ui.components.TrackActionsSheet
 import com.wander.android.ui.components.TrackDetailsHost
 import com.wander.android.ui.components.TrackRow
 import com.wander.android.ui.components.albumArtKey
+import com.wander.android.ui.components.arrives
 import com.wander.android.ui.components.collapsingTitleSource
 import com.wander.android.ui.components.glassSource
 import com.wander.android.ui.components.groupedListItem
@@ -43,7 +45,6 @@ import com.wander.android.ui.components.listInset
 import com.wander.android.ui.components.rememberCollapsingTitleState
 import com.wander.android.ui.components.rememberDownloadAll
 import com.wander.android.ui.components.rememberScrollFromTop
-import com.wander.android.ui.components.rememberShelfEntranceScale
 import com.wander.android.ui.components.selection.SelectedTrack
 import com.wander.android.ui.components.selection.TrackSelectionBar
 import com.wander.android.ui.components.selection.TrackSwipeBox
@@ -109,111 +110,118 @@ fun AlbumScreen(
         artworkUrl = album?.coverArtUrl ?: tracks.firstNotNullOfOrNull { it.artworkUrl },
         scrolled = rememberScrollFromTop(listState)
     ) {
-        when {
-            isLoading && album == null && tracks.isEmpty() -> {
-                AlbumSkeleton(contentPadding.listInset())
-            }
-
-            album == null && tracks.isEmpty() -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(contentPadding),
-                    contentAlignment = Alignment.Center
-                ) {
-                    EmptyState(
-                        title = stringResource(R.string.album_album_unavailable),
-                        message = stringResource(loadError ?: R.string.album_album_isn_t_any_connected),
-                        actionLabel = stringResource(R.string.common_try_again),
-                        onAction = viewModel::refresh
-                    )
+        val phase = when {
+            album != null || tracks.isNotEmpty() -> PagePhase.PAGE
+            isLoading -> PagePhase.LOADING
+            else -> PagePhase.EMPTY
+        }
+        ContentSwap(phase, kind = { it }) { shown ->
+            when (shown) {
+                PagePhase.LOADING -> {
+                    AlbumSkeleton(contentPadding.listInset())
                 }
-            }
 
-            else -> {
-                TrackDetailsHost {
-                    LazyColumn(
-                        state = listState,
-                        contentPadding = contentPadding.listInset(),
-                        modifier = Modifier.fillMaxSize().glassSource(titleState.glass)
-                            // The list carries the side insets; the hero inside it must not add them again.
-                            .consumeWindowInsets(contentPadding.listInset())
+                PagePhase.EMPTY -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(contentPadding),
+                        contentAlignment = Alignment.Center
                     ) {
-                        item(key = "header", contentType = "header") {
-                            val current = album
-                            AlbumHero(
-                                title = current?.title ?: tracks.firstOrNull()?.album.orEmpty(),
-                                subtitle = albumSubtitle(
-                                    artist = current?.artist ?: tracks.firstOrNull()?.artist.orEmpty(),
-                                    year = current?.year,
-                                    trackCount = tracks.size
-                                ),
-                                artworkUrl = current?.coverArtUrl
-                                    ?: tracks.firstNotNullOfOrNull { it.artworkUrl },
-                                sharedKey = albumArtKey(viewModel.albumId),
-                                onPlay = viewModel::playAll,
-                                onShuffle = viewModel::shuffle,
-                                // No `canShare` gate: an album link describes the record rather than
-                                // naming a server, so it works from every source.
-                                onShare = viewModel::shareAlbum.takeIf { current != null },
-                                onDownload = downloadAlbum,
-                                modifier = Modifier
-                                    .padding(bottom = 16.dp),
-                                titleModifier = Modifier.collapsingTitleSource(titleState)
-                            )
-                        }
+                        EmptyState(
+                            title = stringResource(R.string.album_album_unavailable),
+                            message = stringResource(loadError ?: R.string.album_album_isn_t_any_connected),
+                            actionLabel = stringResource(R.string.common_try_again),
+                            onAction = viewModel::refresh
+                        )
+                    }
+                }
 
-                        loadError?.let { error ->
-                            item(key = "load-error", contentType = "load-error") {
-                                EmptyState(
-                                    title = stringResource(R.string.collection_tracks_load_failed),
-                                    message = stringResource(error),
-                                    actionLabel = stringResource(R.string.error_retry),
-                                    onAction = viewModel::refresh,
-                                    modifier = Modifier.padding(vertical = 24.dp)
-                                )
-                            }
-                        }
-
-                        // The artist is a way *out* of this page, into the rest of their work: the
-                        // long-press menu's link row, "Artist" over their name.
-                        item(key = "artist-link", contentType = "artist-link") {
-                            val artist = album?.artist ?: tracks.firstOrNull()?.artist
-                            if (!artist.isNullOrBlank()) {
-                                MenuLinkGroup(
-                                    actions = listOf(
-                                        MenuAction(
-                                            icon = Icons.Rounded.Person,
-                                            label = stringResource(R.string.hero_overline_artist),
-                                            detail = artist,
-                                            onClick = { onOpenArtist(artist, album?.artistId) }
-                                        )
+                PagePhase.PAGE -> {
+                    TrackDetailsHost {
+                        LazyColumn(
+                            state = listState,
+                            contentPadding = contentPadding.listInset(),
+                            modifier = Modifier.fillMaxSize().glassSource(titleState.glass)
+                                // The list carries the side insets; the hero inside it must not add them again.
+                                .consumeWindowInsets(contentPadding.listInset())
+                        ) {
+                            item(key = "header", contentType = "header") {
+                                val current = album
+                                AlbumHero(
+                                    title = current?.title ?: tracks.firstOrNull()?.album.orEmpty(),
+                                    subtitle = albumSubtitle(
+                                        artist = current?.artist ?: tracks.firstOrNull()?.artist.orEmpty(),
+                                        year = current?.year,
+                                        trackCount = tracks.size
                                     ),
-                                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
+                                    artworkUrl = current?.coverArtUrl
+                                        ?: tracks.firstNotNullOfOrNull { it.artworkUrl },
+                                    sharedKey = albumArtKey(viewModel.albumId),
+                                    onPlay = viewModel::playAll,
+                                    onShuffle = viewModel::shuffle,
+                                    // No `canShare` gate: an album link describes the record rather than
+                                    // naming a server, so it works from every source.
+                                    onShare = viewModel::shareAlbum.takeIf { current != null },
+                                    onDownload = downloadAlbum,
+                                    modifier = Modifier
+                                        .padding(bottom = 16.dp),
+                                    titleModifier = Modifier.collapsingTitleSource(titleState)
                                 )
                             }
-                        }
 
-                        itemsIndexed(
-                            items = tracks,
-                            key = { _, track -> track.id },
-                            contentType = { _, _ -> "track" }
-                        ) { index, track ->
-                            val item = SelectedTrack(track.id, track)
-                            TrackSwipeBox(
-                                track = track,
-                                enabled = !selection.isActive,
-                                modifier = Modifier
-                                    .animateItem()
-                                    .scale(rememberShelfEntranceScale(index))
-                                    .groupedListItem(index, tracks.size)
-                            ) {
-                                TrackRow(
+                            loadError?.let { error ->
+                                item(key = "load-error", contentType = "load-error") {
+                                    EmptyState(
+                                        title = stringResource(R.string.collection_tracks_load_failed),
+                                        message = stringResource(error),
+                                        actionLabel = stringResource(R.string.error_retry),
+                                        onAction = viewModel::refresh,
+                                        modifier = Modifier.padding(vertical = 24.dp)
+                                    )
+                                }
+                            }
+
+                            // The artist is a way *out* of this page, into the rest of their work: the
+                            // long-press menu's link row, "Artist" over their name.
+                            item(key = "artist-link", contentType = "artist-link") {
+                                val artist = album?.artist ?: tracks.firstOrNull()?.artist
+                                if (!artist.isNullOrBlank()) {
+                                    MenuLinkGroup(
+                                        actions = listOf(
+                                            MenuAction(
+                                                icon = Icons.Rounded.Person,
+                                                label = stringResource(R.string.hero_overline_artist),
+                                                detail = artist,
+                                                onClick = { onOpenArtist(artist, album?.artistId) }
+                                            )
+                                        ),
+                                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
+                                    )
+                                }
+                            }
+
+                            itemsIndexed(
+                                items = tracks,
+                                key = { _, track -> track.id },
+                                contentType = { _, _ -> "track" }
+                            ) { index, track ->
+                                val item = SelectedTrack(track.id, track)
+                                TrackSwipeBox(
                                     track = track,
-                                    onPlay = selection.onTap(item) { viewModel.play(index) },
-                                    onLongPress = selection.onLongPress(item) { actionsFor = track },
-                                    selected = selection.stateOf(item.key)
-                                )
+                                    enabled = !selection.isActive,
+                                    modifier = Modifier
+                                        .animateItem()
+                                        .arrives(index)
+                                        .groupedListItem(index, tracks.size)
+                                ) {
+                                    TrackRow(
+                                        track = track,
+                                        onPlay = selection.onTap(item) { viewModel.play(index) },
+                                        onLongPress = selection.onLongPress(item) { actionsFor = track },
+                                        selected = selection.stateOf(item.key)
+                                    )
+                                }
                             }
                         }
                     }

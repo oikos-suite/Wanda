@@ -12,7 +12,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -30,10 +29,10 @@ import com.wander.android.ui.components.EmptyState
 import com.wander.android.ui.components.FastScroller
 import com.wander.android.ui.components.ScrollToTopOnReselect
 import com.wander.android.ui.components.SkeletonRow
+import com.wander.android.ui.components.arrives
 import com.wander.android.ui.components.fastScrollLetter
 import com.wander.android.ui.components.groupedListItem
 import com.wander.android.ui.components.nestedListInset
-import com.wander.android.ui.components.rememberShelfEntranceScale
 import com.wander.android.ui.components.selection.SelectedTrack
 import com.wander.android.ui.components.selection.TrackSelectionState
 import com.wander.android.ui.screens.library.soundmap.SoundMapPage
@@ -109,7 +108,6 @@ internal fun PagedTrackList(
                     )
                     return@items
                 }
-                val entranceScale = rememberShelfEntranceScale(index)
                 val motion = MaterialTheme.motionScheme
                 // When the source pill moves, the rows that stay slide to their new places on the
                 // slow spring while the rest fade out, so the list is seen being filtered.
@@ -129,7 +127,7 @@ internal fun PagedTrackList(
                     onMore = { onLongPress(track) },
                     selected = selection.stateOf(item.key),
                     reason = trackReason(track, reasonFor),
-                    modifier = reflow.scale(entranceScale).then(position)
+                    modifier = reflow.arrives(index).then(position)
                 )
             }
         }

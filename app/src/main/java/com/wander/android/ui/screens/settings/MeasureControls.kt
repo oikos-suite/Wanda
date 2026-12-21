@@ -11,7 +11,6 @@ import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -30,6 +29,7 @@ import com.wander.android.R
 import com.wander.android.ui.components.ConnectedGap
 import com.wander.android.ui.components.ConnectedSegment
 import com.wander.android.ui.components.ConnectedSize
+import com.wander.android.ui.components.WandaMenu
 
 /**
  * Pause (or resume) and "when to measure", joined under the summary card: square at the top where
@@ -95,7 +95,7 @@ private fun RowScope.RulesSegment(rules: MeasureRules) {
             modifier = Modifier.size(22.dp)
         )
         // Inside the segment, so the menu opens from the battery itself.
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        WandaMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.settings_measure_over_mobile_data)) },
                 trailingIcon = { Checkbox(checked = rules.onMobileData, onCheckedChange = null) },

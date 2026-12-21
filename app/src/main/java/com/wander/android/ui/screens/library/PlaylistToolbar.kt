@@ -10,7 +10,6 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.LibraryAdd
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -26,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
+import com.wander.android.ui.components.WandaMenu
 
 /**
  * The row above the playlists: how many there are, as every Library list says, and one Add button
@@ -67,7 +67,7 @@ internal fun PlaylistToolbar(
                     modifier = Modifier.padding(start = 6.dp)
                 )
             }
-            DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            WandaMenu(expanded = open, onDismissRequest = { open = false }) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.common_new_playlist)) },
                     leadingIcon = { Icon(Icons.Rounded.LibraryAdd, contentDescription = null) },

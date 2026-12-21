@@ -1,7 +1,6 @@
 package com.wander.android.ui.navigation
 
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.material3.MotionScheme
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -25,7 +24,7 @@ import java.time.LocalDate
 
 internal fun NavGraphBuilder.settingsNavGraph(
     navController: NavHostController,
-    motion: MotionScheme,
+    motion: PageMotion,
     contentPadding: PaddingValues
 ) {
     tabDestination(motion, Routes.MERGE_PREVIEW) {

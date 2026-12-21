@@ -3,11 +3,10 @@ package com.wander.android.ui.screens.artist
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.TrackRow
+import com.wander.android.ui.components.arrives
 import com.wander.android.ui.components.groupedListItem
-import com.wander.android.ui.components.rememberShelfEntranceScale
 import com.wander.android.ui.components.selection.TrackSwipeBox
 
 /**
@@ -27,7 +26,7 @@ internal fun LazyItemScope.ArtistTrackRow(
         enabled = true,
         modifier = Modifier
             .animateItem()
-            .scale(rememberShelfEntranceScale(index))
+            .arrives(index)
             .groupedListItem(index, count)
     ) {
         TrackRow(track = track, onPlay = onPlay, onLongPress = onLongPress)

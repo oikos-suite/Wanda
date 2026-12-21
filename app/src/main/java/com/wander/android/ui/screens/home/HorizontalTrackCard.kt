@@ -26,10 +26,10 @@ import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.Artwork
+import com.wander.android.ui.components.arrives
 import com.wander.android.ui.components.isPlayableNow
 import com.wander.android.ui.components.rememberPressScale
 import com.wander.android.ui.components.rememberShelfArtworkShape
-import com.wander.android.ui.components.rememberShelfEntranceScale
 import com.wander.android.ui.components.scrollingTitle
 
 /**
@@ -55,13 +55,12 @@ fun HorizontalTrackCard(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val scale by rememberPressScale(interactionSource, label = "trackCardPress")
-    val entranceScale = rememberShelfEntranceScale(index)
     val artworkShape = rememberShelfArtworkShape(isPressed)
 
     Column(
         modifier = modifier
             .width(140.dp)
-            .scale(scale * entranceScale)
+            .arrives(index).scale(scale)
             .graphicsLayer { alpha = if (enabled) 1f else DisabledAlpha }
             // Deliberately no clip on the card: rounding the whole Column cropped the corners off
             // the title and artist underneath. The artwork rounds itself via its own shape.

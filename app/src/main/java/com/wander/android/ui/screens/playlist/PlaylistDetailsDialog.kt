@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -20,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
+import com.wander.android.ui.components.WandaDialog
 
 /**
  * Renames a playlist and changes its description. The name may not be blank; an emptied
@@ -37,7 +37,7 @@ internal fun PlaylistDetailsDialog(
     var newName by rememberSaveable { mutableStateOf(name) }
     var newDescription by rememberSaveable { mutableStateOf(description.orEmpty()) }
 
-    AlertDialog(
+    WandaDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.playlist_edit_details)) },
         text = {

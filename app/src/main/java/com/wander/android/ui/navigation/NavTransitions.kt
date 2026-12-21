@@ -10,19 +10,23 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.ui.graphics.TransformOrigin
 
 /**
  * Material's shared-axis motion. Without these every destination fell back to NavHost's default
  * fade, which reads as a cut rather than a movement.
  *
  * Tabs move along X because they are peers; detail screens move along Z (a scale-and-fade) because
- * they sit on top of what opened them.
+ * they sit on top of what opened them. Opening one, both screens scale about the spot that was
+ * touched ([TouchOrigin]), so the new page unfolds from the row or card that asked for it.
+ *
+ * None of this runs under a back swipe: see [PageMotion.isSwipingBack].
  */
 private const val Z_SCALE_IN = 0.92f
 private const val Z_SCALE_OUT = 1.06f
 
-/** How small a page gets as a back swipe takes it away: a card held over the page beneath. */
-private const val BACK_CARD_SCALE = 0.88f
+/** How small a page gets as a back press takes it away. */
+private const val Z_SCALE_AWAY = 0.88f
 
 /** Distance a shared-axis-X transition travels, as a fraction of the screen. */
 private const val X_TRAVEL = 6
@@ -64,24 +68,29 @@ fun tabEnter(from: String?, to: String?, motion: MotionScheme): EnterTransition 
 }
 
 /** The counterpart: the outgoing tab leaves towards the side the incoming one came from. */
-fun tabExit(from: String?, to: String?, motion: MotionScheme): ExitTransition {
-    val direction = tabDirection(from, to) ?: return detailExit(motion)
+fun tabExit(
+    from: String?,
+    to: String?,
+    motion: MotionScheme,
+    origin: TransformOrigin = TransformOrigin.Center
+): ExitTransition {
+    val direction = tabDirection(from, to) ?: return detailExit(motion, origin)
     return slideOutHorizontally(motion.spatial()) { width -> -direction * width / X_TRAVEL } +
         fadeOut(motion.effects())
 }
 
-/** Detail screens grow in from slightly behind the caller. */
-fun detailEnter(motion: MotionScheme): EnterTransition =
-    scaleIn(motion.spatial(), initialScale = Z_SCALE_IN) + fadeIn(motion.effects())
+/** Detail screens grow in from slightly behind the caller, out of [origin]. */
+fun detailEnter(motion: MotionScheme, origin: TransformOrigin = TransformOrigin.Center): EnterTransition =
+    scaleIn(motion.spatial(), initialScale = Z_SCALE_IN, transformOrigin = origin) + fadeIn(motion.effects())
 
-fun detailExit(motion: MotionScheme): ExitTransition =
-    scaleOut(motion.spatial(), targetScale = Z_SCALE_OUT) + fadeOut(motion.effects())
+fun detailExit(motion: MotionScheme, origin: TransformOrigin = TransformOrigin.Center): ExitTransition =
+    scaleOut(motion.spatial(), targetScale = Z_SCALE_OUT, transformOrigin = origin) + fadeOut(motion.effects())
 
 fun detailPopEnter(motion: MotionScheme): EnterTransition =
     scaleIn(motion.spatial(), initialScale = Z_SCALE_OUT) + fadeIn(motion.effects())
 
 fun detailPopExit(motion: MotionScheme): ExitTransition =
-    scaleOut(motion.spatial(), targetScale = BACK_CARD_SCALE) + fadeOut(motion.effects())
+    scaleOut(motion.spatial(), targetScale = Z_SCALE_AWAY) + fadeOut(motion.effects())
 
 /**
  * Which way the bar is being travelled: +1 rightwards, -1 leftwards, 0 for a tab to itself.

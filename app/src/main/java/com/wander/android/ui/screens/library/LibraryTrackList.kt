@@ -20,7 +20,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.data.model.LibrarySort
@@ -28,9 +27,9 @@ import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.EmptyState
 import com.wander.android.ui.components.ScrollToTopOnReselect
 import com.wander.android.ui.components.SkeletonRow
+import com.wander.android.ui.components.arrives
 import com.wander.android.ui.components.groupedListItem
 import com.wander.android.ui.components.nestedListInset
-import com.wander.android.ui.components.rememberShelfEntranceScale
 import com.wander.android.ui.components.selection.SelectedTrack
 import com.wander.android.ui.components.selection.TrackSelectionState
 import kotlinx.coroutines.flow.first
@@ -158,7 +157,6 @@ private fun LazyListScope.trackItems(
         if (index >= visibleTracks.size - 6 && hasMore) {
             LaunchedEffect(pageSize) { onNearEnd() }
         }
-        val entranceScale = rememberShelfEntranceScale(index)
         val item = SelectedTrack(track.id, track)
         LibraryTrackRow(
             track = track,
@@ -169,7 +167,7 @@ private fun LazyListScope.trackItems(
             reason = trackReason(track, reasonFor),
             modifier = Modifier
                 .animateItem()
-                .scale(entranceScale)
+                .arrives(index)
                 .groupedListItem(index, visibleTracks.size)
         )
     }

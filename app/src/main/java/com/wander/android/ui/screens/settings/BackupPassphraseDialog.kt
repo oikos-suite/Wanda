@@ -2,7 +2,6 @@ package com.wander.android.ui.screens.settings
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -18,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
+import com.wander.android.ui.components.WandaDialog
 
 /**
  * Asks for the passphrase that seals a backup.
@@ -43,7 +43,7 @@ internal fun BackupPassphraseDialog(
     val mismatch = confirming && confirmation.isNotEmpty() && confirmation != passphrase
     val valid = passphrase.length >= MIN_LENGTH && (!confirming || confirmation == passphrase)
 
-    AlertDialog(
+    WandaDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(

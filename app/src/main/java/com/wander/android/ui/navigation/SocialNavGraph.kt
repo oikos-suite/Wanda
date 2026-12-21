@@ -1,7 +1,6 @@
 package com.wander.android.ui.navigation
 
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.material3.MotionScheme
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -17,7 +16,7 @@ import com.wander.android.ui.screens.social.SocialScreen
 
 internal fun NavGraphBuilder.socialNavGraph(
     navController: NavHostController,
-    motion: MotionScheme,
+    motion: PageMotion,
     contentPadding: PaddingValues
 ) {
     tabDestination(motion, TopLevelDestination.FRIENDS.route) {

@@ -11,7 +11,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -29,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.core.i18n.AppLocale
 import com.wander.android.core.i18n.supportedAppLocales
+import com.wander.android.ui.components.WandaDialog
 
 /**
  * The language row, and the dialog behind it.
@@ -79,7 +79,7 @@ private fun LanguageDialog(
     onPick: (AppLocale) -> Unit,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
+    WandaDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.language_title)) },
         confirmButton = {

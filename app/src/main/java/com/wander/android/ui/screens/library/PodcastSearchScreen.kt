@@ -1,9 +1,7 @@
 package com.wander.android.ui.screens.library
 
 import androidx.compose.foundation.lazy.itemsIndexed
-import com.wander.android.ui.components.rememberShelfEntranceScale
 import com.wander.android.ui.components.WandaNoticeHost
-import androidx.compose.ui.draw.scale
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,12 +23,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.LoadingIndicator
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
@@ -56,11 +48,17 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wander.android.R
 import com.wander.android.data.podcast.PodcastHit
 import com.wander.android.ui.components.Artwork
+import com.wander.android.ui.components.ContentSwap
+import com.wander.android.ui.components.SkeletonRow
+import com.wander.android.ui.components.arrives
 import com.wander.android.ui.components.headerInset
 import com.wander.android.ui.components.listInset
 import com.wander.android.ui.components.nestedListInset
 
 private val ArtworkSize = 56.dp
+
+/** Placeholder rows while a search runs. */
+private const val LOADING_ROWS = 7
 
 /**
  * Keyword search of the open PodcastIndex directory, for finding a feed to subscribe to.
@@ -125,7 +123,6 @@ internal fun PodcastSearchScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SearchBody(
     state: PodcastSearchState,
@@ -133,17 +130,13 @@ private fun SearchBody(
     onSubscribe: (PodcastHit) -> Unit,
     contentPadding: PaddingValues
 ) {
-    val motion = MaterialTheme.motionScheme
-    AnimatedContent(
-        targetState = state,
-        contentKey = { it.javaClass },
-        transitionSpec = { fadeIn(motion.defaultEffectsSpec()) togetherWith fadeOut(motion.fastEffectsSpec()) },
-        label = "podcastSearchBody"
-    ) { shown ->
+    ContentSwap(state, kind = { it.javaClass }) { shown ->
         // Keyed by the kind of state, so a new set of results does not re-run the transition.
         when (shown) {
-            PodcastSearchState.Searching -> Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-                LoadingIndicator()
+            PodcastSearchState.Searching -> Column {
+                repeat(LOADING_ROWS) {
+                    SkeletonRow(leadingSize = ArtworkSize, leadingShape = MaterialTheme.shapes.medium)
+                }
             }
             is PodcastSearchState.Failed -> Message(stringResource(R.string.podcasts_search_failed, shown.reason))
             is PodcastSearchState.Results -> if (shown.hits.isEmpty()) {
@@ -155,7 +148,7 @@ private fun SearchBody(
                             hit,
                             isSubscribed = hit.feedUrl in subscribed,
                             onSubscribe = { onSubscribe(hit) },
-                            modifier = Modifier.animateItem().scale(rememberShelfEntranceScale(index))
+                            modifier = Modifier.animateItem().arrives(index)
                         )
                     }
                 }

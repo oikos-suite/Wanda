@@ -16,6 +16,7 @@ on:
       - 'app/src/test/java/com/wander/android/ui/screens/library/history/*Shot*.kt'
       - 'app/src/test/java/com/wander/android/ui/components/MenuDetailsScreenshotTest.kt'
       - 'app/src/test/java/com/wander/android/ui/components/PremiumMenuShotPage.kt'
+      - 'app/src/test/java/com/wander/android/ui/components/Motion*.kt'
       - 'app/src/test/java/com/wander/android/ui/navigation/*Shot*.kt'
       - 'app/src/main/java/com/wander/android/ui/components/Glass.kt'
       - 'app/src/main/java/com/wander/android/ui/components/SharedArtwork.kt'
@@ -62,6 +63,7 @@ jobs:
             --tests 'com.wander.android.ui.screens.home.deck.HomeDeckScreenshotTest' \
             --tests 'com.wander.android.ui.screens.library.history.HistoryScreenshotTest' \
             --tests 'com.wander.android.ui.components.MenuDetailsScreenshotTest' \
+            --tests 'com.wander.android.ui.components.MotionScreenshotTest' \
             --tests 'com.wander.android.ui.navigation.DockShortcutsScreenshotTest' \
             --tests 'com.wander.android.ui.navigation.DockGlassScreenshotTest' \
             --tests 'com.wander.android.ui.navigation.HeaderGlassScreenshotTest' \

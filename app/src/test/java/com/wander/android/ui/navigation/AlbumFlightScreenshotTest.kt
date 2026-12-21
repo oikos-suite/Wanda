@@ -16,8 +16,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Films an album's cover flying from the grid into its page, then back, at a Pixel's 1080 × 2400
- * in French, into `app/build/feature-shots/`. Only with `FEATURE_SHOTS`.
+ * Films an album's cover flying from the grid into its page, then back by the button and by a
+ * swipe, at a Pixel's 1080 × 2400 in French, into `app/build/feature-shots/`. Only with `FEATURE_SHOTS`.
  */
 @RunWith(KeystoreRobolectricRunner::class)
 @Config(sdk = [35], qualifiers = "fr-w411dp-h914dp-420dpi")
@@ -29,16 +29,25 @@ class AlbumFlightScreenshotTest {
     fun forgetCovers() = forgetShotCovers()
 
     @Test
-    fun coverFliesIntoTheAlbumAndBack() {
+    fun coverFliesIntoTheAlbumAndBack() = film("pochette-vers-album") { activity ->
+        activity.onBackPressedDispatcher.onBackPressed()
+    }
+
+    @Test
+    fun coverFliesIntoTheAlbumThenASwipeFoldsItBack() = film("album-puis-retour-en-carte") { activity ->
+        swipeBack(activity)
+    }
+
+    private fun film(name: String, goBack: GestureFilm.(ComponentActivity) -> Unit) {
         assumeTrue(System.getenv("FEATURE_SHOTS") != null)
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
         val clock = setFilmedContent(activity) { AlbumFlightShotPage() }
-        val film = GestureFilm(activity, clock, File(out, "pochette-vers-album"))
+        val film = GestureFilm(activity, clock, File(out, name))
         film.settle(SETTLE)
         film.frame(PAUSE)
         film.tap(checkNotNull(windowTextBounds(activity, "Verdure")) { "No card for Verdure" }.center)
         film.frame(SETTLE * 2)
-        activity.onBackPressedDispatcher.onBackPressed()
+        film.goBack(activity)
         film.frame(SETTLE * 2)
     }
 }

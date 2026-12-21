@@ -48,6 +48,7 @@ import com.wander.android.ui.navigation.Routes
 import com.wander.android.ui.navigation.TabReselection
 import com.wander.android.ui.navigation.TopLevelDestination
 import com.wander.android.ui.navigation.clearsTouchOrigin
+import com.wander.android.ui.navigation.rememberPageMotion
 import com.wander.android.ui.navigation.wanderNavGraph
 import com.wander.android.ui.screens.social.JamViewModel
 import com.wander.android.ui.screens.social.ListenersViewModel
@@ -111,6 +112,7 @@ fun WanderApp(
     val agroViewModel: AgroSessionViewModel = hiltViewModel()
 
     val motionScheme = MaterialTheme.motionScheme
+    val pageMotion = rememberPageMotion()
     val dockMetrics = calculateDockMetrics(
         showDockRow = showDockRow,
         hasTrack = showsMiniPlayer,
@@ -143,11 +145,7 @@ fun WanderApp(
     val backdropBlur = remember { BackdropBlurController() }
     val tabReselection = remember { TabReselection() }
     TrackTabOwner(navController, tabReselection)
-    val shellCoverSeed = if (isCoverArtThemeEnabled) {
-        rememberCoverSeedColor(playback.shownTrack?.artworkUrl)
-    } else {
-        null
-    }
+    val shellCoverSeed = if (isCoverArtThemeEnabled) rememberCoverSeedColor(playback.shownTrack?.artworkUrl) else null
 
     CoverTintedTheme(
         seedColor = shellCoverSeed,
@@ -210,7 +208,7 @@ fun WanderApp(
                         ) {
                             wanderNavGraph(
                                 navController = navController,
-                                motion = motionScheme,
+                                motion = pageMotion,
                                 playerConnection = playerConnection,
                                 contentPadding = contentPadding,
                                 onCollapsePlayer = { scope.launch { sheetState.collapse() } }

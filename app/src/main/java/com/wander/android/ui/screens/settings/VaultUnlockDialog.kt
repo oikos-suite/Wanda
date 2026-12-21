@@ -2,7 +2,6 @@ package com.wander.android.ui.screens.settings
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -16,6 +15,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
+import com.wander.android.ui.components.WandaDialog
 
 /**
  * Asks for the account passphrase that opens the vault key on a phone paired by QR.
@@ -27,7 +27,7 @@ import com.wander.android.R
 internal fun VaultUnlockDialog(onUnlock: (String) -> Unit, onDismiss: () -> Unit) {
     var passphrase by remember { mutableStateOf("") }
 
-    AlertDialog(
+    WandaDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.cloud_backup_unlock_title)) },
         text = {
