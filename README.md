@@ -147,6 +147,7 @@ Every backend implements a single interface (`IMusicSource`) declaring explicit 
 ### Gestures & Feel
 
 * **Predictive back everywhere**: In-screen pages (a conversation, a genre, search results, importer steps) shrink into a card that leans away from your swipe while the screen underneath comes forward, its scroll kept. Covers fly from the grid into the album or playlist page and back with your finger.
+* **Search as you type**: Your own library answers at every letter, without waiting for the network: the covers on screen fly into place, the best match large with a play button and the letters you typed lit. The other sources' results join underneath.
 * **Swipe a track**: Right to play it next, further to add it to the queue; left to like it, further to add it to a playlist. Each step ticks and changes shape, with Undo — on albums, playlists, search, artist pages, History and Home.
 * **Hold menu**: Hold a track, album or playlist for a sheet of its actions; swipe across a track's to see its details. On Home, keep moving after the hold to carry the cover off for a bridge.
 * **Home's cards**: What is worth picking up now, stacked at the top: a session on another device, your lead shelf, a friend's open jam, a new album on the server, your Replay. Swipe to turn them, tap one to grow it into its page, pull it down to put it back; scrolling folds them into the top bar.

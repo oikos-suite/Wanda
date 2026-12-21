@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.wander.android.core.playback.PlaybackCoordinator
 import com.wander.android.core.playback.PlayerConnection
+import com.wander.android.data.model.InstantAnswer
 import com.wander.android.data.model.SourceType
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.data.repository.MusicRepository
@@ -22,9 +23,11 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import com.wander.android.data.repository.CatalogTrackResolver
+import com.wander.android.data.repository.InstantSearch
 import com.wander.android.data.repository.LibrarySearchIndex
 import com.wander.android.data.repository.LyricSearch
 import com.wander.android.data.repository.PlaylistSearch
@@ -51,7 +54,8 @@ class SearchViewModel @Inject constructor(
     private val queryHolder: SearchQueryHolder,
     private val catalogTracks: CatalogTrackResolver,
     private val searchHistory: SearchHistoryRepository,
-    private val librarySearch: LibrarySearchIndex
+    private val librarySearch: LibrarySearchIndex,
+    private val instantSearch: InstantSearch
 ) : ViewModel() {
 
     /**
@@ -115,6 +119,14 @@ class SearchViewModel @Inject constructor(
 
     /** Empties the dock's field, which is what ends a search — see `SearchLayer`. */
     fun clearQuery() = queryHolder.set("")
+
+    /** Your own library's best answers, at every letter: they are in memory, so there is nothing to wait for. */
+    val instant: StateFlow<InstantAnswer> = combine(query, selectedSources, _kind, ::Triple)
+        .mapLatest { (text, sources, kind) ->
+            val answers = text.isNotBlank() && kind == SearchKind.TRACKS
+            InstantAnswer(text, if (answers) instantSearch.best(text, sources) else emptyList())
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), InstantAnswer())
 
     // Re-runs when the sources change as well as the query: toggling a backend on has to go and
     // ask it, not just unhide results that were never fetched.

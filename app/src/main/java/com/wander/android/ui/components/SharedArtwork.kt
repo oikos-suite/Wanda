@@ -96,7 +96,8 @@ const val HERO_ARTWORK_CORNER = 0f
 fun Modifier.sharedArtwork(key: String?, restingCorner: Float, travelCorner: Float): Modifier {
     val shared = LocalSharedTransitionScope.current
     val destination = LocalDestinationScope.current
-    if (shared == null || destination == null || key == null) return this
+    val placed = coverSpot(key)
+    if (shared == null || destination == null || key == null) return placed
     val claimed = rememberSharedKeyClaim(key)
     val onCard = rememberUpdatedState(rememberBackSwipe().carries(destination.transition))
     val config = remember { StaysOnCard(onCard) }
@@ -115,10 +116,10 @@ fun Modifier.sharedArtwork(key: String?, restingCorner: Float, travelCorner: Flo
     clip.heroness = if (heroEnd) ({ 1f - corner / widest }) else ({ 0f })
     val effects = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
     return if (!claimed) {
-        this
+        placed
     } else {
         with(shared) {
-            this@sharedArtwork.sharedBounds(
+            placed.sharedBounds(
                 sharedContentState = rememberSharedContentState(key, config),
                 animatedVisibilityScope = destination,
                 enter = fadeIn(effects),

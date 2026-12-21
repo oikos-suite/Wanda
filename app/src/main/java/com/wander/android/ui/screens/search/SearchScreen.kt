@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material3.LoadingIndicator
@@ -15,7 +14,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,6 +26,7 @@ import com.wander.android.data.model.UnifiedAlbum
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.data.repository.MoodPresets
 import com.wander.android.ui.components.AddToPlaylistHost
+import com.wander.android.ui.components.CoverSpots
 import com.wander.android.ui.components.EmptyState
 import com.wander.android.ui.components.SearchKindToggle
 import com.wander.android.ui.components.SourceToggleChips
@@ -41,6 +40,7 @@ import com.wander.android.ui.screens.home.MoodMatrixViewModel
 @Composable
 fun SearchScreen(
     contentPadding: PaddingValues,
+    spots: CoverSpots,
     onOpenAlbum: (String) -> Unit,
     onOpenArtist: (String, String?) -> Unit,
     onOpenPlaylist: (String) -> Unit,
@@ -51,14 +51,13 @@ fun SearchScreen(
     val moodState by moodViewModel.state.collectAsStateWithLifecycle()
     val query by viewModel.query.collectAsStateWithLifecycle()
     val recentSearches by historyViewModel.recent.collectAsStateWithLifecycle()
+    val instant by viewModel.instant.collectAsStateWithLifecycle()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val availableSources by viewModel.availableSources.collectAsStateWithLifecycle()
     val selectedSources by viewModel.selectedSources.collectAsStateWithLifecycle()
     val kind by viewModel.kind.collectAsStateWithLifecycle()
     var actionsFor by remember { mutableStateOf<UnifiedTrack?>(null) }
     var albumActionsFor by remember { mutableStateOf<UnifiedAlbum?>(null) }
-    var isLyricsExpanded by rememberSaveable(query) { mutableStateOf(false) }
-    var arePlaylistsExpanded by rememberSaveable(query) { mutableStateOf(false) }
 
     val addToPlaylist = AddToPlaylistHost()
 
@@ -133,8 +132,6 @@ fun SearchScreen(
                 val centred = Modifier.padding(bottom = contentPadding.calculateBottomPadding())
 
                 when {
-                    state.isSearching -> LoadingIndicator(modifier = centred)
-
                     // The field, not `hasQuery`: the state trails typing by the debounce, and the
                     // history must not flash up under a query that is already there.
                     query.isBlank() -> SearchStartPage(
@@ -151,13 +148,16 @@ fun SearchScreen(
                         onLikedRadio = moodViewModel::playLikedRadio
                     )
 
-                    !state.hasQuery -> EmptyState(
+                    // The library answers at every letter; the rest is waited for under it.
+                    instant.matches.isEmpty() && state.isSearching -> LoadingIndicator(modifier = centred)
+
+                    instant.matches.isEmpty() && !state.hasQuery -> EmptyState(
                         title = R.string.search_search_everything_once,
                         message = R.string.search_navidrome_youtube_music_music_device,
                         modifier = centred
                     )
 
-                    state.isFailure -> EmptyState(
+                    instant.matches.isEmpty() && state.isFailure -> EmptyState(
                         title = R.string.search_failed_title,
                         message = R.string.search_failed_message,
                         icon = Icons.Rounded.CloudOff,
@@ -166,50 +166,38 @@ fun SearchScreen(
                         modifier = centred
                     )
 
-                    state.isEmpty -> EmptyState(
+                    instant.matches.isEmpty() && state.isEmpty -> EmptyState(
                         title = stringResource(R.string.search_no_matches),
                         message = stringResource(R.string.search_nothing_found_connected_sources, query),
                         modifier = centred
                     )
 
-                    else -> LazyColumn(
-                        contentPadding = contentPadding.nestedListInset(),
-                        modifier = Modifier.fillMaxSize()
-                    ) {
-                        artistResultsSection(state.artists) { name, id ->
-                            viewModel.rememberQuery()
-                            onOpenArtist(name, id)
-                        }
-                        albumResultsSection(state.albums, onLongPressAlbum = { albumActionsFor = it }) { albumId ->
-                            viewModel.rememberQuery()
-                            onOpenAlbum(albumId)
-                        }
-                        playlistResultsSection(
-                            playlists = state.playlists,
-                            expanded = arePlaylistsExpanded,
-                            onToggleExpanded = { arePlaylistsExpanded = !arePlaylistsExpanded }
-                        ) { playlistId ->
-                            viewModel.rememberQuery()
-                            onOpenPlaylist(playlistId)
-                        }
-                        lyricMatchesSection(
-                            matches = state.lyricMatches,
-                            query = query,
-                            expanded = isLyricsExpanded,
-                            onToggleExpanded = { isLyricsExpanded = !isLyricsExpanded },
-                            onPlay = { match -> viewModel.playTrackAtTimestamp(match.track, match.timestampMs) },
-                            onLongPress = { track -> actionsFor = track }
-                        )
-                        val hasOtherSections = state.lyricMatches.isNotEmpty() || state.albums.isNotEmpty() ||
-                            state.artists.isNotEmpty() || state.playlists.isNotEmpty()
-                        trackResultsSection(
-                            tracks = state.results,
-                            withHeader = hasOtherSections,
-                            selection = selection,
+                    else -> SearchResults(
+                        state = state,
+                        instant = instant,
+                        query = query,
+                        spots = spots,
+                        selection = selection,
+                        calls = SearchResultCalls(
+                            onOpenAlbum = {
+                                viewModel.rememberQuery()
+                                onOpenAlbum(it)
+                            },
+                            onOpenArtist = { name, id ->
+                                viewModel.rememberQuery()
+                                onOpenArtist(name, id)
+                            },
+                            onOpenPlaylist = {
+                                viewModel.rememberQuery()
+                                onOpenPlaylist(it)
+                            },
                             onPlay = viewModel::startRadio,
-                            onLongPress = { track -> actionsFor = track }
-                        )
-                    }
+                            onPlayFrom = viewModel::playTrackAtTimestamp,
+                            onTrackMenu = { actionsFor = it },
+                            onAlbumMenu = { albumActionsFor = it }
+                        ),
+                        contentPadding = contentPadding.nestedListInset()
+                    )
                 }
             }
         }

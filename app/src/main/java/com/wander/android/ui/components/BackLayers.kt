@@ -60,7 +60,12 @@ fun <T : Any> BackLayers(
     val open = page != null
     val back = remember { PredictiveBackState() }
     val covered by remember {
-        derivedStateOf { transition.targetState != null && !transition.isRunning && back.swipe.value == 0f }
+        // Not until the page has arrived: for the frame before its transition starts, nothing runs
+        // yet and there is no page to hide the base, which blinked out.
+        derivedStateOf {
+            transition.currentState != null && transition.targetState != null && !transition.isRunning &&
+                back.swipe.value == 0f
+        }
     }
 
     Box(modifier.fillMaxSize()) {
@@ -96,7 +101,8 @@ fun <T : Any> BackLayers(
         )
 
         transition.AnimatedContent(
-            transitionSpec = { pageTransition(motion) },
+            // At its full size at once: grown from the size of no page, it was cut to a corner on the way.
+            transitionSpec = { pageTransition(motion) using null },
             contentKey = { it }
         ) { shown ->
             if (shown != null) {
