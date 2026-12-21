@@ -54,7 +54,10 @@ internal fun CuteAvatar(
                 else Modifier
             )
             .clip(shape),
-        contentAlignment = Alignment.Center
+        contentAlignment = Alignment.Center,
+        // The face fills whatever this is laid out at. On its way into a profile that is the flying
+        // size, not [size], and a face kept at [size] sat as a small square inside the moving shape.
+        propagateMinConstraints = true
     ) {
         if (!avatarUrl.isNullOrBlank()) {
             LoadingImage(

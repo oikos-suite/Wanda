@@ -3,6 +3,8 @@ package com.wander.android.ui.navigation
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.EnterExitState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -36,7 +38,24 @@ internal object TouchOrigin {
      */
     fun pointOn(entry: NavBackStackEntry): TransformOrigin =
         if (this.entry == entry) point else TransformOrigin.Center
+
+    /** The same, asked by [page] itself as it first shows: where what opened it was touched. */
+    fun openerOf(page: NavBackStackEntry): TransformOrigin =
+        if (entry != null && entry != page) point else TransformOrigin.Center
 }
+
+/**
+ * Where the page of [entry] unfolded from, kept for as long as it is on the back stack, so a back
+ * swipe can fold it into the same spot however many pages were opened over it since.
+ */
+@Composable
+internal fun rememberOpener(entry: NavBackStackEntry): TransformOrigin =
+    rememberSaveable(saver = OriginSaver) { TouchOrigin.openerOf(entry) }
+
+private val OriginSaver = listSaver<TransformOrigin, Float>(
+    save = { listOf(it.pivotFractionX, it.pivotFractionY) },
+    restore = { (x, y) -> TransformOrigin(x, y) }
+)
 
 /**
  * Notes every finger-down that reaches here as coming from [entry]. On the initial pass, so it is

@@ -1051,10 +1051,10 @@
     <file name="app/src/main/java/com/wander/android/ui/components/CuteAvatar.kt">
         <error line="53" column="33" source="standard:multiline-if-else" />
         <error line="54" column="22" source="standard:multiline-if-else" />
-        <error line="65" column="25" source="standard:function-literal" />
-        <error line="65" column="26" source="standard:wrapping" />
-        <error line="65" column="121" source="standard:max-line-length" />
-        <error line="65" column="142" source="standard:function-literal" />
+        <error line="68" column="25" source="standard:function-literal" />
+        <error line="68" column="26" source="standard:wrapping" />
+        <error line="68" column="121" source="standard:max-line-length" />
+        <error line="68" column="142" source="standard:function-literal" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/components/CuteAvatarFeatures.kt">
         <error line="27" column="121" source="standard:max-line-length" />
@@ -1309,9 +1309,6 @@
         <error line="33" column="20" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/artist/ArtistPlaybackCoordinator.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-    </file>
-    <file name="app/src/main/java/com/wander/android/ui/screens/artist/ArtistScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/artist/ArtistViewModel.kt">
@@ -1775,9 +1772,6 @@
     <file name="app/src/main/java/com/wander/android/ui/screens/playlist/PlaylistImportBanner.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
-    <file name="app/src/main/java/com/wander/android/ui/screens/playlist/PlaylistScreen.kt">
-        <error line="172" column="121" source="standard:max-line-length" />
-    </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/playlist/PlaylistShareHost.kt">
         <error line="1" column="1" source="standard:filename" />
         <error line="3" column="1" source="standard:import-ordering" />
@@ -2084,9 +2078,6 @@
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/social/DropActionsSheet.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-    </file>
-    <file name="app/src/main/java/com/wander/android/ui/screens/social/InboxScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/social/JamCard.kt">

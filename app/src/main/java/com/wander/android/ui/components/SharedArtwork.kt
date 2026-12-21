@@ -3,6 +3,8 @@ package com.wander.android.ui.components
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.BoundsTransform
 import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.SharedTransitionScope
@@ -15,9 +17,11 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.State
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -62,8 +66,11 @@ const val CARD_ARTWORK_CORNER = 0.15f
 const val HERO_ARTWORK_CORNER = 0f
 
 /**
- * Carries a cover from the card that was tapped into the page it opens, and back again (a back
- * swipe seeks it with the finger, like the rest of the transition).
+ * Carries a cover from the card that was tapped into the page it opens, and back again.
+ *
+ * Not on a back swipe. The page is then a card in the finger's hold, and its cover stays on it as
+ * the cell beneath keeps its own ([StaysOnCard]); flown home instead, it slid off the card and
+ * across the title while the finger was still deciding.
  *
  * - The flight is clipped to a plain rounded rectangle whose corner goes from [restingCorner] (this
  *   end's) to [travelCorner] (the other end's) with the page's own transition, so both ends draw
@@ -91,10 +98,11 @@ fun Modifier.sharedArtwork(key: String?, restingCorner: Float, travelCorner: Flo
     val destination = LocalDestinationScope.current
     if (shared == null || destination == null || key == null) return this
     val claimed = rememberSharedKeyClaim(key)
-    val swipe = rememberBackSwipe()
+    val onCard = rememberUpdatedState(rememberBackSwipe().carries(destination.transition))
+    val config = remember { StaysOnCard(onCard) }
     // At the flight's own pace, so the corner squares off as the cover grows, not before.
     val corner by destination.transition.animateFloat(
-        transitionSpec = { if (swipe.isActive) backSwipeSpec() else spring(stiffness = Spring.StiffnessMediumLow) },
+        transitionSpec = { spring(stiffness = Spring.StiffnessMediumLow) },
         label = "artworkCorner"
     ) { state ->
         if (state == EnterExitState.Visible) restingCorner else travelCorner
@@ -111,11 +119,11 @@ fun Modifier.sharedArtwork(key: String?, restingCorner: Float, travelCorner: Flo
     } else {
         with(shared) {
             this@sharedArtwork.sharedBounds(
-                sharedContentState = rememberSharedContentState(key),
+                sharedContentState = rememberSharedContentState(key, config),
                 animatedVisibilityScope = destination,
                 enter = fadeIn(effects),
                 exit = fadeOut(effects),
-                boundsTransform = remember(swipe) { flightTransform(swipe) },
+                boundsTransform = FlightTransform,
                 resizeMode = SharedTransitionScope.ResizeMode.RemeasureToBounds,
                 clipInOverlayDuringTransition = clip
             )
@@ -123,14 +131,11 @@ fun Modifier.sharedArtwork(key: String?, restingCorner: Float, travelCorner: Flo
     }
 }
 
-/**
- * The cover's flight: a spring that lands just past the end and settles back, or, on a back swipe,
- * all the way home at the finger's own pace. The page a swipe uncovers stands still, so there the
- * target never moves and a timed curve is safe.
- */
+/** Lets a cover fly except while [onCard]: while a back swipe has its page as a card. */
 @OptIn(ExperimentalSharedTransitionApi::class)
-private fun flightTransform(swipe: BackSwipe) =
-    BoundsTransform { _, _ -> if (swipe.isActive) backSwipeSpec() else FlightSpring }
+private class StaysOnCard(private val onCard: State<Boolean>) : SharedTransitionScope.SharedContentConfig {
+    override val SharedTransitionScope.SharedContentState.isEnabled: Boolean get() = !onCard.value
+}
 
 /** Bouncier than the standard spring, softer than the expressive one, which swelled past the hero. */
 private val FlightSpring = spring(
@@ -138,6 +143,9 @@ private val FlightSpring = spring(
     stiffness = Spring.StiffnessMediumLow,
     visibilityThreshold = Rect.VisibilityThreshold
 )
+
+@OptIn(ExperimentalSharedTransitionApi::class)
+private val FlightTransform = BoundsTransform { _, _ -> FlightSpring }
 
 /**
  * A rounded rectangle over the moving bounds, its corner a share of their shorter side, less the
@@ -192,6 +200,8 @@ private const val MAX_CUT = 0.12f
  * the shared layout's overlay ([layer]: higher draws later), which the page's own fade does not
  * reach, so it fades in and out itself, in step with the page. Whole from the first frame, it
  * sat over the screen being left, a second top bar over the first.
+ *
+ * On a back swipe it stays on the card with everything else on the page.
  */
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
@@ -200,11 +210,15 @@ fun Modifier.aboveSharedArtwork(layer: Float = 1f): Modifier {
     val destination = LocalDestinationScope.current
     if (shared == null || destination == null) return this
     val effects = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+    val onCard = rememberBackSwipe().carries(destination.transition)
     return with(shared) {
         with(destination) {
             this@aboveSharedArtwork
                 .renderInSharedTransitionScopeOverlay(zIndexInOverlay = layer)
-                .animateEnterExit(enter = fadeIn(effects), exit = fadeOut(effects))
+                .animateEnterExit(
+                    enter = if (onCard) EnterTransition.None else fadeIn(effects),
+                    exit = if (onCard) ExitTransition.None else fadeOut(effects)
+                )
         }
     }
 }

@@ -39,7 +39,7 @@ internal fun Modifier.arrives(index: Int): Modifier {
     }
     return graphicsLayer {
         val value = progress.value
-        alpha = value.coerceIn(0f, 1f)
+        alpha = (value / SHOWN_AT).coerceIn(0f, 1f)
         translationY = (1f - value) * Rise.toPx()
         val scale = FROM_SCALE + (1f - FROM_SCALE) * value
         scaleX = scale
@@ -52,4 +52,7 @@ private const val STEP_MS = 28L
 /** Rows past this one arrive with it, so a long page is never waited on. */
 private const val LAST_STAGGERED = 9
 private const val FROM_SCALE = 0.97f
+
+/** How far up its rise a row is fully there, so it is seen moving rather than fading in place. */
+private const val SHOWN_AT = 0.5f
 private val Rise = 22.dp

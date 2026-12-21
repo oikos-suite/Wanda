@@ -42,18 +42,20 @@ internal fun MotionShotPage(scene: MotionScene, notices: SnackbarHostState) {
             Box {
                 Column(Modifier.fillMaxSize().padding(top = 48.dp)) {
                     Title()
-                    when (scene) {
-                        MotionScene.LOADING -> Grid { items(LOADING_CARDS) { SkeletonCard() } }
-                        MotionScene.ALBUMS -> Grid {
-                            itemsIndexed(MotionAlbums, key = { _, album -> album.id }) { index, album ->
-                                AlbumCard(album = album, index = index, onClick = {})
+                    ContentSwap(scene, kind = { it }) { shown ->
+                        when (shown) {
+                            MotionScene.LOADING -> Grid { items(LOADING_CARDS) { SkeletonCard() } }
+                            MotionScene.ALBUMS -> Grid {
+                                itemsIndexed(MotionAlbums, key = { _, album -> album.id }) { index, album ->
+                                    AlbumCard(album = album, index = index, onClick = {})
+                                }
                             }
-                        }
-                        MotionScene.EMPTY -> Box(Modifier.fillMaxSize(), Alignment.Center) {
-                            EmptyState(
-                                title = R.string.social_no_conversations_yet,
-                                message = R.string.social_press_hold_any_track_send
-                            )
+                            MotionScene.EMPTY -> Box(Modifier.fillMaxSize(), Alignment.Center) {
+                                EmptyState(
+                                    title = R.string.social_no_conversations_yet,
+                                    message = R.string.social_press_hold_any_track_send
+                                )
+                            }
                         }
                     }
                 }

@@ -1,7 +1,9 @@
 package com.wander.android.ui.components
 
+import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.Transition
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
@@ -17,9 +19,9 @@ import kotlinx.coroutines.flow.StateFlow
  *
  * A back swipe *seeks* the transition: the finger's share of the swipe becomes the share of the
  * transition's whole length that has played. Springs do nearly all their moving in the first tenth
- * of that length and settle for the rest, so a page and its cover were gone before the finger had
- * really moved. What a swipe drives therefore runs on [backSwipeSpec] instead, which spends the
- * whole swipe getting there.
+ * of that length and settle for the rest, so a page was gone before the finger had really moved.
+ * What a swipe drives therefore runs on [backSwipeSpec] instead, which spends the whole swipe
+ * getting there.
  */
 @Stable
 internal class BackSwipe(private val state: StateFlow<NavigationEventTransitionState>?) {
@@ -30,6 +32,17 @@ internal class BackSwipe(private val state: StateFlow<NavigationEventTransitionS
     val lean: Float
         get() = (state?.value as? NavigationEventTransitionState.InProgress)
             ?.let { backLean(it.latestEvent.swipeEdge) } ?: 0f
+
+    /**
+     * Whether the coming or going [page] is in the middle of was begun by a back swipe. It stays so
+     * once the finger lifts, until the page is at rest or gone.
+     */
+    @Composable
+    fun carries(page: Transition<EnterExitState>): Boolean {
+        val began = remember(page.targetState) { isActive }
+        val atRest = page.currentState == EnterExitState.Visible && page.targetState == EnterExitState.Visible
+        return began && !atRest
+    }
 }
 
 /**
@@ -51,5 +64,8 @@ internal fun <T> backSwipeSpec(): FiniteAnimationSpec<T> = tween(BACK_SWIPE_MILL
 
 private val BackSwipeEasing = Easing(::backResistance)
 
-/** The length of a swiped page's way out, all of it under the finger until it lifts. */
-internal const val BACK_SWIPE_MILLIS = 450
+/**
+ * The length of a swiped page's way out. The finger covers part of it and what is left plays once
+ * it lifts, so this also sets how long a let-go page takes to leave: 300 ms from half way.
+ */
+internal const val BACK_SWIPE_MILLIS = 600

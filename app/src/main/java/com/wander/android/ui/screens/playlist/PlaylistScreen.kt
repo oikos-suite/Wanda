@@ -27,7 +27,9 @@ import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.data.repository.sharedplaylist.SharedSyncState
 import com.wander.android.ui.components.AddToPlaylistHost
 import com.wander.android.ui.components.CompactHeroTopBar
+import com.wander.android.ui.components.ContentSwap
 import com.wander.android.ui.components.EmptyState
+import com.wander.android.ui.components.PagePhase
 import com.wander.android.ui.components.TrackDetailsHost
 import com.wander.android.ui.components.glassSource
 import com.wander.android.ui.components.listInset
@@ -39,6 +41,7 @@ import com.wander.android.ui.components.selection.rememberTrackSelectionState
 import com.wander.android.ui.screens.album.AlbumSkeleton
 import com.wander.android.ui.screens.album.DetailRefreshBox
 import com.wander.android.ui.screens.album.HeroTitleMaxLines
+import com.wander.android.ui.screens.playlist.blend.BlendBanner
 import com.wander.android.ui.theme.heroTitle
 
 @Composable
@@ -113,103 +116,110 @@ fun PlaylistScreen(
         artworkUrl = playlist?.coverArtUrl ?: tracks.firstNotNullOfOrNull { it.artworkUrl },
         scrolled = rememberScrollFromTop(listState)
     ) {
-        when {
-            isLoading && playlist == null && tracks.isEmpty() -> {
-                AlbumSkeleton(contentPadding.listInset())
-            }
-
-            playlist == null && tracks.isEmpty() -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(contentPadding),
-                    contentAlignment = Alignment.Center
-                ) {
-                    EmptyState(
-                        title = stringResource(R.string.playlist_playlist_unavailable),
-                        message = stringResource(loadError ?: R.string.playlist_playlist_couldn_t_loaded_from),
-                        actionLabel = stringResource(R.string.common_try_again),
-                        onAction = viewModel::refresh
-                    )
+        val phase = when {
+            playlist != null || tracks.isNotEmpty() -> PagePhase.PAGE
+            isLoading -> PagePhase.LOADING
+            else -> PagePhase.EMPTY
+        }
+        ContentSwap(phase, kind = { it }) { shown ->
+            when (shown) {
+                PagePhase.LOADING -> {
+                    AlbumSkeleton(contentPadding.listInset())
                 }
-            }
 
-            else -> {
-                TrackDetailsHost {
-                    LazyColumn(
-                        state = listState,
-                        contentPadding = contentPadding.listInset(),
-                        modifier = Modifier.fillMaxSize().glassSource(titleState.glass)
-                            // The list carries the side insets; the hero inside it must not add them again.
-                            .consumeWindowInsets(contentPadding.listInset())
+                PagePhase.EMPTY -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(contentPadding),
+                        contentAlignment = Alignment.Center
                     ) {
-                        item(key = "header", contentType = "header") {
-                            PlaylistHeader(
-                                playlist = playlist,
-                                tracks = tracks,
-                                shareActions = shareActions,
-                                titleState = titleState,
-                                onPlay = viewModel::playAll,
-                                onShuffle = viewModel::shuffle,
-                                sharedKey = playlistArtKey(viewModel.playlistId)
-                            )
-                        }
+                        EmptyState(
+                            title = stringResource(R.string.playlist_playlist_unavailable),
+                            message = stringResource(loadError ?: R.string.playlist_playlist_couldn_t_loaded_from),
+                            actionLabel = stringResource(R.string.common_try_again),
+                            onAction = viewModel::refresh
+                        )
+                    }
+                }
 
-                        loadError?.let { error ->
-                            item(key = "load-error", contentType = "load-error") {
-                                EmptyState(
-                                    title = stringResource(R.string.collection_tracks_load_failed),
-                                    message = stringResource(error),
-                                    actionLabel = stringResource(R.string.error_retry),
-                                    onAction = viewModel::refresh,
-                                    modifier = Modifier.padding(vertical = 24.dp)
+                PagePhase.PAGE -> {
+                    TrackDetailsHost {
+                        LazyColumn(
+                            state = listState,
+                            contentPadding = contentPadding.listInset(),
+                            modifier = Modifier.fillMaxSize().glassSource(titleState.glass)
+                                // The list carries the side insets; the hero inside it must not add them again.
+                                .consumeWindowInsets(contentPadding.listInset())
+                        ) {
+                            item(key = "header", contentType = "header") {
+                                PlaylistHeader(
+                                    playlist = playlist,
+                                    tracks = tracks,
+                                    shareActions = shareActions,
+                                    titleState = titleState,
+                                    onPlay = viewModel::playAll,
+                                    onShuffle = viewModel::shuffle,
+                                    sharedKey = playlistArtKey(viewModel.playlistId)
                                 )
                             }
-                        }
 
-                        shared?.takeIf { it.isBlend }?.let { state ->
-                            item(key = "blend", contentType = "blend") {
-                                com.wander.android.ui.screens.playlist.blend.BlendBanner(agroId = state.agroId, onLeft = onBack)
+                            loadError?.let { error ->
+                                item(key = "load-error", contentType = "load-error") {
+                                    EmptyState(
+                                        title = stringResource(R.string.collection_tracks_load_failed),
+                                        message = stringResource(error),
+                                        actionLabel = stringResource(R.string.error_retry),
+                                        onAction = viewModel::refresh,
+                                        modifier = Modifier.padding(vertical = 24.dp)
+                                    )
+                                }
                             }
-                        }
 
-                        // A blend's own banner says who is in it; this one is still needed when its copy
-                        // is behind, so an old version is never mistaken for the current one.
-                        shared?.takeIf { !it.isBlend || it.syncState != SharedSyncState.SYNCED }?.let { state ->
-                            item(key = "shared-status", contentType = "shared-status") {
-                                SharedPlaylistBanner(
-                                    state = state,
-                                    onRetry = sharedViewModel::retry,
-                                    onUnfollow = sharedViewModel::unfollow.takeIf {
-                                        state.localPlaylistId == null && !state.isBlend
-                                    }
+                            shared?.takeIf { it.isBlend }?.let { state ->
+                                item(key = "blend", contentType = "blend") {
+                                    BlendBanner(agroId = state.agroId, onLeft = onBack)
+                                }
+                            }
+
+                            // A blend's own banner says who is in it; this one is still needed when its copy
+                            // is behind, so an old version is never mistaken for the current one.
+                            shared?.takeIf { !it.isBlend || it.syncState != SharedSyncState.SYNCED }?.let { state ->
+                                item(key = "shared-status", contentType = "shared-status") {
+                                    SharedPlaylistBanner(
+                                        state = state,
+                                        onRetry = sharedViewModel::retry,
+                                        onUnfollow = sharedViewModel::unfollow.takeIf {
+                                            state.localPlaylistId == null && !state.isBlend
+                                        }
+                                    )
+                                }
+                            }
+
+                            item(key = "import-status", contentType = "import-status") {
+                                PlaylistImportBanner(
+                                    work = importWork,
+                                    notFoundCount = tracks.count { it.source == SourceType.UNRESOLVED },
+                                    onRetry = viewModel::retryImport
                                 )
                             }
-                        }
 
-                        item(key = "import-status", contentType = "import-status") {
-                            PlaylistImportBanner(
-                                work = importWork,
-                                notFoundCount = tracks.count { it.source == SourceType.UNRESOLVED },
-                                onRetry = viewModel::retryImport
-                            )
-                        }
-
-                        val rows = reorder.shown.filteredBy(filter)
-                        if (tracks.size >= PlaylistFilterMinTracks || filter.isNotEmpty()) {
-                            item(key = "filter", contentType = "filter") {
-                                PlaylistFilterField(
-                                    query = filter,
-                                    onQueryChange = { filter = it },
-                                    noMatches = rows.isEmpty() && filter.isNotBlank()
-                                )
+                            val rows = reorder.shown.filteredBy(filter)
+                            if (tracks.size >= PlaylistFilterMinTracks || filter.isNotEmpty()) {
+                                item(key = "filter", contentType = "filter") {
+                                    PlaylistFilterField(
+                                        query = filter,
+                                        onQueryChange = { filter = it },
+                                        noMatches = rows.isEmpty() && filter.isNotBlank()
+                                    )
+                                }
                             }
-                        }
 
-                        playlistTrackRows(
-                            rows, playlist, reorder, canMove, importWork.isRunning,
-                            viewModel, sharedViewModel, selection
-                        ) { actionsFor = it }
+                            playlistTrackRows(
+                                rows, playlist, reorder, canMove, importWork.isRunning,
+                                viewModel, sharedViewModel, selection
+                            ) { actionsFor = it }
+                        }
                     }
                 }
             }

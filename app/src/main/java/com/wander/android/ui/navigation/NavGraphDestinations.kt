@@ -101,7 +101,7 @@ internal fun AnimatedContentScope.BlurredWhileEntering(entry: NavBackStackEntry,
                 .recordsTouchOrigin(entry)
                 .inertWhileLeaving(this)
                 .enteringBlur(this)
-                .backCard(this)
+                .backCard(this, rememberOpener(entry))
                 .nestedScroll(scrolls)
         ) { content() }
     }
