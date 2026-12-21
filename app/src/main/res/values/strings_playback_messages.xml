@@ -32,15 +32,15 @@
 
     <!-- Song recognition -->
     <plurals name="recognition_matching_against">
-        <item quantity="one">Hold it near the music. Matching against %d track measured on this device.</item>
-        <item quantity="other">Hold it near the music. Matching against %d tracks measured on this device.</item>
+        <item quantity="one">Hold it near the music. Matching against %d track analysed on this device.</item>
+        <item quantity="other">Hold it near the music. Matching against %d tracks analysed on this device.</item>
     </plurals>
     <string name="recognition_index_filling">Index is filling…</string>
     <string name="recognition_model_missing">Model missing</string>
 
     <!-- Long-running work notifications -->
     <string name="work_channel_library_sync">Library sync</string>
-    <string name="work_channel_fingerprint">Measuring your library</string>
+    <string name="work_channel_fingerprint">Analysing your library</string>
     <string name="work_channel_downloads">Downloads</string>
     <string name="work_channel_playlist_import">Playlist imports</string>
     <string name="work_action_pause">Pause</string>

@@ -94,8 +94,7 @@ fun PlaylistRow(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
-                overflow = TextOverflow.Clip,
-                modifier = Modifier.scrollingTitle()
+                overflow = TextOverflow.Ellipsis
             )
         }
         onMore?.let { LibraryMoreButton(it) }

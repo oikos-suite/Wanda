@@ -29,7 +29,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.data.model.SmartMix
-import com.wander.android.ui.components.scrollingTitle
 
 private val SmartMixShape = RoundedCornerShape(topStart = 32.dp, topEnd = 16.dp, bottomEnd = 32.dp, bottomStart = 16.dp)
 
@@ -93,8 +92,7 @@ fun SmartMixCard(
                 style = MaterialTheme.typography.bodyMedium,
                 color = Color.White.copy(alpha = 0.85f),
                 maxLines = 1,
-                overflow = TextOverflow.Clip,
-                modifier = Modifier.scrollingTitle()
+                overflow = TextOverflow.Ellipsis
             )
         }
     }

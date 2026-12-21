@@ -56,7 +56,7 @@
     <string name="action_audio_language">Langue de l’audio</string>
     <string name="action_switch_source">Changer de source</string>
     <string name="action_jam">Jam</string>
-    <string name="action_add_to_jam">Ajouter à la jam</string>
+    <string name="action_add_to_jam">Ajouter à la Jam</string>
     <string name="action_close">Fermer</string>
     <string name="action_reset">Réinitialiser</string>
     <string name="action_done">Terminé</string>
@@ -147,7 +147,7 @@
     <string name="common_lan">LAN</string>
     <string name="common_lands_their_messages_note_if">Arrive dans ses messages, avec un mot si vous voulez</string>
     <string name="common_leave">Quitter</string>
-    <string name="common_leave_jam">Quitter la jam</string>
+    <string name="common_leave_jam">Quitter la Jam</string>
     <string name="common_listen_again">Écouter à nouveau</string>
     <string name="common_listening">En écoute</string>
     <string name="common_listening_2">Écoute…</string>
@@ -512,11 +512,11 @@
     <string name="playlist_playlist_unavailable">Playlist indisponible</string>
     <!-- Queue -->
     <string name="queue_close_queue">Fermer la file</string>
-    <string name="queue_jam_queue_empty_tap_any">La file de la jam est vide. Touchez un titre dans l’app pour le proposer ou l’ajouter !</string>
+    <string name="queue_jam_queue_empty_tap_any">La file de la Jam est vide. Touchez un titre dans l’app pour le proposer ou l’ajouter !</string>
     <string name="queue_play_something_will_show_up">Lancez un titre et il apparaîtra ici.</string>
     <string name="queue_playing_jam">EN COURS DANS LA JAM</string>
     <string name="queue_queue_empty">La file est vide</string>
-    <string name="queue_remove_from_jam">Retirer de la jam</string>
+    <string name="queue_remove_from_jam">Retirer de la Jam</string>
     <string name="queue_up_next_room">À suivre dans la salle</string>
     <string name="queue_vote">Voter</string>
     <string name="queue_waiting_room_votes">En attente des votes de la salle</string>
@@ -640,7 +640,7 @@
     <string name="settings_section_colours">Couleurs</string>
     <string name="settings_section_motion_effects">Animations et effets</string>
     <string name="settings_section_now_playing">En cours de lecture</string>
-    <string name="settings_reduce_motion_already_off">Déjà désactivées</string>
+    <string name="settings_reduce_motion_already_off">Déjà activé : les animations sont désactivées dans les paramètres du téléphone</string>
     <string name="settings_reduce_motion_sub">Désactive les ressorts, les rebonds et les transitions dans toute l’app</string>
     <string name="settings_see_which_songs_wanda_can">Voir les titres que Wanda peut reconnaître, même fredonnés, et ceux qui attendent encore.</string>
     <string name="settings_sends_acoustic_fingerprints_lyrics_tracks">Envoie les empreintes sonores et les paroles de vos titres et reçoit celles des autres : une musique mal étiquetée hérite ainsi de bonnes infos et de paroles. Les autres personnes du serveur voient quels enregistrements et paroles vous avez, pas ce que vous écoutez. La reconnaissance fonctionne dans les deux cas.</string>
@@ -722,12 +722,12 @@
     <string name="social_encrypted_nothing_leaves_two_phones">Chiffré, et rien ne quitte les deux téléphones</string>
     <string name="social_findable">Être visible</string>
     <string name="social_friends_appear_here_once_they">Vos amis apparaissent ici dès qu’ils partagent leur activité ou leurs statistiques.</string>
-    <string name="social_friends_jamming">Vos amis sont en jam</string>
+    <string name="social_friends_jamming">Vos amis sont en Jam</string>
     <string name="social_friends_need_agro_server">Il faut un serveur Agro pour avoir des amis.</string>
     <string name="social_have_them_point_their_camera">Votre ami vise ce code avec son appareil photo. Il change toutes les quelques minutes et cesse de fonctionner dès que vous fermez cette page.</string>
     <string name="social_hours">heures</string>
     <string name="social_how_appear">Comment vous apparaissez</string>
-    <string name="social_jam_radio">Radio de la jam</string>
+    <string name="social_jam_radio">Radio de la Jam</string>
     <string name="social_join">Rejoindre</string>
     <string name="social_lately_circle">Récemment dans votre cercle</string>
     <string name="social_linked">Lié</string>
@@ -745,7 +745,7 @@
     <string name="social_nothing_playing_right_now">Rien en cours de lecture.</string>
     <string name="social_nothing_playing_yet">Rien en cours pour l’instant</string>
     <string name="social_nothing_queued_play_anything_goes">La file est vide. Lancez un titre et il va à la salle.</string>
-    <string name="social_one_queue_everyone_room_plays">Une seule file, pour tout le monde. La salle écoute le même titre au même moment, et tant que vous êtes dans la jam, ce que vous lancez va à la salle.</string>
+    <string name="social_one_queue_everyone_room_plays">Une seule file, pour tout le monde. La salle écoute le même titre au même moment, et tant que vous êtes dans la Jam, ce que vous lancez va à la salle.</string>
     <string name="social_open_friends">Ouverte aux amis</string>
     <string name="social_open_settings">Ouvrir les paramètres</string>
     <string name="social_pair_agro_server_settings_have">Associez un serveur Agro dans les paramètres pour avoir un nom, une bio et des amis. Vos statistiques d’écoute fonctionnent sans.</string>
@@ -759,7 +759,7 @@
     <string name="social_share_jam_link">Partager le lien</string>
     <string name="social_share_music_someone_beside_over">Partagez de la musique avec la personne à côté de vous, par Bluetooth et Wi-Fi Direct. Pas de routeur, pas de données mobiles, pas de serveur. Vous n’êtes visible que tant que cet écran est ouvert.</string>
     <string name="social_share_off_grid">Partager hors réseau</string>
-    <string name="social_start_jam">Démarrer une jam</string>
+    <string name="social_start_jam">Démarrer une Jam</string>
     <string name="social_starts_need_most_name_not">La recherche porte sur le début du nom : tapez-en la plus grande partie.</string>
     <string name="social_stop_sharing">Arrêter le partage</string>
     <string name="social_taste_compatibility">Goûts en commun</string>
@@ -838,7 +838,7 @@
     <string name="importer_selected">%1$s sur %2$s sélectionnés</string>
     <string name="importer_tracks_found_from">%1$s titres trouvés dans %2$s</string>
     <string name="queue_from">%1$s · proposé par @%2$s</string>
-    <string name="queue_members_tap_open_jam">%1$s membres · Touchez pour ouvrir la jam</string>
+    <string name="queue_members_tap_open_jam">%1$s membres · Touchez pour ouvrir la Jam</string>
     <string name="queue_removed">%1$s retiré</string>
     <string name="player_dismissed">Lecture mise en pause</string>
     <string name="queue_reorder">Déplacer %1$s</string>
@@ -873,7 +873,7 @@
     <string name="social_wants_to_be_friends">Veut devenir votre ami</string>
     <string name="social_waiting_for_answer">En attente de réponse</string>
     <string name="social_lately">Ces derniers temps</string>
-    <string name="social_invite_to_jam">Inviter à la jam</string>
+    <string name="social_invite_to_jam">Inviter à la Jam</string>
     <string name="social_profile_more">Plus d’options</string>
     <string name="social_no_such_account">Aucun compte de ce nom, ou il n’est pas visible pour vous.</string>
     <!-- %1$s is the friend's display name. -->
@@ -884,10 +884,10 @@
     <string name="social_keeps_stats_private">%1$s garde ses statistiques privées.</string>
     <!-- %1$s is the taste-match score, 0 to 100. -->
     <string name="social_percent_in_common">%1$s %% en commun</string>
-    <string name="jam_collapse">Réduire la jam</string>
-    <string name="jam_end">Terminer la jam</string>
-    <string name="jam_quit">Quitter la jam</string>
-    <string name="jam_end_confirm_title">Terminer la jam pour tout le monde ?</string>
+    <string name="jam_collapse">Réduire la Jam</string>
+    <string name="jam_end">Terminer la Jam</string>
+    <string name="jam_quit">Quitter la Jam</string>
+    <string name="jam_end_confirm_title">Terminer la Jam pour tout le monde ?</string>
     <string name="jam_end_confirm_message">Chacun retourne à sa propre musique, et le code d’invitation cesse de fonctionner.</string>
     <string name="jam_everyone_is_hearing">TOUT LE MONDE ÉCOUTE</string>
     <string name="jam_between_tracks">ENTRE DEUX TITRES</string>
@@ -903,9 +903,9 @@
     <string name="jam_up_next">À suivre</string>
     <string name="jam_waiting_on_room">En attente de la salle</string>
     <!-- %1$s is the jam link. -->
-    <string name="jam_share_text_link">Rejoins ma jam sur Wanda ! %1$s</string>
+    <string name="jam_share_text_link">Rejoins ma Jam sur Wanda ! %1$s</string>
     <!-- %1$s is the join code. -->
-    <string name="jam_share_text_code">Rejoins ma jam sur Wanda ! Code : %1$s</string>
+    <string name="jam_share_text_code">Rejoins ma Jam sur Wanda ! Code : %1$s</string>
     <string name="new_playlist_title">Nouvelle playlist</string>
     <string name="new_playlist_kind_playlist">Playlist</string>
     <string name="new_playlist_kind_collaborative">Collaborative</string>
@@ -1059,7 +1059,7 @@
     <string name="jam_recap_saved">Enregistré dans vos playlists</string>
     <string name="jam_recap_dismiss">Fermer le bilan</string>
     <string name="jam_recap_playlist_name">Jam · %1$s</string>
-    <string name="jam_share_chooser">Partager le lien de la jam</string>
+    <string name="jam_share_chooser">Partager le lien de la Jam</string>
     <string name="circle_period_week">Semaine</string>
     <string name="circle_period_month">Mois</string>
     <string name="circle_period_year">Année</string>
@@ -1372,12 +1372,12 @@
     </plurals>
     <!-- Listening together: who has joined your jam, or is listening along with you. -->
     <string name="together_channel_name">Écoute à plusieurs</string>
-    <string name="together_channel_description">Quand quelqu’un rejoint ou quitte votre jam, ou commence à écouter avec vous</string>
+    <string name="together_channel_description">Quand quelqu’un rejoint ou quitte votre Jam, ou commence à écouter avec vous</string>
     <string name="together_listener_joined_title">%1$s écoute avec vous</string>
     <string name="together_listener_joined_body">Cette personne entend tout ce que vous écoutez, au même moment.</string>
     <string name="together_go_incognito">Passer en incognito</string>
-    <string name="together_jam_joined_title">%1$s a rejoint la jam</string>
-    <string name="together_jam_left_title">%1$s a quitté la jam</string>
+    <string name="together_jam_joined_title">%1$s a rejoint la Jam</string>
+    <string name="together_jam_left_title">%1$s a quitté la Jam</string>
     <plurals name="together_jam_room_size">
         <item quantity="one">%1$d personne dans la salle</item>
         <item quantity="other">%1$d personnes dans la salle</item>

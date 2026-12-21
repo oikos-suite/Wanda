@@ -73,7 +73,7 @@ internal fun AnthemHeroCard(anthem: AgroAnthem) {
                     AnthemChip()
                     Text(
                         text = stringResource(R.string.social_plays_2, anthem.plays),
-                        style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                        style = MaterialTheme.typography.titleMediumEmphasized
                     )
                 }
                 Column {
@@ -85,7 +85,7 @@ internal fun AnthemHeroCard(anthem: AgroAnthem) {
                     )
                     Text(
                         text = anthem.artist,
-                        style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
+                        style = MaterialTheme.typography.titleMedium,
                         color = extra.onPrimaryVariant,
                         modifier = Modifier.padding(top = 6.dp)
                     )
@@ -142,7 +142,7 @@ private fun TopListeners(anthem: AgroAnthem) {
                     CuteAvatar(seed = member.name, size = 28.dp, shape = PersonShape)
                     Text(
                         text = member.name,
-                        style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
+                        style = MaterialTheme.typography.titleMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.width(52.dp)

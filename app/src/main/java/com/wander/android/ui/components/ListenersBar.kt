@@ -68,8 +68,7 @@ internal fun ListenersBar(
                     },
                     style = MaterialTheme.typography.labelLarge,
                     maxLines = 1,
-                    overflow = TextOverflow.Clip,
-                    modifier = Modifier.scrollingTitle()
+                    overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = stringResource(R.string.together_listeners_bar_subtitle),

@@ -1,6 +1,7 @@
 package com.wander.android.ui.theme
 
 import androidx.annotation.FontRes
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -64,7 +65,8 @@ private val FullLineHeight = LineHeightStyle(
     trim = LineHeightStyle.Trim.None
 )
 
-internal val WandaTypography = Typography(
+/** The scale itself; [WandaTypography] adds the emphasized half of it. */
+private val WandaScale = Typography(
     displayLarge = TextStyle(
         fontFamily = WandaRoundedFontFamily,
         lineHeightStyle = FullLineHeight,
@@ -72,6 +74,24 @@ internal val WandaTypography = Typography(
         fontSize = 54.sp,
         lineHeight = 60.sp,
         letterSpacing = (-1).sp
+    ),
+    displayMedium = TextStyle(
+        fontFamily = WandaRoundedFontFamily,
+        lineHeightStyle = FullLineHeight,
+        fontWeight = FontWeight.ExtraBold,
+        fontSize = 44.sp,
+        lineHeight = 50.sp,
+        letterSpacing = (-0.8).sp
+    ),
+    // Material's large top bar draws its title in displaySmall, and the pages without one draw
+    // theirs in headlineLarge: the same size, so every page's name looks the same.
+    displaySmall = TextStyle(
+        fontFamily = WandaRoundedFontFamily,
+        lineHeightStyle = FullLineHeight,
+        fontWeight = FontWeight.Bold,
+        fontSize = 32.sp,
+        lineHeight = 40.sp,
+        letterSpacing = (-0.5).sp
     ),
     headlineLarge = TextStyle(
         fontFamily = WandaRoundedFontFamily,
@@ -167,3 +187,32 @@ internal val WandaTypography = Typography(
         letterSpacing = 0.5.sp
     )
 )
+
+/**
+ * Every style the app may ask for, emphasized ones included: Material fills in whatever a scale
+ * leaves out with its own baseline in the phone's default font, which is how the player's title,
+ * the mini player's and the settings pages' names came to be the only text in another typeface.
+ * Emphasis here is one step heavier, never larger.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+internal val WandaTypography: Typography = with(WandaScale) {
+    copy(
+        displayLargeEmphasized = displayLarge.weighing(FontWeight.Black),
+        displayMediumEmphasized = displayMedium.weighing(FontWeight.Black),
+        displaySmallEmphasized = displaySmall.weighing(FontWeight.ExtraBold),
+        headlineLargeEmphasized = headlineLarge.weighing(FontWeight.ExtraBold),
+        headlineMediumEmphasized = headlineMedium.weighing(FontWeight.ExtraBold),
+        headlineSmallEmphasized = headlineSmall.weighing(FontWeight.ExtraBold),
+        titleLargeEmphasized = titleLarge.weighing(FontWeight.Bold),
+        titleMediumEmphasized = titleMedium.weighing(FontWeight.Bold),
+        titleSmallEmphasized = titleSmall.weighing(FontWeight.SemiBold),
+        bodyLargeEmphasized = bodyLarge.weighing(FontWeight.Medium),
+        bodyMediumEmphasized = bodyMedium.weighing(FontWeight.Medium),
+        bodySmallEmphasized = bodySmall.weighing(FontWeight.Medium),
+        labelLargeEmphasized = labelLarge.weighing(FontWeight.Bold),
+        labelMediumEmphasized = labelMedium.weighing(FontWeight.SemiBold),
+        labelSmallEmphasized = labelSmall.weighing(FontWeight.Bold)
+    )
+}
+
+private fun TextStyle.weighing(weight: FontWeight): TextStyle = copy(fontWeight = weight)

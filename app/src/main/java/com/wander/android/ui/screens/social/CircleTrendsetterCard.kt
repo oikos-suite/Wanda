@@ -22,17 +22,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
-import androidx.compose.ui.unit.sp
 import com.wander.android.R
 import com.wander.android.data.sources.agro.AgroTrendsetter
 import com.wander.android.ui.components.CuteAvatar
 import com.wander.android.ui.components.PersonShape
 import com.wander.android.ui.components.SunnyShape
+import com.wander.android.ui.theme.overline
 import com.wander.android.ui.theme.trendBadge
 
 /**
@@ -69,13 +67,13 @@ internal fun TrendsetterCard(trendsetter: AgroTrendsetter) {
                         Icon(Icons.Rounded.AutoAwesome, null, tint = colors.onTertiaryContainer, modifier = Modifier.size(14.dp))
                         Text(
                             text = stringResource(R.string.social_trendsetter),
-                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp),
+                            style = MaterialTheme.typography.overline,
                             color = colors.onTertiaryContainer
                         )
                     }
                     Text(
                         text = "@" + trendsetter.username,
-                        style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, fontWeight = FontWeight.Bold),
+                        style = MaterialTheme.typography.titleLargeEmphasized,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -89,12 +87,7 @@ internal fun TrendsetterCard(trendsetter: AgroTrendsetter) {
             }
             Text(
                 text = stringResource(R.string.social_first_discover_circle_s_top, trendsetter.firsts),
-                style = MaterialTheme.typography.bodyLarge.copy(
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.Medium,
-                    lineHeight = 1.4.em,
-                    lineBreak = LineBreak.Paragraph
-                )
+                style = MaterialTheme.typography.bodyLargeEmphasized.copy(lineBreak = LineBreak.Paragraph)
             )
             if (trendsetter.examples.isNotEmpty()) {
                 FlowRow(
@@ -111,7 +104,7 @@ internal fun TrendsetterCard(trendsetter: AgroTrendsetter) {
                         ) {
                             Text(
                                 text = name,
-                                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, fontWeight = FontWeight.Medium),
+                                style = MaterialTheme.typography.bodyMediumEmphasized,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )

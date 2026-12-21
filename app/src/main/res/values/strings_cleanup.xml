@@ -22,8 +22,8 @@
     <string name="home_greeting_evening">Good evening</string>
     <!-- Home: shelf titles -->
     <string name="home_quick_picks">Quick picks</string>
-    <string name="home_recently_played">Recently Played</string>
-    <string name="home_your_favorites">Your Favorites</string>
+    <string name="home_recently_played">Recently played</string>
+    <string name="home_your_favorites">Your favourites</string>
     <string name="home_discover">Discover</string>
     <!-- Home: a shelf of suggestions built from the last track played; %1$s is its title -->
     <string name="home_because_you_listened">Because you listened to %1$s</string>
@@ -68,7 +68,7 @@
     <string name="fingerprint_status_missing">Not fingerprinted</string>
 
     <!-- Home: Deezer's chart shelf -->
-    <string name="deezer_shelf_top_charts">Deezer Top Charts</string>
+    <string name="deezer_shelf_top_charts">Deezer top charts</string>
 
     <!-- Play/pause button's screen reader label while a track is playing -->
     <string name="action_pause">Pause</string>

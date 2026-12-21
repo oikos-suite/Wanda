@@ -1,7 +1,6 @@
 package com.wander.android.ui.screens.library
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -33,6 +32,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wander.android.R
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.BackLayers
+import com.wander.android.ui.components.EmptyPage
 import com.wander.android.ui.components.EmptyState
 import com.wander.android.ui.components.ScrollToTopOnReselect
 import com.wander.android.ui.components.groupedListItem
@@ -92,7 +92,7 @@ internal fun LibraryGenresPage(
 private fun GenreList(contentPadding: PaddingValues, browse: LibraryBrowseViewModel) {
     val genres by browse.genres.collectAsStateWithLifecycle()
     if (genres.isEmpty()) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        EmptyPage(contentPadding.nestedListInset()) {
             EmptyState(
                 title = R.string.library_genres_empty_title,
                 message = R.string.library_genres_empty_message,

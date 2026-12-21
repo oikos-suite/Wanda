@@ -33,6 +33,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wander.android.R
 import com.wander.android.core.database.dao.LibraryArtistRow
 import com.wander.android.data.model.LibrarySort
+import com.wander.android.ui.components.EmptyPage
 import com.wander.android.ui.components.EmptyState
 import com.wander.android.ui.components.ScrollToTopOnReselect
 import com.wander.android.ui.components.fastScrollLetter
@@ -65,7 +66,7 @@ internal fun LibraryArtistsPage(
             browse = browse
         )
         if (artists.isEmpty()) {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            EmptyPage(contentPadding.nestedListInset()) {
                 EmptyState(
                     title = R.string.library_artists_empty_title,
                     message = R.string.library_artists_empty_message,

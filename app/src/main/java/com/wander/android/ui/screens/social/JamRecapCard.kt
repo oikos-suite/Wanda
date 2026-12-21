@@ -33,12 +33,12 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.wander.android.R
 import com.wander.android.data.sources.agro.StoredJamRecap
 import com.wander.android.ui.components.CuteAvatar
 import com.wander.android.ui.components.PersonShape
 import com.wander.android.ui.screens.stats.formatListeningTime
+import com.wander.android.ui.theme.overline
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
@@ -153,7 +153,7 @@ private fun RecapBadge() {
         Icon(Icons.Rounded.Groups, null, tint = colors.onTertiaryContainer, modifier = Modifier.size(14.dp))
         Text(
             text = stringResource(R.string.jam_recap_badge),
-            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp),
+            style = MaterialTheme.typography.overline,
             color = colors.onTertiaryContainer
         )
     }

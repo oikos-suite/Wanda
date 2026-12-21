@@ -114,7 +114,6 @@ internal fun TopLists(stats: AgroStats) {
                 )
             },
             onSelect = { kind = it },
-            checkIconGap = 4.dp,
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 28.dp, bottom = 12.dp)
         )
         val entries = when (kind) {

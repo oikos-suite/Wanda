@@ -1,21 +1,21 @@
 package com.wander.android.ui.screens.social
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Group
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
+import com.wander.android.ui.components.EmptyPage
+import com.wander.android.ui.components.EmptyState
 import com.wander.android.ui.theme.sectionTitle
 
 @Composable
@@ -37,24 +37,17 @@ internal fun SectionTitle(title: String, top: Dp = 28.dp) {
     )
 }
 
+/** The whole of a page that needs an Agro server, while there is none. */
 @Composable
-internal fun NotPairedNotice(onOpenSettings: () -> Unit) {
-    Column(
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = Modifier.padding(20.dp)
-    ) {
-        Text(
-            text = stringResource(R.string.social_friends_need_agro_server),
-            style = MaterialTheme.typography.titleMedium
+internal fun NotPairedNotice(insets: PaddingValues, onOpenSettings: () -> Unit) {
+    EmptyPage(insets) {
+        EmptyState(
+            title = R.string.social_friends_need_agro_server,
+            message = R.string.social_pair_one_create_account_one,
+            icon = Icons.Rounded.Group,
+            actionLabel = R.string.social_open_settings,
+            onAction = onOpenSettings
         )
-        Text(
-            text = stringResource(R.string.social_pair_one_create_account_one),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        FilledTonalButton(onClick = onOpenSettings, shapes = ButtonDefaults.shapes()) {
-            Text(stringResource(R.string.social_open_settings))
-        }
     }
 }
 

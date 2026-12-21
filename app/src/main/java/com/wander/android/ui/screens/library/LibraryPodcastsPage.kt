@@ -1,7 +1,6 @@
 package com.wander.android.ui.screens.library
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,7 +21,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -32,6 +30,7 @@ import com.wander.android.R
 import com.wander.android.data.model.EpisodeItem
 import com.wander.android.data.model.EpisodeState
 import com.wander.android.data.model.UnifiedTrack
+import com.wander.android.ui.components.EmptyPage
 import com.wander.android.ui.components.EmptyState
 import com.wander.android.ui.components.ScrollToTopOnReselect
 import com.wander.android.ui.components.TrackRow
@@ -62,7 +61,7 @@ internal fun LibraryPodcastsPage(
     val shows = remember(state.episodes, filters) { podcastShows(state.episodes, filters) }
 
     if (state.episodes.isEmpty() && inbox.isEmpty() && !hasSubscriptions) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        EmptyPage(contentPadding.nestedListInset()) {
             EmptyState(
                 title = R.string.podcasts_empty_title,
                 message = R.string.podcasts_empty_message,

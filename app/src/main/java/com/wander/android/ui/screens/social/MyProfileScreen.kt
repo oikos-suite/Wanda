@@ -94,8 +94,7 @@ internal fun MyProfileScreen(
     ) {
         SubPageHeader(
             title = stringResource(R.string.common_my_profile),
-            onBack = onBack,
-            titleStyle = MaterialTheme.typography.titleLarge
+            onBack = onBack
         )
         MyProfileIdentity(state)
         MyProfileActions(

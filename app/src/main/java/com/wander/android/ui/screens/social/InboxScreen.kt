@@ -22,10 +22,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wander.android.R
 import com.wander.android.ui.components.BackLayers
 import com.wander.android.ui.components.ContentSwap
+import com.wander.android.ui.components.EmptyPage
 import com.wander.android.ui.components.EmptyState
 import com.wander.android.ui.components.PagePhase
 import com.wander.android.ui.components.WandaNoticeHost
 import com.wander.android.ui.components.headerInset
+import com.wander.android.ui.components.nestedListInset
 import com.wander.android.ui.components.rememberLastLive
 import com.wander.android.ui.components.staticPageGlow
 import kotlinx.coroutines.launch
@@ -112,10 +114,12 @@ internal fun InboxScreen(
                         when (shown) {
                             PagePhase.LOADING -> InboxThreadListSkeleton(contentPadding = contentPadding)
 
-                            PagePhase.EMPTY -> EmptyState(
-                                title = R.string.social_no_conversations_yet,
-                                message = R.string.social_press_hold_any_track_send
-                            )
+                            PagePhase.EMPTY -> EmptyPage(contentPadding.nestedListInset()) {
+                                EmptyState(
+                                    title = R.string.social_no_conversations_yet,
+                                    message = R.string.social_press_hold_any_track_send
+                                )
+                            }
 
                             PagePhase.PAGE -> InboxThreadList(
                                 state = state,

@@ -29,7 +29,6 @@ import androidx.compose.ui.unit.dp
 import com.wander.android.data.sources.agro.AgroFeedItem
 import com.wander.android.ui.components.CuteAvatar
 import com.wander.android.ui.components.groupedListItem
-import com.wander.android.ui.components.scrollingTitle
 
 /**
  * One thing a friend has been doing lately.
@@ -78,8 +77,7 @@ internal fun FeedItemCard(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
-                    overflow = TextOverflow.Clip,
-                    modifier = Modifier.scrollingTitle()
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }

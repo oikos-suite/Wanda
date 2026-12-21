@@ -1,6 +1,5 @@
 package com.wander.android.ui.screens.social
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -78,7 +77,7 @@ internal fun JamScreen(
                 header = { JamTopBar(state.jam, listState.canScrollBackward, onBack, viewModel::leave) }
             ) { top ->
                 if (!state.isPaired) {
-                    Box(Modifier.padding(top = top)) { NotPairedNotice(onOpenSettings = onOpenSettings) }
+                    NotPairedNotice(contentPadding.nestedListInset(top), onOpenSettings)
                     return@SubPageLayout
                 }
 

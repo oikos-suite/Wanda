@@ -31,7 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wander.android.R
@@ -40,6 +39,7 @@ import com.wander.android.data.sources.agro.BlendInfo
 import com.wander.android.ui.components.CuteAvatar
 import com.wander.android.ui.components.PersonShape
 import com.wander.android.ui.components.text
+import com.wander.android.ui.theme.overline
 
 /** The blends this account has been asked into, each with Join and Decline. Nothing when none. */
 @Composable
@@ -91,7 +91,7 @@ private fun BlendInviteCard(
                     Icon(Icons.Rounded.Blender, null, tint = colors.onTertiary, modifier = Modifier.size(14.dp))
                     Text(
                         text = stringResource(R.string.blend_invite_badge),
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp),
+                        style = MaterialTheme.typography.overline,
                         color = colors.onTertiary
                     )
                 }

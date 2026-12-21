@@ -39,6 +39,7 @@ import com.wander.android.ui.components.Artwork
 import com.wander.android.ui.components.PersonShape
 import com.wander.android.ui.theme.extraColors
 import com.wander.android.ui.theme.heroTitle
+import com.wander.android.ui.theme.overline
 import kotlinx.coroutines.delay
 
 /**
@@ -77,11 +78,7 @@ internal fun JamNowPlayingCard(
             ) {
                 Text(
                     text = stringResource(if (now == null) R.string.jam_between_tracks else R.string.jam_everyone_is_hearing),
-                    style = MaterialTheme.typography.labelMedium.copy(
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.2.sp
-                    )
+                    style = MaterialTheme.typography.overline
                 )
                 if (now == null) {
                     Text(

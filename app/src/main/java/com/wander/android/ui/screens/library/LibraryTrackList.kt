@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.data.model.LibrarySort
 import com.wander.android.data.model.UnifiedTrack
+import com.wander.android.ui.components.EmptyPage
 import com.wander.android.ui.components.EmptyState
 import com.wander.android.ui.components.ScrollToTopOnReselect
 import com.wander.android.ui.components.SkeletonRow
@@ -129,7 +130,7 @@ private fun TrackListEmpty(empty: EmptyText, isSyncing: Boolean, contentPadding:
         }
         return
     }
-    Centered {
+    EmptyPage(contentPadding.nestedListInset()) {
         EmptyState(title = empty.title, message = empty.message)
     }
 }
@@ -190,9 +191,4 @@ internal class EmptyText(@StringRes val title: Int, @StringRes val message: Int)
         /** Offline speaks for Liked and Offline together: what is missing is what is on the device. */
         fun filtered(filters: Set<LibraryFilter>): EmptyText = if (LibraryFilter.OFFLINE in filters) Offline else Liked
     }
-}
-
-@Composable
-private fun Centered(content: @Composable () -> Unit) {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { content() }
 }

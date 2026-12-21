@@ -1,6 +1,5 @@
 package com.wander.android.ui.screens.album
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,6 +28,7 @@ import com.wander.android.data.repository.artistIdFor
 import com.wander.android.ui.components.AddToPlaylistHost
 import com.wander.android.ui.components.CompactHeroTopBar
 import com.wander.android.ui.components.ContentSwap
+import com.wander.android.ui.components.EmptyPage
 import com.wander.android.ui.components.EmptyState
 import com.wander.android.ui.components.MenuAction
 import com.wander.android.ui.components.MenuLinkGroup
@@ -122,12 +122,7 @@ fun AlbumScreen(
                 }
 
                 PagePhase.EMPTY -> {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(contentPadding),
-                        contentAlignment = Alignment.Center
-                    ) {
+                    EmptyPage(contentPadding) {
                         EmptyState(
                             title = stringResource(R.string.album_album_unavailable),
                             message = stringResource(loadError ?: R.string.album_album_isn_t_any_connected),

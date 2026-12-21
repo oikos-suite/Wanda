@@ -1,7 +1,6 @@
 package com.wander.android.ui.screens.library
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -41,6 +40,7 @@ import com.wander.android.data.model.UnifiedPlaylist
 import com.wander.android.data.sources.agro.AgroSharedListing
 import com.wander.android.ui.components.AddToPlaylistController
 import com.wander.android.ui.components.ConfirmDialog
+import com.wander.android.ui.components.EmptyPage
 import com.wander.android.ui.components.EmptyState
 import com.wander.android.ui.components.PlaylistActionsSheet
 import com.wander.android.ui.components.ScrollToTopOnReselect
@@ -102,7 +102,7 @@ internal fun PlaylistList(
     }
 
     if (playlists.isEmpty() && scope == PlaylistScope.YOURS) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        EmptyPage(contentPadding.nestedListInset()) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp)

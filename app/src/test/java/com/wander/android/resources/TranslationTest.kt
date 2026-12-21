@@ -39,7 +39,10 @@ class TranslationTest {
 
     @Test
     fun frenchCallsEachThingByOneName() {
-        val banned = Regex("\\b(réglages?|chansons?|morceaux?|appuy?i?e[rz]?|cliquer?)\\b", RegexOption.IGNORE_CASE)
+        val banned = listOf(
+            "réglages?", "chansons?", "morceaux?", "jaquettes?", "mesurer", "listes? de lecture", "files? de lecture",
+            "appuy?i?e[rz]?", "cliquer?"
+        ).joinToString("|", prefix = "\\b(", postfix = ")\\b").toRegex(RegexOption.IGNORE_CASE)
         assertEquals(emptyList<String>(), frenchMatching(banned))
     }
 

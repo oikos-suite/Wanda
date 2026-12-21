@@ -4,6 +4,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.Celebration
+import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Info
@@ -92,7 +93,8 @@ internal fun LazyListScope.aboutTab(
                         modifier = Modifier.arrives(2),
                         title = stringResource(R.string.settings_oikos),
                         subtitle = stringResource(R.string.settings_wanda_agro_built_here_source),
-                        onClick = { actions.onOpenUrl(ORG_URL) }
+                        onClick = { actions.onOpenUrl(ORG_URL) },
+                        icon = Icons.Rounded.Code
                     )
                 },
                 {

@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -32,6 +31,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wander.android.R
 import com.wander.android.core.database.entity.PodcastEntity
 import com.wander.android.ui.components.ConfirmDialog
+import com.wander.android.ui.components.EmptyPage
 import com.wander.android.ui.components.EmptyState
 import com.wander.android.ui.components.SubPageLayout
 import com.wander.android.ui.components.WandaNoticeHost
@@ -125,10 +125,7 @@ private fun SubscriptionList(
 ) {
     when {
         subscriptions == null -> Unit
-        subscriptions.isEmpty() -> Box(
-            modifier = Modifier.fillMaxSize().padding(top = listPadding.calculateTopPadding()),
-            contentAlignment = Alignment.Center
-        ) {
+        subscriptions.isEmpty() -> EmptyPage(listPadding) {
             EmptyState(
                 title = R.string.podcasts_subscriptions_empty_title,
                 message = R.string.podcasts_subscriptions_empty_message,

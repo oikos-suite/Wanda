@@ -7,10 +7,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -18,7 +15,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -74,7 +70,7 @@ private fun RowScope.ConnectedButton(
                 modifier = Modifier.padding(horizontal = 6.dp)
             ) {
                 Icon(action.icon, contentDescription = null, modifier = Modifier.size(24.dp))
-                FittedLabel(text, MaterialTheme.typography.labelMedium, Modifier.padding(top = 6.dp))
+                FittedText(text, MaterialTheme.typography.labelMedium, MinLabelSize, Modifier.padding(top = 6.dp))
             }
         } else {
             Row(
@@ -87,27 +83,11 @@ private fun RowScope.ConnectedButton(
                 // An empty text leaves the icon alone, for a page's narrow segments beside a wide one.
                 if (text.isNotEmpty()) {
                     val style = if (hero) MaterialTheme.typography.titleMedium else MaterialTheme.typography.labelLarge
-                    FittedLabel(text, style, Modifier.padding(start = 8.dp))
+                    FittedText(text, style, MinLabelSize, Modifier.padding(start = 8.dp))
                 }
             }
         }
     }
-}
-
-/**
- * One line, always: a label that does not fit steps its size down instead of wrapping onto a
- * second line the button has no room for, or losing its end.
- */
-@Composable
-private fun FittedLabel(text: String, style: TextStyle, modifier: Modifier) {
-    BasicText(
-        text = text,
-        style = style.copy(color = LocalContentColor.current),
-        maxLines = 1,
-        softWrap = false,
-        autoSize = TextAutoSize.StepBased(minFontSize = MinLabelSize, maxFontSize = style.fontSize),
-        modifier = modifier
-    )
 }
 
 /**

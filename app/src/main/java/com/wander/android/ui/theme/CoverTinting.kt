@@ -5,6 +5,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
+import androidx.core.graphics.ColorUtils
 
 /**
  * Returns [this] scheme re-coloured around [seed], by [strength] (0 = untouched, 1 = fully
@@ -34,9 +35,9 @@ fun ColorScheme.tintedByCover(seed: Color, strength: Float, dark: Boolean): Colo
     val newPrimary = accent(primary, if (dark) 0.60f else 0.50f)
     val newSecondary = accent(secondary, 0.40f)
     val newTertiary = accent(tertiary, if (dark) 0.50f else 0.60f)
-    val newPrimaryContainer = accent(primaryContainer, if (dark) 0.25f else 0.90f)
-    val newSecondaryContainer = accent(secondaryContainer, if (dark) 0.20f else 0.85f)
-    val newTertiaryContainer = accent(tertiaryContainer, if (dark) 0.30f else 0.88f)
+    val newPrimaryContainer = lerp(primaryContainer, seed.container(0.25f, 0.84f, dark), strength)
+    val newSecondaryContainer = lerp(secondaryContainer, seed.container(0.20f, 0.88f, dark), strength)
+    val newTertiaryContainer = lerp(tertiaryContainer, seed.container(0.30f, 0.86f, dark), strength)
     // The seed-derived text colour where it stays readable on its container, black or white where
     // a bright or dull cover would have left it washed out against it.
     fun onContainer(container: Color, from: Color, factor: Float) =
@@ -46,15 +47,15 @@ fun ColorScheme.tintedByCover(seed: Color, strength: Float, dark: Boolean): Colo
         primary              = newPrimary,
         onPrimary            = lerp(onPrimary, newPrimary.contrastingOnColor(), strength),
         primaryContainer     = newPrimaryContainer,
-        onPrimaryContainer   = onContainer(newPrimaryContainer, onPrimaryContainer, if (dark) 0.90f else 0.10f),
+        onPrimaryContainer   = onContainer(newPrimaryContainer, onPrimaryContainer, if (dark) 0.90f else DEEP_TEXT),
         secondary            = newSecondary,
         onSecondary          = lerp(onSecondary, newSecondary.contrastingOnColor(), strength),
         secondaryContainer   = newSecondaryContainer,
-        onSecondaryContainer = onContainer(newSecondaryContainer, onSecondaryContainer, if (dark) 0.85f else 0.15f),
+        onSecondaryContainer = onContainer(newSecondaryContainer, onSecondaryContainer, if (dark) 0.85f else DEEP_TEXT),
         tertiary             = newTertiary,
         onTertiary           = lerp(onTertiary, newTertiary.contrastingOnColor(), strength),
         tertiaryContainer    = newTertiaryContainer,
-        onTertiaryContainer  = onContainer(newTertiaryContainer, onTertiaryContainer, if (dark) 0.88f else 0.12f),
+        onTertiaryContainer  = onContainer(newTertiaryContainer, onTertiaryContainer, if (dark) 0.88f else DEEP_TEXT),
 
         background              = wash(background,              0.12f),
         onBackground            = wash(onBackground,            0.10f),
@@ -103,7 +104,30 @@ private fun contrastRatio(a: Color, b: Color): Float {
 private const val MIN_TEXT_CONTRAST = 4.5f
 
 /**
- * Blends [this] colour toward white (light) or black (dark) by [factor] to produce a tonal
+ * [this] seed as a container's fill. In the dark it is lightened by [lift]. In the light it is a
+ * pale tint at [lightness], as Material's own light containers are: these used to be the seed
+ * blended nine tenths of the way to black, which made the quieter buttons and badges beside the
+ * main one the darkest things on a light screen. A colour is kept strong enough at that lightness to
+ * tell it from the greyer surfaces around it; a cover with no colour to speak of stays grey.
+ */
+private fun Color.container(lift: Float, lightness: Float, dark: Boolean): Color {
+    if (dark) return harmonise(lift, dark = true)
+    val hsl = FloatArray(HSL_PARTS)
+    ColorUtils.RGBToHSL((red * MAX_CHANNEL).toInt(), (green * MAX_CHANNEL).toInt(), (blue * MAX_CHANNEL).toInt(), hsl)
+    val saturation = if (hsl[1] < GREY_SATURATION) hsl[1] else hsl[1].coerceIn(PALE_SATURATION, 1f)
+    return Color.hsl(hsl[0], saturation, lightness)
+}
+
+/** How far towards black the text on a pale container takes its cover's colour. */
+private const val DEEP_TEXT = 0.70f
+
+private const val HSL_PARTS = 3
+private const val MAX_CHANNEL = 255f
+private const val GREY_SATURATION = 0.08f
+private const val PALE_SATURATION = 0.55f
+
+/**
+ * Blends [this] colour toward black (light) or white (dark) by [factor] to produce a tonal
  * variant. Gives a convincing Material-ish result without the full MCU library.
  */
 private fun Color.harmonise(factor: Float, dark: Boolean): Color {

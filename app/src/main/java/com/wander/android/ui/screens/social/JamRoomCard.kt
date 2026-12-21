@@ -131,13 +131,13 @@ private fun MembersPanel(members: List<String>, onInvite: () -> Unit) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = members.joinToString(", "),
-                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
+                    style = MaterialTheme.typography.bodyLarge,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = pluralStringResource(R.plurals.jam_member_count, members.size, members.size),
-                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }

@@ -10,8 +10,8 @@
     <string name="shortcut_shuffle_liked_long">Shuffle liked songs</string>
     <string name="shortcut_downloads_short">Downloads</string>
     <string name="shortcut_downloads_long">Open downloaded songs</string>
-    <string name="shortcut_recognize_short">Recognize</string>
-    <string name="shortcut_recognize_long">Recognize a song</string>
+    <string name="shortcut_recognize_short">Recognise</string>
+    <string name="shortcut_recognize_long">Recognise a song</string>
 
     <!-- Snackbar when the Shuffle liked songs shortcut finds nothing liked. -->
     <string name="shortcut_no_liked_songs">No liked songs to shuffle yet</string>

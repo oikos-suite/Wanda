@@ -35,7 +35,7 @@
     <string name="share_chooser_artist">Partager l’artiste</string>
     <string name="share_chooser_playlist">Partager la playlist</string>
     <!-- Toast while a Jam invite link opens; %1$s is the Jam's code -->
-    <string name="jam_opening_code">Ouverture de la jam %1$s…</string>
+    <string name="jam_opening_code">Ouverture de la Jam %1$s…</string>
     <!-- Welcome: the recognition step; %1$d is the model's size in megabytes -->
     <string name="welcome_recognition_model_size">Il faut un modèle de %1$d Mo, téléchargé une seule fois. Ensuite, tout fonctionne hors ligne.</string>
     <!-- Welcome: the button on a source card that is not set up yet -->

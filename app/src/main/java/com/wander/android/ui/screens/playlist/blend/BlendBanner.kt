@@ -32,7 +32,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wander.android.R
@@ -42,6 +41,7 @@ import com.wander.android.ui.components.ConfirmRequest
 import com.wander.android.ui.components.rememberConfirmState
 import com.wander.android.ui.components.text
 import com.wander.android.ui.screens.library.blend.Faces
+import com.wander.android.ui.theme.overline
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
@@ -99,7 +99,7 @@ internal fun BlendBanner(agroId: String, onLeft: () -> Unit, viewModel: BlendBan
                     Icon(Icons.Rounded.Blender, null, tint = colors.onTertiaryContainer, modifier = Modifier.size(14.dp))
                     Text(
                         text = stringResource(R.string.blend_banner_badge),
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp),
+                        style = MaterialTheme.typography.overline,
                         color = colors.onTertiaryContainer
                     )
                 }

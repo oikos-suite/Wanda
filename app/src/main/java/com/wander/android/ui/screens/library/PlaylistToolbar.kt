@@ -47,7 +47,7 @@ internal fun PlaylistToolbar(
         modifier = Modifier
             .fillMaxWidth()
             .height(48.dp)
-            .padding(start = 20.dp, end = 12.dp)
+            .padding(start = 20.dp, end = 16.dp)
     ) {
         Text(
             text = count.orEmpty(),

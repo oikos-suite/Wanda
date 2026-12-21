@@ -22,14 +22,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wander.android.ui.components.GroupedOuterRadius
 import com.wander.android.ui.components.rememberHaptics
 
 /**
  * One page of settings as a tile on the hub, as the Oikos design system lays settings out: the
- * page's icon on a square in its [SettingsCategory.tone], its name, and two lines on what it holds.
+ * page's icon on a square in its [SettingsCategory.tone], its name, and what it holds.
  *
  * It answers the finger twice, both on the theme's fast spatial spring: the whole tile sinks a
  * little, and the icon's square rounds further towards a circle while it is held.
@@ -67,9 +66,7 @@ internal fun SettingsCategoryTile(category: SettingsCategory, onClick: () -> Uni
             Text(
                 text = stringResource(category.subtitle),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }

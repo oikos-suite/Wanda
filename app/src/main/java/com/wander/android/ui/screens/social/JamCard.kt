@@ -28,9 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.wander.android.R
 import com.wander.android.data.sources.agro.Jam
 import com.wander.android.ui.components.CuteAvatar
@@ -101,10 +99,7 @@ internal fun JamCard(
                     )
                     Text(
                         text = stringResource(R.string.social_jam_tagline),
-                        style = MaterialTheme.typography.bodyLarge.copy(
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Medium
-                        ),
+                        style = MaterialTheme.typography.bodyLargeEmphasized,
                         color = MaterialTheme.extraColors.onPrimaryVariant,
                         modifier = Modifier.padding(top = 6.dp)
                     )
