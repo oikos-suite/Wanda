@@ -14,6 +14,5 @@
     <string name="player_next_up_end">Fin de la file</string>
     <!-- Now Playing: spoken description of the queue bar when there is no next song; %1$s is the bar's visible text. -->
     <string name="player_next_up_fallback_description">Ouvrir la file. %1$s</string>
-    <!-- Now Playing: button shown next to the lyrics toggle while lyrics are over the cover; opens them on their own full screen. -->
-    <string name="player_lyrics_full_screen">Ouvrir les paroles en plein écran</string>
+    <string name="lyrics_tune">Lecture et synchronisation</string>
 </resources>

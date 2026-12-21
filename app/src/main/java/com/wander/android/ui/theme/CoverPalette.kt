@@ -1,5 +1,6 @@
 package com.wander.android.ui.theme
 
+import android.content.Context
 import android.graphics.Bitmap
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -67,17 +68,7 @@ fun rememberCoverSeedColor(url: String?, crossfade: Boolean = true): Color? {
             seedColor = cached
             return@LaunchedEffect
         }
-        val loader = SingletonImageLoader.get(context)
-        val request = ImageRequest.Builder(context)
-            .data(url)
-            .size(128)
-            .allowHardware(false)
-            .allowRgb565(false)
-            .bitmapConfig(Bitmap.Config.ARGB_8888)
-            .build()
-        val result = loader.execute(request)
-        if (result is SuccessResult) {
-            val bitmap = result.image.toBitmap()
+        loadSmallCover(context, url)?.let { bitmap ->
             val extracted = withContext(Dispatchers.Default) { extractSeedColor(bitmap) }
             if (extracted != null) {
                 seedColorCache[url] = extracted
@@ -93,6 +84,21 @@ fun rememberCoverSeedColor(url: String?, crossfade: Boolean = true): Color? {
     )
     return if (seedColor == null) null else animated
 }
+
+/** The cover at [url] through Coil, small and readable: enough for a palette, cheap to decode. */
+internal suspend fun loadSmallCover(context: Context, url: String): Bitmap? {
+    val request = ImageRequest.Builder(context)
+        .data(url)
+        .size(PALETTE_SIZE)
+        .allowHardware(false)
+        .allowRgb565(false)
+        .bitmapConfig(Bitmap.Config.ARGB_8888)
+        .build()
+    val result = SingletonImageLoader.get(context).execute(request)
+    return (result as? SuccessResult)?.image?.toBitmap()
+}
+
+private const val PALETTE_SIZE = 128
 
 /** Long enough to read as a crossfade, short enough to have finished before the cover settles. */
 private const val SeedTweenMs = 450

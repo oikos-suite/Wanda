@@ -2,8 +2,8 @@ package com.wander.android.ui.screens.player
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -12,13 +12,15 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wander.android.core.playback.PlayerConnection
 import com.wander.android.core.playback.SleepTimerState
+import com.wander.android.data.repository.artistIdFor
 import com.wander.android.ui.components.AddToPlaylistHost
-import com.wander.android.ui.components.KeepScreenOn
+import com.wander.android.ui.screens.player.lyrics.PlayerLyrics
+import com.wander.android.ui.screens.player.lyrics.rememberLyricsOpening
 import com.wander.android.ui.screens.social.JamViewModel
 import com.wander.android.ui.theme.CoverTintedTheme
-import com.wander.android.ui.theme.rememberCoverSeedColor
-import com.wander.android.data.repository.artistIdFor
 import com.wander.android.ui.theme.LocalDarkTheme
+import com.wander.android.ui.theme.rememberCoverLights
+import com.wander.android.ui.theme.rememberCoverSeedColor
 
 /**
  * The Now Playing screen: state collection, the dialogs/sheets that float over it, and the cover
@@ -28,7 +30,7 @@ import com.wander.android.ui.theme.LocalDarkTheme
  * @param artworkSlot fills the cover-art area. By default the screen draws its own artwork; the
  *   player sheet passes a slot that only reserves and reports the space, because it draws a single
  *   artwork that travels between here and the docked strip.
- * @param showLyrics whether the lyrics are up over the dimmed cover. Hoisted rather than kept here
+ * @param showLyrics whether the player is turned into its lyrics. Hoisted rather than kept here
  *   because the sheet has to know — it pauses the cover's video clip under them — and because
  *   state owned here outlived the screen: collapsing the player disposes this composable but
  *   `rememberSaveable` restored the flag, so the sheet was left hiding a cover nothing would ever
@@ -74,11 +76,6 @@ internal fun NowPlayingScreen(
     val jam by viewModel.jam.collectAsStateWithLifecycle()
     val isCoverArtThemeEnabled by viewModel.isCoverArtThemeEnabled.collectAsStateWithLifecycle()
     val letterByLetterLyrics by viewModel.isLetterByLetterLyricsEnabled.collectAsStateWithLifecycle()
-    // Hoisted here rather than inside `SyncedLyricsView`: the lyrics now live in a dialog that is
-    // composed only while it is open, so state owned down there — scroll position among it — would
-    // be lost every time it closed. This screen stays composed across that, so holding it here is
-    // what lets reopening the lyrics find them exactly where they were left.
-    val lyricsListState = androidx.compose.foundation.lazy.rememberLazyListState()
     val track = state.currentTrack
     val isDebugMode by viewModel.isDebugMode.collectAsStateWithLifecycle()
     val streamDebug by viewModel.streamDebug.collectAsStateWithLifecycle()
@@ -93,10 +90,7 @@ internal fun NowPlayingScreen(
         .collectAsStateWithLifecycle(initialValue = null)
     var episodePanel by remember { mutableStateOf<EpisodePanel?>(null) }
 
-    // Opened from the lyrics over the cover, for the controls only the full screen has: the
-    // synced/static switch and the timing offset.
-    var fullScreenLyrics by remember { mutableStateOf(false) }
-    KeepScreenOn(keepAwake = showLyrics || fullScreenLyrics)
+    val lyricsOpening = rememberLyricsOpening(showLyrics, onToggleLyrics)
     if (isDebugMode) PlaybackDebugOverlay(track, streamDebug, state.durationMs)
 
     // Extract the dominant colour from the cover art and use it to tint the player surface,
@@ -106,20 +100,6 @@ internal fun NowPlayingScreen(
     val base = MaterialTheme.colorScheme
 
     CoverTintedTheme(seedColor = coverSeed, base = base, dark = dark, amoled = false) {
-        // Over the player sheet itself — see `FullScreenLyrics` for why that has to be a dialog.
-        // Composed here, inside the cover tint, so it carries the same background the player has rather
-        // than the app's untinted one. Closing it goes back to the lyrics over the cover.
-        if (fullScreenLyrics) {
-            FullScreenLyrics(
-                lyrics = lyrics,
-                state = state,
-                playerConnection = playerConnection,
-                onDismiss = { fullScreenLyrics = false },
-                listState = lyricsListState,
-                letterByLetterEnabled = letterByLetterLyrics
-            )
-        }
-
         if (showSourcePicker) {
             SourcePickerDialog(
                 current = track,
@@ -221,6 +201,14 @@ internal fun NowPlayingScreen(
             )
         }
 
+        // Read off the cover while the player is out, so the lyrics open already lit by it.
+        val scheme = MaterialTheme.colorScheme
+        val lights = rememberCoverLights(
+            url = (state.shownTrack ?: track).artworkUrl.takeIf { isCoverArtThemeEnabled },
+            fallback = remember(scheme) {
+                listOf(scheme.primaryContainer, scheme.tertiaryContainer, scheme.primary, scheme.secondaryContainer)
+            }
+        )
         CoverLedPlayerLayout(
             immersive = immersivePlayer,
             playerConnection = playerConnection,
@@ -241,21 +229,19 @@ internal fun NowPlayingScreen(
             onOpenQueue = onOpenQueue,
             onMinimize = onMinimize,
             onOpenMenu = { showMenuDrawer = true },
-            // Hidden under the full-screen dialog: the two share one list state, and two lists
-            // driving one state fight over its scroll position.
-            showLyrics = showLyrics && !fullScreenLyrics,
+            lyricsOpening = lyricsOpening,
             lyrics = {
-                CoverLyrics(
-                    lyrics = lyrics,
+                PlayerLyrics(
+                    opening = lyricsOpening,
                     playerConnection = playerConnection,
-                    trackId = track.id,
-                    listState = lyricsListState,
-                    letterByLetterEnabled = letterByLetterLyrics,
-                    onClose = onToggleLyrics
+                    state = state,
+                    track = track,
+                    lyrics = lyrics,
+                    wordByWord = letterByLetterLyrics,
+                    lights = lights
                 )
             },
-            onToggleLyrics = onToggleLyrics,
-            onOpenFullScreenLyrics = { fullScreenLyrics = true },
+            onOpenLyrics = onToggleLyrics,
             onOpenSpeedPitch = { showSpeedPitch = true },
             contentAlpha = contentAlpha,
             overlayAlpha = overlayAlpha,

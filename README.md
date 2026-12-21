@@ -133,7 +133,7 @@ Every backend implements a single interface (`IMusicSource`) declaring explicit 
 
 * **E2EE Listen-Along & Jam Rooms** (with Agro): Host or join synchronized listening sessions with friends over local Wi-Fi or secure Agro relays. Encrypted end-to-end, with zero tracking of your listening history.
 * **Off-Grid Local Mesh** (no server needed): Discover nearby listeners on the local network and connect point-to-point, each side verifying the other by its identity fingerprint, without Internet connectivity.
-* **Synced Lyrics**: Native source lyrics prioritized first (Subsonic / OpenSubsonic structured formats), followed by optional, user-consented lookups via LRCLIB. Time-synced lines highlight smoothly and allow tap-to-seek.
+* **Synced Lyrics**: Native source lyrics prioritized first (Subsonic / OpenSubsonic structured formats), followed by optional, user-consented lookups via LRCLIB. The cover shrinks to the corner and its colours light the page, a notch further with each line; drag the lines to look for a moment, or tap one to play from it.
 * **Acoustic Fingerprinting**: An in-house, on-device fingerprinter (Haitsma-Kalker family, plus neural audio embeddings) matches recordings across backends for deduplication and library matching. No Chromaprint or `fpcalc` binary is bundled.
 * **Smart Mixes & Infinite Radio**: Endless Radio, Forgotten Favourites, and Never Played computed locally on-device from your listening graph.
 * **Incognito Mode**: Stops recording play history and search history, and stops scrobbling, now-playing updates and Agro presence. Audio already streamed may still be kept in the local playback cache.
