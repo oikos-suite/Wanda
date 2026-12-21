@@ -1,0 +1,96 @@
+name: Screen Audit
+
+# Walks the real app on emulators as four different phones would show it: a Pixel, the largest
+# system text, a small screen in dark, and no network. Each screen's picture and node tree come back
+# as artifacts, and the job's summary lists every control too small to press or with no name for a
+# screen reader (scripts/audit/check.py).
+on:
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'scripts/audit/**'
+      - '.github/workflows/screen-audit.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build the app and its library
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build the fastDebug APK
+        run: chmod +x gradlew && ./gradlew :app:assembleFastDebug
+      - name: Make the library
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          python3 scripts/readme-shots/make-library.py scripts/readme-shots/albums.tsv music
+          mv app/build/outputs/apk/fastDebug/app-fastDebug.apk app.apk
+          tar cf audit-input.tar app.apk music
+      - uses: actions/upload-artifact@v4
+        with:
+          name: audit-input
+          path: audit-input.tar
+          retention-days: 1
+
+  walk:
+    name: Walk (${{ matrix.mode }})
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [ regular, large, small, offline ]
+    env:
+      ND_USER: wanda
+      ND_PASSWORD: screen-audit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: audit-input
+          path: ${{ runner.temp }}
+      - name: Start Navidrome
+        run: |
+          tar xf "$RUNNER_TEMP/audit-input.tar" -C "$RUNNER_TEMP"
+          mkdir -p "$RUNNER_TEMP/navidrome"
+          docker run -d --name navidrome -p 80:4533 \
+            -v "$RUNNER_TEMP/music/server:/music:ro" -v "$RUNNER_TEMP/navidrome:/data" \
+            -e ND_SCANSCHEDULE=0 -e ND_LOGLEVEL=info deluan/navidrome:latest
+          python3 scripts/readme-shots/navidrome.py http://localhost "$ND_USER" "$ND_PASSWORD"
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Walk the screens
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -camera-back none
+          script: bash scripts/audit/walk.sh ${{ matrix.mode }} "$RUNNER_TEMP/app.apk" "$RUNNER_TEMP/music/device" "$RUNNER_TEMP/shots" "$ND_USER" "$ND_PASSWORD"
+      - name: Check every control
+        if: always()
+        run: python3 scripts/audit/check.py "$RUNNER_TEMP/shots" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audit-${{ matrix.mode }}
+          path: ${{ runner.temp }}/shots
