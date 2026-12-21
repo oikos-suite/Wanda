@@ -8,6 +8,8 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.io.IOException
+import com.wander.android.R
+import com.wander.android.core.network.UserFacingException
 
 data class TranscriptCue(val startMs: Long, val text: String)
 
@@ -39,7 +41,7 @@ object TranscriptParser {
     private fun parseJson(body: String): List<TranscriptCue> {
         try {
             val segments = Json.parseToJsonElement(body).jsonObject["segments"]?.jsonArray
-                ?: throw IOException("The transcript has no segments")
+                ?: throw UserFacingException(R.string.reason_file_damaged, "The transcript has no segments")
             return segments.mapNotNull { element ->
                 val entry = element.jsonObject
                 val start = entry["startTime"]?.jsonPrimitive?.doubleOrNull ?: return@mapNotNull null
@@ -48,9 +50,9 @@ object TranscriptParser {
                 TranscriptCue((start * 1000).toLong(), text)
             }.sortedBy { it.startMs }
         } catch (e: SerializationException) {
-            throw IOException("The transcript is not valid JSON")
+            throw UserFacingException(R.string.reason_file_damaged, "The transcript is not valid JSON")
         } catch (e: IllegalArgumentException) {
-            throw IOException("The transcript is not shaped like a transcript")
+            throw UserFacingException(R.string.reason_file_damaged, "The transcript is not shaped like a transcript")
         }
     }
 

@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.MaterialTheme
@@ -37,7 +36,7 @@ internal fun FingerprintFailures(failures: Map<AnalysisFailure, Int>, onRetry: (
             .padding(horizontal = 16.dp)
             .padding(top = 12.dp)
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(26.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainer, MaterialTheme.shapes.large)
             .padding(20.dp)
     ) {
         Text(

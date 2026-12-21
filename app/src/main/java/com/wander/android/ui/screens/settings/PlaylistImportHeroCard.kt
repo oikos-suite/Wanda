@@ -36,6 +36,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
@@ -90,6 +91,7 @@ internal fun PlaylistImportHeroCard(
             .background(containerBrush)
             .instantPress(interactionSource)
             .clickable(
+                role = Role.Button,
                 interactionSource = interactionSource,
                 indication = null,
                 onClick = onOpenImport

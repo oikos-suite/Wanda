@@ -1,6 +1,7 @@
 package com.wander.android.data.sources.scrobble
 
 import com.wander.android.BuildConfig
+import com.wander.android.R
 import com.wander.android.core.database.dao.PendingScrobble
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -13,6 +14,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import com.wander.android.core.network.UserFacingException
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -37,7 +39,9 @@ internal class ListenBrainzClient @Inject constructor(private val http: OkHttpCl
             http.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) throw IOException("ListenBrainz answered HTTP ${response.code}")
                 val json = JSON.parseToJsonElement(response.body.string()) as? JsonObject
-                if (json?.get("valid")?.jsonPrimitive?.booleanOrNull != true) throw IOException("ListenBrainz does not know that token")
+                if (json?.get("valid")?.jsonPrimitive?.booleanOrNull != true) {
+                    throw UserFacingException(R.string.reason_listenbrainz_token, "ListenBrainz does not know it")
+                }
                 json["user_name"]?.jsonPrimitive?.contentOrNull ?: throw IOException("ListenBrainz sent no user name")
             }
         }

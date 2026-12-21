@@ -2,10 +2,19 @@ package com.wander.android.ui.screens.login
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.wander.android.R
+import com.wander.android.core.network.ErrorKind
+import com.wander.android.core.network.errorKind
+import com.wander.android.core.network.userReason
 import com.wander.android.core.security.SecureStorage
+import com.wander.android.core.text.UiText
+import com.wander.android.core.text.uiText
 import com.wander.android.data.sources.agro.AgroSessionApi
 import com.wander.android.data.sources.navidrome.NavidromeSource
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.net.ConnectException
+import java.net.UnknownHostException
+import javax.net.ssl.SSLException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,7 +27,7 @@ data class NavidromeLoginState(
     val username: String = "",
     val password: String = "",
     val isConnecting: Boolean = false,
-    val error: String? = null,
+    val error: UiText? = null,
     val isSignedIn: Boolean = false
 ) {
     val canSubmit: Boolean
@@ -92,7 +101,7 @@ class NavidromeLoginViewModel @Inject constructor(
                 },
                 onFailure = { cause ->
                     _state.update {
-                        it.copy(isConnecting = false, error = cause.readableMessage())
+                        it.copy(isConnecting = false, error = cause.signInReason())
                     }
                 }
             )
@@ -104,10 +113,11 @@ class NavidromeLoginViewModel @Inject constructor(
 private fun String.withScheme(): String =
     if (startsWith("http://") || startsWith("https://")) trim() else "https://${trim()}"
 
-private fun Throwable.readableMessage(): String = when (this) {
-    is java.net.UnknownHostException -> "Could not find that server. Check the address."
-    is java.net.ConnectException -> "The server did not respond. Is it reachable from here?"
-    is javax.net.ssl.SSLException ->
-        "The server's certificate was rejected. Plain HTTP needs an exception in Settings."
-    else -> message ?: "Sign-in failed."
+/** While signing in, a refusal is about what was just typed rather than an old session. */
+private fun Throwable.signInReason(): UiText = when {
+    this is UnknownHostException -> uiText(R.string.login_server_not_found)
+    this is ConnectException -> uiText(R.string.login_server_silent)
+    this is SSLException -> uiText(R.string.login_certificate_rejected)
+    errorKind() == ErrorKind.AUTH -> uiText(R.string.login_refused)
+    else -> userReason()
 }

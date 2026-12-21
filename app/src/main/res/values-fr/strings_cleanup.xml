@@ -17,8 +17,8 @@
     <string name="home_greeting_evening">Bonsoir</string>
     <!-- Home: shelf titles -->
     <string name="home_quick_picks">Sélection rapide</string>
-    <string name="home_recently_played">Recently Played</string>
-    <string name="home_your_favorites">Your Favorites</string>
+    <string name="home_recently_played">Écoutés récemment</string>
+    <string name="home_your_favorites">Vos favoris</string>
     <string name="home_discover">Découvrir</string>
     <!-- Home: a shelf of suggestions built from the last track played; %1$s is its title -->
     <string name="home_because_you_listened">Parce que vous avez écouté %1$s</string>
@@ -35,32 +35,32 @@
     <string name="share_chooser_artist">Partager l’artiste</string>
     <string name="share_chooser_playlist">Partager la playlist</string>
     <!-- Toast while a Jam invite link opens; %1$s is the Jam's code -->
-    <string name="jam_opening_code">Opening Jam %1$s…</string>
+    <string name="jam_opening_code">Ouverture de la jam %1$s…</string>
     <!-- Welcome: the recognition step; %1$d is the model's size in megabytes -->
-    <string name="welcome_recognition_model_size">Il faut un modèle de %1$d Mo, téléchargé une seule fois. Ensuite, tout fonctionne hors ligne.</string>
+    <string name="welcome_recognition_model_size">Il faut un modèle de %1$d Mo, téléchargé une seule fois. Ensuite, tout fonctionne hors ligne.</string>
     <!-- Welcome: the button on a source card that is not set up yet -->
     <string name="welcome_grant_access">Autoriser</string>
     <!-- Short label of the first setup step's skip button; read aloud as welcome_skip_setup. -->
     <string name="welcome_skip">Passer</string>
     <string name="welcome_sign_in">Se connecter</string>
     <!-- Artist page: expands a shelf the backend only sent a sample of -->
-    <string name="artist_see_all">See all</string>
+    <string name="artist_see_all">Tout voir</string>
     <!-- Dialog when the network drops or comes back -->
-    <string name="network_offline_title">You\'re offline</string>
+    <string name="network_offline_title">Vous êtes hors ligne</string>
     <string name="network_online_title">Vous êtes de nouveau en ligne</string>
-    <string name="network_offline_message">Pas de connexion réseau. Activer le mode hors ligne pour ne lire que ce qui est déjà téléchargé sur cet appareil ?</string>
-    <string name="network_online_message">La connexion est revenue. Désactiver le mode hors ligne et utiliser à nouveau vos sources en streaming ?</string>
-    <string name="network_go_offline">Go offline</string>
-    <string name="network_go_online">Go online</string>
+    <string name="network_offline_message">Pas de connexion réseau. Activer le mode hors ligne pour ne lire que ce qui est déjà téléchargé sur cet appareil ?</string>
+    <string name="network_online_message">La connexion est revenue. Désactiver le mode hors ligne et utiliser à nouveau vos sources en streaming ?</string>
+    <string name="network_go_offline">Passer hors ligne</string>
+    <string name="network_go_online">Revenir en ligne</string>
     <!-- After sending a track to a friend; %1$s is the friend's name -->
     <string name="drop_sent_to">Envoyé à %1$s</string>
-    <string name="drop_not_sent">L’envoi a échoué</string>
+    <string name="drop_not_sent">Envoi impossible. %1$s</string>
     <!-- Screen reader description of a track's fingerprint status dot -->
     <string name="fingerprint_status_indexed">Empreinte faite</string>
     <string name="fingerprint_status_processing">Empreinte en cours</string>
-    <string name="fingerprint_status_missing">Not fingerprinted</string>
+    <string name="fingerprint_status_missing">Sans empreinte</string>
     <!-- Home: Deezer's chart shelf -->
-    <string name="deezer_shelf_top_charts">Deezer Top Charts</string>
+    <string name="deezer_shelf_top_charts">Classement Deezer</string>
     <!-- Play/pause button's screen reader label while a track is playing -->
     <string name="action_pause">Pause</string>
     <!-- Screen reader: what tapping the docked mini player does -->

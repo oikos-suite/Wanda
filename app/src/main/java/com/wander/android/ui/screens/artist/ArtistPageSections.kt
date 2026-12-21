@@ -1,5 +1,6 @@
 package com.wander.android.ui.screens.artist
 
+import androidx.annotation.StringRes
 import com.wander.android.data.repository.newestFirst
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -103,8 +104,14 @@ internal fun LazyListScope.artistPageSections(
         }
     }
 
-    albumShelf(page.albums, "albums", expandedShelves, loadingShelf, onExpandShelf, onOpenAlbum, onLongPressAlbum)
-    albumShelf(page.singles, "singles", expandedShelves, loadingShelf, onExpandShelf, onOpenAlbum, onLongPressAlbum)
+    albumShelf(
+        page.albums, R.string.artist_albums, "albums",
+        expandedShelves, loadingShelf, onExpandShelf, onOpenAlbum, onLongPressAlbum
+    )
+    albumShelf(
+        page.singles, R.string.artist_singles, "singles",
+        expandedShelves, loadingShelf, onExpandShelf, onOpenAlbum, onLongPressAlbum
+    )
 
     if (page.videos.isNotEmpty()) {
         item(key = "videos-title", contentType = SECTION_TITLE) {
@@ -172,6 +179,7 @@ internal fun LazyListScope.artistPageSections(
  */
 private fun LazyListScope.albumShelf(
     section: ArtistAlbumSection?,
+    @StringRes title: Int,
     keyPrefix: String,
     expandedShelves: Map<String, List<UnifiedAlbum>>,
     loadingShelf: String?,
@@ -185,7 +193,7 @@ private fun LazyListScope.albumShelf(
 
     item(key = "$keyPrefix-title", contentType = SECTION_TITLE) {
         ArtistSectionTitle(
-            text = section.title,
+            text = stringResource(title),
             action = stringResource(R.string.artist_see_all).takeIf { canExpand },
             isBusy = loadingShelf == section.title,
             onAction = { onExpandShelf(section) }

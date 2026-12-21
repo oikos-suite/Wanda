@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import com.wander.android.R
@@ -84,6 +85,7 @@ internal fun BoxScope.PlayerSheetDockedSection(
             .height(MiniStripHeight)
             .then(if (docked) swipe.modifier else Modifier)
             .clickable(
+                role = Role.Button,
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 enabled = docked,

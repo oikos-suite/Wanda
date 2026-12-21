@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reason_file_failed">Le fichier n’a pas pu être ouvert ou enregistré. Vérifiez le stockage et réessayez.</string>
+    <string name="reason_file_damaged">Le fichier est endommagé ou vide.</string>
+    <string name="reason_not_web_address">Ce n’est pas une adresse web.</string>
+    <string name="reason_feed_unreadable">Cette adresse ne mène à aucun podcast.</string>
+    <string name="reason_feed_too_large">Le flux de ce podcast est trop volumineux pour être lu.</string>
+    <string name="reason_opml_unreadable">Ce fichier n’est pas une liste de podcasts (OPML).</string>
+    <string name="reason_transcript_unsupported">Son format n’est pas pris en charge par Wanda.</string>
+    <string name="reason_podcast_index_key">PodcastIndex a refusé la clé. Vérifiez-la dans les paramètres.</string>
+    <string name="reason_playlist_empty">Cette playlist ne contient aucun titre à importer.</string>
+    <string name="reason_no_account_name">Saisissez d’abord un nom de compte.</string>
+    <string name="reason_listenbrainz_no_user">ListenBrainz n’a aucun compte nommé %1$s.</string>
+    <string name="reason_listenbrainz_token">ListenBrainz ne reconnaît pas ce jeton.</string>
+    <string name="reason_lastfm_no_key">Connectez d’abord Last.fm : une clé d’API est nécessaire.</string>
+    <string name="reason_lastfm_not_approved">Last.fm n’a pas encore autorisé Wanda. Donnez votre accord sur leur page, puis revenez ici.</string>
+    <string name="reason_lastfm_no_user">Last.fm n’a aucun compte à ce nom.</string>
+    <string name="reason_lastfm_key_refused">Last.fm a refusé la clé d’API. Vérifiez-la et réessayez.</string>
+    <string name="reason_backup_not_wanda">Ce fichier n’est pas une sauvegarde Wanda.</string>
+    <string name="reason_backup_other_version">Cette sauvegarde vient d’une autre version de Wanda. Mettez Wanda à jour, puis réessayez.</string>
+    <string name="reason_backup_damaged">La sauvegarde est endommagée. Rien n’a été modifié sur cet appareil.</string>
+    <string name="reason_backup_vault_locked">Cette sauvegarde s’ouvre avec votre compte. Restaurez-la depuis Agro.</string>
+    <string name="reason_backup_passphrase_locked">Cette sauvegarde s’ouvre avec une phrase secrète. Importez-la comme un fichier.</string>
+    <string name="reason_backup_unverified">La nouvelle sauvegarde n’a pas pu être relue. Gardez la précédente.</string>
+    <string name="reason_vault_no_account_key">Votre compte n’a pas encore de clé de coffre. Associez un appareil avec votre phrase secrète pour la créer.</string>
+    <string name="reason_vault_no_device_key">Cet appareil n’a pas de clé de coffre. Associez-le d’abord avec votre phrase secrète.</string>
+    <string name="reason_model_unusable">Le modèle de reconnaissance ne fonctionne pas sur cet appareil.</string>
+    <string name="reason_model_damaged">Le téléchargement est arrivé endommagé. Réessayez.</string>
+</resources>

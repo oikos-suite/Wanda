@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -88,7 +89,7 @@ private fun ArtistAlbumLine(
                 // The name is the way to the artist's page, from the one screen that is always
                 // about the track playing.
                 .clip(MaterialTheme.shapes.extraSmall)
-                .clickable(enabled = onOpenArtist != null && track.artist.isNotBlank()) {
+                .clickable(role = Role.Button, enabled = onOpenArtist != null && track.artist.isNotBlank()) {
                     onOpenArtist?.invoke(track.artist, track.artistId)
                 }
         )
@@ -104,7 +105,7 @@ private fun ArtistAlbumLine(
                 overflow = TextOverflow.Clip,
                 modifier = Modifier.scrollingTitle()
                     .clip(MaterialTheme.shapes.extraSmall)
-                    .clickable(enabled = albumId != null && onOpenAlbum != null) {
+                    .clickable(role = Role.Button, enabled = albumId != null && onOpenAlbum != null) {
                         albumId?.let { onOpenAlbum?.invoke(it) }
                     }
             )

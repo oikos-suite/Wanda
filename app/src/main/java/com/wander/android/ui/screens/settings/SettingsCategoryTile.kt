@@ -24,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.wander.android.ui.components.GroupedOuterRadius
 import com.wander.android.ui.components.rememberHaptics
 
 /**
@@ -89,7 +90,7 @@ private fun CategoryIcon(category: SettingsCategory, pressed: Boolean) {
     }
 }
 
-private val TileShape = RoundedCornerShape(24.dp)
+private val TileShape = RoundedCornerShape(GroupedOuterRadius)
 private val IconSquare = 44.dp
 private val IconGlyph = 22.dp
 private const val TILE_PRESSED_SCALE = 0.95f

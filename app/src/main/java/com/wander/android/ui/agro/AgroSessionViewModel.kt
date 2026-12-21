@@ -2,8 +2,11 @@ package com.wander.android.ui.agro
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.wander.android.R
 import com.wander.android.core.playback.PlayerConnection
 import com.wander.android.core.notification.FriendNotifier
+import com.wander.android.core.text.UiText
+import com.wander.android.core.text.uiText
 import com.wander.android.data.repository.AgroSessionRepository
 import com.wander.android.data.repository.JamPlaybackController
 import com.wander.android.data.repository.DropsRepository
@@ -81,8 +84,8 @@ internal class AgroSessionViewModel @Inject constructor(
     private val _isResuming = MutableStateFlow(false)
     val isResuming: StateFlow<Boolean> = _isResuming.asStateFlow()
 
-    private val _error = MutableStateFlow<String?>(null)
-    val error: StateFlow<String?> = _error.asStateFlow()
+    private val _error = MutableStateFlow<UiText?>(null)
+    val error: StateFlow<UiText?> = _error.asStateFlow()
 
     /**
      * Cover art for the session, looked up on this device.
@@ -223,7 +226,7 @@ internal class AgroSessionViewModel @Inject constructor(
                 artist = handoff.artistName
             )
             if (track == null) {
-                _error.value = "\"${handoff.trackTitle}\" isn't available on this device."
+                _error.value = uiText(R.string.session_track_missing, handoff.trackTitle)
                 _isResuming.value = false
                 return@launch
             }

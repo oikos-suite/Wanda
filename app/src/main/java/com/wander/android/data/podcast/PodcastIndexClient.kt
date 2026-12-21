@@ -1,5 +1,7 @@
 package com.wander.android.data.podcast
 
+import com.wander.android.R
+import com.wander.android.core.network.UserFacingException
 import com.wander.android.core.security.SecureStorage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -73,7 +75,7 @@ class PodcastIndexClient @Inject constructor(
 
         client.newCall(request).execute().use { response ->
             if (response.code == HTTP_UNAUTHORIZED || response.code == HTTP_FORBIDDEN) {
-                throw IOException("PodcastIndex rejected the API key")
+                throw UserFacingException(R.string.reason_podcast_index_key, "PodcastIndex rejected the API key")
             }
             if (!response.isSuccessful) throw IOException("PodcastIndex answered HTTP ${response.code}")
             val body = response.body.string()

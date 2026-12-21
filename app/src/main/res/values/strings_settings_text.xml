@@ -49,10 +49,9 @@
     <string name="backup_import">Import</string>
 
     <!-- Backup results: the action that failed, then why. -->
-    <string name="backup_export_failed">Export failed: %1$s</string>
-    <string name="backup_import_failed">Import failed: %1$s</string>
-    <string name="backup_wrong_passphrase_or_damaged">wrong passphrase, or the file is damaged</string>
-    <string name="backup_file_unreadable">the file could not be read</string>
+    <string name="backup_export_failed">Export failed. %1$s</string>
+    <string name="backup_import_failed">Import failed. %1$s</string>
+    <string name="backup_wrong_passphrase_or_damaged">Wrong passphrase, or the file is damaged.</string>
 
     <!-- Duplicate merge preview. -->
     <string name="merge_review_different_albums">Different albums: %1$s</string>

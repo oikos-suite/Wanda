@@ -11,5 +11,5 @@
     <string name="browse_albums">Albums</string>
     <string name="browse_downloads">Téléchargements</string>
     <!-- Title of a car's list of search results. %1$s is what was searched for. -->
-    <string name="browse_search_results">Résultats pour « %1$s »</string>
+    <string name="browse_search_results">Résultats pour « %1$s »</string>
 </resources>

@@ -34,6 +34,7 @@ import com.wander.android.R
 import com.wander.android.core.work.HistoryImportState
 import com.wander.android.data.history.HistoryImportSource
 import com.wander.android.ui.components.GroupedCard
+import com.wander.android.ui.components.identifierKeyboard
 import java.text.NumberFormat
 
 /**
@@ -100,6 +101,7 @@ private fun HistoryImportSheet(viewModel: HistoryImportViewModel, state: History
                 onValueChange = { user = it },
                 enabled = !running,
                 singleLine = true,
+                keyboardOptions = identifierKeyboard(),
                 label = { Text(stringResource(R.string.history_import_account)) },
                 modifier = Modifier.fillMaxWidth()
             )

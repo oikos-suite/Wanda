@@ -5,7 +5,6 @@ import android.provider.MediaStore
 import android.widget.Toast
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material3.ButtonDefaults
@@ -21,12 +20,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.data.sources.agro.AgroAuthError
 import com.wander.android.data.sources.agro.explain
+import com.wander.android.ui.components.SecretField
+import com.wander.android.ui.components.addressKeyboard
+import com.wander.android.ui.components.identifierKeyboard
 
 /**
  * The fields for both modes.
@@ -93,10 +93,7 @@ internal fun AgroPairingForm(
         supportingText = { Text(stringResource(R.string.settings_https_assumed_use_http_plain)) },
         singleLine = true,
         enabled = enabled,
-        keyboardOptions = KeyboardOptions(
-            keyboardType = KeyboardType.Uri,
-            imeAction = ImeAction.Next
-        ),
+        keyboardOptions = addressKeyboard(ImeAction.Next),
         modifier = Modifier.fillMaxWidth()
     )
     OutlinedTextField(
@@ -110,7 +107,7 @@ internal fun AgroPairingForm(
         },
         singleLine = true,
         enabled = enabled,
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+        keyboardOptions = identifierKeyboard(ImeAction.Next),
         modifier = Modifier.fillMaxWidth()
     )
 
@@ -124,25 +121,16 @@ internal fun AgroPairingForm(
             },
             singleLine = true,
             enabled = enabled,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            keyboardOptions = identifierKeyboard(),
             modifier = Modifier.fillMaxWidth()
         )
     } else {
-        OutlinedTextField(
+        SecretField(
             value = passphrase,
             onValueChange = onPassphraseChange,
-            label = { Text(stringResource(R.string.settings_passphrase_device_token)) },
-            supportingText = {
-                Text(stringResource(R.string.settings_account_passphrase_device_token_app))
-            },
-            singleLine = true,
-            enabled = enabled,
-            visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Password,
-                imeAction = ImeAction.Done
-            ),
-            modifier = Modifier.fillMaxWidth()
+            label = stringResource(R.string.settings_passphrase_device_token),
+            supportingText = stringResource(R.string.settings_account_passphrase_device_token_app),
+            enabled = enabled
         )
     }
 

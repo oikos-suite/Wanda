@@ -2,7 +2,7 @@
 <resources>
     <string name="link_unsupported">Wanda ne sait pas ouvrir ce lien.</string>
     <string name="link_shared_playlist_description">Playlist partagée</string>
-    <string name="link_album_tracks_failed">« %1$s » trouvé, mais impossible de charger ses titres.</string>
+    <string name="link_album_tracks_failed">« %1$s » trouvé, mais impossible de charger ses titres.</string>
     <string name="link_album_open_failed">Impossible d’ouvrir ce lien d’album.</string>
     <string name="link_nothing_playable">Rien de lisible derrière ce lien.</string>
     <string name="link_open_failed">Impossible d’ouvrir ce lien.</string>

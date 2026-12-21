@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -118,7 +119,7 @@ private fun GenreList(contentPadding: PaddingValues, browse: LibraryBrowseViewMo
                     modifier = Modifier
                         .groupedListItem(index, genres.size)
                         .fillMaxWidth()
-                        .clickable { browse.openGenre(genre.name) }
+                        .clickable(role = Role.Button) { browse.openGenre(genre.name) }
                         .padding(horizontal = 20.dp, vertical = 14.dp)
                 ) {
                     Text(

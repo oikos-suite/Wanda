@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- A like Wanda kept retrying and gave up on. %1$s: backend name (e.g. Navidrome). -->
-    <string name="like_sync_gave_up">Un « j’aime » n’a pas pu être enregistré sur %1$s.</string>
+    <string name="like_sync_gave_up">Un favori n’a pas pu être enregistré sur %1$s.</string>
     <!-- %1$s: song title. %2$s: backend name. -->
-    <string name="like_sync_gave_up_like">Impossible d’enregistrer votre « j’aime » de « %1$s » sur %2$s.</string>
+    <string name="like_sync_gave_up_like">Impossible d’ajouter « %1$s » à vos favoris sur %2$s.</string>
     <!-- %1$s: song title. %2$s: backend name. -->
-    <string name="like_sync_gave_up_unlike">Impossible de retirer votre « j’aime » de « %1$s » sur %2$s.</string>
+    <string name="like_sync_gave_up_unlike">Impossible de retirer « %1$s » de vos favoris sur %2$s.</string>
     <!-- Home shelves from the user's Navidrome server. -->
     <string name="navidrome_shelf_recent">Ajoutés récemment sur votre serveur</string>
     <string name="navidrome_shelf_frequent">Les plus écoutés sur votre serveur</string>

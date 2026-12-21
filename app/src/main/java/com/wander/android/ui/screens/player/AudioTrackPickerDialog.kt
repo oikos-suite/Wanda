@@ -1,6 +1,5 @@
 package com.wander.android.ui.screens.player
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Icon
@@ -19,10 +19,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.wander.android.R
 import com.wander.android.core.playback.AudioTrackInfo
+import java.util.Locale
 
 /**
  * Lets the user choose one of the audio language tracks the current media item carries.
@@ -92,11 +94,11 @@ private fun AudioTrackRow(
         modifier = Modifier
             .fillMaxWidth()
             // The active track is not tappable — choosing it again would do nothing.
-            .clickable(enabled = !isCurrent, onClick = onClick)
+            .selectable(selected = isCurrent, enabled = !isCurrent, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 24.dp, vertical = 12.dp)
     ) {
         Text(
-            text = track.displayName,
+            text = track.displayName(),
             style = MaterialTheme.typography.bodyLarge,
             color = if (isCurrent) MaterialTheme.colorScheme.primary
             else MaterialTheme.colorScheme.onSurface,
@@ -105,7 +107,7 @@ private fun AudioTrackRow(
         if (isCurrent) {
             Icon(
                 imageVector = Icons.Rounded.Check,
-                contentDescription = stringResource(R.string.player_currently_playing),
+                contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary
             )
         }
@@ -119,9 +121,9 @@ private fun AudioTrackRow(
  * A track without either is uncommon enough that "Unknown" is an honest label — it avoids a
  * blank row in the picker and makes it clear the stream carries no metadata.
  */
-private val AudioTrackInfo.displayName: String
-    get() = when {
-        !label.isNullOrBlank() -> label
-        !language.isNullOrBlank() -> language.uppercase()
-        else -> "Unknown"
-    }
+@Composable
+private fun AudioTrackInfo.displayName(): String = when {
+    !label.isNullOrBlank() -> label
+    !language.isNullOrBlank() -> Locale.forLanguageTag(language).displayLanguage
+    else -> stringResource(R.string.audio_track_unnamed)
+}

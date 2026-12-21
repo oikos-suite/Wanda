@@ -7,11 +7,11 @@
     <string name="settings_deezer_quality_auto">Maximale</string>
     <string name="settings_deezer_quality_flac">FLAC</string>
     <!-- Shared by the quality pickers. -->
-    <string name="settings_quality_320_kbps">320 kbps</string>
-    <string name="settings_quality_128_kbps">128 kbps</string>
+    <string name="settings_quality_320_kbps">320 kbps</string>
+    <string name="settings_quality_128_kbps">128 kbps</string>
     <string name="settings_navidrome_quality_wifi">Qualité Subsonic en Wi-Fi</string>
     <string name="settings_navidrome_quality_mobile">Qualité Subsonic en données mobiles</string>
-    <string name="settings_navidrome_quality_sub">Original envoie le fichier tel quel. Un réglage plus bas demande au serveur de le convertir : moins de données, mais l’avance rapide peut ne plus marcher sur certains serveurs.</string>
+    <string name="settings_navidrome_quality_sub">Original envoie le fichier tel quel. Une qualité plus basse demande au serveur de le convertir : moins de données, mais l’avance rapide peut ne plus marcher sur certains serveurs.</string>
     <string name="settings_navidrome_quality_original">Original</string>
-    <string name="settings_navidrome_quality_192">192 kbps</string>
+    <string name="settings_navidrome_quality_192">192 kbps</string>
 </resources>

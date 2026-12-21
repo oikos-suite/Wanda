@@ -1,6 +1,7 @@
 package com.wander.android.ui.screens.library
 
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.runtime.saveable.rememberSaveable
 import com.wander.android.ui.components.WandaNoticeHost
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.Box
@@ -54,6 +55,7 @@ import com.wander.android.ui.components.arrives
 import com.wander.android.ui.components.headerInset
 import com.wander.android.ui.components.listInset
 import com.wander.android.ui.components.nestedListInset
+import com.wander.android.ui.components.text
 
 private val ArtworkSize = 56.dp
 
@@ -79,10 +81,10 @@ internal fun PodcastSearchScreen(
     val context = LocalContext.current
     LaunchedEffect(viewModel) {
         viewModel.messages.collect { message ->
-            snackbar.showSnackbar(context.getString(message.res, *message.args.toTypedArray()), withDismissAction = true)
+            snackbar.showSnackbar(message.resolve(context), withDismissAction = true)
         }
     }
-    var term by remember { mutableStateOf("") }
+    var term by rememberSaveable { mutableStateOf("") }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize().padding(contentPadding.headerInset())) {
@@ -138,7 +140,8 @@ private fun SearchBody(
                     SkeletonRow(leadingSize = ArtworkSize, leadingShape = MaterialTheme.shapes.medium)
                 }
             }
-            is PodcastSearchState.Failed -> Message(stringResource(R.string.podcasts_search_failed, shown.reason))
+            is PodcastSearchState.Failed ->
+                Message(stringResource(R.string.podcasts_search_failed, shown.reason.text()))
             is PodcastSearchState.Results -> if (shown.hits.isEmpty()) {
                 Message(stringResource(R.string.podcasts_search_none))
             } else {

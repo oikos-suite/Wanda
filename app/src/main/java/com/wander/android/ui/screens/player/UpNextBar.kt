@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -73,7 +74,7 @@ internal fun UpNextBar(
             .trackPress(morph)
             .clip(morph.shape(0, 1))
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .clickable(onClick = onOpenQueue)
+            .clickable(role = Role.Button, onClick = onOpenQueue)
             .pressShrink(morph)
             .semantics(mergeDescendants = true) { contentDescription = description }
             .padding(start = 10.dp, end = 14.dp)

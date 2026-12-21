@@ -5,7 +5,9 @@ import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.wander.android.R
+import com.wander.android.core.network.userReason
 import com.wander.android.core.security.SecureStorage
+import com.wander.android.core.text.UiText
 import com.wander.android.data.podcast.PodcastHit
 import com.wander.android.data.podcast.PodcastIndexClient
 import com.wander.android.data.repository.PodcastRepository
@@ -33,7 +35,7 @@ sealed interface PodcastSearchState {
     data class Results(val hits: List<PodcastHit>) : PodcastSearchState
 
     @Immutable
-    data class Failed(val reason: String) : PodcastSearchState
+    data class Failed(val reason: UiText) : PodcastSearchState
 }
 
 @HiltViewModel
@@ -63,8 +65,8 @@ class PodcastSearchViewModel @Inject constructor(
         .map { list -> list.mapTo(mutableSetOf()) { it.feedUrl } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
-    private val _messages = MutableSharedFlow<UiMessage>(extraBufferCapacity = 4)
-    val messages: SharedFlow<UiMessage> = _messages.asSharedFlow()
+    private val _messages = MutableSharedFlow<UiText>(extraBufferCapacity = 4)
+    val messages: SharedFlow<UiText> = _messages.asSharedFlow()
 
     /** The listener's explicit yes to sending searches to PodcastIndex. */
     fun allowSearch() = secureStorage.setPodcastIndexEnabled(true)
@@ -77,7 +79,7 @@ class PodcastSearchViewModel @Inject constructor(
         viewModelScope.launch {
             lastSearch.value = index.search(term.trim()).fold(
                 onSuccess = { PodcastSearchState.Results(it) },
-                onFailure = { PodcastSearchState.Failed(it.message.orEmpty()) }
+                onFailure = { PodcastSearchState.Failed(it.userReason()) }
             )
         }
     }
@@ -86,11 +88,11 @@ class PodcastSearchViewModel @Inject constructor(
         viewModelScope.launch {
             podcasts.subscribe(hit.feedUrl)
                 .onSuccess { say(R.string.podcasts_added, it.title) }
-                .onFailure { say(R.string.podcasts_add_failed, it.message.orEmpty()) }
+                .onFailure { say(R.string.podcasts_add_failed, it.userReason()) }
         }
     }
 
     private fun say(@StringRes res: Int, vararg args: Any) {
-        _messages.tryEmit(UiMessage(res, args.toList()))
+        _messages.tryEmit(UiText.Resource(res, args.toList()))
     }
 }

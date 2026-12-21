@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
@@ -42,7 +43,7 @@ internal fun MenuLinkGroup(actions: List<MenuAction>, modifier: Modifier = Modif
                     .trackPress(morph)
                     .clip(morph.shape(index, actions.size))
                     .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                    .clickable(onClick = action.onClick)
+                    .clickable(role = Role.Button, onClick = action.onClick)
                     .pressShrink(morph)
                     .padding(start = 10.dp, end = 12.dp)
             ) {

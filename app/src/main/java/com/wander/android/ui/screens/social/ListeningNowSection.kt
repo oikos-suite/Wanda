@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,6 +26,7 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -110,8 +110,8 @@ private fun CarouselItemScope.PresenceCard(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .maskClip(RoundedCornerShape(28.dp))
-            .clickable(onClick = onOpen)
+            .maskClip(MaterialTheme.shapes.large)
+            .clickable(role = Role.Button, onClick = onOpen)
     ) {
         Artwork(
             url = now.artworkUrl,
@@ -135,7 +135,7 @@ private fun CarouselItemScope.PresenceCard(
                     val span = (info.maxSize - info.minSize).coerceAtLeast(1f)
                     alpha = ((info.size - info.minSize) / span).coerceIn(0f, 1f)
                 }
-                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.82f), RoundedCornerShape(20.dp))
+                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.82f), MaterialTheme.shapes.medium)
                 .padding(horizontal = 12.dp, vertical = 10.dp)
         ) {
             Row(

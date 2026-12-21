@@ -61,7 +61,7 @@
     <string name="network_go_online">Go online</string>
     <!-- After sending a track to a friend; %1$s is the friend's name -->
     <string name="drop_sent_to">Sent to %1$s</string>
-    <string name="drop_not_sent">That could not be sent</string>
+    <string name="drop_not_sent">Couldn\'t send it. %1$s</string>
     <!-- Screen reader description of a track's fingerprint status dot -->
     <string name="fingerprint_status_indexed">Fingerprinted</string>
     <string name="fingerprint_status_processing">Fingerprinting now</string>

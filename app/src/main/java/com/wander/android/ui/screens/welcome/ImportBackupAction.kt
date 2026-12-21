@@ -79,9 +79,9 @@ internal fun ImportBackupAction(
         Text(stringResource(R.string.welcome_already_have_backup))
     }
 
-    (status as? BackupStatus.Failed)?.let {
+    (status as? BackupStatus.Failed)?.let { failed ->
         Text(
-            text = it.message,
+            text = failed.message,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.error,
             modifier = Modifier.padding(horizontal = 16.dp)

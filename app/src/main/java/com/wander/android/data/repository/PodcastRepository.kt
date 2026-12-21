@@ -2,6 +2,7 @@ package com.wander.android.data.repository
 
 import android.util.Xml
 import androidx.room.withTransaction
+import com.wander.android.R
 import com.wander.android.core.database.WanderDatabase
 import com.wander.android.core.database.dao.EpisodeExtrasDao
 import com.wander.android.core.database.dao.PodcastDao
@@ -9,6 +10,7 @@ import com.wander.android.core.database.dao.TrackDao
 import com.wander.android.core.database.entity.PodcastEntity
 import com.wander.android.core.database.entity.TrackEntity
 import com.wander.android.core.database.entity.currentUrl
+import com.wander.android.core.network.UserFacingException
 import com.wander.android.core.work.PodcastSyncScheduler
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.data.podcast.FeedFetch
@@ -68,7 +70,7 @@ class PodcastRepository @Inject constructor(
      */
     suspend fun subscribe(rawUrl: String): Result<PodcastEntity> {
         val url = normalizeFeedUrl(rawUrl)
-            ?: return Result.failure(IllegalArgumentException("That is not a web address"))
+            ?: return Result.failure(UserFacingException(R.string.reason_not_web_address, "not a web address"))
         return refresh(podcastDao.get(url) ?: podcastDao.getByFetchUrl(url) ?: stub(url, title = url))
     }
 
@@ -174,7 +176,7 @@ class PodcastRepository @Inject constructor(
         } catch (e: IOException) {
             return Result.failure(e)
         } catch (e: org.xmlpull.v1.XmlPullParserException) {
-            return Result.failure(IOException("The file is not valid XML", e))
+            return Result.failure(UserFacingException(R.string.reason_opml_unreadable, "The file is not valid XML", e))
         }
         val now = System.currentTimeMillis()
         val known = podcastDao.getAll().flatMapTo(mutableSetOf()) { listOfNotNull(it.feedUrl, it.fetchUrl) }

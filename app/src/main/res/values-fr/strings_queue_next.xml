@@ -2,9 +2,9 @@
 <resources>
     <string name="queue_next_tab_history">Historique</string>
     <plurals name="queue_next_time_left">
-        <item quantity="one">%1$d min · fin à %2$s</item>
-        <item quantity="many">%1$d min · fin à %2$s</item>
-        <item quantity="other">%1$d min · fin à %2$s</item>
+        <item quantity="one">%1$d min · fin à %2$s</item>
+        <item quantity="many">%1$d min · fin à %2$s</item>
+        <item quantity="other">%1$d min · fin à %2$s</item>
     </plurals>
     <plurals name="queue_next_played_count">
         <item quantity="one">%1$d écouté</item>

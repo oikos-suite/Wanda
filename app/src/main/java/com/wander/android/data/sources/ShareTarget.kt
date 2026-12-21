@@ -18,7 +18,9 @@ data class ShareTarget(
     val id: String,
     /** What the link is of, for the share sheet's own text and for Navidrome's share description. */
     val title: String,
-    val subtitle: String? = null
+    val subtitle: String? = null,
+    /** A playlist's length, said in the sharer's language where the message is written. */
+    val trackCount: Int? = null
 ) {
     /** "Kid A — Radiohead", or just the title when there is nothing to qualify it with. */
     val description: String

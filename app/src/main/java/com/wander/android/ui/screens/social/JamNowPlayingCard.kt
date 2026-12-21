@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -58,7 +57,7 @@ internal fun JamNowPlayingCard(
     val colors = MaterialTheme.colorScheme
 
     Surface(
-        shape = RoundedCornerShape(32.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         color = colors.primary,
         contentColor = colors.onPrimary,
         modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp)
@@ -128,7 +127,7 @@ private fun TrackHeader(now: JamNowPlaying) {
             url = now.artworkUrl,
             contentDescription = null,
             sizeDp = 104.dp,
-            shape = RoundedCornerShape(28.dp),
+            shape = MaterialTheme.shapes.large,
             modifier = Modifier.size(104.dp)
         )
         Column(modifier = Modifier.weight(1f)) {

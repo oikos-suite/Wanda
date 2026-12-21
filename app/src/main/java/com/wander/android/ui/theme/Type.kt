@@ -1,69 +1,56 @@
 package com.wander.android.ui.theme
 
+import androidx.annotation.FontRes
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.googlefonts.GoogleFont
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.sp
 import com.wander.android.R
 
-internal val fontProvider = GoogleFont.Provider(
-    providerAuthority = "com.google.android.gms.fonts",
-    providerPackage = "com.google.android.gms",
-    certificates = R.array.com_google_android_gms_fonts_certs
-)
-
 /**
- * The same variable font Material 3 Expressive's own "Rounded" style is built from — Google made
- * it public (OFL) in late 2025. Requesting it by weight through the downloadable-fonts provider,
- * same as the font it replaces; the provider serves the family's own default instance on its
- * roundness/grade/width axes rather than anything Compose can dial in per-weight.
+ * Google Sans Flex, the variable font Material 3 Expressive's own "Rounded" style is built from
+ * (OFL). It ships in the APK, as every font here does: fetched from Google Play services instead,
+ * text started in Roboto and changed face under the reader on a first launch, and never got the
+ * font at all on a phone without Play services. `res/font/google_sans_flex.ttf` is the family's
+ * Latin, extended Latin and Vietnamese glyphs on its weight and `ROND` axes.
  */
-private val PlayfulFont = GoogleFont("Google Sans Flex")
+internal fun variableFont(@FontRes font: Int, weight: FontWeight, vararg axes: FontVariation.Setting) = Font(
+    resId = font,
+    weight = weight,
+    variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight), *axes)
+)
 
 val WandaFontFamily = FontFamily(
-    androidx.compose.ui.text.googlefonts.Font(googleFont = PlayfulFont, fontProvider = fontProvider, weight = FontWeight.Normal),
-    androidx.compose.ui.text.googlefonts.Font(googleFont = PlayfulFont, fontProvider = fontProvider, weight = FontWeight.Medium),
-    androidx.compose.ui.text.googlefonts.Font(googleFont = PlayfulFont, fontProvider = fontProvider, weight = FontWeight.SemiBold),
-    androidx.compose.ui.text.googlefonts.Font(googleFont = PlayfulFont, fontProvider = fontProvider, weight = FontWeight.Bold),
-    androidx.compose.ui.text.googlefonts.Font(googleFont = PlayfulFont, fontProvider = fontProvider, weight = FontWeight.ExtraBold)
-)
-
-/**
- * Titles get their roundness from a *bundled* copy of the same font instead: the downloadable
- * provider above serves only the family's default instance on its variation axes, with no way for
- * Compose to dial `ROND` in per style, so the axis this app actually wants is unreachable through
- * it. `res/font/google_sans_flex.ttf` is the family's Latin static+variable subset (OFL-licensed,
- * same as the downloadable copy), which `FontVariation.Settings` can push on `ROND` directly.
- *
- * Only the weights the title/headline styles below actually use — dialing in every weight the
- * downloadable family carries was never needed for a handful of styles.
- */
-private fun roundedFont(weight: FontWeight) = Font(
-    resId = R.font.google_sans_flex,
-    weight = weight,
-    variationSettings = FontVariation.Settings(
-        FontVariation.weight(weight.weight),
-        FontVariation.Setting("ROND", TitleRoundness)
-    )
+    listOf(
+        FontWeight.Normal,
+        FontWeight.Medium,
+        FontWeight.SemiBold,
+        FontWeight.Bold,
+        FontWeight.ExtraBold,
+        FontWeight.Black
+    ).map { variableFont(R.font.google_sans_flex, it) }
 )
 
 /**
  * How far up the family's 0–100 `ROND` axis titles sit. Short of the maximum: full roundness on a
  * *bold* weight starts eating into letterform distinctiveness at these sizes, and the brief asked
- * for noticeably rounder, not cartoonish. Worth a visual pass in a running build before shipping.
+ * for noticeably rounder, not cartoonish.
  */
-private const val TitleRoundness = 65f
+private const val TITLE_ROUNDNESS = 65f
 
+/** Titles: the same font, rounder. */
 private val WandaRoundedFontFamily = FontFamily(
-    roundedFont(FontWeight.Medium),
-    roundedFont(FontWeight.SemiBold),
-    roundedFont(FontWeight.Bold),
-    roundedFont(FontWeight.ExtraBold)
+    listOf(
+        FontWeight.Medium,
+        FontWeight.SemiBold,
+        FontWeight.Bold,
+        FontWeight.ExtraBold,
+        FontWeight.Black
+    ).map { variableFont(R.font.google_sans_flex, it, FontVariation.Setting("ROND", TITLE_ROUNDNESS)) }
 )
 
 /**

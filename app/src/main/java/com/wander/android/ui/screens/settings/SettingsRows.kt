@@ -112,7 +112,7 @@ fun SettingsRow(
             .fillMaxWidth()
             .then(
                 if (onClick != null && enabled) {
-                    Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick)
+                    Modifier.combinedClickable(role = Role.Button, onClick = onClick, onLongClick = onLongClick)
                 } else {
                     Modifier
                 }

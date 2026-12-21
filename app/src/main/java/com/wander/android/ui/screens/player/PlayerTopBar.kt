@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
@@ -89,7 +90,7 @@ private fun JamBadge(jam: Jam, onOpenJam: () -> Unit) {
         color = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         shape = MaterialTheme.shapes.small,
-        modifier = Modifier.clickable(onClick = onOpenJam)
+        modifier = Modifier.clickable(role = Role.Button, onClick = onOpenJam)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Fingerprints screen: the recognition model row. %1$d is a percentage. -->
-    <string name="fp_model_downloading">Téléchargement… %1$d %%</string>
+    <string name="fp_model_downloading">Téléchargement… %1$d %%</string>
     <!-- %1$d is the model size in megabytes. -->
-    <string name="fp_model_absent">Non téléchargé. La reconnaissance a besoin d’un modèle de %1$d Mo, téléchargé une seule fois.</string>
+    <string name="fp_model_absent">Non téléchargé. La reconnaissance a besoin d’un modèle de %1$d Mo, téléchargé une seule fois.</string>
     <string name="fp_model_retry_download">Réessayer le téléchargement</string>
     <string name="fp_model_download">Télécharger le modèle</string>
     <!-- Fingerprints screen: summary. -->
@@ -15,23 +15,23 @@
         <item quantity="other">titres reconnaissables</item>
     </plurals>
     <!-- %1$s is the title of the song being measured. -->
-    <string name="fp_measuring_track">Mesure en cours : %1$s</string>
+    <string name="fp_measuring_track">Analyse de : %1$s</string>
     <!-- Icon button beside pause, opening the rules of when measuring runs. -->
-    <string name="fp_when_to_measure">Quand mesurer</string>
+    <string name="fp_when_to_measure">Quand analyser</string>
     <string name="fp_by_source">Par source</string>
     <!-- Measured songs out of all songs of a source. -->
     <string name="fp_source_count">%1$d / %2$d</string>
-    <string name="fp_source_server">Bibliothèque Navidrome</string>
+    <string name="fp_source_server">Bibliothèque Subsonic</string>
     <string name="fp_source_server_sub">La musique de votre serveur</string>
     <string name="fp_source_local">Fichiers locaux</string>
     <string name="fp_source_online">Titres en ligne</string>
     <string name="fp_source_online_sub">YouTube Music</string>
     <string name="fp_pause_measuring">Mettre en pause</string>
-    <string name="fp_resume_measuring">Reprendre la mesure</string>
+    <string name="fp_resume_measuring">Reprendre l’analyse</string>
     <!-- Ce que fait l’analyse en ce moment : une ligne sous le compteur, toujours affichée. -->
-    <string name="fp_status_done">Tout est mesuré. Les nouveaux titres le seront automatiquement.</string>
-    <string name="fp_status_retry_later">Tout le reste est mesuré. Les titres ci-dessous seront réessayés.</string>
-    <string name="fp_status_waiting_network">En attente du Wi-Fi pour continuer, ou autorisez les données mobiles dans Quand mesurer.</string>
+    <string name="fp_status_done">Tout est analysé. Les nouveaux titres le seront automatiquement.</string>
+    <string name="fp_status_retry_later">Tout le reste est analysé. Les titres ci-dessous seront réessayés.</string>
+    <string name="fp_status_waiting_network">En attente du Wi-Fi pour continuer. Vous pouvez autoriser les données mobiles dans « Quand analyser ».</string>
     <string name="fp_status_waiting_battery">En pause tant que la batterie est faible. Reprend tout seul.</string>
     <string name="fp_status_no_model">En attente du modèle de reconnaissance ci-dessous.</string>
     <plurals name="fp_status_starting">
@@ -42,32 +42,32 @@
     <string name="fp_measuring_parallel">%1$d à la fois · %2$s</string>
 
     <plurals name="fp_failures_title">
-        <item quantity="one">%1$d titre non mesuré</item>
-        <item quantity="many">%1$d titres non mesurés</item>
-        <item quantity="other">%1$d titres non mesurés</item>
+        <item quantity="one">%1$d titre non analysé</item>
+        <item quantity="many">%1$d titres non analysés</item>
+        <item quantity="other">%1$d titres non analysés</item>
     </plurals>
     <string name="fp_failure_unreachable">Source injoignable</string>
     <string name="fp_failure_unreachable_sub">Serveur hors ligne, session expirée, ou titre retiré.</string>
     <string name="fp_failure_unreadable">Audio illisible</string>
     <string name="fp_failure_unreadable_sub">Ce téléphone ne sait pas décoder son format.</string>
     <string name="fp_failure_incomplete">Trop court ou silencieux</string>
-    <string name="fp_failure_incomplete_sub">Pas assez de son pour mesurer tout le titre.</string>
+    <string name="fp_failure_incomplete_sub">Pas assez de son pour analyser tout le titre.</string>
     <string name="fp_failure_error">Erreur inattendue</string>
-    <string name="fp_failure_error_sub">Un problème est survenu pendant la mesure.</string>
+    <string name="fp_failure_error_sub">Un problème est survenu pendant l’analyse.</string>
     <string name="fp_failures_retry_note">Réessayés automatiquement, un peu plus tard à chaque fois.</string>
     <string name="fp_retry_now">Réessayer maintenant</string>
     <string name="fp_failure_part">%1$s (%2$d)</string>
     <plurals name="fp_source_failures">
-        <item quantity="one">%1$d non mesuré : %2$s</item>
-        <item quantity="many">%1$d non mesurés : %2$s</item>
-        <item quantity="other">%1$d non mesurés : %2$s</item>
+        <item quantity="one">%1$d non analysé : %2$s</item>
+        <item quantity="many">%1$d non analysés : %2$s</item>
+        <item quantity="other">%1$d non analysés : %2$s</item>
     </plurals>
     <string name="fp_source_deezer">Deezer</string>
     <string name="fp_source_deezer_sub">Vos titres Deezer</string>
-    <string name="fp_section_deezer_sub">Deezer. Lus via le déchiffrement du lecteur ; chaque mesure télécharge le titre, donc ils se remplissent en Wi-Fi.</string>
+    <string name="fp_section_deezer_sub">Deezer. Lus par le lecteur lui-même ; chaque analyse télécharge le titre, donc cela avance en Wi-Fi.</string>
     <string name="fp_source_other">Autres sources</string>
     <string name="fp_source_other_sub">Tout ce que vous écoutez d’autre</string>
-    <string name="fp_section_other_sub">Mesurés dès qu’ils peuvent être lus en streaming.</string>
+    <string name="fp_section_other_sub">Analysés dès qu’ils peuvent être lus en streaming.</string>
     <!-- Measuring notification. %1$d songs measured of %2$d in this sweep, across its batches (the quantity). -->
     <plurals name="notif_measuring_progress">
         <item quantity="one">%1$d titre sur %2$d</item>

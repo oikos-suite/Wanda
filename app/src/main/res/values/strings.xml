@@ -150,7 +150,7 @@
     <string name="common_find_people">Find people</string>
     <string name="common_finding">Finding…</string>
     <string name="common_have_no_friends_server_yet">You have no friends on this server yet.</string>
-    <string name="common_https_open_spotify_com_playlist">https://open.spotify.com/playlist/...</string>
+    <string name="common_https_open_spotify_com_playlist">https://open.spotify.com/playlist/…</string>
     <string name="common_identifying">Identifying…</string>
     <string name="common_import">Import</string>
     <string name="common_join_code">Join code</string>
@@ -325,15 +325,15 @@
     <string name="link_friend_confirm">Add friend</string>
     <string name="link_agro_pair_invalid">That Agro pairing link is not valid.</string>
     <string name="link_playlist_needs_agro">This playlist is on an Agro server. Pair yours in Settings to open it.</string>
-    <string name="link_playlist_agro_failed">Couldn\'t open that playlist: %1$s</string>
+    <string name="link_playlist_agro_failed">Couldn\'t open that playlist. %1$s</string>
     <string name="link_playlist_invalid">That playlist link is damaged, or too long to open.</string>
     <string name="importer_open_playlist_file">Open an M3U file</string>
     <string name="playlist_visibility_needs_agro">Pair your Agro server in Settings to change who can open this playlist.</string>
     <string name="playlist_visibility_changed">Updated who can open this playlist.</string>
-    <string name="playlist_visibility_change_failed">Couldn\'t change who can open it: %1$s</string>
+    <string name="playlist_visibility_change_failed">Couldn\'t change who can open it. %1$s</string>
     <string name="playlist_visibility_action">Who can open it</string>
     <string name="playlist_file_saved">Saved “%1$s”.</string>
-    <string name="playlist_file_failed">Couldn\'t write the playlist file: %1$s</string>
+    <string name="playlist_file_failed">Couldn\'t write the playlist file. %1$s</string>
     <string name="playlist_shared_as_file">Too long for a link, so it\'s shared as a file.</string>
     <string name="playlist_share_title">Share this playlist</string>
     <!-- Under the loading indicator while a playlist goes up to, or comes off, the Agro server. -->
@@ -353,7 +353,7 @@
     <string name="playlist_unshared">Stopped sharing. The link no longer opens.</string>
     <!-- The owner deleted a shared playlist's copy on Agro itself. %1$s is the playlist. -->
     <string name="playlist_unshared_from_agro">“%1$s” was unshared from Agro</string>
-    <string name="playlist_unshare_failed">Couldn\'t stop sharing: %1$s</string>
+    <string name="playlist_unshare_failed">Couldn\'t stop sharing. %1$s</string>
     <string name="playlist_collab_action">Who can edit it</string>
     <string name="playlist_collab_title">Who can edit it</string>
     <string name="playlist_collab_off">Only you</string>
@@ -365,7 +365,7 @@
     <string name="playlist_collab_needs_wider">Let more people open it first.</string>
     <string name="playlist_collab_changed">Updated who can edit this playlist.</string>
     <string name="playlist_collab_turned_off">Only you can edit this playlist now. It stays shared.</string>
-    <string name="playlist_collab_change_failed">Couldn\'t change who can edit it: %1$s</string>
+    <string name="playlist_collab_change_failed">Couldn\'t change who can edit it. %1$s</string>
     <string name="shared_playlist_banner">%1$s · %2$s</string>
     <string name="shared_playlist_synced">Synced</string>
     <string name="shared_playlist_saving">Saving your changes…</string>
@@ -386,7 +386,7 @@
     <string name="shared_with_me_unfollow_title">Unfollow “%1$s”?</string>
     <string name="shared_with_me_unfollow_message">It leaves your library. It stays here while it\'s shared with you, so you can follow it again.</string>
     <string name="shared_with_me_empty">Nothing your friends have shared with you yet</string>
-    <string name="shared_with_me_failed">Couldn\'t load what\'s shared with you: %1$s</string>
+    <string name="shared_with_me_failed">Couldn\'t load what\'s shared with you. %1$s</string>
     <plurals name="shared_with_me_tracks">
         <item quantity="one">%1$d track</item>
         <item quantity="other">%1$d tracks</item>
@@ -966,8 +966,8 @@
     <string name="new_playlist_blend_consent">Friends you pick are asked first. A Blend only reads the listening of people who join, and only while they share their stats.</string>
     <string name="new_playlist_blend_you">You</string>
     <string name="new_playlist_blend_pick_someone">Pick at least one friend to blend with.</string>
-    <string name="new_playlist_failed">Couldn\'t create it: %1$s</string>
-    <string name="new_playlist_created_not_shared">Created, but Agro didn\'t take a copy (%1$s). Share it again from the playlist.</string>
+    <string name="new_playlist_failed">Couldn\'t create it. %1$s</string>
+    <string name="new_playlist_created_not_shared">Created, but Agro didn\'t take a copy. Share it again from the playlist.</string>
     <string name="blend_invite_badge">BLEND INVITE</string>
     <string name="blend_invite_from">\@%1$s asked you into “%2$s”</string>
     <string name="blend_invite_with">With %1$s</string>
@@ -1013,8 +1013,8 @@
     <string name="cloud_backup_unlock_message">Your account passphrase opens the vault key on this phone. It isn\'t stored or sent anywhere.</string>
     <string name="cloud_backup_unlock_field">Account passphrase</string>
     <string name="cloud_backup_unlock_confirm">Unlock</string>
-    <string name="cloud_backup_unlock_failed">Couldn\'t unlock: %1$s</string>
-    <string name="cloud_backup_wrong_passphrase">that passphrase doesn\'t open your vault key</string>
+    <string name="cloud_backup_unlock_failed">Couldn\'t unlock. %1$s</string>
+    <string name="cloud_backup_wrong_passphrase">That passphrase doesn\'t open your vault key.</string>
     <string name="cloud_backup_accounts">Include sign-ins</string>
     <string name="cloud_backup_accounts_sub">Off: after restoring, you sign back into your sources.</string>
     <string name="cloud_backup_accounts_confirm_title">Include sign-ins in cloud backups?</string>
@@ -1027,9 +1027,9 @@
     <string name="cloud_backup_restore_empty">There are no backups on Agro yet.</string>
     <string name="cloud_backup_size">%1$s sealed</string>
     <string name="cloud_backup_done">Backed up to Agro.</string>
-    <string name="cloud_backup_failed">Backup failed: %1$s</string>
-    <string name="cloud_backup_restore_failed">Restore failed: %1$s</string>
-    <string name="cloud_backup_wrong_key">it was sealed with a different vault key</string>
+    <string name="cloud_backup_failed">Backup failed. %1$s</string>
+    <string name="cloud_backup_restore_failed">Restore failed. %1$s</string>
+    <string name="cloud_backup_wrong_key">It was sealed with a different vault key.</string>
     <string name="cloud_backup_part_settings">Settings</string>
     <string name="cloud_backup_part_accounts">Sign-ins</string>
     <string name="cloud_backup_part_history">History</string>
@@ -1043,7 +1043,7 @@
     <string name="scrobbling_sending_as">Sending your plays as %1$s</string>
     <string name="scrobbling_paused_as">Paused · signed in as %1$s</string>
     <string name="scrobbling_disconnect">Sign out of %1$s</string>
-    <string name="scrobbling_signed_out">Signed out by %1$s: %2$s</string>
+    <string name="scrobbling_signed_out">%1$s signed Wanda out. Connect again to keep sending what you play.</string>
     <string name="scrobbling_lb_title">Connect ListenBrainz</string>
     <string name="scrobbling_lb_message">Paste your user token from listenbrainz.org/settings.</string>
     <string name="scrobbling_lb_open">Open ListenBrainz settings</string>
@@ -1059,7 +1059,7 @@
     <string name="scrobbling_lfm_approve_message">Allow access in the page that opened, then come back here. Your Last.fm password is never shared with Wanda.</string>
     <string name="scrobbling_lfm_approved">I\'ve allowed it</string>
     <string name="scrobbling_lfm_reopen">Open the page again</string>
-    <string name="scrobbling_failed">Couldn\'t connect: %1$s</string>
+    <string name="scrobbling_failed">Couldn\'t connect. %1$s</string>
     <string name="jam_recap_badge">JAM RECAP</string>
     <string name="jam_recap_together">%1$s together</string>
     <plurals name="jam_recap_songs_with">
@@ -1362,23 +1362,23 @@
     <string name="podcasts_unsubscribe_title">Unsubscribe from %1$s?</string>
     <string name="podcasts_unsubscribe_message">Episodes you liked, downloaded or played stay in your library.</string>
     <string name="podcasts_added">Subscribed to %1$s</string>
-    <string name="podcasts_add_failed">Couldn\'t add the podcast: %1$s</string>
+    <string name="podcasts_add_failed">Couldn\'t add the podcast. %1$s</string>
     <string name="podcasts_import_done">Imported %1$d new, %2$d already subscribed, %3$d invalid</string>
-    <string name="podcasts_import_failed">Couldn\'t read that file: %1$s</string>
+    <string name="podcasts_import_failed">Couldn\'t read that file. %1$s</string>
     <string name="podcasts_export_done">Subscriptions exported</string>
-    <string name="podcasts_export_failed">Couldn\'t export: %1$s</string>
+    <string name="podcasts_export_failed">Couldn\'t export. %1$s</string>
     <string name="podcasts_refreshed">Podcasts are up to date</string>
     <string name="podcasts_refresh_failed">%1$d feeds could not be refreshed</string>
-    <string name="podcasts_file_unreadable">The file could not be opened</string>
+    <string name="podcasts_file_unreadable">The file couldn\'t be opened.</string>
     <string name="podcasts_opml_title">Wanda podcast subscriptions</string>
 
     <!-- Episode chapters and transcripts -->
     <string name="chapters_title">Chapters</string>
     <string name="chapters_empty">This episode has no chapters.</string>
-    <string name="chapters_load_failed">Couldn\'t load the chapters: %1$s</string>
+    <string name="chapters_load_failed">Couldn\'t load the chapters. %1$s</string>
     <string name="transcript_title">Transcript</string>
     <string name="transcript_empty">This transcript is empty.</string>
-    <string name="transcript_load_failed">Couldn\'t load the transcript: %1$s</string>
+    <string name="transcript_load_failed">Couldn\'t load the transcript. %1$s</string>
     <string name="podcasts_reset_progress">Reset progress</string>
 
     <!-- Podcast search (PodcastIndex) -->
@@ -1395,7 +1395,7 @@
     <string name="podcasts_search_secret">API secret</string>
     <string name="podcasts_search_keys_save">Save</string>
     <string name="podcasts_search_none">No podcasts found.</string>
-    <string name="podcasts_search_failed">The search failed: %1$s</string>
+    <string name="podcasts_search_failed">The search failed. %1$s</string>
     <string name="podcasts_subscribed">Subscribed</string>
 
     <plurals name="jam_member_count">

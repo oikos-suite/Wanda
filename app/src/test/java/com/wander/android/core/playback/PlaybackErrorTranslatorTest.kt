@@ -1,6 +1,7 @@
 package com.wander.android.core.playback
 
 import com.wander.android.R
+import com.wander.android.core.text.UiText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -8,7 +9,8 @@ import org.junit.Test
 
 class PlaybackErrorTranslatorTest {
     private fun say(raw: String?) = PlaybackErrorTranslator.fromMessage(raw, "ERROR_CODE_TEST")
-    private fun res(id: Int) = PlaybackMessage.Resource(id)
+    private fun res(id: Int) = UiText.Resource(id)
+    private val generic = UiText.Resource(R.string.playback_error_generic, listOf("ERROR_CODE_TEST"))
 
     @Test
     fun anExpiredYouTubeSessionAsksForASignIn() {
@@ -20,7 +22,7 @@ class PlaybackErrorTranslatorTest {
 
     @Test
     fun aRefusalThatIsNotAnAuthErrorIsNotTreatedAsOne() {
-        assertEquals(PlaybackMessage.Verbatim("YouTube Music refused (500)"), say("YouTube Music refused (500)"))
+        assertEquals(generic, say("YouTube Music refused (500)"))
     }
 
     @Test
@@ -52,16 +54,13 @@ class PlaybackErrorTranslatorTest {
     }
 
     @Test
-    fun anUnrecognisedMessageIsShownAsItIs() {
-        assertEquals(PlaybackMessage.Verbatim("something odd"), say("something odd"))
+    fun anUnrecognisedMessageNeverReachesTheListener() {
+        assertEquals(generic, say("something odd"))
     }
 
     @Test
     fun noMessageAtAllFallsBackToTheErrorCodeName() {
-        assertEquals(
-            PlaybackMessage.Resource(R.string.playback_error_generic, listOf("ERROR_CODE_TEST")),
-            say(null)
-        )
+        assertEquals(generic, say(null))
     }
 
     @Test

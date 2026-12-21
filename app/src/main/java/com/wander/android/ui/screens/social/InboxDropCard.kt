@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.MoreHoriz
@@ -50,7 +49,7 @@ internal fun DropTrackCard(
     onQueue: () -> Unit,
     onMore: () -> Unit
 ) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = MaterialTheme.shapes.medium
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -63,7 +62,7 @@ internal fun DropTrackCard(
                 url = drop.artworkUrl,
                 contentDescription = drop.trackTitle,
                 sizeDp = 52.dp,
-                shape = RoundedCornerShape(14.dp),
+                shape = MaterialTheme.shapes.medium,
                 modifier = Modifier.size(52.dp)
             )
             Spacer(Modifier.width(12.dp))

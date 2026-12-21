@@ -25,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -33,6 +34,8 @@ import com.wander.android.data.model.SourceType
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.ConnectedToggleGroup
 import com.wander.android.ui.components.WandaSheet
+import com.wander.android.ui.components.sentenceKeyboard
+import com.wander.android.ui.components.text
 
 /**
  * Every way a playlist comes into existence, in one sheet: a plain one, one friends edit with you
@@ -85,6 +88,7 @@ internal fun NewPlaylistSheet(
                 value = state.name,
                 onValueChange = viewModel::setName,
                 singleLine = true,
+                keyboardOptions = sentenceKeyboard(ImeAction.Done),
                 label = { Text(stringResource(R.string.common_name)) },
                 placeholder = if (kind == NewPlaylistKind.BLEND) ({ Text(autoName) }) else null,
                 shape = MaterialTheme.shapes.large,
@@ -115,7 +119,7 @@ internal fun NewPlaylistSheet(
 
             state.error?.let { error ->
                 Text(
-                    text = stringResource(error, state.errorDetail.orEmpty()),
+                    text = stringResource(error, state.errorDetail?.text().orEmpty()),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.error
                 )

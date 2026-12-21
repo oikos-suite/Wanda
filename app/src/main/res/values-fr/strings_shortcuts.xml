@@ -9,7 +9,7 @@
     <string name="shortcut_downloads_short">Téléchargements</string>
     <string name="shortcut_downloads_long">Ouvrir les titres téléchargés</string>
     <string name="shortcut_recognize_short">Reconnaître</string>
-    <string name="shortcut_recognize_long">Recognize a song</string>
+    <string name="shortcut_recognize_long">Reconnaître un titre</string>
     <!-- Snackbar when the Shuffle liked songs shortcut finds nothing liked. -->
     <string name="shortcut_no_liked_songs">Aucun titre aimé à mélanger pour l’instant</string>
 </resources>

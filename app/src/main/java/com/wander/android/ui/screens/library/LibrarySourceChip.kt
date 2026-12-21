@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material.icons.rounded.Check
@@ -67,7 +66,7 @@ internal fun LibrarySourceChip(sources: List<SourceType>, selected: SourceType?,
                         .graphicsLayer { rotationZ = turn }
                 )
             },
-            shape = RoundedCornerShape(8.dp),
+            shape = MaterialTheme.shapes.extraSmall,
             colors = FilterChipDefaults.filterChipColors(
                 selectedContainerColor = scheme.surfaceContainerHighest,
                 selectedLabelColor = scheme.onSurface,

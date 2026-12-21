@@ -2,6 +2,7 @@ package com.wander.android.data.repository
 
 import android.content.Context
 import com.wander.android.R
+import com.wander.android.core.network.userReason
 import com.wander.android.core.playback.JamSkipGate
 import com.wander.android.core.playback.PlayerConnection
 import com.wander.android.data.model.UnifiedTrack
@@ -204,8 +205,7 @@ internal class JamRepository @Inject constructor(
                     )
                 }
             }
-            // The server's refusal, verbatim — the same treatment the Jam screen gives it.
-            .onFailure { e -> e.message?.let(playerConnection::notify) }
+            .onFailure { playerConnection.notify(it.userReason().resolve(context)) }
     }
 
 

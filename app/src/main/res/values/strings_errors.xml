@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Shown for any failure to reach a server: no connection, timeout, unknown host -->
-    <string name="error_network">Couldn\'t connect. Check your connection and try again.</string>
+    <string name="error_network">The connection didn\'t work. Check it and try again.</string>
     <!-- Shown when a server refused the account: sign-in expired, wrong credentials, not active -->
     <string name="error_auth">Your sign-in was refused. Sign in again in Settings.</string>
     <!-- Shown when a server answered but couldn't complete the request -->

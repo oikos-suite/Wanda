@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Blender
 import androidx.compose.material3.Button
@@ -36,9 +35,11 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wander.android.R
+import com.wander.android.core.text.UiText
 import com.wander.android.data.sources.agro.BlendInfo
 import com.wander.android.ui.components.CuteAvatar
 import com.wander.android.ui.components.PersonShape
+import com.wander.android.ui.components.text
 
 /** The blends this account has been asked into, each with Join and Decline. Nothing when none. */
 @Composable
@@ -66,10 +67,16 @@ internal fun BlendInvites(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun BlendInviteCard(invite: BlendInfo, working: Boolean, error: String?, onJoin: () -> Unit, onDecline: () -> Unit) {
+private fun BlendInviteCard(
+    invite: BlendInfo,
+    working: Boolean,
+    error: UiText?,
+    onJoin: () -> Unit,
+    onDecline: () -> Unit
+) {
     val colors = MaterialTheme.colorScheme
     val others = invite.members.map { it.username }
-    Surface(shape = RoundedCornerShape(28.dp), color = colors.tertiaryContainer, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = MaterialTheme.shapes.large, color = colors.tertiaryContainer, modifier = Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Faces(others.take(4))
@@ -100,7 +107,7 @@ private fun BlendInviteCard(invite: BlendInfo, working: Boolean, error: String?,
                 color = colors.onTertiaryContainer
             )
             Text(
-                text = error ?: stringResource(R.string.blend_invite_consent),
+                text = error?.text() ?: stringResource(R.string.blend_invite_consent),
                 style = MaterialTheme.typography.bodySmall,
                 color = if (error != null) colors.error else colors.onTertiaryContainer
             )

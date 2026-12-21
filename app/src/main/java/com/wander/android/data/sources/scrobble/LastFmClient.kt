@@ -1,7 +1,9 @@
 package com.wander.android.data.sources.scrobble
 
 import com.wander.android.BuildConfig
+import com.wander.android.R
 import com.wander.android.core.database.dao.PendingScrobble
+import com.wander.android.core.network.UserFacingException
 import com.wander.android.core.security.SecureStorage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -47,7 +49,7 @@ internal class LastFmClient @Inject constructor(
 
     /** Step one: a token to approve, and the page that approves it. */
     suspend fun beginSignIn(): Result<Pair<String, String>> {
-        val key = app?.first ?: return Result.failure(IOException("No Last.fm API key is set"))
+        val key = app?.first ?: return Result.failure(noKey())
         return call(mapOf("method" to "auth.getToken")).mapCatching { json ->
             val token = json["token"]?.jsonPrimitive?.contentOrNull ?: throw IOException("Last.fm sent no token")
             token to "https://www.last.fm/api/auth/?api_key=$key&token=$token"
@@ -57,7 +59,8 @@ internal class LastFmClient @Inject constructor(
     /** Step two, once approved: the account name and its session key. */
     suspend fun finishSignIn(token: String): Result<Pair<String, String>> =
         call(mapOf("method" to "auth.getSession", "token" to token)).mapCatching { json ->
-            val session = json["session"]?.jsonObject ?: throw IOException("Last.fm has not been approved yet")
+            val session = json["session"]?.jsonObject
+                ?: throw UserFacingException(R.string.reason_lastfm_not_approved, "not approved yet")
             val name = session["name"]?.jsonPrimitive?.contentOrNull ?: throw IOException("Last.fm sent no account name")
             val key = session["key"]?.jsonPrimitive?.contentOrNull ?: throw IOException("Last.fm sent no session")
             name to key
@@ -118,7 +121,7 @@ internal class LastFmClient @Inject constructor(
     )
 
     private suspend fun call(params: Map<String, String>): Result<JsonObject> = withContext(Dispatchers.IO) {
-        val (key, secret) = app ?: return@withContext Result.failure(IOException("No Last.fm API key is set"))
+        val (key, secret) = app ?: return@withContext Result.failure(noKey())
         val signed = params + ("api_key" to key)
         val form = FormBody.Builder().apply {
             signed.forEach { (name, value) -> add(name, value) }
@@ -138,10 +141,28 @@ internal class LastFmClient @Inject constructor(
         }
     }
 
+    private fun noKey() = UserFacingException(R.string.reason_lastfm_no_key, "No Last.fm API key is set")
+
     /** One of Last.fm's numbered errors (last.fm/api/errorcodes). */
-    class LastFmError(val code: Int, message: String) : IOException(message)
+    class LastFmError(val code: Int, message: String) : UserFacingException(
+        when (code) {
+            INVALID_PARAMETERS -> R.string.reason_lastfm_no_user
+            INVALID_KEY, SUSPENDED_KEY, BAD_SIGNATURE -> R.string.reason_lastfm_key_refused
+            BAD_SESSION -> R.string.error_auth
+            NOT_APPROVED -> R.string.reason_lastfm_not_approved
+            else -> R.string.error_server
+        },
+        message
+    )
 
     companion object {
+        private const val INVALID_PARAMETERS = 6
+        private const val BAD_SESSION = 9
+        private const val INVALID_KEY = 10
+        private const val BAD_SIGNATURE = 13
+        private const val NOT_APPROVED = 14
+        private const val SUSPENDED_KEY = 26
+
         /** Last.fm's own ceiling for one `track.scrobble`. */
         const val BATCH = 50
 

@@ -8,6 +8,8 @@ import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 import java.io.IOException
 import java.security.MessageDigest
+import com.wander.android.R
+import com.wander.android.core.network.UserFacingException
 
 /**
  * The parts a backup can carry, each chosen separately. Names are written into the file, so they
@@ -52,12 +54,14 @@ internal fun BackupDocument.sectionDigests(json: Json, sections: Set<BackupSecti
 
 /** @throws IOException naming the first section that did not survive intact, or if none is listed. */
 internal fun BackupDocument.verifyIntegrity(json: Json) {
-    if (manifest.isEmpty()) throw IOException("The backup lists no sections, so none can be checked")
+    if (manifest.isEmpty()) {
+        throw UserFacingException(R.string.reason_backup_damaged, "the backup lists no sections")
+    }
     manifest.forEach { (name, expected) ->
         val section = BackupSection.entries.firstOrNull { it.name == name }
-            ?: throw IOException("The backup has a section this version does not know: $name")
+            ?: throw UserFacingException(R.string.reason_backup_other_version, "unknown section $name")
         if (digestOf(json, section) != expected) {
-            throw IOException("The backup's ${name.lowercase()} section failed its integrity check")
+            throw UserFacingException(R.string.reason_backup_damaged, "section $name failed its integrity check")
         }
     }
 }

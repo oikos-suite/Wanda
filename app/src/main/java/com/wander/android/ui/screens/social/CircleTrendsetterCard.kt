@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material3.Icon
@@ -46,7 +45,7 @@ import com.wander.android.ui.theme.trendBadge
 internal fun TrendsetterCard(trendsetter: AgroTrendsetter) {
     val colors = MaterialTheme.colorScheme
     Surface(
-        shape = RoundedCornerShape(32.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         color = colors.surfaceContainer,
         modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp)
     ) {
@@ -107,7 +106,7 @@ internal fun TrendsetterCard(trendsetter: AgroTrendsetter) {
                             contentAlignment = Alignment.CenterStart,
                             modifier = Modifier
                                 .height(36.dp)
-                                .background(colors.surfaceContainerHigh, RoundedCornerShape(12.dp))
+                                .background(colors.surfaceContainerHigh, MaterialTheme.shapes.small)
                                 .padding(horizontal = 12.dp)
                         ) {
                             Text(

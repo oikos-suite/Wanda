@@ -6,8 +6,12 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.wander.android.R
+import com.wander.android.core.network.UserFacingException
+import com.wander.android.core.network.userReason
 import com.wander.android.core.notification.WorkProgressNotification
 import com.wander.android.core.security.SecureStorage
+import com.wander.android.core.text.UiText
+import com.wander.android.core.text.uiText
 import com.wander.android.data.history.HistoryImportSource
 import com.wander.android.data.history.HistoryImportWriter
 import com.wander.android.data.history.HistoryPageParsers
@@ -47,15 +51,15 @@ internal class HistoryImportWorker @AssistedInject constructor(
             ?: return@withContext Result.failure()
         val user = inputData.getString(KEY_USER)?.trim().orEmpty()
         val keepOverlap = inputData.getBoolean(KEY_KEEP_OVERLAP, false)
-        if (user.isEmpty()) return@withContext failed("No account name was given")
+        if (user.isEmpty()) return@withContext failed(uiText(R.string.reason_no_account_name))
         if (source == HistoryImportSource.LASTFM && !lastFm.hasAppKey) {
-            return@withContext failed("Last.fm needs an API key: connect Last.fm first")
+            return@withContext failed(uiText(R.string.reason_lastfm_no_key))
         }
 
         report()
         var cursor: Long? = if (source == HistoryImportSource.LASTFM) 1L else null
         do {
-            val page = fetch(source, user, cursor).getOrElse { return@withContext failed(it.message) }
+            val page = fetch(source, user, cursor).getOrElse { return@withContext failed(it.userReason()) }
             val counts = writer.write(page.listens, keepOverlap)
             read += page.listens.size
             added += counts.added
@@ -77,7 +81,7 @@ internal class HistoryImportWorker @AssistedInject constructor(
         var page = fetchOnce(source, user, cursor)
         var attempt = 0
         // A refusal that names the problem (no such user, a bad key) will not change on retry.
-        while (page.isFailure && page.exceptionOrNull() !is LastFmClient.LastFmError && ++attempt < ATTEMPTS) {
+        while (page.isFailure && page.exceptionOrNull() !is UserFacingException && ++attempt < ATTEMPTS) {
             delay(RETRY_BASE_MS shl attempt)
             page = fetchOnce(source, user, cursor)
         }
@@ -101,8 +105,13 @@ internal class HistoryImportWorker @AssistedInject constructor(
 
     private fun counts() = workDataOf(KEY_READ to read, KEY_ADDED to added, KEY_ALREADY to alreadyThere)
 
-    private fun failed(reason: String?) = Result.failure(
-        workDataOf(KEY_READ to read, KEY_ADDED to added, KEY_ALREADY to alreadyThere, KEY_ERROR to reason.orEmpty())
+    private fun failed(reason: UiText) = Result.failure(
+        workDataOf(
+            KEY_READ to read,
+            KEY_ADDED to added,
+            KEY_ALREADY to alreadyThere,
+            KEY_ERROR to reason.resolve(applicationContext)
+        )
     )
 
     private suspend fun report() {

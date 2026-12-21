@@ -6,7 +6,7 @@
     <string name="library_downloads_empty_title">Rien d’enregistré hors ligne</string>
     <string name="library_downloads_empty_message">Les titres aimés se téléchargent seuls en Wi-Fi pendant que le téléphone charge.</string>
     <string name="library_tracks_empty_title">Votre bibliothèque est vide</string>
-    <string name="library_tracks_empty_message">Connectez une source dans les réglages, ou autorisez l’accès à la musique de cet appareil.</string>
+    <string name="library_tracks_empty_message">Connectez une source dans les paramètres, ou autorisez l’accès à la musique de cet appareil.</string>
     <!-- Library: Artists and Genres -->
     <string name="library_tab_artists">Artistes</string>
     <string name="library_tab_genres">Genres</string>
@@ -21,7 +21,7 @@
     <string name="library_genre_empty_title">Aucun titre correspondant</string>
     <string name="library_genre_empty_message">Aucun titre de ce genre ne vient des sources choisies.</string>
     <!-- Library list sort orders -->
-    <string name="library_sort_by">Sort: %1$s</string>
+    <string name="library_sort_by">Trier : %1$s</string>
     <string name="library_sort_title">Titre</string>
     <string name="library_sort_artist">Artiste</string>
     <string name="library_sort_album">Album</string>

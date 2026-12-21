@@ -28,6 +28,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -62,13 +63,17 @@ internal fun MyProfileScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    var displayName by remember { mutableStateOf("") }
-    var bio by remember { mutableStateOf("") }
-    // Seeded from the server's answer rather than kept in sync with it, so a reload landing while
-    // someone is mid-sentence does not overwrite what they are typing.
+    var displayName by rememberSaveable { mutableStateOf("") }
+    var bio by rememberSaveable { mutableStateOf("") }
+    // Seeded once from the server's answer rather than kept in sync with it, so neither a reload
+    // nor turning the phone overwrites what someone is typing.
+    var seededFor by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(state.profile?.username) {
-        displayName = state.profile?.displayName.orEmpty()
-        bio = state.profile?.bio.orEmpty()
+        val profile = state.profile ?: return@LaunchedEffect
+        if (seededFor == profile.username) return@LaunchedEffect
+        displayName = profile.displayName.orEmpty()
+        bio = profile.bio.orEmpty()
+        seededFor = profile.username
     }
 
     val scroll = rememberScrollState()

@@ -2,6 +2,8 @@ package com.wander.android.core.playback
 
 import androidx.media3.common.PlaybackException
 import com.wander.android.R
+import com.wander.android.core.text.UiText
+import com.wander.android.core.text.uiText
 
 /**
  * Translates low-level Media3 and HTTP playback failures into user-actionable messages.
@@ -12,7 +14,7 @@ import com.wander.android.R
  */
 internal object PlaybackErrorTranslator {
 
-    fun userMessage(exception: PlaybackException): PlaybackMessage {
+    fun userMessage(exception: PlaybackException): UiText {
         var cause: Throwable? = exception
         var best: String? = null
         while (cause != null) {
@@ -23,10 +25,10 @@ internal object PlaybackErrorTranslator {
     }
 
     /** The mapping itself, apart from the exception it is read from, so it needs no player classes. */
-    fun fromMessage(raw: String?, errorCodeName: String): PlaybackMessage =
-        raw?.asActionableMessage() ?: PlaybackMessage.Resource(R.string.playback_error_generic, listOf(errorCodeName))
+    fun fromMessage(raw: String?, errorCodeName: String): UiText =
+        raw?.asActionableMessage() ?: uiText(R.string.playback_error_generic, errorCodeName)
 
-    private fun String.asActionableMessage(): PlaybackMessage = when {
+    private fun String.asActionableMessage(): UiText? = when {
         contains("YouTube Music refused", ignoreCase = true) &&
             (contains("401") || contains("403")) ->
             res(R.string.playback_error_youtube_session)
@@ -49,10 +51,11 @@ internal object PlaybackErrorTranslator {
         isConnectivityMessage(this) ->
             res(R.string.playback_error_unreachable)
 
-        else -> PlaybackMessage.Verbatim(this)
+        // Whatever else a source said is English and for the logs; the code is what helps a report.
+        else -> null
     }
 
-    private fun res(id: Int) = PlaybackMessage.Resource(id)
+    private fun res(id: Int) = uiText(id)
 
     /**
      * Whether the stream URL was refused as expired: a 403 or 410 from the host serving it. A

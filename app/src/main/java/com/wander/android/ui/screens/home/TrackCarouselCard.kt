@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -47,6 +48,7 @@ internal fun CarouselItemScope.TrackCarouselCard(
             .fillMaxSize()
             .maskClip(MaterialTheme.shapes.extraLarge)
             .combinedClickable(
+                role = Role.Button,
                 onClick = { if (enabled) onPlay() },
                 onLongClickLabel = stringResource(R.string.common_more_options),
                 onLongClick = onLongPress

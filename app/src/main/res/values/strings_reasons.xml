@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Why something involving a file failed, after a sentence saying what did -->
+    <string name="reason_file_failed">The file couldn\'t be opened or saved. Check the storage and try again.</string>
+    <string name="reason_file_damaged">The file is damaged or empty.</string>
+    <string name="reason_not_web_address">That isn\'t a web address.</string>
+    <string name="reason_feed_unreadable">That address doesn\'t lead to a podcast.</string>
+    <string name="reason_feed_too_large">The podcast\'s feed is too large to read.</string>
+    <string name="reason_opml_unreadable">That file isn\'t a list of podcasts (OPML).</string>
+    <string name="reason_transcript_unsupported">It\'s in a format Wanda can\'t read.</string>
+    <string name="reason_podcast_index_key">PodcastIndex refused the key. Check it in Settings.</string>
+    <string name="reason_playlist_empty">This playlist has no tracks to import.</string>
+    <string name="reason_no_account_name">Enter an account name first.</string>
+    <!-- %1$s = the user name that was typed -->
+    <string name="reason_listenbrainz_no_user">ListenBrainz has no account called %1$s.</string>
+    <string name="reason_listenbrainz_token">ListenBrainz doesn\'t recognise that token.</string>
+    <string name="reason_lastfm_no_key">Connect Last.fm first, it needs an API key.</string>
+    <string name="reason_lastfm_not_approved">Last.fm hasn\'t approved Wanda yet. Approve it on their page, then come back.</string>
+    <string name="reason_lastfm_no_user">Last.fm has no account with that name.</string>
+    <string name="reason_lastfm_key_refused">Last.fm refused the API key. Check it and try again.</string>
+    <string name="reason_backup_not_wanda">That file isn\'t a Wanda backup.</string>
+    <string name="reason_backup_other_version">This backup was made by another version of Wanda. Update Wanda, then try again.</string>
+    <string name="reason_backup_damaged">The backup is damaged. Nothing was changed on this device.</string>
+    <string name="reason_backup_vault_locked">This backup opens with your account. Restore it from Agro.</string>
+    <string name="reason_backup_passphrase_locked">This backup opens with a passphrase. Import it as a file.</string>
+    <string name="reason_backup_unverified">The new backup couldn\'t be read back. Keep your previous one.</string>
+    <string name="reason_vault_no_account_key">Your account has no vault key yet. Pair once with your passphrase to create it.</string>
+    <string name="reason_vault_no_device_key">This device has no vault key. Pair it with your passphrase first.</string>
+    <string name="reason_model_unusable">The recognition model doesn\'t work on this device.</string>
+    <string name="reason_model_damaged">The download arrived damaged. Try again.</string>
+</resources>

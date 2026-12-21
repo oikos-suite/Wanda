@@ -56,7 +56,7 @@ internal fun PodcastSubscriptionsScreen(
     val context = LocalContext.current
     LaunchedEffect(viewModel) {
         viewModel.messages.collect { message ->
-            val text = context.getString(message.res, *message.args.toTypedArray())
+            val text = message.resolve(context)
             snackbar.showSnackbar(text, withDismissAction = true)
         }
     }

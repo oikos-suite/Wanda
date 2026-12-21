@@ -1,5 +1,8 @@
 package com.wander.android.data.history
 
+import com.wander.android.R
+import com.wander.android.core.network.UserFacingException
+import com.wander.android.core.text.uiText
 import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -35,7 +38,10 @@ internal class ListenBrainzHistoryApi @Inject constructor(private val http: OkHt
                 .build()
             http.newCall(request).execute().use { response ->
                 when {
-                    response.code == NOT_FOUND -> throw IOException("ListenBrainz has no user called $user")
+                    response.code == NOT_FOUND -> throw UserFacingException(
+                        uiText(R.string.reason_listenbrainz_no_user, user),
+                        "ListenBrainz has no such user"
+                    )
                     !response.isSuccessful -> throw IOException("ListenBrainz answered HTTP ${response.code}")
                 }
                 JSON.parseToJsonElement(response.body.string()) as? JsonObject

@@ -1,11 +1,12 @@
 package com.wander.android.data.repository
 
-import android.content.Context
 import androidx.annotation.StringRes
 import com.wander.android.R
 import com.wander.android.core.database.dao.SharedPlaylistDao
 import com.wander.android.core.database.dao.TrackDao
 import com.wander.android.core.database.entity.SharedPlaylistEntity
+import com.wander.android.core.network.userReason
+import com.wander.android.core.text.UiText
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.data.repository.sharedplaylist.KnownTrack
 import com.wander.android.data.repository.sharedplaylist.SharedPlaylistMirror
@@ -14,7 +15,6 @@ import com.wander.android.data.sources.agro.AgroPlaylistApi
 import com.wander.android.data.sources.agro.AgroSharedPlaylistApi
 import com.wander.android.data.sources.agro.EditAccess
 import com.wander.android.data.sources.agro.PlaylistVisibility
-import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
@@ -42,15 +42,14 @@ data class PlaylistPublication(
  */
 @Singleton
 class PlaylistPublicationRepository @Inject constructor(
-    @param:ApplicationContext private val context: Context,
     private val dao: SharedPlaylistDao,
     private val trackDao: TrackDao,
     private val agroPlaylists: AgroPlaylistApi,
     private val shared: AgroSharedPlaylistApi,
     private val mirror: SharedPlaylistMirror
 ) {
-    private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 1)
-    val messages: SharedFlow<String> = _messages.asSharedFlow()
+    private val _messages = MutableSharedFlow<UiText>(extraBufferCapacity = 1)
+    val messages: SharedFlow<UiText> = _messages.asSharedFlow()
 
     /** [playlistId]'s Agro copy, or null when it has none. */
     fun publication(playlistId: String): Flow<PlaylistPublication?> =
@@ -93,7 +92,7 @@ class PlaylistPublicationRepository @Inject constructor(
                 dao.setAccess(row.agroId, visibility.name, access.name)
                 report(R.string.playlist_visibility_changed)
             },
-            onFailure = { report(R.string.playlist_visibility_change_failed, it.message.orEmpty()) }
+            onFailure = { report(R.string.playlist_visibility_change_failed, it.userReason()) }
         )
     }
 
@@ -105,7 +104,7 @@ class PlaylistPublicationRepository @Inject constructor(
                 dao.setAccess(row.agroId, row.visibility, stored.name)
                 report(if (stored == EditAccess.OFF) R.string.playlist_collab_turned_off else R.string.playlist_collab_changed)
             },
-            onFailure = { report(R.string.playlist_collab_change_failed, it.message.orEmpty()) }
+            onFailure = { report(R.string.playlist_collab_change_failed, it.userReason()) }
         )
     }
 
@@ -121,12 +120,12 @@ class PlaylistPublicationRepository @Inject constructor(
                 trackDao.deleteUnreferencedUnresolved()
                 report(R.string.playlist_unshared)
             },
-            onFailure = { report(R.string.playlist_unshare_failed, it.message.orEmpty()) }
+            onFailure = { report(R.string.playlist_unshare_failed, it.userReason()) }
         )
     }
 
     fun report(@StringRes message: Int, vararg args: Any) {
-        _messages.tryEmit(context.getString(message, *args))
+        _messages.tryEmit(UiText.Resource(message, args.toList()))
     }
 
     private suspend fun available(playlistId: String): SharedPlaylistEntity? {

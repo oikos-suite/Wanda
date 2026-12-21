@@ -1,8 +1,12 @@
 package com.wander.android.ui
 
 import android.util.Log
+import com.wander.android.R
 import com.wander.android.core.network.loggableMessage
+import com.wander.android.core.network.userReason
 import com.wander.android.core.security.SecureStorage
+import com.wander.android.core.text.UiText
+import com.wander.android.core.text.uiText
 import com.wander.android.data.repository.FetchProgress
 import com.wander.android.data.repository.LibrarySyncRepository
 import com.wander.android.data.repository.SyncOfferArtwork
@@ -109,16 +113,10 @@ class SyncOfferCoordinator @Inject constructor(
                     _syncDetailsOpen.value = false
                     _offerRoute.value = null
                     if (count > 0) {
-                        _writeErrors.tryEmit(
-                            if (count == 1) {
-                                "1 track added to this device"
-                            } else {
-                                "$count tracks added to this device"
-                            }
-                        )
+                        _writeErrors.tryEmit(UiText.Plural(R.plurals.sync_tracks_added, count))
                     }
                 }
-                .onFailure { _writeErrors.tryEmit(it.message ?: "Couldn't fetch those tracks.") }
+                .onFailure { _writeErrors.tryEmit(uiText(R.string.sync_fetch_failed, it.userReason())) }
             _isFetching.value = false
             _fetchProgress.value = FetchProgress()
         }
@@ -145,9 +143,9 @@ class SyncOfferCoordinator @Inject constructor(
     }
 
     /** Local failures worth a snackbar, alongside the repository's own. */
-    private val _writeErrors = MutableSharedFlow<String>(extraBufferCapacity = 1)
+    private val _writeErrors = MutableSharedFlow<UiText>(extraBufferCapacity = 1)
 
-    fun syncErrors(scope: CoroutineScope): SharedFlow<String> =
+    fun syncErrors(scope: CoroutineScope): SharedFlow<UiText> =
         merge(_writeErrors.asSharedFlow(), librarySync.errors)
             .shareIn(scope, SharingStarted.WhileSubscribed(5_000), replay = 0)
 

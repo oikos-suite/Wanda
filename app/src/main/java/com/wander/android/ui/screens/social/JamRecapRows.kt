@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.SkipNext
@@ -72,7 +71,7 @@ internal fun RecapHighlights(recap: JamRecap) {
                 value = "${skipped.title} · ${skipped.artist}",
                 emblem = { Icon(Icons.Rounded.SkipNext, null, tint = colors.onSecondary, modifier = Modifier.size(20.dp)) },
                 emblemColor = colors.secondary,
-                emblemShape = RoundedCornerShape(14.dp)
+                emblemShape = MaterialTheme.shapes.medium
             )
         }
     }
@@ -92,7 +91,7 @@ private fun HighlightTile(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .background(colors.surfaceContainerHigh, RoundedCornerShape(20.dp))
+            .background(colors.surfaceContainerHigh, MaterialTheme.shapes.medium)
             .padding(12.dp)
     ) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.size(44.dp).background(emblemColor, emblemShape)) {

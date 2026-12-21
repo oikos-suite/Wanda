@@ -13,8 +13,8 @@
     <string name="history_import_read">read</string>
     <string name="history_import_added">new</string>
     <string name="history_import_already">already here</string>
-    <string name="history_import_failed">Import stopped: %1$s. Start it again to carry on, nothing is imported twice.</string>
-    <string name="history_import_stopped">it was cancelled</string>
+    <string name="history_import_failed">Import stopped. %1$s Start it again to carry on: nothing is imported twice.</string>
+    <string name="history_import_stopped">It was cancelled.</string>
     <string name="history_import_notif_title">Importing listening history</string>
     <string name="history_import_notif_text">%1$d listens read, %2$d new</string>
     <string name="work_channel_history_import">History import</string>

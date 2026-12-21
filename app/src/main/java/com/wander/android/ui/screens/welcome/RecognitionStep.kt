@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.core.audio.fingerprint.EmbeddingModelManager
+import com.wander.android.ui.components.text
 
 /** The second step: the optional neural recognition model download. */
 @Composable
@@ -57,7 +58,7 @@ internal fun RecognitionStep(
         is EmbeddingModelManager.State.Downloading -> {
             val fraction by animateFloatAsState(model.fraction, label = "modelDownload")
             Text(
-                "Downloading… ${(model.fraction * 100).toInt()}%",
+                stringResource(R.string.fp_model_downloading, (model.fraction * 100).toInt()),
                 style = MaterialTheme.typography.bodyMedium
             )
             LinearWavyProgressIndicator(
@@ -67,13 +68,13 @@ internal fun RecognitionStep(
         }
         EmbeddingModelManager.State.Ready ->
             Text(
-                "Downloaded and checked — recognition is ready.",
+                stringResource(R.string.welcome_model_ready),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.primary
             )
         is EmbeddingModelManager.State.Failed -> {
             Text(
-                model.message,
+                model.reason.text(),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.error
             )

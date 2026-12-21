@@ -23,17 +23,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.wander.android.R
 import com.wander.android.core.database.entity.EpisodeExtrasEntity
+import com.wander.android.core.network.userReason
 import com.wander.android.core.playback.PlayerConnection
 import com.wander.android.core.playback.rememberPlaybackPosition
 import com.wander.android.data.podcast.Chapter
 import com.wander.android.data.podcast.TranscriptCue
 import com.wander.android.ui.components.SkeletonLine
 import com.wander.android.ui.components.WandaSheet
+import com.wander.android.ui.components.text
 
 internal enum class EpisodePanel { CHAPTERS, TRANSCRIPT }
 
@@ -144,6 +147,7 @@ private fun <T> PanelBody(
     content: @Composable (List<T>) -> Unit
 ) {
     val items = result?.getOrNull()
+    val failure = result?.exceptionOrNull()
     when {
         result == null -> Column(
             verticalArrangement = Arrangement.spacedBy(20.dp),
@@ -151,7 +155,7 @@ private fun <T> PanelBody(
         ) {
             LoadingLines.forEach { SkeletonLine(widthFraction = it) }
         }
-        result.isFailure -> PanelMessage(stringResource(failureMessage, result.exceptionOrNull()?.message.orEmpty()))
+        failure != null -> PanelMessage(stringResource(failureMessage, failure.userReason().text()))
         items.isNullOrEmpty() -> PanelMessage(stringResource(emptyMessage))
         else -> content(items)
     }
@@ -175,7 +179,7 @@ private fun PanelRow(label: String, text: String, active: Boolean, onClick: () -
         modifier = Modifier
             .fillMaxWidth()
             .background(if (active) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow)
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 24.dp, vertical = 12.dp)
     ) {
         Text(

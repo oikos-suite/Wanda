@@ -2,6 +2,8 @@ package com.wander.android.ui.screens.social
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.wander.android.core.network.userReason
+import com.wander.android.core.text.UiText
 import com.wander.android.data.repository.ListenerPresence
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -15,7 +17,7 @@ import javax.inject.Inject
 internal sealed interface IncognitoOutcome {
     data object Done : IncognitoOutcome
     /** The server's refusal, verbatim, or null when it gave none. */
-    data class Failed(val message: String?) : IncognitoOutcome
+    data class Failed(val reason: UiText) : IncognitoOutcome
 }
 
 /** The people listening along with this account, for the bar above the mini-player. */
@@ -33,7 +35,7 @@ internal class ListenersViewModel @Inject constructor(
         viewModelScope.launch {
             val outcome = presence.goIncognito().fold(
                 onSuccess = { IncognitoOutcome.Done },
-                onFailure = { IncognitoOutcome.Failed(it.message) }
+                onFailure = { IncognitoOutcome.Failed(it.userReason()) }
             )
             _outcomes.emit(outcome)
         }
