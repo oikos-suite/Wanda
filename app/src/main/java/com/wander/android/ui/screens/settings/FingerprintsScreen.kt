@@ -3,13 +3,15 @@ package com.wander.android.ui.screens.settings
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.LoadingIndicator
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -27,7 +30,10 @@ import com.wander.android.R
 import com.wander.android.core.audio.fingerprint.AnalysisFailure
 import com.wander.android.core.audio.fingerprint.EmbeddingModelManager
 import com.wander.android.data.model.SourceType
+import com.wander.android.ui.components.ContentSwap
 import com.wander.android.ui.components.SectionOverline
+import com.wander.android.ui.components.SkeletonBox
+import com.wander.android.ui.components.SkeletonRow
 import com.wander.android.ui.components.SubPageHeader
 import com.wander.android.ui.components.SubPageLayout
 import com.wander.android.ui.components.TrackRow
@@ -65,44 +71,58 @@ internal fun FingerprintsScreen(
             )
         }
     ) { top ->
-        if (state.isLoading) {
-            LoadingIndicator(modifier = Modifier.padding(top = top).padding(24.dp))
-            return@SubPageLayout
-        }
-
-        LazyColumn(
-            state = listState,
-            contentPadding = contentPadding.nestedListInset(top),
-            modifier = Modifier.fillMaxSize()
-        ) {
-            item(key = "summary") {
-                FingerprintSummary(
-                    state = state,
-                    onPausedChange = viewModel::setPaused,
-                    rules = MeasureRules(
-                        onMobileData = onMobileData,
-                        onMobileDataChange = viewModel::setMeasuresOnMobileData,
-                        // Only once the model is there; until then its own card offers the download.
-                        onRecheckModel = viewModel::verifyRecognitionModel.takeIf {
-                            state.recognitionModel == EmbeddingModelManager.State.Ready
+        ContentSwap(state, kind = { it.isLoading }) { current ->
+            if (current.isLoading) {
+                FingerprintsSkeleton(top)
+            } else {
+                LazyColumn(
+                    state = listState,
+                    contentPadding = contentPadding.nestedListInset(top),
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    item(key = "summary") {
+                        FingerprintSummary(
+                            state = current,
+                            onPausedChange = viewModel::setPaused,
+                            rules = MeasureRules(
+                                onMobileData = onMobileData,
+                                onMobileDataChange = viewModel::setMeasuresOnMobileData,
+                                // Only once the model is there; until then its own card offers the download.
+                                onRecheckModel = viewModel::verifyRecognitionModel.takeIf {
+                                    current.recognitionModel == EmbeddingModelManager.State.Ready
+                                }
+                            )
+                        )
+                    }
+                    // News only: once the model is downloaded and checked there is nothing to say about it.
+                    if (current.recognitionModel != EmbeddingModelManager.State.Ready) {
+                        item(key = "model") {
+                            RecognitionModelRow(current.recognitionModel, viewModel::downloadRecognitionModel)
                         }
-                    )
-                )
-            }
-            // News only: once the model is downloaded and checked there is nothing to say about it.
-            if (state.recognitionModel != EmbeddingModelManager.State.Ready) {
-                item(key = "model") {
-                    RecognitionModelRow(state.recognitionModel, viewModel::downloadRecognitionModel)
+                    }
+                    if (current.failures.isNotEmpty()) {
+                        item(key = "failures") { FingerprintFailures(current.failures, viewModel::retryFailures) }
+                    }
+                    sources(current.sections, opened) { source -> opened = source.takeIf { it != opened } }
+                    current.sections.firstOrNull { it.source == opened }?.let { openedSongs(it) }
                 }
             }
-            if (state.failures.isNotEmpty()) {
-                item(key = "failures") { FingerprintFailures(state.failures, viewModel::retryFailures) }
-            }
-            sources(state.sections, opened) { source -> opened = source.takeIf { it != opened } }
-            state.sections.firstOrNull { it.source == opened }?.let { openedSongs(it) }
         }
     }
 }
+
+/** The count's card and the sources under it, before the index has been read. */
+@Composable
+private fun FingerprintsSkeleton(top: Dp) {
+    Column(modifier = Modifier.padding(top = top + 8.dp)) {
+        SkeletonBox(Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(168.dp), RoundedCornerShape(26.dp))
+        Column(modifier = Modifier.padding(top = 24.dp)) {
+            repeat(LOADING_SOURCES) { SkeletonRow() }
+        }
+    }
+}
+
+private const val LOADING_SOURCES = 4
 
 /** The "Par source" overline and one grouped row per source; a tap opens or closes its songs. */
 private fun LazyListScope.sources(

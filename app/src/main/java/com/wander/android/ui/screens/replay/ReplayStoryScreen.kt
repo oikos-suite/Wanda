@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
@@ -100,7 +100,7 @@ private fun ReplayStoryLayers(
 private fun ReplayStoryBody(state: ReplayUiState, viewModel: ReplayViewModel, onDismiss: () -> Unit) {
     val muted by viewModel.muted.collectAsStateWithLifecycle()
     when {
-        state.isLoading -> Centred(Modifier) { CircularProgressIndicator() }
+        state.isLoading -> Centred(Modifier) { LoadingIndicator(Modifier.size(56.dp)) }
 
         state.failure != null -> Centred(Modifier) {
             Text(

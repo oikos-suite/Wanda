@@ -8,11 +8,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -23,8 +22,10 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wander.android.R
+import com.wander.android.ui.components.ContentSwap
 import com.wander.android.ui.components.EmptyState
 import com.wander.android.ui.components.ScrollToTopOnReselect
+import com.wander.android.ui.components.arrives
 import com.wander.android.ui.components.nestedListInset
 
 /**
@@ -45,15 +46,17 @@ internal fun FollowedArtistsPage(
     Column(modifier = Modifier.fillMaxSize()) {
         val loaded = state as? FollowedArtistsState.Loaded
         header(loaded?.let { followedSummary(it) })
-        FollowedArtists(
-            state = state,
-            contentPadding = contentPadding,
-            onOpenArtist = { followed ->
-                viewModel.onOpened(followed)
-                onOpenArtist(followed.artist.name, followed.artist.id.ifBlank { null })
-            },
-            onRetry = viewModel::refresh
-        )
+        ContentSwap(state, kind = { it.javaClass }) { shown ->
+            FollowedArtists(
+                state = shown,
+                contentPadding = contentPadding,
+                onOpenArtist = { followed ->
+                    viewModel.onOpened(followed)
+                    onOpenArtist(followed.artist.name, followed.artist.id.ifBlank { null })
+                },
+                onRetry = viewModel::refresh
+            )
+        }
     }
 }
 
@@ -65,7 +68,14 @@ private fun FollowedArtists(
     onRetry: () -> Unit
 ) {
     when (val current = state) {
-        FollowedArtistsState.Loading -> Centered { LoadingIndicator() }
+        FollowedArtistsState.Loading -> LazyVerticalGrid(
+            columns = GridCells.Fixed(GRID_COLUMNS),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = contentPadding.nestedListInset(),
+            userScrollEnabled = false,
+            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)
+        ) { items(LOADING_FACES) { FollowedArtistSkeleton() } }
         FollowedArtistsState.NotPaired -> Centered {
             EmptyState(
                 title = R.string.library_followed_not_paired_title,
@@ -101,8 +111,15 @@ private fun FollowedArtists(
                 contentPadding = contentPadding.nestedListInset(),
                 modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)
             ) {
-                items(current.artists, key = { "followed-${it.artist.name}" }) { followed ->
-                    FollowedArtistCard(followed, onClick = { onOpenArtist(followed) })
+                itemsIndexed(
+                    items = current.artists,
+                    key = { _, followed -> "followed-${followed.artist.name}" }
+                ) { index, followed ->
+                    FollowedArtistCard(
+                        followed,
+                        onClick = { onOpenArtist(followed) },
+                        modifier = Modifier.animateItem().arrives(index)
+                    )
                 }
             }
         }
@@ -124,3 +141,6 @@ private fun Centered(content: @Composable () -> Unit) {
 }
 
 private const val GRID_COLUMNS = 3
+
+/** Faces drawn while the list loads: enough to fill a phone's screen. */
+private const val LOADING_FACES = 12

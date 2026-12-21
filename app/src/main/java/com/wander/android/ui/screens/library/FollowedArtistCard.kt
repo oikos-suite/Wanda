@@ -28,6 +28,8 @@ import com.wander.android.ui.components.Artwork
 import com.wander.android.ui.components.FACE_ARTWORK_CORNER
 import com.wander.android.ui.components.HERO_ARTWORK_CORNER
 import com.wander.android.ui.components.PersonShape
+import com.wander.android.ui.components.SkeletonBox
+import com.wander.android.ui.components.SkeletonLine
 import com.wander.android.ui.components.artistFaceKey
 import com.wander.android.ui.components.rememberPressScale
 import com.wander.android.ui.components.sharedArtwork
@@ -37,12 +39,12 @@ import com.wander.android.ui.components.sharedArtwork
  * they have a release you have not opened.
  */
 @Composable
-internal fun FollowedArtistCard(followed: FollowedArtist, onClick: () -> Unit) {
+internal fun FollowedArtistCard(followed: FollowedArtist, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val interactionSource = remember { MutableInteractionSource() }
     val scale by rememberPressScale(interactionSource, label = "followedArtistPress")
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .scale(scale)
             .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
@@ -88,6 +90,15 @@ internal fun FollowedArtistCard(followed: FollowedArtist, onClick: () -> Unit) {
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(top = 6.dp)
         )
+    }
+}
+
+/** Where a followed artist's face and name will be, while the list loads. */
+@Composable
+internal fun FollowedArtistSkeleton() {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+        SkeletonBox(Modifier.size(PortraitSize), shape = PersonShape)
+        SkeletonLine(widthFraction = 0.6f, height = 12.dp, modifier = Modifier.padding(top = 8.dp))
     }
 }
 

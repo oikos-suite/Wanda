@@ -4,7 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,6 +32,7 @@ import com.wander.android.core.playback.PlayerConnection
 import com.wander.android.core.playback.rememberPlaybackPosition
 import com.wander.android.data.podcast.Chapter
 import com.wander.android.data.podcast.TranscriptCue
+import com.wander.android.ui.components.SkeletonLine
 import com.wander.android.ui.components.WandaSheet
 
 internal enum class EpisodePanel { CHAPTERS, TRANSCRIPT }
@@ -145,8 +145,11 @@ private fun <T> PanelBody(
 ) {
     val items = result?.getOrNull()
     when {
-        result == null -> Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-            LoadingIndicator()
+        result == null -> Column(
+            verticalArrangement = Arrangement.spacedBy(20.dp),
+            modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp)
+        ) {
+            LoadingLines.forEach { SkeletonLine(widthFraction = it) }
         }
         result.isFailure -> PanelMessage(stringResource(failureMessage, result.exceptionOrNull()?.message.orEmpty()))
         items.isNullOrEmpty() -> PanelMessage(stringResource(emptyMessage))
@@ -189,3 +192,6 @@ private fun PanelRow(label: String, text: String, active: Boolean, onClick: () -
         )
     }
 }
+
+/** The lengths of the lines drawn while a panel's text loads, as shares of its width. */
+private val LoadingLines = listOf(0.8f, 0.55f, 0.9f, 0.7f, 0.85f, 0.5f)
