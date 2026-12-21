@@ -20,7 +20,7 @@ import coil3.compose.AsyncImagePainter
 import coil3.decode.DataSource
 
 /**
- * A remote image that breathes like a [SkeletonBox] until it lands.
+ * A remote image that is a [SkeletonBox] until it lands.
  *
  * Every cover, collage tile and avatar used to sit as a flat block while it loaded, which reads the
  * same as an image that is never coming. The placeholder is drawn *behind* the image rather than

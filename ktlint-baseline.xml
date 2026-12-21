@@ -1906,6 +1906,9 @@
     <file name="app/src/main/java/com/wander/android/ui/screens/replay/ReplayStoryScaffold.kt">
         <error line="222" column="19" source="standard:property-naming" />
     </file>
+    <file name="app/src/main/java/com/wander/android/ui/screens/replay/ReplayStoryScreen.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/replay/ReplayViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
