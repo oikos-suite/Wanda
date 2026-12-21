@@ -3,11 +3,10 @@ package com.wander.android.ui.screens.search
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
 import com.wander.android.R
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.TrackRow
-import com.wander.android.ui.components.rememberShelfEntranceScale
+import com.wander.android.ui.components.arrives
 import com.wander.android.ui.components.selection.SelectedTrack
 import com.wander.android.ui.components.selection.TrackSelectionState
 import com.wander.android.ui.components.selection.TrackSwipeBox
@@ -31,12 +30,11 @@ internal fun LazyListScope.trackResultsSection(
         key = { _, track -> track.id },
         contentType = { _, _ -> "track" }
     ) { index, track ->
-        val entranceScale = rememberShelfEntranceScale(index)
         val item = SelectedTrack(track.id, track)
         TrackSwipeBox(
             track = track,
             enabled = !selection.isActive,
-            modifier = Modifier.animateItem().scale(entranceScale)
+            modifier = Modifier.animateItem().arrives(index)
         ) {
             TrackRow(
                 track = track,

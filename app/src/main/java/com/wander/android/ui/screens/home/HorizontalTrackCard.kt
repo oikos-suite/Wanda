@@ -36,7 +36,7 @@ import com.wander.android.ui.components.scrollingTitle
  * Spotify-style horizontal media card for carousels (Heavy Rotation, Recently Played) — except
  * the corners aren't a rectangle. Each card's artwork rests in a shape drawn from a small rotating
  * set ([rememberShelfArtworkShape]) and relaxes into a circle while held, and the card pops in
- * with a short stagger as it scrolls into view ([rememberShelfEntranceScale]).
+ * with a short stagger as it scrolls into view ([arrives]).
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
