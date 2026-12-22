@@ -28,15 +28,15 @@ class ReplayAvailabilityTest {
     /** A watermark, not a flag: "don't show again" for last year must not suppress this year's. */
     @Test
     fun `a year already set aside is not offered again`() {
-        assertNull(ReplayAvailability.cardYear(on("2026-11-05"), hiddenYear = 2026))
-        assertEquals(2026, ReplayAvailability.cardYear(on("2026-11-05"), hiddenYear = 2025))
-        assertEquals(2026, ReplayAvailability.cardYear(on("2026-12-05"), hiddenYear = 0))
+        assertNull(ReplayAvailability.shouldOffer(on("2026-11-05"), lastSeenYear = 2026))
+        assertEquals(2026, ReplayAvailability.shouldOffer(on("2026-11-05"), lastSeenYear = 2025))
+        assertEquals(2026, ReplayAvailability.shouldOffer(on("2026-12-05"), lastSeenYear = 0))
     }
 
     @Test
     fun `next november offers itself without anything resetting`() {
-        assertNull(ReplayAvailability.cardYear(on("2027-01-10"), hiddenYear = 2026))
-        assertEquals(2027, ReplayAvailability.cardYear(on("2027-11-02"), hiddenYear = 2026))
+        assertNull(ReplayAvailability.shouldOffer(on("2027-01-10"), lastSeenYear = 2026))
+        assertEquals(2027, ReplayAvailability.shouldOffer(on("2027-11-02"), lastSeenYear = 2026))
     }
 
     /** Asked for in March, the answer is the year that is actually over. */

@@ -49,8 +49,6 @@ internal class ShellViewModels(
 internal class ShellOverlayState(
     val showChrome: Boolean,
     val isPlayingHere: Boolean,
-    /** Home is the page on screen. */
-    val onHome: Boolean,
     val dockBottom: Dp,
     /** The card riding on top of the mini-player, if any — see [attachedBarOf]. */
     val attachedBar: AttachedBar?
@@ -91,6 +89,7 @@ internal fun BoxScope.WanderAppOverlays(
     val offerRoute by viewModel.offerRoute.collectAsStateWithLifecycle()
     val isFetchingSync by viewModel.isFetchingSync.collectAsStateWithLifecycle()
 
+    val replayOffer by viewModel.replayOffer.collectAsStateWithLifecycle()
     val incomingHandoff by agroViewModel.incomingHandoff.collectAsStateWithLifecycle()
     val isResuming by agroViewModel.isResuming.collectAsStateWithLifecycle()
     val agroDevices by agroViewModel.devices.collectAsStateWithLifecycle()
@@ -124,8 +123,14 @@ internal fun BoxScope.WanderAppOverlays(
         fetchProgress = fetchProgress,
         offerRoute = offerRoute,
         onDismissSync = viewModel::dismissSyncOffer,
-        // Home has a card of its own for this, at the top of its stack.
-        handoff = incomingHandoff?.takeIf { !isPlayingHere && showChrome && sheetCollapsed && !shell.onHome },
+        handoff = incomingHandoff?.takeIf { !isPlayingHere && showChrome && sheetCollapsed },
+        replayYear = replayOffer.takeIf { showChrome && sheetCollapsed },
+        onOpenReplay = { year ->
+            viewModel.retireReplayOffer()
+            navController.navigateSettled(Routes.replay(year))
+        },
+        onDismissReplay = viewModel::dismissReplayOffer,
+        onNeverShowReplay = viewModel::retireReplayOffer,
         agroDevices = agroDevices,
         isResuming = isResuming,
         sessionArtwork = sessionArtwork,

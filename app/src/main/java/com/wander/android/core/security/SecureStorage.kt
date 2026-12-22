@@ -221,9 +221,9 @@ class SecureStorage internal constructor(private val prefs: SharedPreferences) {
         get() = appPrefs.primedReleaseArtists
         set(value) { appPrefs.primedReleaseArtists = value }
 
-    var hiddenReplayYear: Int
-        get() = appPrefs.hiddenReplayYear
-        set(value) { appPrefs.hiddenReplayYear = value }
+    var lastSeenReplayYear: Int
+        get() = appPrefs.lastSeenReplayYear
+        set(value) { appPrefs.lastSeenReplayYear = value }
 
     var isIncognitoMode: Boolean
         get() = appPrefs.isIncognitoMode

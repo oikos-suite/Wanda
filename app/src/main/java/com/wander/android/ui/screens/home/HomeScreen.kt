@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,18 +30,12 @@ import com.wander.android.ui.screens.home.bridge.HomeBridge
 import com.wander.android.ui.screens.home.customize.HomeEditorAddSheet
 import com.wander.android.ui.screens.home.customize.HomeEditorSettingsSheet
 import com.wander.android.ui.screens.home.customize.rememberHomeEditor
-import com.wander.android.ui.screens.home.deck.DeckExits
-import com.wander.android.ui.screens.home.deck.HomeDeckViewModel
-import com.wander.android.ui.screens.home.deck.LocalReplaySummary
-import com.wander.android.ui.screens.home.deck.rememberHomeDeck
 
 @Composable
 fun HomeScreen(
     contentPadding: PaddingValues,
     onOpenSettings: () -> Unit,
     onOpenArtist: (String, String?) -> Unit,
-    onOpenJam: () -> Unit,
-    onOpenReplay: (Int) -> Unit,
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -98,17 +91,6 @@ fun HomeScreen(
 
     val addToPlaylist = AddToPlaylistHost()
 
-    val deckViewModel: HomeDeckViewModel = hiltViewModel()
-    val replaySummary by deckViewModel.replaySummary.collectAsStateWithLifecycle()
-    val deck = rememberHomeDeck(
-        state = state,
-        home = viewModel,
-        agro = agroViewModel,
-        deckViewModel = deckViewModel,
-        exits = DeckExits(onOpenJam, onOpenReplay),
-        onShowMenu = { actionsFor = it }
-    )
-
     actionsFor?.let { track ->
         TrackActionsSheet(
             track = track,
@@ -153,27 +135,18 @@ fun HomeScreen(
 
             // Long-pressing a track opens its menu; carrying it on to another track instead makes
             // a bridge between the two, and the menu gives way to the carried cover.
-            else -> CompositionLocalProvider(LocalReplaySummary provides replaySummary) {
-                HomeBridge(onLift = { actionsFor = null }) {
-                    HomeFeed(
-                        state = state,
-                        viewModel = viewModel,
-                        editor = editor,
-                        deck = deck,
-                        listState = listState,
-                        contentPadding = contentPadding,
-                        actions = homeActions(
-                            hasSession = session != null && !deck.hasResume,
-                            onOpenSessions = { showSessionSheet = true },
-                            onOpenSettings = onOpenSettings
-                        ),
-                        onRefresh = {
-                            viewModel.pullToRefresh()
-                            deckViewModel.refresh()
-                        },
-                        onLongPress = { actionsFor = it }
-                    )
-                }
+            else -> HomeBridge(onLift = { actionsFor = null }) {
+                HomeFeed(
+                    state = state,
+                    viewModel = viewModel,
+                    editor = editor,
+                    listState = listState,
+                    contentPadding = contentPadding,
+                    hasSession = session != null,
+                    onOpenSessions = { showSessionSheet = true },
+                    onOpenSettings = onOpenSettings,
+                    onLongPress = { actionsFor = it }
+                )
             }
         }
     }

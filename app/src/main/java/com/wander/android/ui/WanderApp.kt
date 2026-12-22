@@ -159,8 +159,7 @@ fun WanderApp(
             LocalBackBlurEnabled provides isBackBlurEnabled,
             LocalBackdropBlur provides backdropBlur,
             LocalTabReselection provides tabReselection,
-            LocalMenuCoverTint provides isCoverArtThemeEnabled,
-            LocalDockCover provides dockAway.cover
+            LocalMenuCoverTint provides isCoverArtThemeEnabled
         ) {
             Box(
                 modifier = Modifier
@@ -286,7 +285,6 @@ fun WanderApp(
                     shell = ShellOverlayState(
                         showChrome = showChrome,
                         isPlayingHere = isPlayingHere,
-                        onHome = currentRoute == TopLevelDestination.HOME.route,
                         dockBottom = dockBottom,
                         attachedBar = attachedBar
                     )

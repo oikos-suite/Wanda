@@ -7,6 +7,7 @@ import com.wander.android.core.security.SecureStorage
 import com.wander.android.core.text.UiText
 import com.wander.android.core.update.UpdateCheckResult
 import com.wander.android.core.update.UpdateChecker
+import com.wander.android.data.replay.ReplayAvailability
 import com.wander.android.data.repository.FetchProgress
 import com.wander.android.data.repository.MusicRepository
 import com.wander.android.data.repository.SearchQueryHolder
@@ -31,6 +32,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 import javax.inject.Inject
 
 @HiltViewModel
@@ -161,6 +163,28 @@ class WanderAppViewModel @Inject constructor(
 
     fun dismissLaunchUpdate() {
         _launchUpdateAvailable.value = null
+    }
+
+    // ── Agro Replay ─────────────────────────────────────────────────────────────────────────
+
+    private val _replayOffer = MutableStateFlow(
+        ReplayAvailability.shouldOffer(LocalDate.now(), secureStorage.lastSeenReplayYear)
+    )
+    val replayOffer: StateFlow<Int?> = _replayOffer.asStateFlow()
+
+    /** "Later": hidden until the app next starts, and offered again then while it is the season. */
+    fun dismissReplayOffer() {
+        _replayOffer.value = null
+    }
+
+    /** Opened, or "don't show again": either way this year's recap stops offering itself. */
+    fun retireReplayOffer() {
+        _replayOffer.value?.let { year ->
+            if (year > secureStorage.lastSeenReplayYear) {
+                secureStorage.lastSeenReplayYear = year
+            }
+        }
+        _replayOffer.value = null
     }
 
     init {
