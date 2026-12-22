@@ -31,9 +31,7 @@ fun NavGraphBuilder.wanderNavGraph(
             HomeScreen(
                 contentPadding = contentPadding,
                 onOpenArtist = { name, id -> navController.navigateSettled(Routes.artist(name, id)) },
-                onOpenSettings = { navController.navigateSettled(Routes.SETTINGS) },
-                onOpenJam = { navController.navigateSettled(Routes.JAM) },
-                onOpenReplay = { navController.navigateSettled(Routes.replay(it)) }
+                onOpenSettings = { navController.navigateSettled(Routes.SETTINGS) }
             )
         }
     }

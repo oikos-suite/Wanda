@@ -7,7 +7,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
@@ -27,13 +26,8 @@ import kotlinx.coroutines.flow.StateFlow
  */
 @Stable
 internal class DockScrollAway(private val runToToggle: Float) {
-    private var scrolledAway by mutableStateOf(false)
-
-    /** A page inside the current screen has taken it over whole, down to where the dock would be. */
-    private var covered by mutableStateOf(false)
-    val cover: (Boolean) -> Unit = { covered = it }
-
-    val hidden: Boolean get() = covered || scrolledAway
+    var hidden by mutableStateOf(false)
+        private set
 
     private var run = 0f
 
@@ -56,12 +50,12 @@ internal class DockScrollAway(private val runToToggle: Float) {
         if (held || dy == 0f) return
         val sameWay = run == 0f || (dy < 0f) == (run < 0f)
         run = if (sameWay) run + dy else dy
-        if (run <= -runToToggle) scrolledAway = true
-        if (run >= runToToggle) scrolledAway = false
+        if (run <= -runToToggle) hidden = true
+        if (run >= runToToggle) hidden = false
     }
 
     fun show() {
-        scrolledAway = false
+        hidden = false
         run = 0f
     }
 }
@@ -75,9 +69,6 @@ internal fun rememberDockScrollAway(route: String?, searchFocused: StateFlow<Boo
     LaunchedEffect(away, searchFocused) { searchFocused.collect { away.held = it } }
     return away
 }
-
-/** Tells the shell that a page inside the current screen is up over it: see [DockScrollAway.cover]. */
-internal val LocalDockCover = staticCompositionLocalOf<(Boolean) -> Unit> { {} }
 
 /** How far a page scrolls one way before the dock follows: past a nudge, well short of a flick. */
 private val RunToToggle = 24.dp

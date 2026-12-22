@@ -150,7 +150,6 @@ Every backend implements a single interface (`IMusicSource`) declaring explicit 
 * **Search as you type**: Your own library answers at every letter, without waiting for the network: the covers on screen fly into place, the best match large with a play button and the letters you typed lit. The other sources' results join underneath.
 * **Swipe a track**: Right to play it next, further to add it to the queue; left to like it, further to add it to a playlist. Each step ticks and changes shape, with Undo — on albums, playlists, search, artist pages, History and Home.
 * **Hold menu**: Hold a track, album or playlist for a sheet of its actions; swipe across a track's to see its details. On Home, keep moving after the hold to carry the cover off for a bridge.
-* **Home's cards**: What is worth picking up now, stacked at the top: a session on another device, your lead shelf, a friend's open jam, a new album on the server, your Replay. Swipe to turn them, tap one to grow it into its page, pull it down to put it back; scrolling folds them into the top bar.
 * **History you can zoom**: Pinch or tap from a year of covers to a month to one day, and play that day again in the order you heard it.
 * **Now Playing**: Double-tap the cover to like it; hold skip to fast-forward or rewind; hold the seek bar and it opens into a lens that spreads the song out under your finger, with the time, the chorus and the synced lyric line there; raise your finger for finer steps.
 * **Mini player**: Swipe sideways to skip, pull down to pause and tuck it away (with Undo).

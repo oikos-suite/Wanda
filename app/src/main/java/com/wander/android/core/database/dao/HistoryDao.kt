@@ -158,10 +158,6 @@ interface HistoryDao : HistoryEditQueries {
     )
     suspend fun getPlaysBetween(since: Long, until: Long): List<PlayedTrack>
 
-    /** When each visible play inside `[since, until)` happened, for counting them by month. */
-    @Query("SELECT playedAt FROM history WHERE hidden = 0 AND playedAt >= :since AND playedAt < :until")
-    suspend fun getPlayTimesBetween(since: Long, until: Long): List<Long>
-
     /**
      * The artists played before [before], and nothing else about them.
      *
