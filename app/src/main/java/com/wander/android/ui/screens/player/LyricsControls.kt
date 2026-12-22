@@ -1,11 +1,8 @@
 package com.wander.android.ui.screens.player
 
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -13,37 +10,19 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
-import com.wander.android.core.playback.PlaybackState
-import com.wander.android.core.playback.PlayerConnection
-import com.wander.android.ui.components.player.PlayPauseIcon
-import com.wander.android.ui.components.rememberHaptics
-import com.wander.android.ui.components.rememberPressScale
-
-/**
- * The controls the full-screen lyrics carry: which rendering to read, the timing correction, and
- * the transport.
- *
- * Split out of `FullScreenLyrics` when that file passed the length where the screen's own
- * structure — the dialog, the header, the scroll and its fade — stopped being the only thing in it.
- */
 
 /**
  * Synced or static, as the same connected group every other either-or in the app uses.
@@ -104,76 +83,6 @@ internal fun SyncedStaticToggle(
 }
 
 /**
- * Play/pause sitting directly on top of the position bar, as one block over the lyrics.
- *
- * It used to float in the middle of the screen, over the words — which put the one control you
- * might reach for while reading on top of the thing you were reading. Down here it is still in
- * thumb reach and covers only the lines that are already fading out.
- */
-@Composable
-internal fun LyricsTransport(
-    state: PlaybackState,
-    playerConnection: PlayerConnection,
-    modifier: Modifier = Modifier
-) {
-    val haptics = rememberHaptics()
-    val interaction = remember { MutableInteractionSource() }
-    val scale by rememberPressScale(interaction)
-
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier.fillMaxWidth()
-    ) {
-        FilledIconButton(
-            onClick = {
-                haptics.toggled(!state.isPlaying)
-                playerConnection.togglePlayPause()
-            },
-            // A plain rounded square, not the player's morph. Everything else on this screen is a
-            // rounded rectangle — the header button, the toggle, the bar below — and a shape that
-            // shifted its silhouette as it played was the one restless thing on a page meant for
-            // reading. It squashes on press like every other button instead.
-            shape = MaterialTheme.shapes.extraLarge,
-            interactionSource = interaction,
-            modifier = Modifier
-                .size(PlayButtonSize)
-                .graphicsLayer { scaleX = scale; scaleY = scale }
-        ) {
-            PlayPauseIcon(
-                isPlaying = state.isPlaying,
-                isBuffering = state.isBuffering,
-                iconSize = PlayIconSize
-            )
-        }
-
-        Surface(
-            shape = MaterialTheme.shapes.extraLarge,
-            // Black, not a surface role. This pill is the one element that sits on top of moving
-            // text on a background whose colour is whatever the cover made it, so it is the one
-            // place a fixed, maximally-contrasting backdrop beats a tinted one — the times stay
-            // legible over any sleeve.
-            color = Color.Black,
-            contentColor = Color.White,
-            modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
-        ) {
-            PlayerSeekBar(
-                playerConnection = playerConnection,
-                durationMs = state.durationMs,
-                onSeek = playerConnection::seekTo,
-                isLive = state.currentTrack?.isLive == true,
-                isPlaying = state.isPlaying,
-                isSeekable = state.isSeekable,
-                // Times either side of the track rather than under it: one short row, so the pill
-                // stays a pill instead of a two-line block over the lyrics.
-                inlineLabels = true,
-                showScrubTooltip = false,
-                modifier = Modifier.padding(horizontal = 18.dp, vertical = 6.dp)
-            )
-        }
-    }
-}
-
-/**
  * Nudges the lyrics' timing for this track by half a second either way, with the current
  * correction between the two buttons. Sits beside the synced/static toggle and is disabled while
  * the static block is showing, since a block has no timing to correct.
@@ -211,10 +120,6 @@ internal fun LyricsOffsetControl(
 private const val OffsetStepMs = 500L
 private const val MsPerSecond = 1_000f
 private val OffsetLabelWidth = 52.dp
-
-/** The biggest control on the screen, because it is the only one you press without looking. */
-private val PlayButtonSize = 96.dp
-private val PlayIconSize = 46.dp
 
 /** Translucent, so the group reads as part of the tinted screen rather than a card pasted on it. */
 private const val CONTAINER_ALPHA = 0.55f

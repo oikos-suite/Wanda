@@ -69,6 +69,6 @@ internal fun RefrainLabels(
     }
 }
 
-private val LabelRowHeight = 16.dp
+internal val LabelRowHeight = 16.dp
 private val LabelGap = 6.dp
 private const val IDLE_ALPHA = 0.6f

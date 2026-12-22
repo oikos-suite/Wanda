@@ -14,6 +14,10 @@
     <string name="player_next_up_end">Fin de la file</string>
     <!-- Now Playing: spoken description of the queue bar when there is no next song; %1$s is the bar's visible text. -->
     <string name="player_next_up_fallback_description">Ouvrir la file. %1$s</string>
-    <!-- Now Playing: button shown next to the lyrics toggle while lyrics are over the cover; opens them on their own full screen. -->
-    <string name="player_lyrics_full_screen">Ouvrir les paroles en plein écran</string>
+    <string name="lyrics_tune">Lecture et synchronisation</string>
+    <!-- Under the seek bar while a finger holds it: how to move it in smaller steps, then how much smaller they are now. -->
+    <string name="lens_finer_hint">Montez le doigt pour être plus précis</string>
+    <string name="lens_finer">Précision ×%1$d</string>
+    <!-- Beside the time a finger has the seek bar at, where nothing is sung in a song with lyrics. -->
+    <string name="lens_no_words">Sans paroles ici</string>
 </resources>

@@ -2,12 +2,16 @@ package com.wander.android.ui.screens.search
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wander.android.ui.components.BackLayers
+import com.wander.android.ui.components.CoverSpots
+import com.wander.android.ui.components.LocalCoverSpots
 import com.wander.android.ui.navigation.InterceptReselect
 
 /**
@@ -39,6 +43,8 @@ fun SearchLayer(
     val searching = query.isNotBlank() || fieldFocused
     LaunchedEffect(searching) { if (searching) searchViewModel.prepareLibrary() }
 
+    // Where the covers of this screen stand, for the results' own to set out from.
+    val spots = remember { CoverSpots() }
     val focusManager = LocalFocusManager.current
     val endSearch = {
         searchViewModel.clearQuery()
@@ -52,10 +58,11 @@ fun SearchLayer(
         BackLayers(
             page = if (searching) Unit else null,
             onBack = endSearch,
-            base = base
+            base = { CompositionLocalProvider(LocalCoverSpots provides spots, content = base) }
         ) {
             SearchScreen(
                 contentPadding = contentPadding,
+                spots = spots,
                 onOpenAlbum = onOpenAlbum,
                 onOpenArtist = onOpenArtist,
                 onOpenPlaylist = onOpenPlaylist,

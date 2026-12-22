@@ -9,7 +9,6 @@ import java.util.Locale
 
 /**
  * How the seek bar says what time it is: the two end labels and the time format.
- * The bubble that rides the thumb is in `ScrubBubble.kt`.
  *
  * Split out of `PlayerSeekBar` when that file passed the length where the slider itself — the
  * scrubbing state, the wave, the two label layouts — stopped being the only thing in it.

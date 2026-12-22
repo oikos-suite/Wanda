@@ -15,5 +15,13 @@
     <!-- Now Playing: spoken description of the queue bar when there is no next song; %1$s is the bar's visible text. -->
     <string name="player_next_up_fallback_description">Open queue. %1$s</string>
     <!-- Now Playing: button shown next to the lyrics toggle while lyrics are over the cover; opens them on their own full screen. -->
-    <string name="player_lyrics_full_screen">Open lyrics full screen</string>
+    <!-- A line with no words, where the music plays on alone -->
+    <string name="lyrics_rest" translatable="false">♪</string>
+    <!-- Button on the lyrics: follow the song or read them as a block, and correct their timing -->
+    <string name="lyrics_tune">Reading and timing</string>
+    <!-- Under the seek bar while a finger holds it: how to move it in smaller steps, then how much smaller they are now. -->
+    <string name="lens_finer_hint">Raise your finger for finer steps</string>
+    <string name="lens_finer">%1$d× finer</string>
+    <!-- Beside the time a finger has the seek bar at, where nothing is sung in a song with lyrics. -->
+    <string name="lens_no_words">No words here</string>
 </resources>

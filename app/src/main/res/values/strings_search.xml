@@ -46,4 +46,6 @@
     <string name="search_retry">Try again</string>
     <!-- Some sources answered and some did not. %1$s is the list of source names that did not. -->
     <string name="search_sources_unanswered">Some sources didn’t respond: %1$s</string>
+    <!-- Under a record's title in the results shown while typing; %1$s is its artist. -->
+    <string name="search_instant_album">Album · %1$s</string>
 </resources>

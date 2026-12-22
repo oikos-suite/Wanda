@@ -23,7 +23,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.dp
 import com.wander.android.core.playback.PlayerConnection
 import com.wander.android.core.playback.rememberPlaybackPosition
@@ -56,9 +55,7 @@ fun PlayerSeekBar(
     isLive: Boolean = false,
     isPlaying: Boolean = true,
     isSeekable: Boolean = true,
-    inlineLabels: Boolean = false,
-    showScrubTooltip: Boolean = true,
-    scrubLyricAt: ((Long) -> String?)? = null
+    inlineLabels: Boolean = false
 ) {
     val position by rememberPlaybackPosition(playerConnection, intervalMs = 250L)
     PlayerSeekBarInternal(
@@ -69,9 +66,7 @@ fun PlayerSeekBar(
         isLive = isLive,
         isPlaying = isPlaying,
         isSeekable = isSeekable,
-        inlineLabels = inlineLabels,
-        showScrubTooltip = showScrubTooltip,
-        scrubLyricAt = scrubLyricAt
+        inlineLabels = inlineLabels
     )
 }
 
@@ -84,13 +79,10 @@ fun PlayerSeekBar(
     isLive: Boolean = false,
     isPlaying: Boolean = true,
     isSeekable: Boolean = true,
-    inlineLabels: Boolean = false,
-    showScrubTooltip: Boolean = true,
-    scrubLyricAt: ((Long) -> String?)? = null
+    inlineLabels: Boolean = false
 ) {
     PlayerSeekBarInternal(
-        positionMs, durationMs, onSeek, modifier, isLive, isPlaying, isSeekable, inlineLabels, showScrubTooltip,
-        scrubLyricAt
+        positionMs, durationMs, onSeek, modifier, isLive, isPlaying, isSeekable, inlineLabels
     )
 }
 
@@ -110,21 +102,13 @@ private fun PlayerSeekBarInternal(
      * What the lyrics screen's pill wants: one short row rather than a two-line block, which keeps
      * the bar clear of the words behind it. The track gives up the width the labels take.
      */
-    inlineLabels: Boolean = false,
-    showScrubTooltip: Boolean = true,
-    /**
-     * The synced lyric line at a song position, for the scrub bubble; null when the track has no
-     * time-synced lyrics, and the bubble shows the time alone. Asked only while a finger is down.
-     */
-    scrubLyricAt: ((Long) -> String?)? = null
+    inlineLabels: Boolean = false
 ) {
     var scrubbing by remember { mutableFloatStateOf(-1f) }
     var lastTickInterval by remember { mutableIntStateOf(-1) }
     // The fraction just released, held onto after the finger lifts so the thumb doesn't fall back
     // to the pre-seek `positionMs` for the frame or two before the player reports the new one.
     var pendingSeekFraction by remember { mutableFloatStateOf(-1f) }
-    // Read only in the bubble's layout pass, so the slider being measured never recomposes it.
-    var sliderWidthPx by remember { mutableIntStateOf(0) }
     val haptics = rememberHaptics()
     val fraction = when {
         scrubbing >= 0f -> scrubbing
@@ -222,23 +206,11 @@ private fun PlayerSeekBarInternal(
                 lastTickInterval = -1
             },
             enabled = durationMs > 0L && isSeekable,
-            modifier = Modifier.onSizeChanged { sliderWidthPx = it.width },
             thumb = {
                 Box(
                     modifier = Modifier.size(ThumbSlotSize),
                     contentAlignment = Alignment.Center
                 ) {
-                    if (showScrubTooltip) {
-                        val targetMs = (fraction * durationMs).toLong()
-                        ScrubTooltip(
-                            visible = isScrubbing,
-                            time = formatTime(targetMs),
-                            line = if (isScrubbing) scrubLyricAt?.invoke(targetMs) else null,
-                            fraction = fraction,
-                            barWidthPx = { sliderWidthPx },
-                            thumbInset = TrackInset
-                        )
-                    }
                     SeekBarThumb(width = thumbWidth, height = thumbHeight)
                 }
             },

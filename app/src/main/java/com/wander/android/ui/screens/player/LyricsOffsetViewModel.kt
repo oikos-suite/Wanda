@@ -7,7 +7,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * The full-screen lyrics' timing correction for each track; see
+ * The lyrics' timing correction for each track; see
  * [com.wander.android.core.security.SecureLyricsOffsetPreferences].
  */
 @HiltViewModel

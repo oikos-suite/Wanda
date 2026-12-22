@@ -133,7 +133,7 @@ Every backend implements a single interface (`IMusicSource`) declaring explicit 
 
 * **E2EE Listen-Along & Jam Rooms** (with Agro): Host or join synchronized listening sessions with friends over local Wi-Fi or secure Agro relays. Encrypted end-to-end, with zero tracking of your listening history.
 * **Off-Grid Local Mesh** (no server needed): Discover nearby listeners on the local network and connect point-to-point, each side verifying the other by its identity fingerprint, without Internet connectivity.
-* **Synced Lyrics**: Native source lyrics prioritized first (Subsonic / OpenSubsonic structured formats), followed by optional, user-consented lookups via LRCLIB. Time-synced lines highlight smoothly and allow tap-to-seek.
+* **Synced Lyrics**: Native source lyrics prioritized first (Subsonic / OpenSubsonic structured formats), followed by optional, user-consented lookups via LRCLIB. The cover shrinks to the corner and its colours light the page, a notch further with each line; drag the lines to look for a moment, or tap one to play from it.
 * **Acoustic Fingerprinting**: An in-house, on-device fingerprinter (Haitsma-Kalker family, plus neural audio embeddings) matches recordings across backends for deduplication and library matching. No Chromaprint or `fpcalc` binary is bundled.
 * **Smart Mixes & Infinite Radio**: Endless Radio, Forgotten Favourites, and Never Played computed locally on-device from your listening graph.
 * **Incognito Mode**: Stops recording play history and search history, and stops scrobbling, now-playing updates and Agro presence. Audio already streamed may still be kept in the local playback cache.
@@ -147,11 +147,12 @@ Every backend implements a single interface (`IMusicSource`) declaring explicit 
 ### Gestures & Feel
 
 * **Predictive back everywhere**: In-screen pages (a conversation, a genre, search results, importer steps) shrink into a card that leans away from your swipe while the screen underneath comes forward, its scroll kept. Covers fly from the grid into the album or playlist page and back with your finger.
+* **Search as you type**: Your own library answers at every letter, without waiting for the network: the covers on screen fly into place, the best match large with a play button and the letters you typed lit. The other sources' results join underneath.
 * **Swipe a track**: Right to play it next, further to add it to the queue; left to like it, further to add it to a playlist. Each step ticks and changes shape, with Undo — on albums, playlists, search, artist pages, History and Home.
 * **Hold menu**: Hold a track, album or playlist for a sheet of its actions; swipe across a track's to see its details. On Home, keep moving after the hold to carry the cover off for a bridge.
 * **Home's cards**: What is worth picking up now, stacked at the top: a session on another device, your lead shelf, a friend's open jam, a new album on the server, your Replay. Swipe to turn them, tap one to grow it into its page, pull it down to put it back; scrolling folds them into the top bar.
 * **History you can zoom**: Pinch or tap from a year of covers to a month to one day, and play that day again in the order you heard it.
-* **Now Playing**: Double-tap the cover to like it; hold skip to fast-forward or rewind; while scrubbing, a bubble shows the time and the synced lyric line at that point.
+* **Now Playing**: Double-tap the cover to like it; hold skip to fast-forward or rewind; hold the seek bar and it opens into a lens that spreads the song out under your finger, with the time, the chorus and the synced lyric line there; raise your finger for finer steps.
 * **Mini player**: Swipe sideways to skip, pull down to pause and tuck it away (with Undo).
 * **Tap the tab you are on** to go back to its root, or to the top of its list.
 * **Small touches**: Rubber-band edges on the queue and lyrics, a tick per letter on the fast scroller, and a soft haptic when a swipe or sheet settles.

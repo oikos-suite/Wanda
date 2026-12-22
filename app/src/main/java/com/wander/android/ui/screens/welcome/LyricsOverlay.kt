@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import com.wander.android.R
 
 /**
- * A miniature of the real full-screen lyrics dialog (`FullScreenLyrics.kt`): a title and three
+ * A miniature of the real lyrics (`LyricsStage.kt`): a title and three
  * mock lines, the middle one tinted as the currently-playing line. Fades over the whole frame —
  * real lyrics replace the *entire* player, not just the cover — as [alpha] rises from the tap.
  */
