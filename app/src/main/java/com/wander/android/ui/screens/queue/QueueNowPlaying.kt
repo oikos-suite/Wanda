@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.player.TurningCookiePlayButton
+import com.wander.android.ui.components.scrollingTitle
 import com.wander.android.ui.theme.heroOverline
 
 /**
@@ -112,8 +113,8 @@ private fun NowPlayingLine(
                 style = MaterialTheme.typography.headlineSmallEmphasized,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 2.dp)
+                overflow = TextOverflow.Clip,
+                modifier = Modifier.padding(top = 2.dp).scrollingTitle()
             )
             if (track.artist.isNotBlank()) {
                 Text(

@@ -12,16 +12,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.wander.android.R
+import com.wander.android.data.repository.FetchProgress
 import com.wander.android.data.sources.agro.AgroHandoffState
 import com.wander.android.data.sources.agro.AgroNode
 import com.wander.android.data.sources.agro.MissingTrack
+import com.wander.android.data.sources.agro.SyncRoute
 import com.wander.android.ui.components.ReplayOfferCard
 import com.wander.android.ui.components.ResumeHandoffCard
 import com.wander.android.ui.components.SyncOfferCard
-import com.wander.android.data.repository.FetchProgress
-import com.wander.android.data.sources.agro.SyncRoute
 
 /**
  * The two cards that rise from the bottom of the browsing surface: "your other device is playing
@@ -120,8 +122,7 @@ internal fun BoxScope.BottomOffers(
             handoff = shown,
             deviceName = remember(shown, agroDevices) {
                 agroDevices.firstOrNull { it.deviceId == shown.deviceId }?.petname
-                    ?: "another device"
-            },
+            } ?: stringResource(R.string.handoff_unnamed_device),
             isResuming = isResuming,
             isLive = remember(shown, agroDevices) {
                 agroDevices.any { it.deviceId == shown.deviceId && it.isOnline }

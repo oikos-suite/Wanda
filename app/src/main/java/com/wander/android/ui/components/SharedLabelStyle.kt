@@ -27,10 +27,12 @@ internal fun widestLabel(labels: List<String>, style: TextStyle): Dp {
  */
 internal fun Density.sharedLabelStyle(style: TextStyle, widest: Dp, share: Dp): TextStyle {
     if (widest <= share) return style
-    // Worked out on the glass, since Android does not enlarge every size by the same factor.
+    // Worked out on the glass, since Android does not enlarge every size by the same factor, and a
+    // hair under what divides evenly: the font draws its small sizes a little wider.
     val full = style.fontSize.toDp()
-    val fitted = (full * (share / widest)).coerceAtLeast(SmallestLabel)
+    val fitted = (full * (share / widest) * SMALL_SIZES_RUN_WIDE).coerceAtLeast(SmallestLabel)
     return style.copy(fontSize = fitted.toSp(), letterSpacing = style.letterSpacing * (fitted / full))
 }
 
 private val SmallestLabel = 9.dp
+private const val SMALL_SIZES_RUN_WIDE = 0.95f

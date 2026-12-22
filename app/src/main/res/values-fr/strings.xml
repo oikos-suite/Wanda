@@ -1434,4 +1434,6 @@
     <string name="notif_friend_answer_failed">Impossible de répondre à la demande d’ami.</string>
     <string name="settings_radio_artwork_lookup">Pochettes des titres radio</string>
     <string name="settings_radio_artwork_lookup_subtitle">Quand votre bibliothèque n’a pas la pochette du titre qu’une radio diffuse, la chercher dans le catalogue public de Deezer. Aucun compte requis.</string>
+    <!-- Stands in for the name of the device a session can be picked up from, when it has none. -->
+    <string name="handoff_unnamed_device">un autre appareil</string>
 </resources>

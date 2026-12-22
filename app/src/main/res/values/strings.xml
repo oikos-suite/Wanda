@@ -1478,4 +1478,6 @@
     <string name="notif_drop_play_failed">Couldn’t start playback.</string>
     <string name="notif_drop_love_failed">Couldn’t send your reaction.</string>
     <string name="notif_friend_answer_failed">Couldn’t answer the friend request.</string>
+    <!-- Stands in for the name of the device a session can be picked up from, when it has none. -->
+    <string name="handoff_unnamed_device">another device</string>
 </resources>

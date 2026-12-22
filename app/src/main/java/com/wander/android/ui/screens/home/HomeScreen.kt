@@ -84,7 +84,7 @@ fun HomeScreen(
         if (showSessionSheet) {
             SessionSheet(
                 handoff = handoff,
-                deviceName = sessionDevice?.petname ?: "another device",
+                deviceName = sessionDevice?.petname ?: stringResource(R.string.handoff_unnamed_device),
                 isLive = sessionIsLive,
                 isResuming = isResuming,
                 artworkUrl = sessionArtwork,

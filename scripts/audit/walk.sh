@@ -90,7 +90,7 @@ tap "Start listening"
 sleep 20
 unstick
 shot home-first 1
-ui tap "Don't show again" > /dev/null 2>&1 || true
+ui tap "Don’t show again" > /dev/null 2>&1 || true
 sleep 30
 if [ "$mode" = offline ]; then
   adb shell cmd connectivity airplane-mode enable
@@ -106,7 +106,7 @@ tap "Library"
 for tab in Tracks Albums Playlists Genres Artists Podcasts; do
   tap "$tab" && shot "library-$(echo "$tab" | tr '[:upper:]' '[:lower:]')" 2
 done
-tap "Subscriptions" "Add a podcast" && { shot podcast-subscriptions; back_to "Playlists"; }
+tap "Subscriptions" "Add podcast" && { shot podcast-subscriptions; back_to "Playlists"; }
 tap "Albums"
 sleep 1
 ui wait 1 "Ask That God" > /dev/null 2>&1 || down
