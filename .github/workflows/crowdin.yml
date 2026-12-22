@@ -5,6 +5,8 @@ on:
     branches: [ main, master ]
     paths:
       - 'app/src/main/res/values/strings*.xml'
+      - 'app/src/main/res/values-*/strings*.xml'
+      - '.github/workflows/crowdin.yml'
   schedule:
     - cron: '0 2 * * *'
   workflow_dispatch:
@@ -24,6 +26,13 @@ jobs:
         uses: crowdin/github-action@959dc74ac104447731cba99a016f85d0ae719788 # v3.5.0
         with:
           upload_sources: true
+          # A translation written in this repository goes to Crowdin approved, or the download
+          # right after would put the English text back over it. Not on the nightly run, where
+          # nothing here has changed.
+          upload_translations: ${{ github.event_name != 'schedule' }}
+          auto_approve_imported: true
+          # Words that are the same in both languages are translations too.
+          import_eq_suggestions: true
           download_translations: true
           create_pull_request: true
           localization_branch_name: l10n_translations

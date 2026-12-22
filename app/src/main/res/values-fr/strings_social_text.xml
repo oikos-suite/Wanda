@@ -61,7 +61,7 @@
     <!-- %1$s is your username on the Agro server -->
     <string name="profile_share_text">Ajoutez-moi sur Wanda : @%1$s</string>
     <!-- %1$s is your username, %2$s how many friends you have ("12 friends") -->
-    <string name="profile_handle_friends">@%1$s · %2$s</string>
+    <string name="profile_handle_friends">\@%1$s · %2$s</string>
     <!-- Friend search sheet -->
     <string name="social_my_code">Mon code</string>
     <string name="social_hide_my_code">Masquer mon code</string>

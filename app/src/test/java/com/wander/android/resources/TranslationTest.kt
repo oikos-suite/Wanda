@@ -21,6 +21,16 @@ class TranslationTest {
         assertEquals("only in French", emptySet<String>(), french.keys - english.keys)
     }
 
+    /** Crowdin pairs the two languages file by file: a string moved to another comes back in English. */
+    @Test
+    fun aTranslationLivesInTheFileOfItsOriginal() {
+        val original = files("src/main/res/values").flatMap { file -> names(file).map { it to file.name } }.toMap()
+        val misplaced = files("src/main/res/values-fr").flatMap { file ->
+            names(file).filter { original[it] != file.name }.map { "$it in ${file.name}" }
+        }
+        assertEquals(emptyList<String>(), misplaced)
+    }
+
     @Test
     fun aTranslationTakesTheArgumentsOfItsOriginal() {
         val wrong = english.keys.intersect(french.keys).filter { key ->
@@ -68,21 +78,24 @@ class TranslationTest {
         ARGUMENT.findAll(text).map { (it.groupValues[1].ifEmpty { "1" }) to it.value.last() }.toSet()
 
     /** Every string and plural in [directory], by name, with a plural's forms in the order they are written. */
-    private fun read(directory: String): Map<String, List<String>> {
-        val factory = DocumentBuilderFactory.newInstance()
-        val files = File(directory).listFiles { file -> file.name.startsWith("strings") }.orEmpty()
-        return files.flatMap { file ->
-            val root = factory.newDocumentBuilder().parse(file).documentElement
-            root.children().filter { it.getAttribute("translatable") != "false" }.map { entry ->
-                val forms = entry.children()
-                entry.getAttribute("name") to if (forms.isEmpty() || entry.tagName == "string") {
-                    listOf(entry.textContent)
-                } else {
-                    forms.map(Element::getTextContent)
-                }
+    private fun read(directory: String): Map<String, List<String>> =
+        files(directory).flatMap(::entries).associate { entry ->
+            val forms = entry.children()
+            entry.getAttribute("name") to if (forms.isEmpty() || entry.tagName == "string") {
+                listOf(entry.textContent)
+            } else {
+                forms.map(Element::getTextContent)
             }
-        }.toMap()
-    }
+        }
+
+    private fun files(directory: String): List<File> =
+        File(directory).listFiles { file -> file.name.startsWith("strings") }.orEmpty().toList()
+
+    private fun names(file: File): List<String> = entries(file).map { it.getAttribute("name") }
+
+    private fun entries(file: File): List<Element> =
+        DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file).documentElement
+            .children().filter { it.getAttribute("translatable") != "false" }
 
     private fun Element.children(): List<Element> =
         (0 until childNodes.length).map(childNodes::item).filterIsInstance<Element>()

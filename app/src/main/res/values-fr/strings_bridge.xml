@@ -1,17 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Over a track's cover being dragged on Home, before it is over another track. -->
     <string name="bridge_drag_hint">Lâchez sur un autre titre</string>
+    <!-- Over a dragged cover held above another track; letting go makes a radio between the two. %1$s is that track's title. -->
     <string name="bridge_drag_to">Pont vers « %1$s »</string>
+    <!-- Small heading of the sheet for a radio that travels from the sound of one track to the sound of another. -->
     <string name="bridge_kicker">Radio pont</string>
+    <!-- %1$s and %2$s are the titles of the two tracks the radio goes between. -->
     <string name="bridge_title">De « %1$s » à « %2$s »</string>
+    <!-- Under the bridge's title; %1$d is how many tracks it plays, both ends included. -->
     <plurals name="bridge_count">
         <item quantity="one">%1$d titre · le son glisse de l’un vers l’autre</item>
         <item quantity="other">%1$d titres · le son glisse de l’un vers l’autre</item>
     </plurals>
     <string name="bridge_building">Recherche des titres entre les deux…</string>
     <string name="bridge_play">Lire le pont</string>
+    <!-- %1$s is the track's title. The bridge is built from the neural fingerprint, the same analysis the Fingerprints screen runs. -->
     <string name="bridge_not_analysed">« %1$s » n’a pas encore d’empreinte sonore. Le pont suit le son des deux titres : il sera possible une fois son empreinte calculée.</string>
     <string name="bridge_nothing_between">Aucun autre titre de votre bibliothèque n’a encore d’empreinte sonore : il n’y a rien à placer entre ces deux-là.</string>
+    <!-- Accessibility actions on Home's tracks, standing in for dragging one cover onto another. -->
     <string name="bridge_a11y_from">Créer un pont depuis ce titre</string>
+    <!-- %1$s is the title of the track the bridge starts from. -->
     <string name="bridge_a11y_to">Pont depuis « %1$s » vers ce titre</string>
 </resources>
