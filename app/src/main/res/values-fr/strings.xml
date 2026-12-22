@@ -109,8 +109,8 @@
     <string name="common_connected">Connecté</string>
     <string name="common_could_not_listen">Impossible d’écouter</string>
     <string name="common_create">Créer</string>
-    <string name="common_delete_offline_file">Supprimer le fichier hors ligne</string>
     <string name="common_delete">Supprimer</string>
+    <string name="common_delete_offline_file">Supprimer le fichier hors ligne</string>
     <string name="common_delete_playlist">Supprimer la playlist</string>
     <string name="confirm_delete_playlist_title">Supprimer « %1$s » ?</string>
     <string name="confirm_delete_playlist_local">Cette playlist Wanda n’existe que sur cet appareil. Il sera impossible de la récupérer.</string>
@@ -614,6 +614,8 @@
     <string name="settings_paused_nothing_being_measured_until">En pause. Rien n’est analysé tant que vous ne reprenez pas.</string>
     <string name="settings_playlist_imported">Playlist importée ! 🎉</string>
     <string name="settings_query_lrclib_when_no_local_or_server_lyrics">Interroger LRCLIB quand ni l’appareil ni le serveur n’a les paroles</string>
+    <string name="settings_radio_artwork_lookup">Pochettes des titres radio</string>
+    <string name="settings_radio_artwork_lookup_subtitle">Quand votre bibliothèque n’a pas la pochette du titre qu’une radio diffuse, la chercher dans le catalogue public de Deezer. Aucun compte requis.</string>
     <string name="settings_query_musicbrainz_for_accurate_artist_id">Interroger MusicBrainz pour identifier un artiste par son identifiant unique, et pas seulement par son nom</string>
     <string name="settings_re_check_model">Vérifier à nouveau le modèle</string>
     <string name="settings_ready_next_track">Préparer le titre suivant</string>
@@ -1410,18 +1412,11 @@
     <string name="debug_gain_album">gain de l’album</string>
     <string name="debug_gain_none">Volume : pas de balises ReplayGain · volume ×%1$.2f (pré-ampli seul)</string>
     <string name="debug_gain_off">Volume : égalisation désactivée</string>
-    <plurals name="selection_playing_next">
-        <item quantity="one">%d titre lu ensuite</item>
-        <item quantity="other">%d titres lus ensuite</item>
-    </plurals>
-    <plurals name="selection_added_to_queue">
-        <item quantity="one">%d titre ajouté à la file</item>
-        <item quantity="other">%d titres ajoutés à la file</item>
-    </plurals>
-
-    <!-- Notifications sociales. -->
+    <!-- The account itself, as the conversation names it beside a reaction sent from the shade. -->
     <string name="notif_self_name">Vous</string>
+    <!-- A friend's note under the track they sent, in the language's own quotation marks. -->
     <string name="notif_drop_note">« %1$s »</string>
+    <!-- All the lock screen says about a drop: it names nobody. -->
     <string name="notif_drop_public">Un ami vous a envoyé un titre</string>
     <string name="notif_action_play">Lire</string>
     <string name="notif_action_love">J’adore</string>
@@ -1432,8 +1427,6 @@
     <string name="notif_drop_play_failed">Impossible de lancer la lecture.</string>
     <string name="notif_drop_love_failed">Impossible d’envoyer votre réaction.</string>
     <string name="notif_friend_answer_failed">Impossible de répondre à la demande d’ami.</string>
-    <string name="settings_radio_artwork_lookup">Pochettes des titres radio</string>
-    <string name="settings_radio_artwork_lookup_subtitle">Quand votre bibliothèque n’a pas la pochette du titre qu’une radio diffuse, la chercher dans le catalogue public de Deezer. Aucun compte requis.</string>
     <!-- Stands in for the name of the device a session can be picked up from, when it has none. -->
     <string name="handoff_unnamed_device">un autre appareil</string>
 </resources>

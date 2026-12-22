@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- A change to a server's playlist was saved on the phone while the server was out of reach; it is sent once it is back. %1$s is the playlist's name. -->
     <string name="playlist_edit_queued">Enregistré. « %1$s » sera mise à jour sur le serveur dès qu’il sera joignable.</string>
+    <!-- A change to a server's playlist, saved while offline, could not be applied there and was dropped. %1$s is the playlist's name. -->
     <string name="playlist_edit_gave_up">Impossible d’appliquer vos modifications à « %1$s » sur le serveur.</string>
+    <!-- A song was added to a playlist. %1$s is the playlist's name. -->
     <string name="playlist_added_to">Ajouté à « %1$s ».</string>
 </resources>

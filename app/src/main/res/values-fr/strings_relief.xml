@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Settings, Now playing: the switch that turns the player's seek bar into the track's loudness shape with its choruses marked. -->
     <string name="settings_track_relief">Relief du titre</string>
     <string name="settings_track_relief_sub">La barre de lecture montre où le titre est fort et où sont ses refrains. La forme est analysée sur le téléphone : le titre en cours dès qu’il est lu, le reste de la bibliothèque pendant la charge, en Wi-Fi. Les refrains viennent des paroles synchronisées.</string>
+    <!-- Above the player's seek bar, where a chorus starts; tapping it jumps there. %1$d counts the choruses from 1. -->
     <string name="relief_refrain">Refrain %1$d</string>
+    <!-- Screen reader action on the seek bar. %1$d counts the choruses from 1. -->
     <string name="relief_jump_a11y">Aller au refrain %1$d</string>
+    <!-- Screen reader name of the seek bar drawn as the track's shape. -->
     <string name="relief_position_a11y">Position dans le titre</string>
 </resources>

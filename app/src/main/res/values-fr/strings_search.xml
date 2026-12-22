@@ -19,6 +19,10 @@
     <string name="search_section_artists">Artistes</string>
     <string name="search_section_albums">Albums</string>
     <string name="search_section_playlists">Playlists</string>
+    <plurals name="search_playlists_show_more">
+        <item quantity="one">Afficher %1$d autre playlist</item>
+        <item quantity="other">Afficher %1$d autres playlists</item>
+    </plurals>
     <!-- Recent searches, shown while the search field is focused and empty. -->
     <string name="search_recent_title">Recherches récentes</string>
     <string name="search_recent_clear_all">Tout effacer</string>
@@ -29,7 +33,7 @@
     <string name="search_mood_radio_hint">Puise dans toutes vos sources</string>
     <!-- Content description of one mood tile. %1$s is the mood's name. -->
     <string name="search_mood_radio_start">Lancer la radio %1$s</string>
-    <!-- Beside "Surprise me": a radio started from the liked songs, shuffled. -->
+    <!-- Beside "Surprise me": a radio started from the liked songs, shuffled. Read aloud; the button shows a heart. -->
     <string name="search_liked_radio">Radio de mes favoris</string>
     <!-- Every source the search asked failed to answer, and nothing on the device matched. -->
     <string name="search_failed_title">La recherche n’a pas abouti</string>
@@ -37,8 +41,4 @@
     <string name="search_retry">Réessayer</string>
     <!-- Some sources answered and some did not. %1$s is the list of source names that did not. -->
     <string name="search_sources_unanswered">Certaines sources n’ont pas répondu : %1$s</string>
-    <plurals name="search_playlists_show_more">
-        <item quantity="one">Afficher %1$d autre playlist</item>
-        <item quantity="other">Afficher %1$d autres playlists</item>
-    </plurals>
 </resources>

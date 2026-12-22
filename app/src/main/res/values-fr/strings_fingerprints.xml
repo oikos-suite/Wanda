@@ -14,12 +14,12 @@
         <item quantity="one">titre reconnaissable</item>
         <item quantity="other">titres reconnaissables</item>
     </plurals>
-    <!-- %1$s is the title of the song being measured. -->
+    <!-- %1$s is the title of the song being analysed. -->
     <string name="fp_measuring_track">Analyse de : %1$s</string>
-    <!-- Icon button beside pause, opening the rules of when measuring runs. -->
+    <!-- Icon button beside pause, opening the rules of when analysing runs. -->
     <string name="fp_when_to_measure">Quand analyser</string>
     <string name="fp_by_source">Par source</string>
-    <!-- Measured songs out of all songs of a source. -->
+    <!-- Analysed songs out of all songs of a source. -->
     <string name="fp_source_count">%1$d / %2$d</string>
     <string name="fp_source_server">Bibliothèque Subsonic</string>
     <string name="fp_source_server_sub">La musique de votre serveur</string>
@@ -28,22 +28,22 @@
     <string name="fp_source_online_sub">YouTube Music</string>
     <string name="fp_pause_measuring">Mettre en pause</string>
     <string name="fp_resume_measuring">Reprendre l’analyse</string>
-    <!-- Ce que fait l’analyse en ce moment : une ligne sous le compteur, toujours affichée. -->
+    <!-- What the analysis is doing now: one line under the count, always shown. -->
     <string name="fp_status_done">Tout est analysé. Les nouveaux titres le seront automatiquement.</string>
     <string name="fp_status_retry_later">Tout le reste est analysé. Les titres ci-dessous seront réessayés.</string>
     <string name="fp_status_waiting_network">En attente du Wi-Fi pour continuer. Vous pouvez autoriser les données mobiles dans « Quand analyser ».</string>
     <string name="fp_status_waiting_battery">En pause tant que la batterie est faible. Reprend tout seul.</string>
     <string name="fp_status_no_model">En attente du modèle de reconnaissance ci-dessous.</string>
+    <!-- Songs still to analyse, none being analysed this second. -->
     <plurals name="fp_status_starting">
         <item quantity="one">%1$d titre restant. Démarrage…</item>
-        <item quantity="many">%1$d titres restants. Démarrage…</item>
         <item quantity="other">%1$d titres restants. Démarrage…</item>
     </plurals>
+    <!-- %1$d songs analysed at the same time (on the charger), %2$s the title of one of them. -->
     <string name="fp_measuring_parallel">%1$d à la fois · %2$s</string>
-
+    <!-- Songs that could not be analysed, by reason. -->
     <plurals name="fp_failures_title">
         <item quantity="one">%1$d titre non analysé</item>
-        <item quantity="many">%1$d titres non analysés</item>
         <item quantity="other">%1$d titres non analysés</item>
     </plurals>
     <string name="fp_failure_unreachable">Source injoignable</string>
@@ -56,10 +56,11 @@
     <string name="fp_failure_error_sub">Un problème est survenu pendant l’analyse</string>
     <string name="fp_failures_retry_note">Réessayés automatiquement, un peu plus tard à chaque fois.</string>
     <string name="fp_retry_now">Réessayer maintenant</string>
+    <!-- One reason and its count in an opened source: "Source unreachable (2)". -->
     <string name="fp_failure_part">%1$s (%2$d)</string>
+    <!-- %1$d songs of this source not analysed (the quantity); %2$s the reasons, joined. -->
     <plurals name="fp_source_failures">
         <item quantity="one">%1$d non analysé : %2$s</item>
-        <item quantity="many">%1$d non analysés : %2$s</item>
         <item quantity="other">%1$d non analysés : %2$s</item>
     </plurals>
     <string name="fp_source_deezer">Deezer</string>
@@ -68,7 +69,7 @@
     <string name="fp_source_other">Autres sources</string>
     <string name="fp_source_other_sub">Tout ce que vous écoutez d’autre</string>
     <string name="fp_section_other_sub">Analysés dès qu’ils peuvent être lus en streaming</string>
-    <!-- Measuring notification. %1$d songs measured of %2$d in this sweep, across its batches (the quantity). -->
+    <!-- Analysing notification. %1$d songs analysed of %2$d in this sweep, across its batches (the quantity). -->
     <plurals name="notif_measuring_progress">
         <item quantity="one">%1$d titre sur %2$d</item>
         <item quantity="other">%1$d titres sur %2$d</item>
