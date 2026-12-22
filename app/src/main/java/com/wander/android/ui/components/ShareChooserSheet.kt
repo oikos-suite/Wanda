@@ -17,6 +17,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
 
@@ -61,7 +62,7 @@ internal fun ShareChooserSheet(
                     leadingContent = {
                         Icon(Icons.AutoMirrored.Rounded.Send, contentDescription = null)
                     },
-                    modifier = Modifier.fillMaxWidth().clickable(onClick = send)
+                    modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = send)
                 )
             }
 
@@ -69,7 +70,7 @@ internal fun ShareChooserSheet(
                 headlineContent = { Text(stringResource(R.string.common_share_link)) },
                 supportingContent = { Text(stringResource(R.string.common_public_link_anyone_can_open)) },
                 leadingContent = { Icon(Icons.Rounded.Link, contentDescription = null) },
-                modifier = Modifier.fillMaxWidth().clickable(onClick = onShareLink)
+                modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onShareLink)
             )
         }
     }

@@ -24,6 +24,7 @@ import com.wander.android.R
 import com.wander.android.core.security.ScrobbleAccount
 import com.wander.android.data.repository.ScrobbleService
 import com.wander.android.ui.components.GroupedCard
+import com.wander.android.ui.components.text
 
 /**
  * ListenBrainz and Last.fm. Each is off until connected, which is the consent; once connected it
@@ -91,9 +92,9 @@ internal fun ScrobblingSection(viewModel: ScrobblingViewModel = hiltViewModel())
     Column {
         SettingsSection(stringResource(R.string.scrobbling_section))
         GroupedCard(items = rows)
-        signedOut.forEach { (service, reason) ->
+        signedOut.keys.forEach { service ->
             Text(
-                text = stringResource(R.string.scrobbling_signed_out, stringResource(service.label), reason),
+                text = stringResource(R.string.scrobbling_signed_out, stringResource(service.label)),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)
@@ -102,7 +103,7 @@ internal fun ScrobblingSection(viewModel: ScrobblingViewModel = hiltViewModel())
         if (step == LastFmStep.Idle && !connectingListenBrainz) {
             error?.let {
                 Text(
-                    text = stringResource(R.string.scrobbling_failed, it),
+                    text = stringResource(R.string.scrobbling_failed, it.text()),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)

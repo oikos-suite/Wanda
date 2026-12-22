@@ -15,5 +15,5 @@
     </plurals>
     <string name="home_time_nothing_message">Aucune écoute enregistrée sur ce téléphone dans l’heure et demie autour de ce moment.</string>
     <string name="home_time_play_all">Rejouer ce moment</string>
-    <string name="home_time_open_a11y">Remonter le temps : %1$s</string>
+    <string name="home_time_open_a11y">Remonter le temps : %1$s</string>
 </resources>

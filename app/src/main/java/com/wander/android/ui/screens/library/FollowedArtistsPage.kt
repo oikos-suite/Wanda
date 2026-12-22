@@ -1,7 +1,6 @@
 package com.wander.android.ui.screens.library
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,7 +14,6 @@ import androidx.compose.material.icons.rounded.Person
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.unit.dp
@@ -23,6 +21,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wander.android.R
 import com.wander.android.ui.components.ContentSwap
+import com.wander.android.ui.components.EmptyPage
 import com.wander.android.ui.components.EmptyState
 import com.wander.android.ui.components.ScrollToTopOnReselect
 import com.wander.android.ui.components.arrives
@@ -76,14 +75,14 @@ private fun FollowedArtists(
             userScrollEnabled = false,
             modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)
         ) { items(LOADING_FACES) { FollowedArtistSkeleton() } }
-        FollowedArtistsState.NotPaired -> Centered {
+        FollowedArtistsState.NotPaired -> EmptyPage(contentPadding.nestedListInset()) {
             EmptyState(
                 title = R.string.library_followed_not_paired_title,
                 message = R.string.library_followed_not_paired_message,
                 icon = Icons.Rounded.Person
             )
         }
-        FollowedArtistsState.Failed -> Centered {
+        FollowedArtistsState.Failed -> EmptyPage(contentPadding.nestedListInset()) {
             EmptyState(
                 title = R.string.library_followed_failed_title,
                 message = R.string.library_followed_failed_message,
@@ -93,7 +92,7 @@ private fun FollowedArtists(
             )
         }
         is FollowedArtistsState.Loaded -> if (current.artists.isEmpty()) {
-            Centered {
+            EmptyPage(contentPadding.nestedListInset()) {
                 EmptyState(
                     title = R.string.library_followed_empty_title,
                     message = R.string.library_followed_empty_message,
@@ -133,11 +132,6 @@ private fun followedSummary(loaded: FollowedArtistsState.Loaded): String {
     val followed = pluralStringResource(R.plurals.library_followed_count, count, count)
     if (loaded.fresh == 0) return followed
     return followed + " · " + pluralStringResource(R.plurals.library_followed_fresh, loaded.fresh, loaded.fresh)
-}
-
-@Composable
-private fun Centered(content: @Composable () -> Unit) {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { content() }
 }
 
 private const val GRID_COLUMNS = 3

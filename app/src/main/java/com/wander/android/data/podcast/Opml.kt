@@ -1,6 +1,7 @@
 package com.wander.android.data.podcast
 
 import android.util.Xml
+import com.wander.android.R
 import org.xmlpull.v1.XmlPullParser
 import org.xmlpull.v1.XmlSerializer
 import java.io.StringWriter
@@ -28,7 +29,7 @@ object Opml {
                 }
             }
         }
-        if (!sawOpml) throw FeedParseException("Not an OPML file")
+        if (!sawOpml) throw FeedParseException("Not an OPML file", R.string.reason_opml_unreadable)
         return feeds
     }
 

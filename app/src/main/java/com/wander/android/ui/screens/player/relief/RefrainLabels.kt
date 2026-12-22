@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import kotlin.math.roundToInt
@@ -45,7 +46,7 @@ internal fun RefrainLabels(
                     maxLines = 1,
                     modifier = Modifier
                         .clip(CircleShape)
-                        .clickable(enabled = enabled) { onJump(index) }
+                        .clickable(role = Role.Button, enabled = enabled) { onJump(index) }
                         .padding(end = 4.dp)
                 )
             }

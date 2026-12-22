@@ -28,10 +28,10 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.lerp
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.wander.android.R
 
 /**
@@ -53,7 +53,6 @@ internal fun SubPageHeader(
     subtitle: String? = null,
     backIcon: ImageVector = Icons.AutoMirrored.Rounded.ArrowBack,
     backLabel: String = stringResource(R.string.common_back),
-    titleStyle: TextStyle = MaterialTheme.typography.headlineMedium,
     lifted: Boolean = false,
     trailing: @Composable RowScope.() -> Unit = {}
 ) {
@@ -62,6 +61,7 @@ internal fun SubPageHeader(
         animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
         label = "subPageHeaderLift"
     )
+    val restingTitle = MaterialTheme.typography.headlineMedium
     val liftedTitle = MaterialTheme.typography.titleLarge
     // Inside a [SubPageLayout] with glass on, the rows run on under the header: the bar is glass.
     val glass = LocalHeaderGlass.current
@@ -77,11 +77,10 @@ internal fun SubPageHeader(
         ) {
             RoundBackButton(onClick = onBack, icon = backIcon, label = backLabel)
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                FittedText(
                     text = title,
-                    style = if (lift == 0f) titleStyle else lerp(titleStyle, liftedTitle, lift),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    style = if (lift == 0f) restingTitle else lerp(restingTitle, liftedTitle, lift),
+                    smallest = SmallestTitle
                 )
                 if (subtitle != null) {
                     Text(
@@ -145,6 +144,9 @@ internal fun RoundBackButton(
         Icon(icon, contentDescription = label, modifier = Modifier.padding(12.dp))
     }
 }
+
+/** How far a page's name shrinks before it is cut: still clearly the largest text in its bar. */
+internal val SmallestTitle = 16.sp
 
 private val HairlineWidth = 1.dp
 private const val HAIRLINE_ALPHA = 0.6f

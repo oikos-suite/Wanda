@@ -1,10 +1,14 @@
 package com.wander.android.data.repository
 
+import android.util.Log
+import com.wander.android.R
 import com.wander.android.core.database.dao.TrackDao
 import com.wander.android.core.database.entity.TrackEntity
 import com.wander.android.core.security.SecureStorage
 import com.wander.android.core.sync.ContentHasher
 import com.wander.android.core.sync.MediaStoreWriter
+import com.wander.android.core.text.UiText
+import com.wander.android.core.text.uiText
 import com.wander.android.data.sources.agro.AgroLibraryApi
 import com.wander.android.data.sources.agro.AgroUploader
 import com.wander.android.data.sources.agro.MissingTrack
@@ -63,8 +67,8 @@ class LibrarySyncRepository @Inject internal constructor(
     private val _progress = MutableStateFlow(SyncProgress())
     val progress: StateFlow<SyncProgress> = _progress.asStateFlow()
 
-    private val _errors = MutableSharedFlow<String>(extraBufferCapacity = 1)
-    val errors: SharedFlow<String> = _errors.asSharedFlow()
+    private val _errors = MutableSharedFlow<UiText>(extraBufferCapacity = 1)
+    val errors: SharedFlow<UiText> = _errors.asSharedFlow()
 
     val pendingUploadCount: Flow<Int> = trackDao.countPendingUploadFlow()
     val syncedCount: Flow<Int> = trackDao.countSyncedFlow()
@@ -160,9 +164,10 @@ class LibrarySyncRepository @Inject internal constructor(
                     uploaded++
                 }
                 is UploadOutcome.Partial -> Unit
-                is UploadOutcome.Failed -> _errors.tryEmit(
-                    "Couldn't upload \"${track.title}\": ${outcome.reason}"
-                )
+                is UploadOutcome.Failed -> {
+                    Log.w(TAG, "upload failed: ${outcome.reason}")
+                    _errors.tryEmit(uiText(R.string.sync_upload_failed, track.title))
+                }
             }
         }
 
@@ -174,7 +179,7 @@ class LibrarySyncRepository @Inject internal constructor(
     private suspend fun triggerNavidromeScan() {
         if (!secureStorage.navidromeConfigured.value) return
         navidromeSource.startScan().onFailure {
-            android.util.Log.i(TAG, "Navidrome scan trigger failed; its own scan will pick these up")
+            Log.i(TAG, "Navidrome scan trigger failed; its own scan will pick these up")
         }
     }
 

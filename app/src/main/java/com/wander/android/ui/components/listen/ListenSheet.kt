@@ -28,6 +28,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -123,10 +124,9 @@ private fun Listening(readiness: IndexReadiness, audioLevel: Float = 0f) {
     Text(
         text = when (readiness) {
             is IndexReadiness.Ready ->
-                "Hold it near the music. Matching against ${readiness.trackCount} " +
-                    "${if (readiness.trackCount == 1) "track" else "tracks"} measured on this device."
-            IndexReadiness.Empty -> INDEX_FILLING
-            IndexReadiness.ModelMissing -> MODEL_MISSING
+                pluralStringResource(R.plurals.listen_matching, readiness.trackCount, readiness.trackCount)
+            IndexReadiness.Empty -> stringResource(R.string.listen_index_filling)
+            IndexReadiness.ModelMissing -> stringResource(R.string.listen_model_missing)
         },
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -155,10 +155,9 @@ private fun Identifying(readiness: IndexReadiness) {
     Text(
         text = when (readiness) {
             is IndexReadiness.Ready ->
-                "Searching ${readiness.trackCount} " +
-                    "${if (readiness.trackCount == 1) "track" else "tracks"} measured on this device."
-            IndexReadiness.Empty -> INDEX_FILLING
-            IndexReadiness.ModelMissing -> MODEL_MISSING
+                pluralStringResource(R.plurals.listen_searching, readiness.trackCount, readiness.trackCount)
+            IndexReadiness.Empty -> stringResource(R.string.listen_index_filling)
+            IndexReadiness.ModelMissing -> stringResource(R.string.listen_model_missing)
         },
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -207,12 +206,9 @@ private fun NoMatch(readiness: IndexReadiness, onRetry: () -> Unit) {
     Text(
         text = when (readiness) {
             is IndexReadiness.Ready ->
-                "That is not one of the ${readiness.trackCount} tracks measured on this device — " +
-                    "or the room was too loud to hear it clearly. Getting closer to the speaker " +
-                    "helps most."
-            IndexReadiness.Empty -> "Nothing is measured yet, so there was nothing to match " +
-                "against. $INDEX_FILLING"
-            IndexReadiness.ModelMissing -> MODEL_MISSING
+                pluralStringResource(R.plurals.listen_no_match, readiness.trackCount, readiness.trackCount)
+            IndexReadiness.Empty -> stringResource(R.string.listen_index_filling)
+            IndexReadiness.ModelMissing -> stringResource(R.string.listen_model_missing)
         },
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -220,22 +216,6 @@ private fun NoMatch(readiness: IndexReadiness, onRetry: () -> Unit) {
     )
     TextButton(onClick = onRetry, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.common_listen_again)) }
 }
-
-/**
- * Says "in the background", not "while charging".
- *
- * `FingerprintIndexing` asks for battery-not-low on an unmetered network and deliberately does not
- * require charging, so the old wording sent people off to plug the phone in and wait for something
- * that was already happening.
- */
-private const val INDEX_FILLING =
-    "Recognition works on music saved to this device, and the index is being built in the " +
-        "background — Settings › Fingerprints shows how far it has got."
-
-/** The one state waiting will not fix, so it asks for the download instead of counselling patience. */
-private const val MODEL_MISSING =
-    "The recognition model has not been downloaded yet, so there is nothing to match against. " +
-        "Settings › Fingerprints will fetch it — about 35 MB, once."
 
 @Composable
 private fun Failed(onRetry: () -> Unit) {

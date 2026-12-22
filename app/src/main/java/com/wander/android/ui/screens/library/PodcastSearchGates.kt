@@ -2,13 +2,10 @@ package com.wander.android.ui.screens.library
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -17,10 +14,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
+import com.wander.android.ui.components.SecretField
 
 /**
  * The first thing a listener sees on the search screen, until they say yes: what is sent, to whom,
@@ -46,6 +43,8 @@ internal fun PodcastSearchConsent(onAllow: () -> Unit) {
 internal fun PodcastSearchKeyForm(onSave: (key: String, secret: String) -> Unit) {
     var key by remember { mutableStateOf("") }
     var secret by remember { mutableStateOf("") }
+    val ready = key.isNotBlank() && secret.isNotBlank()
+    val submit = { if (ready) onSave(key, secret) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(24.dp)) {
         Text(stringResource(R.string.podcasts_search_keys_title), style = MaterialTheme.typography.titleLarge)
         Text(
@@ -53,25 +52,21 @@ internal fun PodcastSearchKeyForm(onSave: (key: String, secret: String) -> Unit)
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        OutlinedTextField(
+        SecretField(
             value = key,
             onValueChange = { key = it },
-            singleLine = true,
-            label = { Text(stringResource(R.string.podcasts_search_key)) },
-            modifier = Modifier.fillMaxWidth()
+            label = stringResource(R.string.podcasts_search_key),
+            imeAction = ImeAction.Next
         )
-        OutlinedTextField(
+        SecretField(
             value = secret,
             onValueChange = { secret = it },
-            singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-            label = { Text(stringResource(R.string.podcasts_search_secret)) },
-            modifier = Modifier.fillMaxWidth()
+            label = stringResource(R.string.podcasts_search_secret),
+            onDone = submit
         )
         Button(
-            onClick = { onSave(key, secret) },
-            enabled = key.isNotBlank() && secret.isNotBlank(),
+            onClick = submit,
+            enabled = ready,
             shapes = ButtonDefaults.shapes()
         ) { Text(stringResource(R.string.podcasts_search_keys_save)) }
     }

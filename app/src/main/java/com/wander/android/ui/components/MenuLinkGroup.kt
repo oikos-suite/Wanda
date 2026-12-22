@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
@@ -38,13 +39,13 @@ internal fun MenuLinkGroup(actions: List<MenuAction>, modifier: Modifier = Modif
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(LinkHeight)
+                    .heightIn(min = LinkHeight)
                     .trackPress(morph)
                     .clip(morph.shape(index, actions.size))
                     .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                    .clickable(onClick = action.onClick)
+                    .clickable(role = Role.Button, onClick = action.onClick)
                     .pressShrink(morph)
-                    .padding(start = 10.dp, end = 12.dp)
+                    .padding(start = 10.dp, end = 12.dp, top = 6.dp, bottom = 6.dp)
             ) {
                 Box(
                     contentAlignment = Alignment.Center,
@@ -79,7 +80,7 @@ private fun LinkText(action: MenuAction, modifier: Modifier) {
             Text(
                 action.label,
                 style = MaterialTheme.typography.bodyLarge,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
             return@Column
@@ -90,7 +91,12 @@ private fun LinkText(action: MenuAction, modifier: Modifier) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1
         )
-        Text(detail, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(
+            text = detail,
+            style = MaterialTheme.typography.bodyLarge,
+            maxLines = if (largeText()) 2 else 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 

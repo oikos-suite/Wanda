@@ -13,6 +13,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
@@ -37,7 +38,7 @@ internal fun ArtistBio(bio: String?, genres: List<String> = emptyList(), modifie
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clickable { expanded = !expanded }
+            .clickable(role = Role.Button) { expanded = !expanded }
             .padding(horizontal = 20.dp, vertical = 8.dp)
             .animateContentSize()
     ) {

@@ -1,22 +1,19 @@
 package com.wander.android.ui.screens.settings
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -34,29 +31,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.data.importer.PlatformType
+import com.wander.android.ui.components.GroupedOuterRadius
+import com.wander.android.ui.components.instantPress
 import com.wander.android.ui.components.rememberPressMorphShape
 import com.wander.android.ui.components.rememberPressScale
-import com.wander.android.ui.components.instantPress
 import com.wander.android.ui.screens.importer.PlatformIcon
 
-private val HeroCardShape = RoundedCornerShape(
-    topStart = 28.dp,
-    topEnd = 14.dp,
-    bottomEnd = 28.dp,
-    bottomStart = 14.dp
-)
-
 /**
- * Material 3 Expressive hero card launching the playlist importer.
- *
- * Employs Wanda's signature asymmetric geometry, dynamic squircle-to-circle emblem morphing,
- * spring press scaling, and full-capsule platform tags.
+ * The way into the playlist importer: a card on the settings' own ground and corners, with the
+ * emblem that rounds off under the finger and every service it reads from in view.
  */
 @Composable
 internal fun PlaylistImportHeroCard(
@@ -72,24 +61,16 @@ internal fun PlaylistImportHeroCard(
         isPressed = isPressed
     )
 
-    val containerBrush = Brush.linearGradient(
-        listOf(
-            MaterialTheme.colorScheme.surfaceContainerHigh,
-            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.28f)
-        )
-    )
-    val borderStroke = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.18f))
-
     Box(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 6.dp)
             .scale(scale)
-            .clip(HeroCardShape)
-            .border(borderStroke, HeroCardShape)
-            .background(containerBrush)
+            .clip(RoundedCornerShape(GroupedOuterRadius))
+            .background(MaterialTheme.colorScheme.surfaceContainer)
             .instantPress(interactionSource)
             .clickable(
+                role = Role.Button,
                 interactionSource = interactionSource,
                 indication = null,
                 onClick = onOpenImport
@@ -120,7 +101,7 @@ internal fun PlaylistImportHeroCard(
                         Icon(
                             imageVector = Icons.Rounded.Download,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.size(24.dp)
                         )
                     }
@@ -160,26 +141,21 @@ internal fun PlaylistImportHeroCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            LazyRow(
+            FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.padding(top = 2.dp)
             ) {
-                items(
-                    listOf(
-                        PlatformType.SPOTIFY,
-                        PlatformType.DEEZER,
-                        PlatformType.YOUTUBE,
-                        PlatformType.APPLE_MUSIC,
-                        PlatformType.PLAIN_TEXT
-                    )
-                ) { platform ->
+                listOf(
+                    PlatformType.SPOTIFY,
+                    PlatformType.DEEZER,
+                    PlatformType.YOUTUBE,
+                    PlatformType.APPLE_MUSIC,
+                    PlatformType.PLAIN_TEXT
+                ).forEach { platform ->
                     Surface(
                         shape = CircleShape,
-                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                        border = BorderStroke(
-                            1.dp,
-                            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
-                        )
+                        color = MaterialTheme.colorScheme.surfaceContainerHighest
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,

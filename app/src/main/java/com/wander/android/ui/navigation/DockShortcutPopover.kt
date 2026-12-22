@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
@@ -110,7 +111,7 @@ private fun ShortcutRow(shortcut: DockShortcut, hovered: Boolean, onClick: () ->
             .padding(horizontal = 8.dp)
             .clip(RoundedCornerShape(RowCorner))
             .background(fill)
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 12.dp)
     ) {
         Icon(

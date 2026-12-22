@@ -179,7 +179,9 @@ private fun TravellingTitle(
     heroMaxLines: Int,
     barStyle: TextStyle
 ) {
-    val sizeRatio = barStyle.fontSize.value / heroStyle.fontSize.value
+    // Measured on the glass: Android enlarges small text more than large, so with a big system text
+    // size the two styles are closer to each other than their sp say.
+    val sizeRatio = with(LocalDensity.current) { barStyle.fontSize.toPx() / heroStyle.fontSize.toPx() }
     // Where the docked copy's centre ends up depends on its own measured width, which the hero
     // copy has to aim for too.
     var dockedWidth by remember { mutableFloatStateOf(0f) }

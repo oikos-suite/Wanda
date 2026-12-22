@@ -3,7 +3,7 @@
     <!-- Settings → Connections: what each source row says about its account. -->
     <string name="settings_connected_to">Connecté à %1$s</string>
     <string name="settings_ready_to_sign_in">Prêt à se connecter</string>
-    <string name="settings_not_connected">Not connected</string>
+    <string name="settings_not_connected">Non connecté</string>
     <string name="settings_signed_in">Connecté</string>
     <string name="settings_signed_in_as">Connecté en tant que %1$s</string>
     <string name="settings_signed_out">Déconnecté</string>
@@ -13,7 +13,7 @@
     <string name="settings_share_domain_listen">%1$s/listen</string>
     <string name="settings_share_domain_default">Par défaut</string>
     <!-- Settings → Playback & storage: how much the streaming cache holds, e.g. "1.2 GB in use". -->
-    <string name="settings_cache_in_use">%1$s in use</string>
+    <string name="settings_cache_in_use">%1$s utilisés</string>
     <!-- Agro pairing dialog. -->
     <string name="agro_pairing_title_connected">Connecté</string>
     <string name="agro_pairing_title_registered">Compte créé</string>
@@ -27,7 +27,7 @@
     <string name="agro_pairing_camera_failed">Impossible d’ouvrir l’appareil photo</string>
     <string name="agro_pairing_have_account">J’ai déjà un compte</string>
     <string name="agro_pairing_create_on_server">Créer un compte sur ce serveur</string>
-    <string name="agro_paired_petname">Vos autres appareils verront celui-ci comme « %1$s ». Il a son propre jeton, que vous pouvez révoquer depuis le serveur sans changer votre phrase secrète.</string>
+    <string name="agro_paired_petname">Vos autres appareils verront celui-ci comme « %1$s ». Il a son propre jeton, que vous pouvez révoquer depuis le serveur sans changer votre phrase secrète.</string>
     <!-- The name this phone goes by on the Agro server until the user renames it. Must match the label sent at pairing. -->
     <!-- Agro devices list. -->
     <string name="agro_device_listening_now">Écoute en ce moment</string>
@@ -35,23 +35,22 @@
     <string name="agro_device_resuming">Reprise…</string>
     <string name="agro_device_continue_here">Continuer ici</string>
     <!-- Backup passphrase dialog. -->
-    <string name="backup_passphrase_choose">Choose a passphrase</string>
+    <string name="backup_passphrase_choose">Choisissez une phrase secrète</string>
     <string name="backup_passphrase_enter">Saisissez la phrase secrète</string>
-    <string name="backup_passphrase_export_explain">La sauvegarde contient les mots de passe de vos serveurs et vos jetons de connexion : elle est donc chiffrée avec cette phrase secrète. Personne ne peut la retrouver pour vous ; sans elle, le fichier ne pourra plus être ouvert.</string>
+    <string name="backup_passphrase_export_explain">La sauvegarde contient les mots de passe de vos serveurs et vos jetons de connexion : elle est donc chiffrée avec cette phrase secrète. Personne ne peut la retrouver pour vous ; sans elle, le fichier ne pourra plus être ouvert.</string>
     <string name="backup_passphrase_import_explain">La phrase secrète utilisée pour créer cette sauvegarde.</string>
     <string name="backup_export">Exporter</string>
     <string name="backup_import">Importer</string>
     <!-- Backup results: the action that failed, then why. -->
-    <string name="backup_export_failed">Échec de l’export : %1$s</string>
-    <string name="backup_import_failed">Échec de l’import : %1$s</string>
-    <string name="backup_wrong_passphrase_or_damaged">phrase secrète incorrecte, ou fichier endommagé</string>
-    <string name="backup_file_unreadable">le fichier n’a pas pu être lu</string>
+    <string name="backup_export_failed">Échec de l’export. %1$s</string>
+    <string name="backup_import_failed">Échec de l’import. %1$s</string>
+    <string name="backup_wrong_passphrase_or_damaged">Phrase secrète incorrecte, ou fichier abîmé.</string>
     <!-- Duplicate merge preview. -->
-    <string name="merge_review_different_albums">Albums différents : %1$s</string>
-    <string name="merge_review_lengths_differ">Durées différentes : %1$d s d’écart</string>
+    <string name="merge_review_different_albums">Albums différents : %1$s</string>
+    <string name="merge_review_lengths_differ">Durées différentes : %1$d s d’écart</string>
     <plurals name="merge_kept_apart">
-        <item quantity="one">%1$d paire gardée à part</item>
-        <item quantity="other">%1$d paires gardées à part</item>
+        <item quantity="one">%1$d paire gardée séparée</item>
+        <item quantity="other">%1$d paires gardées séparées</item>
     </plurals>
     <plurals name="merge_rows_become_recordings">
         <item quantity="one">%1$d ligne deviendrait %2$d enregistrements</item>
@@ -62,15 +61,15 @@
         <item quantity="other">%1$d lignes réunies</item>
     </plurals>
     <plurals name="merge_split_likes">
-        <item quantity="one">%1$d j’aime partagé entre plusieurs copies</item>
-        <item quantity="other">%1$d j’aime partagés entre plusieurs copies</item>
+        <item quantity="one">%1$d favori réparti entre plusieurs copies</item>
+        <item quantity="other">%1$d favoris répartis entre plusieurs copies</item>
     </plurals>
     <plurals name="merge_worth_checking">
         <item quantity="one">%1$d à vérifier</item>
         <item quantity="other">%1$d à vérifier</item>
     </plurals>
     <!-- Duplicates page: under the title. -->
-    <string name="merge_nothing_written_yet">Rien n’est encore écrit</string>
+    <string name="merge_nothing_written_yet">Rien n’est encore enregistré</string>
     <!-- Pill on a rendition: keep it apart from the rest of its group. -->
     <string name="merge_split">Séparer</string>
     <!-- Pill on a kept-apart pair: let the matcher merge them again. -->

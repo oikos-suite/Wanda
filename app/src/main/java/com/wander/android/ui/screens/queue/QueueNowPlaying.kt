@@ -22,11 +22,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.player.TurningCookiePlayButton
+import com.wander.android.ui.components.scrollingTitle
 import com.wander.android.ui.theme.heroOverline
 
 /**
@@ -81,6 +83,7 @@ private fun NowPlayingLine(
     // when there is no row to act on, rather than a control that does nothing.
     val longPress = onLongPressTrack?.let { open ->
         Modifier.combinedClickable(
+            role = Role.Button,
             interactionSource = remember { MutableInteractionSource() },
             indication = null,
             onClick = {},
@@ -110,8 +113,8 @@ private fun NowPlayingLine(
                 style = MaterialTheme.typography.headlineSmallEmphasized,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 2.dp)
+                overflow = TextOverflow.Clip,
+                modifier = Modifier.padding(top = 2.dp).scrollingTitle()
             )
             if (track.artist.isNotBlank()) {
                 Text(

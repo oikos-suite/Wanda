@@ -1,13 +1,13 @@
 package com.wander.android.ui.components
 
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import com.wander.android.ui.theme.WandaShapes
 
 /**
  * Every small menu that opens off a button: a round-cornered card on the raised tone, lifted a
@@ -32,4 +32,4 @@ fun WandaMenu(
     content = content
 )
 
-private val MenuShape = RoundedCornerShape(20.dp)
+private val MenuShape = WandaShapes.medium

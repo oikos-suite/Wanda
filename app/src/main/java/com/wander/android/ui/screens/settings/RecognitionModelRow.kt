@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.GraphicEq
@@ -23,6 +22,7 @@ import com.wander.android.core.audio.fingerprint.EmbeddingModelManager
 import com.wander.android.ui.components.ActionEmphasis
 import com.wander.android.ui.components.PillButton
 import com.wander.android.ui.components.RoundBadge
+import com.wander.android.ui.components.text
 
 /**
  * The neural recognition model, while it is not there yet: downloaded on demand, not shipped in
@@ -34,7 +34,7 @@ import com.wander.android.ui.components.RoundBadge
 internal fun RecognitionModelRow(state: EmbeddingModelManager.State, onDownload: () -> Unit) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainer,
-        shape = RoundedCornerShape(26.dp),
+        shape = MaterialTheme.shapes.large,
         modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp)
     ) {
         Column(modifier = Modifier.padding(start = 12.dp, end = 16.dp, top = 14.dp, bottom = 14.dp)) {
@@ -81,7 +81,7 @@ internal fun RecognitionModelRow(state: EmbeddingModelManager.State, onDownload:
 private fun modelLine(state: EmbeddingModelManager.State): String = when (state) {
     is EmbeddingModelManager.State.Downloading ->
         stringResource(R.string.fp_model_downloading, (state.fraction * PERCENT).toInt())
-    is EmbeddingModelManager.State.Failed -> state.message
+    is EmbeddingModelManager.State.Failed -> state.reason.text()
     else -> stringResource(R.string.fp_model_absent, EmbeddingModelManager.APPROX_MB)
 }
 

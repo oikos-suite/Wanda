@@ -2,6 +2,8 @@ package com.wander.android.core.backup
 
 import android.os.Build
 import com.wander.android.BuildConfig
+import com.wander.android.R
+import com.wander.android.core.network.UserFacingException
 import com.wander.android.core.security.AgroVault
 import com.wander.android.core.security.SecureStorage
 import com.wander.android.data.sources.agro.AgroVaultApi
@@ -56,7 +58,7 @@ internal class CloudBackupStore @Inject constructor(
                 BackupCodec.sealWithVaultKey(json, key).also { packed ->
                     val reopened = BackupCodec.openWithVaultKey(packed, key).toVerifiedDocument()
                     if (reopened.manifest != document.manifest) {
-                        throw IOException("The backup did not open again as it was written")
+                        throw UserFacingException(R.string.reason_backup_unverified, "the sealed backup did not open")
                     }
                 }
             }
@@ -82,7 +84,7 @@ internal class CloudBackupStore @Inject constructor(
      */
     suspend fun unlock(passphrase: String) = withContext(Dispatchers.Default) {
         val envelope = api.keyEnvelope().getOrElse { throw it as? IOException ?: IOException(it.message, it) }
-            ?: throw IOException("Your account has no vault key yet. Pair once with your passphrase to create it.")
+            ?: throw UserFacingException(R.string.reason_vault_no_account_key, "no key envelope")
         secureStorage.agroVaultKey = AgroVault.unwrapWithPassphrase(passphrase, envelope.salt, envelope.wrapped)
     }
 
@@ -103,7 +105,7 @@ internal class CloudBackupStore @Inject constructor(
     /** Runs [block] with the backup subkey, wiped as soon as it is done. */
     private fun <T> withBackupKey(block: (ByteArray) -> T): T {
         val vaultKey = secureStorage.agroVaultKey
-            ?: throw IOException("This device holds no vault key — pair it with your passphrase first")
+            ?: throw UserFacingException(R.string.reason_vault_no_device_key, "no vault key on this device")
         val key = AgroVault.getBackupKey(vaultKey)
         return try {
             block(key)

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="listen_matching">
+        <item quantity="one">Approchez le téléphone de la musique. Comparaison avec le titre analysé sur cet appareil.</item>
+        <item quantity="other">Approchez le téléphone de la musique. Comparaison avec les %1$d titres analysés sur cet appareil.</item>
+        <item quantity="many">Approchez le téléphone de la musique. Comparaison avec les %1$d titres analysés sur cet appareil.</item>
+    </plurals>
+    <plurals name="listen_searching">
+        <item quantity="one">Recherche dans le titre analysé sur cet appareil.</item>
+        <item quantity="other">Recherche parmi les %1$d titres analysés sur cet appareil.</item>
+        <item quantity="many">Recherche parmi les %1$d titres analysés sur cet appareil.</item>
+    </plurals>
+    <plurals name="listen_no_match">
+        <item quantity="one">Ce n’est pas le titre analysé sur cet appareil, ou il y avait trop de bruit. Réessayez plus près de l’enceinte.</item>
+        <item quantity="other">Ce n’est aucun des %1$d titres analysés sur cet appareil, ou il y avait trop de bruit. Réessayez plus près de l’enceinte.</item>
+        <item quantity="many">Ce n’est aucun des %1$d titres analysés sur cet appareil, ou il y avait trop de bruit. Réessayez plus près de l’enceinte.</item>
+    </plurals>
+    <string name="listen_index_filling">Wanda reconnaît la musique enregistrée sur cet appareil et l’analyse encore en arrière-plan. L’avancement est affiché dans Paramètres › Lecture et stockage.</string>
+    <string name="listen_model_missing">La reconnaissance a besoin d’un modèle qui n’est pas encore téléchargé. Récupérez-le dans Paramètres › Lecture et stockage : environ 35 Mo, une seule fois.</string>
+</resources>

@@ -2,11 +2,12 @@ package com.wander.android.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -14,20 +15,22 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.wander.android.ui.theme.segmentLabel
 
 /**
  * A single-choice switch drawn as connected toggle buttons: tight inner corners while unchecked,
@@ -36,11 +39,11 @@ import androidx.compose.ui.unit.sp
  * Every switch on the social and statistics screens is one of these, so choosing between two lists
  * looks and moves the same everywhere.
  *
- * With [equalWidth] the buttons split the row and shrink their labels to fit. Without it each takes
- * the width of its own content, for a row that may be wider than the screen and is scrolled by its
- * caller — the source filter, whose length depends on how many backends are connected.
+ * With [equalWidth] the buttons split the row, and their labels share one size that fits the
+ * longest of them ([labelFit]). Without it each takes the width of its own content, for a row that
+ * may be wider than the screen and is scrolled by its caller — the source filter, whose length
+ * depends on how many backends are connected.
  */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun <T> ConnectedToggleButtons(
     options: List<T>,
@@ -50,7 +53,6 @@ internal fun <T> ConnectedToggleButtons(
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
     uncheckedContainer: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
-    checkIconGap: Dp = 6.dp,
     equalWidth: Boolean = true,
     enabled: Boolean = true,
     /**
@@ -60,52 +62,97 @@ internal fun <T> ConnectedToggleButtons(
      */
     leadingIcon: (@Composable (option: T, checked: Boolean) -> Unit)? = null
 ) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-        modifier = if (equalWidth) modifier.fillMaxWidth() else modifier
-    ) {
-        options.forEachIndexed { index, option ->
-            val checked = isChecked(option)
-            ToggleButton(
-                checked = checked,
-                onCheckedChange = { onSelect(option) },
-                enabled = enabled,
-                shapes = when (index) {
-                    0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                    options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-                },
-                colors = ToggleButtonDefaults.toggleButtonColors(
-                    containerColor = uncheckedContainer,
-                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    checkedContainerColor = MaterialTheme.colorScheme.primary,
-                    checkedContentColor = MaterialTheme.colorScheme.onPrimary
-                ),
-                modifier = (if (equalWidth) Modifier.weight(1f) else Modifier)
-                    .height(48.dp)
-                    .semantics { this.role = role }
-            ) {
-                if (leadingIcon != null) {
-                    leadingIcon(option, checked)
-                } else {
-                    ToggleCheck(checked, Modifier.padding(end = checkIconGap))
-                }
-                // One line: a label too long for its share of the row steps down instead of being cut.
-                val style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                BasicText(
-                    text = label(option),
-                    style = style.copy(color = LocalContentColor.current),
-                    maxLines = 1,
-                    softWrap = false,
-                    autoSize = if (equalWidth) {
-                        TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = style.fontSize)
-                    } else {
-                        null
+    val labels = options.map { label(it) }
+    val style = MaterialTheme.typography.segmentLabel
+    val row: @Composable (LabelFit) -> Unit = { fit ->
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+            modifier = if (equalWidth) Modifier.fillMaxWidth() else modifier
+        ) {
+            options.forEachIndexed { index, option ->
+                val checked = isChecked(option)
+                ConnectedToggle(
+                    checked = checked,
+                    onClick = { onSelect(option) },
+                    place = index to options.lastIndex,
+                    container = uncheckedContainer,
+                    enabled = enabled,
+                    padding = if (equalWidth) SharedPadding else ScrolledPadding,
+                    modifier = (if (equalWidth) Modifier.weight(1f) else Modifier).semantics { this.role = role }
+                ) {
+                    when {
+                        leadingIcon != null -> leadingIcon(option, checked)
+                        fit.showsCheck -> ToggleCheck(checked, Modifier.padding(end = CheckGap))
                     }
-                )
+                    Text(
+                        text = labels[index],
+                        style = fit.style,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
         }
     }
+    if (equalWidth) {
+        BoxWithConstraints(modifier.fillMaxWidth()) { row(labelFit(labels, style, maxWidth)) }
+    } else {
+        row(LabelFit(style, showsCheck = true))
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun ConnectedToggle(
+    checked: Boolean,
+    onClick: () -> Unit,
+    place: Pair<Int, Int>,
+    container: Color,
+    enabled: Boolean,
+    padding: Dp,
+    modifier: Modifier,
+    content: @Composable RowScope.() -> Unit
+) {
+    val (index, last) = place
+    ToggleButton(
+        checked = checked,
+        onCheckedChange = { onClick() },
+        enabled = enabled,
+        shapes = when (index) {
+            0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+            last -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+            else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+        },
+        colors = ToggleButtonDefaults.toggleButtonColors(
+            containerColor = container,
+            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            checkedContainerColor = MaterialTheme.colorScheme.primary,
+            checkedContentColor = MaterialTheme.colorScheme.onPrimary
+        ),
+        contentPadding = PaddingValues(horizontal = padding),
+        modifier = modifier.heightIn(min = 48.dp),
+        content = content
+    )
+}
+
+/** How every label of a row is written, and whether there is room for the chosen one's check. */
+private class LabelFit(val style: TextStyle, val showsCheck: Boolean)
+
+/**
+ * What fits [labels] into equal shares of [width]: full size with room for the check where there is
+ * some, full size without it where there is not (the fill and the pill shape already say which one
+ * is chosen), and the same smaller size for all of them where even that is too wide. One size for
+ * the row, because a chosen label drawn smaller than its neighbours looks like a mistake.
+ */
+@Composable
+private fun labelFit(labels: List<String>, style: TextStyle, width: Dp): LabelFit {
+    val gaps = ButtonGroupDefaults.ConnectedSpaceBetween * (labels.size - 1)
+    val share = (width - gaps) / labels.size - SharedPadding * 2
+    val widest = widestLabel(labels, style)
+    return LabelFit(
+        style = with(LocalDensity.current) { sharedLabelStyle(style, widest, share) },
+        showsCheck = widest + CheckSize + CheckGap <= share
+    )
 }
 
 /** One option chosen at a time. */
@@ -117,13 +164,12 @@ internal fun <T> ConnectedToggleGroup(
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
     uncheckedContainer: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
-    checkIconGap: Dp = 6.dp,
     equalWidth: Boolean = true,
     enabled: Boolean = true,
     leadingIcon: (@Composable (option: T, checked: Boolean) -> Unit)? = null
 ) = ConnectedToggleButtons(
     options, { it == selected }, Role.RadioButton, label, onSelect, modifier,
-    uncheckedContainer, checkIconGap, equalWidth, enabled, leadingIcon
+    uncheckedContainer, equalWidth, enabled, leadingIcon
 )
 
 /** The check a chosen toggle grows, animating in and out with the choice. */
@@ -133,7 +179,14 @@ internal fun ToggleCheck(checked: Boolean, modifier: Modifier = Modifier) {
         Icon(
             imageVector = Icons.Rounded.Check,
             contentDescription = null,
-            modifier = modifier.size(18.dp)
+            modifier = modifier.size(CheckSize)
         )
     }
 }
+
+private val CheckSize = 18.dp
+private val CheckGap = 6.dp
+
+/** Inside a button that shares the row, where every dp goes to the label, and inside one that does not. */
+private val SharedPadding = 8.dp
+private val ScrolledPadding = 16.dp

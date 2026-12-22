@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.CallSplit
 import androidx.compose.material.icons.automirrored.rounded.Undo
@@ -38,6 +37,7 @@ import com.wander.android.ui.components.Artwork
 import com.wander.android.ui.components.GroupedItemGap
 import com.wander.android.ui.components.PillButton
 import com.wander.android.ui.components.groupedItemShape
+import com.wander.android.ui.theme.WandaShapes
 
 /**
  * One group the migration would fold together, as a block of rows: a head with the cover, the
@@ -202,6 +202,6 @@ private fun rendition(track: UnifiedTrack): String =
 private fun clock(ms: Long): String = "%d:%02d".format(ms / MS_PER_MIN, (ms % MS_PER_MIN) / MS_PER_S)
 
 private val CoverSize = 48.dp
-private val CoverShape = RoundedCornerShape(14.dp)
+private val CoverShape = WandaShapes.medium
 private const val MS_PER_S = 1000
 private const val MS_PER_MIN = 60_000

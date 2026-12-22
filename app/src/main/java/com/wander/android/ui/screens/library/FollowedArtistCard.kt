@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -47,7 +48,7 @@ internal fun FollowedArtistCard(followed: FollowedArtist, onClick: () -> Unit, m
         modifier = modifier
             .fillMaxWidth()
             .scale(scale)
-            .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
+            .clickable(role = Role.Button, interactionSource = interactionSource, indication = null, onClick = onClick)
     ) {
         Box(modifier = Modifier.size(PortraitSize)) {
             Artwork(

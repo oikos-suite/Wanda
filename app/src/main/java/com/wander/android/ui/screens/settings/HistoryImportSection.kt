@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material3.Button
@@ -25,8 +26,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -34,6 +37,8 @@ import com.wander.android.R
 import com.wander.android.core.work.HistoryImportState
 import com.wander.android.data.history.HistoryImportSource
 import com.wander.android.ui.components.GroupedCard
+import com.wander.android.ui.components.WandaSwitch
+import com.wander.android.ui.components.identifierKeyboard
 import java.text.NumberFormat
 
 /**
@@ -100,20 +105,11 @@ private fun HistoryImportSheet(viewModel: HistoryImportViewModel, state: History
                 onValueChange = { user = it },
                 enabled = !running,
                 singleLine = true,
+                keyboardOptions = identifierKeyboard(),
                 label = { Text(stringResource(R.string.history_import_account)) },
                 modifier = Modifier.fillMaxWidth()
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(Gap)) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.history_import_keep), style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        text = stringResource(R.string.history_import_keep_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Switch(checked = keepOverlap, onCheckedChange = { keepOverlap = it }, enabled = !running)
-            }
+            KeepOverlapRow(keepOverlap, enabled = !running, onChange = { keepOverlap = it })
             if (state.phase == HistoryImportState.Phase.IDLE) {
                 ImportButton(user, onClick = { viewModel.start(source, user, keepOverlap) })
             } else {
@@ -189,3 +185,28 @@ private val HistoryImportSource.label: Int
 
 private val Gutter = 24.dp
 private val Gap = 16.dp
+
+/** Whether plays already in the history are counted again. */
+@Composable
+private fun KeepOverlapRow(keep: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = Modifier.toggleable(
+            value = keep,
+            enabled = enabled,
+            role = Role.Switch,
+            onValueChange = onChange
+        )
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(stringResource(R.string.history_import_keep), style = MaterialTheme.typography.bodyLarge)
+            Text(
+                text = stringResource(R.string.history_import_keep_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        WandaSwitch(checked = keep, enabled = enabled)
+    }
+}

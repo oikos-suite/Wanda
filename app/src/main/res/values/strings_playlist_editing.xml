@@ -17,7 +17,6 @@
     <string name="queue_save_as_playlist">Save queue as playlist</string>
     <!-- The filter field over a long playlist's tracks. -->
     <string name="playlist_filter_hint">Find in playlist</string>
-    <string name="playlist_filter_clear">Clear</string>
     <!-- %1$s is what was typed into the filter field. -->
     <string name="playlist_filter_no_matches">No songs in this playlist match “%1$s”</string>
 </resources>

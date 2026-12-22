@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
@@ -93,7 +94,7 @@ private fun DeviceRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .then(if (onResume != null) Modifier.clickable(onClick = onResume) else Modifier)
+            .then(if (onResume != null) Modifier.clickable(role = Role.Button, onClick = onResume) else Modifier)
             .padding(horizontal = 20.dp, vertical = 12.dp)
     ) {
         androidx.compose.foundation.layout.Box(

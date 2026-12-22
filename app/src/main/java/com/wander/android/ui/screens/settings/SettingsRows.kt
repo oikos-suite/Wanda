@@ -10,13 +10,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -26,6 +22,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.wander.android.ui.components.WandaSwitch
 import com.wander.android.ui.components.rememberHaptics
 
 /**
@@ -112,12 +109,12 @@ fun SettingsRow(
             .fillMaxWidth()
             .then(
                 if (onClick != null && enabled) {
-                    Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick)
+                    Modifier.combinedClickable(role = Role.Button, onClick = onClick, onLongClick = onLongClick)
                 } else {
                     Modifier
                 }
             )
-            .padding(horizontal = 20.dp, vertical = 18.dp)
+            .padding(horizontal = 20.dp, vertical = 16.dp)
     ) {
         leading?.invoke()
         if (leading == null && icon != null) {
@@ -179,7 +176,7 @@ fun SettingsToggle(
             SettingsIconBadge(icon = icon, enabled = enabled, modifier = Modifier.padding(end = 16.dp))
         }
 
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(1f).padding(end = 16.dp)) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
@@ -198,20 +195,7 @@ fun SettingsToggle(
                 )
             }
         }
-        Switch(
-            checked = checked,
-            // Null: the row above already toggles, and a second target would read twice.
-            onCheckedChange = null,
-            enabled = enabled,
-            // An icon in the thumb, on and off, like the menus' toggles: the state reads without colour.
-            thumbContent = {
-                Icon(
-                    imageVector = if (checked) Icons.Rounded.Check else Icons.Rounded.Close,
-                    contentDescription = null,
-                    modifier = Modifier.size(SwitchDefaults.IconSize)
-                )
-            }
-        )
+        WandaSwitch(checked = checked, enabled = enabled)
     }
 }
 

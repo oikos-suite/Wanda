@@ -382,7 +382,7 @@
         <service
             android:name=".core.audio.recognition.RecognitionTileService"
             android:exported="true"
-            android:label="Listen"
+            android:label="@string/listen_tile"
             android:icon="@drawable/ic_listen"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>

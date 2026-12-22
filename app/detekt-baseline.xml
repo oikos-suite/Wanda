@@ -1608,11 +1608,6 @@
     <ID>MaxLineLength:TrackMatcher.kt:TrackMatcher$return findBestMatch(title, artist, durationMs, musicRepository.searchAllSources(query, kind = SearchKind.VIDEOS))</ID>
     <ID>MaxLineLength:TrackRow.kt:modifier = Modifier.padding(top = 2.dp, end = if (onToggleLike == null &amp;&amp; !isPlaying) 4.dp else 0.dp)</ID>
     <ID>MaxLineLength:TrackSwipeBox.kt:imageVector = if (playNext) Icons.AutoMirrored.Rounded.PlaylistAdd else Icons.AutoMirrored.Rounded.QueueMusic</ID>
-    <ID>MaxLineLength:Type.kt:androidx.compose.ui.text.googlefonts.Font(googleFont = PlayfulFont, fontProvider = fontProvider, weight = FontWeight.Bold)</ID>
-    <ID>MaxLineLength:Type.kt:androidx.compose.ui.text.googlefonts.Font(googleFont = PlayfulFont, fontProvider = fontProvider, weight = FontWeight.ExtraBold)</ID>
-    <ID>MaxLineLength:Type.kt:androidx.compose.ui.text.googlefonts.Font(googleFont = PlayfulFont, fontProvider = fontProvider, weight = FontWeight.Medium)</ID>
-    <ID>MaxLineLength:Type.kt:androidx.compose.ui.text.googlefonts.Font(googleFont = PlayfulFont, fontProvider = fontProvider, weight = FontWeight.Normal)</ID>
-    <ID>MaxLineLength:Type.kt:androidx.compose.ui.text.googlefonts.Font(googleFont = PlayfulFont, fontProvider = fontProvider, weight = FontWeight.SemiBold)</ID>
     <ID>MaxLineLength:UniversalPlaylistLink.kt:UniversalPlaylistLink.Companion$.</ID>
     <ID>MaxLineLength:UniversalPlaylistLinkTest.kt:UniversalPlaylistLinkTest$assertEquals(UniversalPlaylistLink.MAX_TRACKS, UniversalPlaylistLink.parse(linkWith(gzipped(many)))!!.tracks.size)</ID>
     <ID>MaxLineLength:UniversalPlaylistLinkTest.kt:UniversalPlaylistLinkTest$assertNull(UniversalPlaylistLink.parse(linkWith(Base64.getUrlEncoder().withoutPadding().encodeToString("plain".toByteArray()))))</ID>

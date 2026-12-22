@@ -3,6 +3,7 @@ package com.wander.android.core.playback
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
+import com.wander.android.core.text.UiText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -27,7 +28,7 @@ internal class PlaybackEventListener(
     private val isRadioMode: StateFlow<Boolean>,
     private val isLiveNow: () -> Boolean,
     private val isOrderLocked: () -> Boolean,
-    private val onError: (PlaybackMessage) -> Unit,
+    private val onError: (UiText) -> Unit,
     private val emit: (PlaybackState) -> Unit
 ) : Player.Listener {
 

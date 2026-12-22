@@ -47,7 +47,7 @@ internal fun AnthemHeroCard(anthem: AgroAnthem) {
     val colors = MaterialTheme.colorScheme
     val extra = MaterialTheme.extraColors
     Surface(
-        shape = RoundedCornerShape(32.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         color = colors.primary,
         contentColor = colors.onPrimary,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
@@ -73,7 +73,7 @@ internal fun AnthemHeroCard(anthem: AgroAnthem) {
                     AnthemChip()
                     Text(
                         text = stringResource(R.string.social_plays_2, anthem.plays),
-                        style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                        style = MaterialTheme.typography.titleMediumEmphasized
                     )
                 }
                 Column {
@@ -85,7 +85,7 @@ internal fun AnthemHeroCard(anthem: AgroAnthem) {
                     )
                     Text(
                         text = anthem.artist,
-                        style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
+                        style = MaterialTheme.typography.titleMedium,
                         color = extra.onPrimaryVariant,
                         modifier = Modifier.padding(top = 6.dp)
                     )
@@ -120,7 +120,11 @@ private fun AnthemChip() {
 private fun TopListeners(anthem: AgroAnthem) {
     val extra = MaterialTheme.extraColors
     val most = anthem.byMember.maxOf { it.value }.coerceAtLeast(1L)
-    Surface(shape = RoundedCornerShape(20.dp), color = extra.primarySoftPanel, contentColor = MaterialTheme.colorScheme.onPrimary) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = extra.primarySoftPanel,
+        contentColor = MaterialTheme.colorScheme.onPrimary
+    ) {
         Column(
             verticalArrangement = Arrangement.spacedBy(10.dp),
             modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp)
@@ -138,7 +142,7 @@ private fun TopListeners(anthem: AgroAnthem) {
                     CuteAvatar(seed = member.name, size = 28.dp, shape = PersonShape)
                     Text(
                         text = member.name,
-                        style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
+                        style = MaterialTheme.typography.titleMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.width(52.dp)

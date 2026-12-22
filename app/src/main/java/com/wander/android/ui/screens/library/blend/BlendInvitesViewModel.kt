@@ -2,6 +2,8 @@ package com.wander.android.ui.screens.library.blend
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.wander.android.core.network.userReason
+import com.wander.android.core.text.UiText
 import com.wander.android.data.repository.BlendRepository
 import com.wander.android.data.sources.agro.BlendInfo
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -24,8 +26,8 @@ internal class BlendInvitesViewModel @Inject constructor(
     val answering: StateFlow<String?> = _answering.asStateFlow()
 
     /** What the server said when it refused — most often, that stats are not being shared. */
-    private val _error = MutableStateFlow<Pair<String, String>?>(null)
-    val error: StateFlow<Pair<String, String>?> = _error.asStateFlow()
+    private val _error = MutableStateFlow<Pair<String, UiText>?>(null)
+    val error: StateFlow<Pair<String, UiText>?> = _error.asStateFlow()
 
     init {
         viewModelScope.launch { repository.refreshInvites() }
@@ -42,7 +44,7 @@ internal class BlendInvitesViewModel @Inject constructor(
         _answering.value = playlistId
         _error.value = null
         viewModelScope.launch {
-            block().onFailure { _error.value = playlistId to it.message.orEmpty() }
+            block().onFailure { _error.value = playlistId to it.userReason() }
             _answering.value = null
         }
     }

@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -39,6 +38,7 @@ import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
+import com.wander.android.ui.components.FixedHeightText
 import com.wander.android.ui.components.GLASS_CONTROL_ALPHA
 import com.wander.android.ui.components.Haptics
 import com.wander.android.ui.components.LocalGlass
@@ -97,21 +97,23 @@ fun WanderDockRow(
             .height(DockRowHeight)
             .padding(DockInset)
     ) {
-        DockSearchField(
-            query = query,
-            onQueryChange = onQueryChange,
-            onListen = onListen,
-            onFocusChanged = { hasFocus ->
-                focused = hasFocus
-                onSearchFocusChanged(hasFocus)
-                if (hasFocus) onOpenLibrary()
-            },
-            focusRequested = focusSearch,
-            onFocusRequestHandled = onSearchFocusRequested,
-            modifier = Modifier
-                .weight(1f)
-                .height(DockControlSize)
-        )
+        FixedHeightText {
+            DockSearchField(
+                query = query,
+                onQueryChange = onQueryChange,
+                onListen = onListen,
+                onFocusChanged = { hasFocus ->
+                    focused = hasFocus
+                    onSearchFocusChanged(hasFocus)
+                    if (hasFocus) onOpenLibrary()
+                },
+                focusRequested = focusSearch,
+                onFocusRequestHandled = onSearchFocusRequested,
+                modifier = Modifier
+                    .weight(1f)
+                    .height(DockControlSize)
+            )
+        }
 
         AnimatedVisibility(
             visible = !focused,

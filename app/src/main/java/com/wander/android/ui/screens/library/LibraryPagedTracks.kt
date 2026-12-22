@@ -25,6 +25,7 @@ import androidx.paging.compose.itemKey
 import com.wander.android.R
 import com.wander.android.data.model.LibrarySort
 import com.wander.android.data.model.UnifiedTrack
+import com.wander.android.ui.components.EmptyPage
 import com.wander.android.ui.components.EmptyState
 import com.wander.android.ui.components.FastScroller
 import com.wander.android.ui.components.ScrollToTopOnReselect
@@ -78,7 +79,7 @@ internal fun PagedTrackList(
             }
             return
         }
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        EmptyPage(contentPadding.nestedListInset()) {
             EmptyState(title = EmptyText.Library.title, message = EmptyText.Library.message)
         }
         return

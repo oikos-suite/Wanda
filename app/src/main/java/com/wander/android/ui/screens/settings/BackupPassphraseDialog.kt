@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -14,9 +13,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
+import com.wander.android.ui.components.SecretField
 import com.wander.android.ui.components.WandaDialog
 
 /**
@@ -42,6 +42,7 @@ internal fun BackupPassphraseDialog(
     val confirming = mode == BackupPassphraseMode.EXPORT
     val mismatch = confirming && confirmation.isNotEmpty() && confirmation != passphrase
     val valid = passphrase.length >= MIN_LENGTH && (!confirming || confirmation == passphrase)
+    val submit = { if (valid) onConfirm(passphrase) }
 
     WandaDialog(
         onDismissRequest = onDismiss,
@@ -63,27 +64,22 @@ internal fun BackupPassphraseDialog(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                OutlinedTextField(
+                SecretField(
                     value = passphrase,
                     onValueChange = { passphrase = it },
-                    label = { Text(stringResource(R.string.settings_passphrase)) },
-                    singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
+                    label = stringResource(R.string.settings_passphrase),
+                    imeAction = if (confirming) ImeAction.Next else ImeAction.Done,
+                    onDone = submit,
                     modifier = Modifier.padding(top = 16.dp)
                 )
                 if (confirming) {
-                    OutlinedTextField(
+                    SecretField(
                         value = confirmation,
                         onValueChange = { confirmation = it },
-                        label = { Text(stringResource(R.string.settings_repeat_passphrase)) },
-                        singleLine = true,
+                        label = stringResource(R.string.settings_repeat_passphrase),
                         isError = mismatch,
-                        supportingText = if (mismatch) {
-                            { Text(stringResource(R.string.settings_two_do_not_match)) }
-                        } else {
-                            null
-                        },
-                        visualTransformation = PasswordVisualTransformation(),
+                        supportingText = if (mismatch) stringResource(R.string.settings_two_do_not_match) else null,
+                        onDone = submit,
                         modifier = Modifier.padding(top = 8.dp)
                     )
                 }
@@ -91,7 +87,7 @@ internal fun BackupPassphraseDialog(
         },
         confirmButton = {
             TextButton(
-                onClick = { onConfirm(passphrase) },
+                onClick = submit,
                 enabled = valid,
                 shapes = ButtonDefaults.shapes()
             ) {

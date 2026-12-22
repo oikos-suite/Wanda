@@ -1,6 +1,5 @@
 package com.wander.android.ui.screens.player
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,6 +9,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Icon
@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -131,7 +132,7 @@ private fun RenditionRow(
             .fillMaxWidth()
             // The current source is not tappable: choosing what is already playing would restart
             // the track for no reason.
-            .clickable(enabled = !isCurrent, onClick = onClick)
+            .selectable(selected = isCurrent, enabled = !isCurrent, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 24.dp, vertical = 12.dp)
     ) {
         SourceIcon(rendition.source, size = 28.dp, modifier = Modifier.padding(end = 12.dp))
@@ -168,7 +169,7 @@ private fun RenditionRow(
         if (isCurrent) {
             Icon(
                 imageVector = Icons.Rounded.Check,
-                contentDescription = stringResource(R.string.player_playing_from_here),
+                contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary
             )
         }

@@ -14,10 +14,6 @@ import androidx.compose.ui.unit.sp
  * Sans Flex subset carries only the weight and roundness axes, so width is left at the default.
  */
 
-/** A screen's own name: Friends, Jam, Circle. */
-internal val Typography.screenTitle: TextStyle
-    get() = displayLarge.copy(fontSize = 40.sp, lineHeight = 40.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.5).sp)
-
 /** A person's name at the top of their profile. */
 internal val Typography.profileName: TextStyle
     get() = displayLarge.copy(fontSize = 52.sp, lineHeight = 52.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-1).sp)
@@ -56,6 +52,10 @@ internal val Typography.listSupporting: TextStyle
 
 internal val Typography.buttonLarge: TextStyle
     get() = labelLarge.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+
+/** An option in a row of connected toggles or chips. */
+internal val Typography.segmentLabel: TextStyle
+    get() = labelLarge.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
 
 internal val Typography.buttonSmall: TextStyle
     get() = labelLarge.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold)

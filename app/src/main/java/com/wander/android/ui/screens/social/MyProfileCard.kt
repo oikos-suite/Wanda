@@ -19,10 +19,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.wander.android.R
 import com.wander.android.ui.components.CuteAvatar
 import com.wander.android.ui.components.ListPressDelayMillis
@@ -69,7 +67,7 @@ internal fun MyProfileCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = if (myUsername.isBlank()) stringResource(R.string.common_my_profile) else "@$myUsername",
-                    style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, fontWeight = FontWeight.Bold),
+                    style = MaterialTheme.typography.titleLargeEmphasized,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

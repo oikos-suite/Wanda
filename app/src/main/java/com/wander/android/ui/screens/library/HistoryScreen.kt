@@ -14,7 +14,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.stringResource
@@ -28,6 +27,7 @@ import androidx.paging.compose.itemKey
 import com.wander.android.R
 import com.wander.android.data.model.HistoryTrack
 import com.wander.android.ui.components.AddToPlaylistHost
+import com.wander.android.ui.components.EmptyPage
 import com.wander.android.ui.components.EmptyState
 import com.wander.android.ui.components.HeaderActions
 import com.wander.android.ui.components.SkeletonRow
@@ -136,10 +136,7 @@ private fun HistoryPlaceholder(plays: LazyPagingItems<HistoryTrack>, listPadding
         }
         return
     }
-    Box(
-        modifier = Modifier.fillMaxSize().padding(top = listPadding.calculateTopPadding()),
-        contentAlignment = Alignment.Center
-    ) {
+    EmptyPage(listPadding) {
         EmptyState(
             title = R.string.library_nothing_played_yet,
             message = R.string.library_everything_play_turns_up_here

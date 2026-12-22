@@ -151,8 +151,11 @@ internal class LibrarySyncWorker @AssistedInject constructor(
         ensureOfferChannel()
 
         val sampleText = missing.take(3).joinToString("\n") { "• ${it.artist} — ${it.title}" }
-        val title = if (missing.size == 1) "1 track available to sync" else "${missing.size} tracks available to sync"
-        val subtitle = missing.firstOrNull()?.peerSources?.firstOrNull()?.petname?.let { "From $it" } ?: "From your other devices"
+        val title = context.resources
+            .getQuantityString(R.plurals.sync_offer_tracks_available, missing.size, missing.size)
+        val subtitle = missing.firstOrNull()?.peerSources?.firstOrNull()?.petname
+            ?.let { context.getString(R.string.sync_offer_from, it) }
+            ?: context.getString(R.string.sync_offer_from_devices)
 
         val launchIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)
         val pendingIntent = launchIntent?.let {
@@ -184,14 +187,16 @@ internal class LibrarySyncWorker @AssistedInject constructor(
             .onFailure { android.util.Log.i(TAG, "could not post the new-music notification") }
     }
 
-    /** Its own channel: this one is worth a glance, the sync one is a chore. */
+    /**
+     * Its own channel: this one is worth a glance, the sync one is a chore. Created again each time,
+     * which only renames it: that is how its name follows the app's language.
+     */
     private fun ensureOfferChannel() {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
-        if (manager.getNotificationChannel(OFFER_CHANNEL_ID) != null) return
         manager.createNotificationChannel(
             NotificationChannel(
                 OFFER_CHANNEL_ID,
-                "New music available",
+                context.getString(R.string.sync_offer_channel),
                 NotificationManager.IMPORTANCE_DEFAULT
             )
         )
@@ -201,7 +206,11 @@ internal class LibrarySyncWorker @AssistedInject constructor(
         notifications.foregroundInfo(
             kind = WorkProgressNotification.Kind.LIBRARY_SYNC,
             title = context.getString(R.string.notif_syncing_library),
-            text = if (total > 0) "$done of $total" else "Preparing…",
+            text = if (total > 0) {
+                context.getString(R.string.sync_progress_count, done, total)
+            } else {
+                context.getString(R.string.sync_progress_preparing)
+            },
             done = done,
             total = total
         )

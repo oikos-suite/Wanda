@@ -31,7 +31,7 @@ internal fun AppEvents(
     playerConnection: PlayerConnection,
     snackbarHostState: SnackbarHostState
 ) {
-    // Resolved at display time, so a message follows the app's language — see PlaybackMessage.
+    // Resolved at display time, so a message follows the app's language — see UiText.
     val context = LocalContext.current
     LaunchedEffect(playerConnection, context) {
         playerConnection.errors.collect { message ->
@@ -58,9 +58,9 @@ internal fun AppEvents(
         }
     }
 
-    LaunchedEffect(viewModel) {
+    LaunchedEffect(viewModel, context) {
         viewModel.writeErrors.collect { message ->
-            snackbarHostState.showSnackbar(message, withDismissAction = true)
+            snackbarHostState.showSnackbar(message.resolve(context), withDismissAction = true)
         }
     }
 
@@ -68,19 +68,19 @@ internal fun AppEvents(
         viewModel.shareLinks.collect { link -> context.launchShareSheet(link) }
     }
 
-    LaunchedEffect(viewModel) {
+    LaunchedEffect(viewModel, context) {
         viewModel.shareErrors.collect { message ->
-            snackbarHostState.showSnackbar(message, withDismissAction = true)
+            snackbarHostState.showSnackbar(message.resolve(context), withDismissAction = true)
         }
     }
 
-    LaunchedEffect(viewModel) {
-        viewModel.playlistMessages.collect { message -> snackbarHostState.showSnackbar(message) }
+    LaunchedEffect(viewModel, context) {
+        viewModel.playlistMessages.collect { message -> snackbarHostState.showSnackbar(message.resolve(context)) }
     }
 
-    LaunchedEffect(viewModel) {
+    LaunchedEffect(viewModel, context) {
         viewModel.syncErrors.collect { message ->
-            snackbarHostState.showSnackbar(message, withDismissAction = true)
+            snackbarHostState.showSnackbar(message.resolve(context), withDismissAction = true)
         }
     }
 

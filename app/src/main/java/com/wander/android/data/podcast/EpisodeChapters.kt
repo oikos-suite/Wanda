@@ -10,6 +10,8 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.io.IOException
+import com.wander.android.R
+import com.wander.android.core.network.UserFacingException
 
 data class Chapter(val startMs: Long, val title: String)
 
@@ -25,7 +27,7 @@ object EpisodeChapters {
     fun parse(text: String): List<Chapter> {
         try {
             val chapters = Json.parseToJsonElement(text).jsonObject["chapters"]?.jsonArray
-                ?: throw IOException("The file has no chapters")
+                ?: throw UserFacingException(R.string.reason_file_damaged, "The file has no chapters")
             return chapters.mapNotNull { element ->
                 val entry: JsonObject = element.jsonObject
                 if (entry["toc"]?.jsonPrimitive?.booleanOrNull == false) return@mapNotNull null
@@ -35,10 +37,10 @@ object EpisodeChapters {
                 Chapter((start * 1000).toLong(), title)
             }.sortedBy { it.startMs }
         } catch (e: SerializationException) {
-            throw IOException("The chapters file is not valid JSON")
+            throw UserFacingException(R.string.reason_file_damaged, "The chapters file is not valid JSON")
         } catch (e: IllegalArgumentException) {
             // `jsonObject` / `jsonArray` / `jsonPrimitive` throw this when an element has the wrong shape.
-            throw IOException("The chapters file is not shaped like a chapters file")
+            throw UserFacingException(R.string.reason_file_damaged, "The file is not shaped like a chapters file")
         }
     }
 }

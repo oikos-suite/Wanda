@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Cloud
@@ -18,16 +18,23 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wander.android.R
+import com.wander.android.ui.components.RevealSecretButton
+import com.wander.android.ui.components.addressKeyboard
+import com.wander.android.ui.components.identifierKeyboard
+import com.wander.android.ui.components.secretKeyboard
+import com.wander.android.ui.components.secretTransformation
 import com.wander.android.ui.components.staticPageGlow
+import com.wander.android.ui.components.text
 
 @Composable
 fun NavidromeLoginScreen(
@@ -50,7 +57,7 @@ fun NavidromeLoginScreen(
             NavidromeFields(state, viewModel)
             state.error?.let { error ->
                 Text(
-                    text = error,
+                    text = error.text(),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp)
@@ -70,6 +77,7 @@ fun NavidromeLoginScreen(
 /** Server, user name and password as one group of tiles. */
 @Composable
 private fun NavidromeFields(state: NavidromeLoginState, viewModel: NavidromeLoginViewModel) {
+    var shown by remember { mutableStateOf(false) }
     Column(
         verticalArrangement = Arrangement.spacedBy(2.dp),
         modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 28.dp)
@@ -82,7 +90,7 @@ private fun NavidromeFields(state: NavidromeLoginState, viewModel: NavidromeLogi
             index = 0,
             count = FIELD_COUNT,
             placeholder = stringResource(R.string.login_music_example_com),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next)
+            keyboardOptions = addressKeyboard(ImeAction.Next)
         )
         LoginField(
             value = state.username,
@@ -91,7 +99,7 @@ private fun NavidromeFields(state: NavidromeLoginState, viewModel: NavidromeLogi
             icon = Icons.Rounded.Person,
             index = 1,
             count = FIELD_COUNT,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next)
+            keyboardOptions = identifierKeyboard(ImeAction.Next)
         )
         LoginField(
             value = state.password,
@@ -100,8 +108,10 @@ private fun NavidromeFields(state: NavidromeLoginState, viewModel: NavidromeLogi
             icon = Icons.Rounded.Key,
             index = 2,
             count = FIELD_COUNT,
-            visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done)
+            visualTransformation = secretTransformation(shown),
+            keyboardOptions = secretKeyboard(),
+            keyboardActions = KeyboardActions(onDone = { if (state.canSubmit) viewModel.signIn() }),
+            trailing = { RevealSecretButton(shown, onToggle = { shown = !shown }) }
         )
     }
 }

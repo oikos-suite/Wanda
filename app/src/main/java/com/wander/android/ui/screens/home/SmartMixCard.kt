@@ -24,11 +24,11 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.data.model.SmartMix
-import com.wander.android.ui.components.scrollingTitle
 
 private val SmartMixShape = RoundedCornerShape(topStart = 32.dp, topEnd = 16.dp, bottomEnd = 32.dp, bottomStart = 16.dp)
 
@@ -68,6 +68,7 @@ fun SmartMixCard(
             .clip(SmartMixShape)
             .background(brush)
             .clickable(
+                role = Role.Button,
                 interactionSource = interactionSource,
                 indication = null,
                 onClick = onPlay
@@ -91,8 +92,7 @@ fun SmartMixCard(
                 style = MaterialTheme.typography.bodyMedium,
                 color = Color.White.copy(alpha = 0.85f),
                 maxLines = 1,
-                overflow = TextOverflow.Clip,
-                modifier = Modifier.scrollingTitle()
+                overflow = TextOverflow.Ellipsis
             )
         }
     }

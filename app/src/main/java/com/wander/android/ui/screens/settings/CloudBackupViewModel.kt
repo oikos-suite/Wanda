@@ -1,12 +1,16 @@
 package com.wander.android.ui.screens.settings
 
 import android.content.Context
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.wander.android.R
 import com.wander.android.core.backup.CloudBackupStore
+import com.wander.android.core.network.userReason
 import com.wander.android.core.security.AgroVault
 import com.wander.android.core.security.SecureStorage
+import com.wander.android.core.text.UiText
+import com.wander.android.core.text.uiText
 import com.wander.android.data.sources.agro.AgroClient
 import com.wander.android.data.sources.agro.VaultAccess
 import com.wander.android.data.sources.agro.VaultBackup
@@ -99,9 +103,9 @@ internal class CloudBackupViewModel @Inject constructor(
                 refresh()
                 null
             } catch (_: AgroVault.VaultException) {
-                BackupStatus.Failed(context.getString(R.string.cloud_backup_unlock_failed, context.getString(R.string.cloud_backup_wrong_passphrase)))
+                failed(R.string.cloud_backup_unlock_failed, uiText(R.string.cloud_backup_wrong_passphrase))
             } catch (e: IOException) {
-                BackupStatus.Failed(context.getString(R.string.cloud_backup_unlock_failed, e.message.orEmpty()))
+                failed(R.string.cloud_backup_unlock_failed, e.userReason())
             } finally {
                 _busy.value = false
             }
@@ -116,7 +120,7 @@ internal class CloudBackupViewModel @Inject constructor(
                 refresh()
                 BackupStatus.Done(context.getString(R.string.cloud_backup_done))
             },
-            onFailure = { BackupStatus.Failed(context.getString(R.string.cloud_backup_failed, it.message.orEmpty())) }
+            onFailure = { failed(R.string.cloud_backup_failed, it.userReason()) }
         )
     }
 
@@ -124,6 +128,8 @@ internal class CloudBackupViewModel @Inject constructor(
         val contents = store.restore(id)
         BackupStatus.Imported(contents.settings, contents.plays, contents.recaps, contents.tracks, contents.playlists)
     }
+
+    private fun failed(@StringRes what: Int, why: UiText) = BackupStatus.Failed(uiText(what, why).resolve(context))
 
     private fun run(work: suspend () -> BackupStatus) {
         if (_busy.value) return
@@ -133,9 +139,9 @@ internal class CloudBackupViewModel @Inject constructor(
             _status.value = try {
                 work()
             } catch (_: AgroVault.VaultException) {
-                BackupStatus.Failed(context.getString(R.string.cloud_backup_restore_failed, context.getString(R.string.cloud_backup_wrong_key)))
+                failed(R.string.cloud_backup_restore_failed, uiText(R.string.cloud_backup_wrong_key))
             } catch (e: IOException) {
-                BackupStatus.Failed(context.getString(R.string.cloud_backup_restore_failed, e.message.orEmpty()))
+                failed(R.string.cloud_backup_restore_failed, e.userReason())
             } finally {
                 _busy.value = false
             }

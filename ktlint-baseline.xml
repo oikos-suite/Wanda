@@ -47,12 +47,12 @@
         <error line="28" column="33" source="standard:no-trailing-spaces" />
     </file>
     <file name="app/src/main/java/com/wander/android/core/backup/BackupCodec.kt">
-        <error line="101" column="104" source="standard:function-literal" />
-        <error line="101" column="120" source="standard:max-line-length" />
-        <error line="101" column="121" source="standard:function-literal" />
-        <error line="109" column="32" source="standard:function-literal" />
-        <error line="109" column="121" source="standard:function-literal" />
-        <error line="109" column="121" source="standard:max-line-length" />
+        <error line="108" column="104" source="standard:function-literal" />
+        <error line="108" column="120" source="standard:max-line-length" />
+        <error line="108" column="121" source="standard:function-literal" />
+        <error line="116" column="32" source="standard:function-literal" />
+        <error line="116" column="121" source="standard:function-literal" />
+        <error line="116" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/core/backup/BackupContentsIO.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -68,7 +68,7 @@
     </file>
     <file name="app/src/main/java/com/wander/android/core/backup/BackupIntegrity.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="108" column="120" source="standard:max-line-length" />
+        <error line="112" column="120" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/core/backup/BackupLibrary.kt">
         <error line="12" column="1" source="standard:kdoc" />
@@ -203,8 +203,8 @@
         <error line="54" column="1" source="standard:spacing-between-declarations-with-annotations" />
     </file>
     <file name="app/src/main/java/com/wander/android/core/playback/PlayerConnection.kt">
-        <error line="47" column="17" source="standard:backing-property-naming" />
-        <error line="53" column="17" source="standard:backing-property-naming" />
+        <error line="48" column="17" source="standard:backing-property-naming" />
+        <error line="54" column="17" source="standard:backing-property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/core/playback/PlayerFactory.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -257,10 +257,6 @@
         <error line="131" column="41" source="standard:multiline-if-else" />
         <error line="135" column="85" source="standard:multiline-if-else" />
         <error line="136" column="14" source="standard:multiline-if-else" />
-        <error line="155" column="88" source="standard:function-literal" />
-        <error line="155" column="89" source="standard:wrapping" />
-        <error line="155" column="101" source="standard:function-literal" />
-        <error line="155" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/core/sync/MediaStoreWriter.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -487,8 +483,8 @@
     </file>
     <file name="app/src/main/java/com/wander/android/data/repository/JamRepository.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="162" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="203" column="121" source="standard:max-line-length" />
+        <error line="163" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="204" column="121" source="standard:max-line-length" />
         <error line="211" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="app/src/main/java/com/wander/android/data/repository/LibraryMissingFetcher.kt">
@@ -534,10 +530,10 @@
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/com/wander/android/data/repository/MusicRepository.kt">
-        <error line="159" column="121" source="standard:max-line-length" />
         <error line="160" column="121" source="standard:max-line-length" />
-        <error line="170" column="121" source="standard:max-line-length" />
-        <error line="182" column="121" source="standard:max-line-length" />
+        <error line="161" column="121" source="standard:max-line-length" />
+        <error line="171" column="121" source="standard:max-line-length" />
+        <error line="183" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/data/repository/OffGridListenAlongPoller.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -551,15 +547,15 @@
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/com/wander/android/data/repository/PlaylistPublicationRepository.kt">
-        <error line="106" column="121" source="standard:max-line-length" />
+        <error line="105" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/data/repository/PlaylistWriteRepository.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="72" column="20" source="standard:multiline-if-else" />
-        <error line="113" column="121" source="standard:max-line-length" />
-        <error line="156" column="121" source="standard:max-line-length" />
-        <error line="165" column="121" source="standard:max-line-length" />
-        <error line="188" column="121" source="standard:max-line-length" />
+        <error line="75" column="20" source="standard:multiline-if-else" />
+        <error line="116" column="121" source="standard:max-line-length" />
+        <error line="159" column="121" source="standard:max-line-length" />
+        <error line="168" column="121" source="standard:max-line-length" />
+        <error line="191" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/data/repository/PodcastRepository.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -899,30 +895,29 @@
     </file>
     <file name="app/src/main/java/com/wander/android/data/sources/scrobble/LastFmClient.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="45" column="121" source="standard:max-line-length" />
-        <error line="61" column="121" source="standard:max-line-length" />
+        <error line="47" column="121" source="standard:max-line-length" />
+        <error line="64" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/data/sources/scrobble/LastFmSignature.kt">
         <error line="18" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/data/sources/scrobble/ListenBrainzClient.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="36" column="121" source="standard:max-line-length" />
-        <error line="40" column="121" source="standard:max-line-length" />
-        <error line="51" column="17" source="standard:wrapping" />
-        <error line="51" column="27" source="standard:wrapping" />
-        <error line="53" column="25" source="standard:wrapping" />
-        <error line="56" column="21" source="standard:wrapping" />
-        <error line="58" column="13" source="standard:wrapping" />
-        <error line="67" column="17" source="standard:wrapping" />
-        <error line="67" column="27" source="standard:wrapping" />
-        <error line="68" column="37" source="standard:function-literal" />
-        <error line="68" column="121" source="standard:max-line-length" />
-        <error line="68" column="129" source="standard:function-literal" />
-        <error line="69" column="13" source="standard:wrapping" />
-        <error line="77" column="13" source="standard:wrapping" />
-        <error line="77" column="31" source="standard:wrapping" />
-        <error line="80" column="9" source="standard:wrapping" />
+        <error line="38" column="121" source="standard:max-line-length" />
+        <error line="55" column="17" source="standard:wrapping" />
+        <error line="55" column="27" source="standard:wrapping" />
+        <error line="57" column="25" source="standard:wrapping" />
+        <error line="60" column="21" source="standard:wrapping" />
+        <error line="62" column="13" source="standard:wrapping" />
+        <error line="71" column="17" source="standard:wrapping" />
+        <error line="71" column="27" source="standard:wrapping" />
+        <error line="72" column="37" source="standard:function-literal" />
+        <error line="72" column="121" source="standard:max-line-length" />
+        <error line="72" column="129" source="standard:function-literal" />
+        <error line="73" column="13" source="standard:wrapping" />
+        <error line="81" column="13" source="standard:wrapping" />
+        <error line="81" column="31" source="standard:wrapping" />
+        <error line="84" column="9" source="standard:wrapping" />
     </file>
     <file name="app/src/main/java/com/wander/android/data/sources/ytmusic/GoogleAccountManager.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -997,8 +992,7 @@
         <error line="31" column="20" source="standard:annotation" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/BottomOffers.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-        <error line="61" column="5" source="standard:kdoc" />
+        <error line="63" column="5" source="standard:kdoc" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/NetworkPromptCoordinator.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -1006,16 +1000,13 @@
     </file>
     <file name="app/src/main/java/com/wander/android/ui/SyncOfferCoordinator.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="40" column="17" source="standard:backing-property-naming" />
-        <error line="148" column="17" source="standard:backing-property-naming" />
+        <error line="44" column="17" source="standard:backing-property-naming" />
+        <error line="146" column="17" source="standard:backing-property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/WanderApp.kt">
         <error line="283" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/WanderAppDock.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-    </file>
-    <file name="app/src/main/java/com/wander/android/ui/WanderAppOverlays.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/WanderAppViewModel.kt">
@@ -1045,16 +1036,13 @@
         <error line="82" column="19" source="standard:property-naming" />
         <error line="83" column="19" source="standard:property-naming" />
     </file>
-    <file name="app/src/main/java/com/wander/android/ui/components/ConnectedToggleGroup.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-    </file>
     <file name="app/src/main/java/com/wander/android/ui/components/CuteAvatar.kt">
-        <error line="53" column="33" source="standard:multiline-if-else" />
-        <error line="54" column="22" source="standard:multiline-if-else" />
-        <error line="68" column="25" source="standard:function-literal" />
-        <error line="68" column="26" source="standard:wrapping" />
-        <error line="68" column="121" source="standard:max-line-length" />
-        <error line="68" column="142" source="standard:function-literal" />
+        <error line="51" column="33" source="standard:multiline-if-else" />
+        <error line="52" column="22" source="standard:multiline-if-else" />
+        <error line="66" column="25" source="standard:function-literal" />
+        <error line="66" column="26" source="standard:wrapping" />
+        <error line="66" column="121" source="standard:max-line-length" />
+        <error line="66" column="142" source="standard:function-literal" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/components/CuteAvatarFeatures.kt">
         <error line="27" column="121" source="standard:max-line-length" />
@@ -1075,7 +1063,7 @@
         <error line="6" column="1" source="standard:kdoc" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/components/DropToFriendSheet.kt">
-        <error line="77" column="121" source="standard:max-line-length" />
+        <error line="80" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/components/DropToFriendViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -1092,15 +1080,7 @@
         <error line="133" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/components/ListenAlongBar.kt">
-        <error line="37" column="1" source="standard:kdoc" />
-    </file>
-    <file name="app/src/main/java/com/wander/android/ui/components/LyricMatchRow.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-    </file>
-    <file name="app/src/main/java/com/wander/android/ui/components/MiniPlayer.kt">
-        <error line="51" column="19" source="standard:property-naming" />
-        <error line="59" column="19" source="standard:property-naming" />
-        <error line="186" column="121" source="standard:max-line-length" />
+        <error line="38" column="1" source="standard:kdoc" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/components/PlayerAttachedBar.kt">
         <error line="31" column="5" source="standard:spacing-between-declarations-with-comments" />
@@ -1142,8 +1122,8 @@
         <error line="87" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/components/TrackRow.kt">
-        <error line="218" column="121" source="standard:max-line-length" />
-        <error line="226" column="19" source="standard:property-naming" />
+        <error line="221" column="121" source="standard:max-line-length" />
+        <error line="229" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/components/TrackSheetPageIndicator.kt">
         <error line="23" column="20" source="standard:property-naming" />
@@ -1161,10 +1141,9 @@
     </file>
     <file name="app/src/main/java/com/wander/android/ui/components/listen/ListenSheet.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="213" column="35" source="standard:wrapping" />
-        <error line="221" column="69" source="standard:function-literal" />
-        <error line="221" column="121" source="standard:max-line-length" />
-        <error line="221" column="122" source="standard:function-literal" />
+        <error line="217" column="69" source="standard:function-literal" />
+        <error line="217" column="121" source="standard:max-line-length" />
+        <error line="217" column="122" source="standard:function-literal" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/components/listen/ListenViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -1295,7 +1274,7 @@
         <error line="153" column="20" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/artist/ArtistBio.kt">
-        <error line="69" column="19" source="standard:property-naming" />
+        <error line="70" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/artist/ArtistCatalogLoader.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -1306,7 +1285,7 @@
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/artist/ArtistPageSections.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="33" column="20" source="standard:property-naming" />
+        <error line="34" column="20" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/artist/ArtistPlaybackCoordinator.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -1315,8 +1294,8 @@
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/home/DiscoverMasonryShelf.kt">
-        <error line="133" column="19" source="standard:property-naming" />
-        <error line="136" column="19" source="standard:property-naming" />
+        <error line="134" column="19" source="standard:property-naming" />
+        <error line="137" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/home/ExtraShelves.kt">
         <error line="31" column="121" source="standard:max-line-length" />
@@ -1330,8 +1309,8 @@
         <error line="112" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/home/FeaturedHeroShelf.kt">
-        <error line="206" column="19" source="standard:property-naming" />
-        <error line="209" column="19" source="standard:property-naming" />
+        <error line="207" column="19" source="standard:property-naming" />
+        <error line="210" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/home/HomeSection.kt">
         <error line="12" column="5" source="standard:spacing-between-declarations-with-comments" />
@@ -1374,19 +1353,16 @@
         <error line="114" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/home/LargeCardShelf.kt">
-        <error line="134" column="19" source="standard:property-naming" />
-        <error line="137" column="19" source="standard:property-naming" />
+        <error line="136" column="19" source="standard:property-naming" />
+        <error line="139" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/home/QuickPicksHeader.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-        <error line="227" column="19" source="standard:property-naming" />
-        <error line="234" column="19" source="standard:property-naming" />
-        <error line="260" column="19" source="standard:property-naming" />
+        <error line="229" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/home/TrackCarouselCard.kt">
-        <error line="105" column="19" source="standard:property-naming" />
-        <error line="106" column="19" source="standard:property-naming" />
         <error line="107" column="19" source="standard:property-naming" />
+        <error line="108" column="19" source="standard:property-naming" />
+        <error line="109" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/home/TrackPagerShelf.kt">
         <error line="21" column="11" source="standard:property-naming" />
@@ -1485,21 +1461,21 @@
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/importer/DiscoveredPlaylistsGrid.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="264" column="121" source="standard:max-line-length" />
-        <error line="265" column="121" source="standard:max-line-length" />
+        <error line="266" column="121" source="standard:max-line-length" />
+        <error line="267" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/importer/ImportTrackSelector.kt">
-        <error line="84" column="38" source="standard:wrapping" />
-        <error line="84" column="57" source="standard:wrapping" />
-        <error line="85" column="82" source="standard:wrapping" />
-        <error line="85" column="113" source="standard:wrapping" />
-        <error line="94" column="121" source="standard:max-line-length" />
-        <error line="117" column="85" source="standard:function-literal" />
-        <error line="117" column="121" source="standard:max-line-length" />
-        <error line="117" column="129" source="standard:function-literal" />
-        <error line="118" column="87" source="standard:function-literal" />
+        <error line="85" column="38" source="standard:wrapping" />
+        <error line="85" column="57" source="standard:wrapping" />
+        <error line="86" column="82" source="standard:wrapping" />
+        <error line="86" column="113" source="standard:wrapping" />
+        <error line="95" column="121" source="standard:max-line-length" />
+        <error line="118" column="85" source="standard:function-literal" />
         <error line="118" column="121" source="standard:max-line-length" />
-        <error line="118" column="134" source="standard:function-literal" />
+        <error line="118" column="129" source="standard:function-literal" />
+        <error line="119" column="87" source="standard:function-literal" />
+        <error line="119" column="121" source="standard:max-line-length" />
+        <error line="119" column="134" source="standard:function-literal" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/importer/PlatformIcons.kt">
         <error line="104" column="121" source="standard:max-line-length" />
@@ -1524,21 +1500,11 @@
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="52" column="121" source="standard:max-line-length" />
     </file>
-    <file name="app/src/main/java/com/wander/android/ui/screens/library/HistoryScreen.kt">
-        <error line="97" column="121" source="standard:max-line-length" />
-        <error line="99" column="121" source="standard:max-line-length" />
-    </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/library/HistoryViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/library/LibraryHeader.kt">
         <error line="84" column="121" source="standard:max-line-length" />
-    </file>
-    <file name="app/src/main/java/com/wander/android/ui/screens/library/LibraryPages.kt">
-        <error line="70" column="121" source="standard:max-line-length" />
-        <error line="74" column="121" source="standard:max-line-length" />
-        <error line="85" column="121" source="standard:max-line-length" />
-        <error line="96" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/library/LibraryPlaybackCoordinator.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -1550,36 +1516,29 @@
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/library/PodcastSearchScreen.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-        <error line="82" column="121" source="standard:max-line-length" />
-        <error line="182" column="121" source="standard:max-line-length" />
+        <error line="176" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/library/PodcastSearchViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/library/PodcastSubscriptionsViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="42" column="17" source="standard:backing-property-naming" />
-        <error line="72" column="121" source="standard:max-line-length" />
+        <error line="43" column="17" source="standard:backing-property-naming" />
+        <error line="73" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/library/SharedWithMeList.kt">
-        <error line="44" column="121" source="standard:max-line-length" />
+        <error line="46" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/library/SharedWithMeViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="27" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="29" column="5" source="standard:spacing-between-declarations-with-comments" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/library/blend/BlendInvites.kt">
-        <error line="69" column="121" source="standard:max-line-length" />
-        <error line="87" column="121" source="standard:max-line-length" />
-        <error line="108" column="121" source="standard:max-line-length" />
-        <error line="111" column="121" source="standard:max-line-length" />
-        <error line="112" column="121" source="standard:max-line-length" />
+        <error line="115" column="121" source="standard:max-line-length" />
+        <error line="118" column="121" source="standard:max-line-length" />
+        <error line="119" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/library/blend/BlendInvitesViewModel.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-    </file>
-    <file name="app/src/main/java/com/wander/android/ui/screens/login/DeezerLoginScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/login/DeezerLoginViewModel.kt">
@@ -1597,14 +1556,14 @@
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/player/AudioTrackPickerDialog.kt">
-        <error line="101" column="36" source="standard:multiline-if-else" />
-        <error line="102" column="18" source="standard:multiline-if-else" />
+        <error line="103" column="36" source="standard:multiline-if-else" />
+        <error line="104" column="18" source="standard:multiline-if-else" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/player/EpisodeExtrasViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/player/EpisodePanels.kt">
-        <error line="177" column="121" source="standard:max-line-length" />
+        <error line="181" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/player/FullScreenLyrics.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -1734,22 +1693,18 @@
     <file name="app/src/main/java/com/wander/android/ui/screens/player/PlayerSeekBarTrack.kt">
         <error line="46" column="19" source="standard:property-naming" />
     </file>
-    <file name="app/src/main/java/com/wander/android/ui/screens/player/PlayerTopBar.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-        <error line="137" column="19" source="standard:property-naming" />
-    </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/player/QueueRadioButton.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="36" column="19" source="standard:property-naming" />
         <error line="37" column="19" source="standard:property-naming" />
+        <error line="38" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/player/SeekBarLabels.kt">
         <error line="10" column="1" source="standard:kdoc" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/player/SleepTimerSheet.kt">
-        <error line="89" column="121" source="standard:max-line-length" />
-        <error line="105" column="121" source="standard:max-line-length" />
-        <error line="178" column="121" source="standard:max-line-length" />
+        <error line="90" column="121" source="standard:max-line-length" />
+        <error line="106" column="121" source="standard:max-line-length" />
+        <error line="179" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/player/StandardPlayerLayout.kt">
         <error line="46" column="19" source="standard:property-naming" />
@@ -1767,7 +1722,7 @@
         <error line="64" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/playlist/PlaylistFilterField.kt">
-        <error line="25" column="20" source="standard:property-naming" />
+        <error line="15" column="20" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/playlist/PlaylistImportBanner.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -1782,7 +1737,7 @@
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/playlist/PlaylistShareViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="173" column="121" source="standard:max-line-length" />
+        <error line="174" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/playlist/PlaylistSheetOption.kt">
         <error line="76" column="121" source="standard:max-line-length" />
@@ -1809,7 +1764,6 @@
         <error line="78" column="121" source="standard:max-line-length" />
         <error line="97" column="121" source="standard:max-line-length" />
         <error line="99" column="121" source="standard:max-line-length" />
-        <error line="102" column="121" source="standard:max-line-length" />
         <error line="129" column="49" source="standard:function-literal" />
         <error line="129" column="66" source="standard:function-literal" />
         <error line="129" column="121" source="standard:max-line-length" />
@@ -1819,15 +1773,10 @@
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/playlist/blend/BlendBannerViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="37" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="59" column="67" source="standard:function-literal" />
-        <error line="59" column="86" source="standard:function-literal" />
-        <error line="59" column="101" source="standard:function-literal" />
-        <error line="59" column="121" source="standard:max-line-length" />
-        <error line="59" column="129" source="standard:function-literal" />
+        <error line="43" column="5" source="standard:spacing-between-declarations-with-comments" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/queue/JamQueueContent.kt">
-        <error line="235" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="234" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/queue/QueueDrawer.kt">
         <error line="2" column="1" source="standard:no-trailing-spaces" />
@@ -1910,15 +1859,15 @@
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/settings/AboutTab.kt">
-        <error line="65" column="121" source="standard:max-line-length" />
-        <error line="67" column="121" source="standard:max-line-length" />
+        <error line="66" column="121" source="standard:max-line-length" />
+        <error line="68" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/settings/AgroBadge.kt">
         <error line="44" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/settings/AgroDevicesSection.kt">
-        <error line="104" column="40" source="standard:multiline-if-else" />
-        <error line="105" column="26" source="standard:multiline-if-else" />
+        <error line="105" column="40" source="standard:multiline-if-else" />
+        <error line="106" column="26" source="standard:multiline-if-else" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/settings/AgroPairingController.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -1952,8 +1901,6 @@
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/settings/CloudBackupViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="102" column="121" source="standard:max-line-length" />
-        <error line="136" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/settings/ConnectionsTab.kt">
         <error line="33" column="121" source="standard:max-line-length" />
@@ -1963,7 +1910,7 @@
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/settings/ImportProgressContent.kt">
-        <error line="46" column="121" source="standard:max-line-length" />
+        <error line="47" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/settings/LibrarySyncSection.kt">
         <error line="135" column="48" source="standard:function-literal" />
@@ -1984,9 +1931,6 @@
     <file name="app/src/main/java/com/wander/android/ui/screens/settings/PlaybackStorageTab.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
-    <file name="app/src/main/java/com/wander/android/ui/screens/settings/PlaylistImportHeroCard.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-    </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/settings/PrivacyTab.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
@@ -1999,19 +1943,10 @@
         <error line="90" column="121" source="standard:max-line-length" />
         <error line="90" column="126" source="standard:function-literal" />
     </file>
-    <file name="app/src/main/java/com/wander/android/ui/screens/settings/ScrobblingDialogs.kt">
-        <error line="47" column="34" source="standard:function-literal" />
-        <error line="47" column="53" source="standard:function-literal" />
-        <error line="47" column="121" source="standard:max-line-length" />
-        <error line="74" column="34" source="standard:function-literal" />
-        <error line="74" column="35" source="standard:wrapping" />
-        <error line="74" column="56" source="standard:function-literal" />
-        <error line="74" column="121" source="standard:max-line-length" />
-    </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/settings/ScrobblingViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="20" column="5" source="standard:spacing-between-declarations-with-comments" />
         <error line="22" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="24" column="5" source="standard:spacing-between-declarations-with-comments" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/settings/SettingsAccountCoordinator.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -2026,20 +1961,20 @@
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/settings/ShareDomainDialog.kt">
-        <error line="61" column="34" source="standard:function-literal" />
-        <error line="61" column="35" source="standard:wrapping" />
-        <error line="61" column="51" source="standard:function-literal" />
-        <error line="61" column="88" source="standard:function-literal" />
-        <error line="61" column="89" source="standard:wrapping" />
-        <error line="61" column="121" source="standard:max-line-length" />
-        <error line="61" column="135" source="standard:function-literal" />
-        <error line="64" column="34" source="standard:function-literal" />
-        <error line="64" column="35" source="standard:wrapping" />
-        <error line="64" column="47" source="standard:function-literal" />
-        <error line="64" column="84" source="standard:function-literal" />
-        <error line="64" column="85" source="standard:wrapping" />
-        <error line="64" column="121" source="standard:max-line-length" />
-        <error line="64" column="138" source="standard:function-literal" />
+        <error line="55" column="34" source="standard:function-literal" />
+        <error line="55" column="35" source="standard:wrapping" />
+        <error line="55" column="51" source="standard:function-literal" />
+        <error line="55" column="88" source="standard:function-literal" />
+        <error line="55" column="89" source="standard:wrapping" />
+        <error line="55" column="121" source="standard:max-line-length" />
+        <error line="55" column="135" source="standard:function-literal" />
+        <error line="58" column="34" source="standard:function-literal" />
+        <error line="58" column="35" source="standard:wrapping" />
+        <error line="58" column="47" source="standard:function-literal" />
+        <error line="58" column="84" source="standard:function-literal" />
+        <error line="58" column="85" source="standard:wrapping" />
+        <error line="58" column="121" source="standard:max-line-length" />
+        <error line="58" column="138" source="standard:function-literal" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/social/ActivityCards.kt">
         <error line="39" column="19" source="standard:property-naming" />
@@ -2051,11 +1986,7 @@
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/social/CircleAnthemCard.kt">
-        <error line="76" column="121" source="standard:max-line-length" />
-        <error line="88" column="121" source="standard:max-line-length" />
-        <error line="123" column="121" source="standard:max-line-length" />
-        <error line="141" column="121" source="standard:max-line-length" />
-        <error line="156" column="121" source="standard:max-line-length" />
+        <error line="160" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/social/CircleCharts.kt">
         <error line="53" column="35" source="standard:function-literal" />
@@ -2068,11 +1999,8 @@
         <error line="77" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/social/CircleTrendsetterCard.kt">
-        <error line="70" column="121" source="standard:max-line-length" />
-        <error line="73" column="121" source="standard:max-line-length" />
-        <error line="79" column="121" source="standard:max-line-length" />
-        <error line="88" column="121" source="standard:max-line-length" />
-        <error line="115" column="121" source="standard:max-line-length" />
+        <error line="67" column="121" source="standard:max-line-length" />
+        <error line="85" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/social/CircleViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -2081,55 +2009,48 @@
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/social/JamCard.kt">
-        <error line="132" column="121" source="standard:max-line-length" />
+        <error line="126" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/social/JamNowPlayingCard.kt">
         <error line="80" column="121" source="standard:max-line-length" />
     </file>
-    <file name="app/src/main/java/com/wander/android/ui/screens/social/JamRecapCard.kt">
-        <error line="157" column="121" source="standard:max-line-length" />
-    </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/social/JamRecapRows.kt">
         <error line="3" column="1" source="standard:import-ordering" />
+        <error line="53" column="121" source="standard:max-line-length" />
+        <error line="54" column="26" source="standard:function-literal" />
         <error line="54" column="121" source="standard:max-line-length" />
-        <error line="55" column="26" source="standard:function-literal" />
-        <error line="55" column="121" source="standard:max-line-length" />
-        <error line="55" column="129" source="standard:function-literal" />
-        <error line="64" column="26" source="standard:function-literal" />
-        <error line="64" column="121" source="standard:function-literal" />
-        <error line="64" column="121" source="standard:max-line-length" />
-        <error line="73" column="26" source="standard:function-literal" />
-        <error line="73" column="121" source="standard:max-line-length" />
-        <error line="73" column="123" source="standard:function-literal" />
-        <error line="128" column="121" source="standard:max-line-length" />
-        <error line="131" column="61" source="standard:multiline-if-else" />
-        <error line="132" column="30" source="standard:multiline-if-else" />
-        <error line="152" column="35" source="standard:multiline-if-else" />
-        <error line="153" column="26" source="standard:multiline-if-else" />
+        <error line="54" column="129" source="standard:function-literal" />
+        <error line="63" column="26" source="standard:function-literal" />
+        <error line="63" column="121" source="standard:function-literal" />
+        <error line="63" column="121" source="standard:max-line-length" />
+        <error line="72" column="26" source="standard:function-literal" />
+        <error line="72" column="121" source="standard:max-line-length" />
+        <error line="72" column="123" source="standard:function-literal" />
+        <error line="127" column="121" source="standard:max-line-length" />
+        <error line="130" column="61" source="standard:multiline-if-else" />
+        <error line="131" column="30" source="standard:multiline-if-else" />
+        <error line="151" column="35" source="standard:multiline-if-else" />
+        <error line="152" column="26" source="standard:multiline-if-else" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/social/JamRoomCard.kt">
-        <error line="163" column="121" source="standard:max-line-length" />
+        <error line="162" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/social/JamRows.kt">
-        <error line="209" column="121" source="standard:max-line-length" />
-        <error line="222" column="26" source="standard:function-literal" />
-        <error line="222" column="27" source="standard:wrapping" />
-        <error line="222" column="56" source="standard:function-literal" />
-        <error line="222" column="120" source="standard:max-line-length" />
+        <error line="212" column="121" source="standard:max-line-length" />
+        <error line="225" column="26" source="standard:function-literal" />
+        <error line="225" column="27" source="standard:wrapping" />
+        <error line="225" column="56" source="standard:function-literal" />
+        <error line="225" column="120" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/social/JamSettingsGroup.kt">
-        <error line="59" column="121" source="standard:max-line-length" />
-        <error line="101" column="21" source="standard:function-literal" />
-        <error line="101" column="121" source="standard:max-line-length" />
-        <error line="101" column="132" source="standard:function-literal" />
-        <error line="112" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="55" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/social/JamViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/social/ListenersViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="17" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="19" column="5" source="standard:spacing-between-declarations-with-comments" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/social/ListeningNowSection.kt">
         <error line="58" column="1" source="standard:indent" />
@@ -2141,7 +2062,7 @@
         <error line="82" column="20" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/social/ProfileStats.kt">
-        <error line="54" column="121" source="standard:max-line-length" />
+        <error line="53" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/social/ProfileViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -2152,10 +2073,7 @@
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/social/UserSearchSheet.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="79" column="121" source="standard:max-line-length" />
-    </file>
-    <file name="app/src/main/java/com/wander/android/ui/screens/stats/StatsCharts.kt">
-        <error line="149" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="81" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/stats/StatsHero.kt">
         <error line="175" column="121" source="standard:max-line-length" />
@@ -2167,8 +2085,8 @@
         <error line="35" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/stats/StatsScreen.kt">
-        <error line="150" column="121" source="standard:max-line-length" />
-        <error line="156" column="121" source="standard:max-line-length" />
+        <error line="149" column="121" source="standard:max-line-length" />
+        <error line="155" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/stats/StatsSummary.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -2220,81 +2138,72 @@
         <error line="187" column="20" source="standard:no-multi-spaces" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/theme/CoverTinting.kt">
-        <error line="29" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="40" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="46" column="17" source="standard:no-multi-spaces" />
-        <error line="47" column="19" source="standard:no-multi-spaces" />
-        <error line="48" column="26" source="standard:no-multi-spaces" />
-        <error line="49" column="28" source="standard:no-multi-spaces" />
-        <error line="50" column="19" source="standard:no-multi-spaces" />
-        <error line="51" column="21" source="standard:no-multi-spaces" />
-        <error line="52" column="28" source="standard:no-multi-spaces" />
-        <error line="54" column="18" source="standard:no-multi-spaces" />
-        <error line="55" column="20" source="standard:no-multi-spaces" />
-        <error line="56" column="27" source="standard:no-multi-spaces" />
-        <error line="57" column="29" source="standard:no-multi-spaces" />
-        <error line="59" column="20" source="standard:no-multi-spaces" />
-        <error line="59" column="52" source="standard:no-multi-spaces" />
-        <error line="60" column="22" source="standard:no-multi-spaces" />
-        <error line="60" column="54" source="standard:no-multi-spaces" />
-        <error line="61" column="17" source="standard:no-multi-spaces" />
-        <error line="61" column="49" source="standard:no-multi-spaces" />
-        <error line="62" column="19" source="standard:no-multi-spaces" />
-        <error line="62" column="51" source="standard:no-multi-spaces" />
-        <error line="63" column="24" source="standard:no-multi-spaces" />
-        <error line="63" column="56" source="standard:no-multi-spaces" />
-        <error line="64" column="26" source="standard:no-multi-spaces" />
-        <error line="64" column="58" source="standard:no-multi-spaces" />
-        <error line="65" column="20" source="standard:no-multi-spaces" />
-        <error line="65" column="52" source="standard:no-multi-spaces" />
-        <error line="66" column="23" source="standard:no-multi-spaces" />
-        <error line="66" column="55" source="standard:no-multi-spaces" />
-        <error line="67" column="32" source="standard:no-multi-spaces" />
-        <error line="67" column="64" source="standard:no-multi-spaces" />
-        <error line="68" column="29" source="standard:no-multi-spaces" />
-        <error line="68" column="61" source="standard:no-multi-spaces" />
-        <error line="69" column="26" source="standard:no-multi-spaces" />
-        <error line="69" column="58" source="standard:no-multi-spaces" />
-        <error line="70" column="30" source="standard:no-multi-spaces" />
-        <error line="70" column="62" source="standard:no-multi-spaces" />
-        <error line="72" column="17" source="standard:no-multi-spaces" />
-        <error line="72" column="49" source="standard:no-multi-spaces" />
-        <error line="73" column="24" source="standard:no-multi-spaces" />
-        <error line="73" column="56" source="standard:no-multi-spaces" />
-        <error line="74" column="21" source="standard:no-multi-spaces" />
-        <error line="74" column="55" source="standard:no-multi-spaces" />
-        <error line="112" column="13" source="standard:no-multi-spaces" />
-        <error line="112" column="21" source="standard:no-multi-spaces" />
-        <error line="112" column="37" source="standard:no-multi-spaces" />
-        <error line="112" column="46" source="standard:no-multi-spaces" />
-        <error line="114" column="14" source="standard:no-multi-spaces" />
-        <error line="114" column="22" source="standard:no-multi-spaces" />
-        <error line="114" column="38" source="standard:no-multi-spaces" />
-        <error line="114" column="47" source="standard:no-multi-spaces" />
-        <error line="124" column="16" source="standard:no-multi-spaces" />
-        <error line="125" column="13" source="standard:no-multi-spaces" />
-        <error line="126" column="16" source="standard:no-multi-spaces" />
-        <error line="127" column="28" source="standard:no-multi-spaces" />
-        <error line="128" column="25" source="standard:no-multi-spaces" />
-        <error line="129" column="22" source="standard:no-multi-spaces" />
-        <error line="130" column="26" source="standard:no-multi-spaces" />
+        <error line="30" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="41" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="47" column="17" source="standard:no-multi-spaces" />
+        <error line="48" column="19" source="standard:no-multi-spaces" />
+        <error line="49" column="26" source="standard:no-multi-spaces" />
+        <error line="50" column="28" source="standard:no-multi-spaces" />
+        <error line="51" column="19" source="standard:no-multi-spaces" />
+        <error line="52" column="21" source="standard:no-multi-spaces" />
+        <error line="53" column="28" source="standard:no-multi-spaces" />
+        <error line="55" column="18" source="standard:no-multi-spaces" />
+        <error line="56" column="20" source="standard:no-multi-spaces" />
+        <error line="57" column="27" source="standard:no-multi-spaces" />
+        <error line="58" column="29" source="standard:no-multi-spaces" />
+        <error line="60" column="20" source="standard:no-multi-spaces" />
+        <error line="60" column="52" source="standard:no-multi-spaces" />
+        <error line="61" column="22" source="standard:no-multi-spaces" />
+        <error line="61" column="54" source="standard:no-multi-spaces" />
+        <error line="62" column="17" source="standard:no-multi-spaces" />
+        <error line="62" column="49" source="standard:no-multi-spaces" />
+        <error line="63" column="19" source="standard:no-multi-spaces" />
+        <error line="63" column="51" source="standard:no-multi-spaces" />
+        <error line="64" column="24" source="standard:no-multi-spaces" />
+        <error line="64" column="56" source="standard:no-multi-spaces" />
+        <error line="65" column="26" source="standard:no-multi-spaces" />
+        <error line="65" column="58" source="standard:no-multi-spaces" />
+        <error line="66" column="20" source="standard:no-multi-spaces" />
+        <error line="66" column="52" source="standard:no-multi-spaces" />
+        <error line="67" column="23" source="standard:no-multi-spaces" />
+        <error line="67" column="55" source="standard:no-multi-spaces" />
+        <error line="68" column="32" source="standard:no-multi-spaces" />
+        <error line="68" column="64" source="standard:no-multi-spaces" />
+        <error line="69" column="29" source="standard:no-multi-spaces" />
+        <error line="69" column="61" source="standard:no-multi-spaces" />
+        <error line="70" column="26" source="standard:no-multi-spaces" />
+        <error line="70" column="58" source="standard:no-multi-spaces" />
+        <error line="71" column="30" source="standard:no-multi-spaces" />
+        <error line="71" column="62" source="standard:no-multi-spaces" />
+        <error line="73" column="17" source="standard:no-multi-spaces" />
+        <error line="73" column="49" source="standard:no-multi-spaces" />
+        <error line="74" column="24" source="standard:no-multi-spaces" />
+        <error line="74" column="56" source="standard:no-multi-spaces" />
+        <error line="75" column="21" source="standard:no-multi-spaces" />
+        <error line="75" column="55" source="standard:no-multi-spaces" />
+        <error line="136" column="13" source="standard:no-multi-spaces" />
+        <error line="136" column="21" source="standard:no-multi-spaces" />
+        <error line="136" column="37" source="standard:no-multi-spaces" />
+        <error line="136" column="46" source="standard:no-multi-spaces" />
+        <error line="138" column="14" source="standard:no-multi-spaces" />
+        <error line="138" column="22" source="standard:no-multi-spaces" />
+        <error line="138" column="38" source="standard:no-multi-spaces" />
+        <error line="138" column="47" source="standard:no-multi-spaces" />
+        <error line="148" column="16" source="standard:no-multi-spaces" />
+        <error line="149" column="13" source="standard:no-multi-spaces" />
+        <error line="150" column="16" source="standard:no-multi-spaces" />
+        <error line="151" column="28" source="standard:no-multi-spaces" />
+        <error line="152" column="25" source="standard:no-multi-spaces" />
+        <error line="153" column="22" source="standard:no-multi-spaces" />
+        <error line="154" column="26" source="standard:no-multi-spaces" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/theme/ExpressiveType.kt">
         <error line="19" column="121" source="standard:max-line-length" />
         <error line="23" column="121" source="standard:max-line-length" />
-        <error line="27" column="121" source="standard:max-line-length" />
+        <error line="34" column="121" source="standard:max-line-length" />
         <error line="38" column="121" source="standard:max-line-length" />
-        <error line="42" column="121" source="standard:max-line-length" />
         <error line="68" column="121" source="standard:max-line-length" />
         <error line="71" column="121" source="standard:max-line-length" />
-    </file>
-    <file name="app/src/main/java/com/wander/android/ui/theme/Type.kt">
-        <error line="29" column="121" source="standard:max-line-length" />
-        <error line="30" column="121" source="standard:max-line-length" />
-        <error line="31" column="121" source="standard:max-line-length" />
-        <error line="32" column="121" source="standard:max-line-length" />
-        <error line="33" column="121" source="standard:max-line-length" />
-        <error line="60" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/test/java/com/wander/android/AgroPlaylistTest.kt">
         <error line="72" column="121" source="standard:max-line-length" />

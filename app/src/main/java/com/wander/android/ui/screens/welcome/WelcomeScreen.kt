@@ -78,7 +78,7 @@ fun WelcomeScreen(
                     .verticalScroll(rememberScrollState())
                     // The sources' rows sit closer to the edge than the other steps' text.
                     .padding(horizontal = if (page == STEP_SOURCES) 16.dp else 24.dp)
-                    .padding(top = 16.dp)
+                    .padding(top = 40.dp)
             ) {
                 when (page) {
                     STEP_SOURCES -> SourcesStep(

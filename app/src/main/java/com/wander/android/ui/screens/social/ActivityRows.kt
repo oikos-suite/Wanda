@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.NewReleases
 import androidx.compose.material3.Icon
@@ -23,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -31,6 +31,7 @@ import com.wander.android.ui.components.ActionEmphasis
 import com.wander.android.ui.components.Artwork
 import com.wander.android.ui.components.PillButton
 import com.wander.android.ui.components.groupedListItem
+import com.wander.android.ui.theme.WandaShapes
 
 /** A song somebody handed you, as a grouped row: its cover, who sent it, and a dot while unread. */
 @Composable
@@ -118,7 +119,7 @@ private fun ActivityRow(index: Int, count: Int, onClick: (() -> Unit)?, content:
         modifier = Modifier
             .fillMaxWidth()
             .groupedListItem(index, count)
-            .clickable(enabled = onClick != null) { onClick?.invoke() }
+            .clickable(role = Role.Button, enabled = onClick != null) { onClick?.invoke() }
             .heightIn(min = 72.dp)
             .padding(start = 10.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
         content = content
@@ -146,4 +147,4 @@ private fun RowScope.RowText(headline: String, supporting: String, bold: Boolean
 }
 
 private val CoverSize = 52.dp
-private val CoverShape = RoundedCornerShape(14.dp)
+private val CoverShape = WandaShapes.medium

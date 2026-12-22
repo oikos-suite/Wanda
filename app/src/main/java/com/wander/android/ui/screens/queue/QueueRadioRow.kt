@@ -18,6 +18,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
+import com.wander.android.ui.components.WandaSwitch
 
 /**
  * What happens after the last upcoming track, in one line, with the switch that decides it.
@@ -57,7 +58,6 @@ internal fun QueueRadioRow(
             color = if (isRadioMode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f).padding(end = 12.dp)
         )
-        // The row is the control; the switch only shows its state, so it takes no clicks of its own.
-        Switch(checked = isRadioMode, onCheckedChange = null)
+        WandaSwitch(checked = isRadioMode)
     }
 }

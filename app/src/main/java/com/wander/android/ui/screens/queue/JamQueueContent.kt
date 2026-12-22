@@ -95,8 +95,7 @@ internal fun JamQueueContent(
                                 text = now.artist,
                                 style = MaterialTheme.typography.bodySmall,
                                 maxLines = 1,
-                                overflow = TextOverflow.Clip,
-                                modifier = Modifier.scrollingTitle()
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }

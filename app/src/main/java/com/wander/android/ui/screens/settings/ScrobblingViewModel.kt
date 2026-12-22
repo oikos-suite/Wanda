@@ -2,9 +2,11 @@ package com.wander.android.ui.screens.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.wander.android.core.network.userReason
 import com.wander.android.core.security.ScrobbleAccount
 import com.wander.android.core.security.SecureStorage
 import com.wander.android.core.sync.ScrobbleForwardScheduler
+import com.wander.android.core.text.UiText
 import com.wander.android.data.repository.ScrobbleForwarding
 import com.wander.android.data.repository.ScrobbleService
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -42,11 +44,13 @@ internal class ScrobblingViewModel @Inject constructor(
     val busy: StateFlow<Boolean> = _busy.asStateFlow()
 
     /** What the last connection attempt failed with, for the dialog that made it. */
-    private val _error = MutableStateFlow<String?>(null)
-    val error: StateFlow<String?> = _error.asStateFlow()
+    private val _error = MutableStateFlow<UiText?>(null)
+    val error: StateFlow<UiText?> = _error.asStateFlow()
 
     fun connectListenBrainz(token: String, onDone: () -> Unit) = working {
-        forwarding.connectListenBrainz(token).fold(onSuccess = { onDone() }, onFailure = { _error.value = it.message })
+        forwarding.connectListenBrainz(token)
+            .onSuccess { onDone() }
+            .onFailure { _error.value = it.userReason() }
     }
 
     /** Starts Last.fm's sign-in: the user's own key first if this build has none, then approval. */
@@ -61,7 +65,7 @@ internal class ScrobblingViewModel @Inject constructor(
                     _lastFmStep.value = LastFmStep.Approving(token, url)
                     onOpen(url)
                 },
-                onFailure = { _error.value = it.message }
+                onFailure = { _error.value = it.userReason() }
             )
         }
     }
@@ -77,7 +81,7 @@ internal class ScrobblingViewModel @Inject constructor(
         working {
             forwarding.finishLastFm(step.token).fold(
                 onSuccess = { _lastFmStep.value = LastFmStep.Idle },
-                onFailure = { _error.value = it.message }
+                onFailure = { _error.value = it.userReason() }
             )
         }
     }

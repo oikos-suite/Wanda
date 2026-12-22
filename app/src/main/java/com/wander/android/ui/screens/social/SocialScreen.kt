@@ -28,6 +28,7 @@ import com.wander.android.core.permissions.rememberLocalNetworkGate
 import com.wander.android.ui.components.ScrollToTopOnReselect
 import com.wander.android.ui.components.SkeletonRow
 import com.wander.android.ui.components.listInset
+import com.wander.android.ui.components.nestedListInset
 import com.wander.android.ui.components.pageGlow
 
 /**
@@ -88,7 +89,7 @@ internal fun SocialScreen(
         )
 
         if (!state.isPaired) {
-            NotPairedNotice(onOpenSettings = onOpenSettings)
+            NotPairedNotice(contentPadding.nestedListInset(), onOpenSettings)
             return
         }
 

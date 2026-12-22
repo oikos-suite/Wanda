@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Snackbar. %1$s = playlist name -->
+    <string name="playlist_created">Created “%1$s”</string>
+    <!-- %1$s = the reason, a sentence -->
+    <string name="playlist_create_failed">Couldn’t create the playlist. %1$s</string>
+    <!-- %1$s = the reason, a sentence -->
+    <string name="playlist_add_failed">Couldn’t add to the playlist. %1$s</string>
+    <!-- Snackbar. %1$s = playlist name -->
+    <string name="playlist_deleted">Deleted “%1$s”</string>
+    <!-- %1$s = the reason, a sentence -->
+    <string name="playlist_delete_failed">Couldn’t delete the playlist. %1$s</string>
+    <!-- %1$s = the reason, a sentence -->
+    <string name="share_publish_failed">Couldn’t publish the playlist on Agro. %1$s</string>
+    <!-- %1$d = the most a link holds, %2$d = tracks in the playlist -->
+    <string name="share_playlist_too_long">A link holds up to %1$d tracks and this playlist has %2$d. Share it as a file instead.</string>
+    <!-- %1$s = the reason, a sentence -->
+    <string name="share_link_failed">Couldn’t create the link. %1$s</string>
+    <!-- %1$s = track title -->
+    <string name="sync_upload_failed">Couldn’t send “%1$s” to your server.</string>
+    <!-- %1$s = the reason, a sentence -->
+    <string name="sync_fetch_failed">Couldn’t fetch the tracks. %1$s</string>
+    <!-- %1$s = track title -->
+    <string name="sync_track_not_sent">The device that has “%1$s” didn’t send it.</string>
+    <!-- %1$s = track title -->
+    <string name="sync_track_damaged">“%1$s” arrived damaged.</string>
+    <!-- %1$s = track title -->
+    <string name="sync_track_not_saved">“%1$s” couldn’t be saved on this device.</string>
+    <plurals name="sync_tracks_added">
+        <item quantity="one">%1$d track added to this device</item>
+        <item quantity="other">%1$d tracks added to this device</item>
+    </plurals>
+    <!-- %1$s = track title -->
+    <string name="session_track_missing">“%1$s” isn’t available on this device.</string>
+    <string name="blend_unavailable">This Blend can’t be opened. It has probably ended.</string>
+    <!-- %1$s = track title -->
+    <string name="jam_open_playing">Playing %1$s</string>
+    <!-- %2$s = playlist name. Sent with the link to a playlist -->
+    <plurals name="share_playlist_description">
+        <item quantity="one">%2$s, %1$d track</item>
+        <item quantity="other">%2$s, %1$d tracks</item>
+    </plurals>
+    <!-- Button on a card saying other devices have tracks this one lacks -->
+    <string name="sync_offer_get">Get</string>
+    <string name="sync_offer_fetching">Getting…</string>
+    <!-- %1$s = device name -->
+    <string name="sync_offer_from">From %1$s</string>
+    <string name="sync_offer_from_devices">From your other devices</string>
+    <!-- Name of a notification category -->
+    <string name="sync_offer_channel">New music on your devices</string>
+    <!-- %1$d tracks done of %2$d -->
+    <string name="sync_progress_count">%1$d of %2$d</string>
+    <string name="sync_progress_preparing">Preparing…</string>
+    <string name="artist_albums">Albums</string>
+    <string name="artist_singles">Singles and EPs</string>
+    <!-- An audio track of a video that names neither itself nor its language -->
+    <string name="audio_track_unnamed">Unnamed track</string>
+    <!-- Name of the tile in the phone’s quick settings that recognises the music playing -->
+    <string name="listen_tile">Name that song</string>
+    <plurals name="jam_open_members">
+        <item quantity="one">%1$d person in the room</item>
+        <item quantity="other">%1$d people in the room</item>
+    </plurals>
+    <string name="login_server_not_found">There’s no server at that address. Check it and try again.</string>
+    <string name="login_server_silent">The server isn’t answering. Check that this phone can reach it.</string>
+    <string name="login_certificate_rejected">The server’s security certificate isn’t valid, so nothing was sent.</string>
+    <string name="login_refused">Wrong username or password.</string>
+    <!-- Read by a screen reader: button that reveals a password -->
+    <string name="secret_show">Show</string>
+    <!-- Read by a screen reader: button that hides a password -->
+    <string name="secret_hide">Hide</string>
+    <string name="settings_share_domain_message">Your share links use this address instead of the server’s own. It has to be a page you host that forwards to the track.</string>
+    <string name="welcome_model_ready">Downloaded and checked. Recognition is ready.</string>
+</resources>

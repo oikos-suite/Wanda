@@ -19,11 +19,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wander.android.R
 import com.wander.android.ui.components.ConnectedToggleGroup
 import com.wander.android.ui.components.CuteAvatar
+import com.wander.android.ui.components.EmptyPage
 import com.wander.android.ui.components.EmptyState
 import com.wander.android.ui.components.LoadErrorState
 import com.wander.android.ui.components.SubPageHeader
 import com.wander.android.ui.components.headerInset
 import com.wander.android.ui.components.listInset
+import com.wander.android.ui.components.nestedListInset
 import com.wander.android.ui.components.staticPageGlow
 
 private val PERIODS = listOf("WEEK", "MONTH", "YEAR", "ALL")
@@ -68,10 +70,7 @@ internal fun CircleScreen(
 
         if (state.feed.isEmpty() && state.recap == null && !state.loading) {
             if (state.error != null) return@Column
-            EmptyState(
-                title = R.string.social_nothing_circle_yet,
-                message = R.string.social_friends_appear_here_once_they
-            )
+            CircleEmpty(contentPadding)
             return@Column
         }
 
@@ -129,3 +128,13 @@ private fun periodLabel(period: String): Int = when (period) {
 }
 
 private const val MAX_FACES = 3
+
+@Composable
+private fun CircleEmpty(contentPadding: PaddingValues) {
+    EmptyPage(contentPadding.nestedListInset()) {
+        EmptyState(
+            title = R.string.social_nothing_circle_yet,
+            message = R.string.social_friends_appear_here_once_they
+        )
+    }
+}

@@ -21,7 +21,7 @@
     <string name="activity_section_circle">Circle</string>
     <string name="activity_listen">Listen</string>
     <!-- %1$s is the release's title -->
-    <string name="activity_release_not_found">Couldn\'t find “%1$s” in your library or on YouTube Music</string>
+    <string name="activity_release_not_found">Couldn’t find “%1$s” in your library or on YouTube Music</string>
     <!-- Activity empty states, one per filter -->
     <string name="activity_empty_releases_unsupported">This Agro server is too old to know about artist subscriptions. Update the server to follow artists and see their releases here.</string>
     <string name="activity_empty_all">Nothing yet. Friends show up here once they share activity, or send you something.</string>
@@ -52,7 +52,7 @@
     <string name="offgrid_listen_along">Listen along</string>
     <string name="offgrid_stop_following">Stop following</string>
     <!-- %1$s is the track the linked device is playing -->
-    <string name="offgrid_cant_find">Can\'t find “%1$s” on this phone</string>
+    <string name="offgrid_cant_find">Can’t find “%1$s” on this phone</string>
     <string name="offgrid_waiting">Waiting for them to play something</string>
     <string name="offgrid_play_whatever">Play whatever the linked device plays</string>
 
@@ -90,9 +90,9 @@
     <string name="session_resume">Resume</string>
 
     <!-- Listen-along bar; %1$s is a track title, %2$s its artist -->
-    <string name="listen_along_cant_find">Can\'t find “%1$s” in any of your sources</string>
+    <string name="listen_along_cant_find">Can’t find “%1$s” in any of your sources</string>
     <string name="listen_along_waiting">Waiting for them to play something</string>
-    <string name="listen_along_unreadable">Can\'t see what they\'re playing on this device</string>
+    <string name="listen_along_unreadable">Can’t see what they’re playing on this device</string>
     <string name="listen_along_now_playing">%1$s — %2$s</string>
     <string name="jam_queue_empty">Queue is empty</string>
 

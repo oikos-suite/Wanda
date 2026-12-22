@@ -2,7 +2,7 @@
 <resources>
     <!-- Settings → Look & feel: light, dark, or follow the phone. -->
     <string name="settings_theme_mode">Thème</string>
-    <string name="settings_theme_mode_sub">Clair, sombre, ou comme le reste du téléphone.</string>
+    <string name="settings_theme_mode_sub">Clair, sombre, ou comme le reste du téléphone</string>
     <string name="settings_theme_mode_system">Système</string>
     <string name="settings_theme_mode_light">Clair</string>
     <string name="settings_theme_mode_dark">Sombre</string>

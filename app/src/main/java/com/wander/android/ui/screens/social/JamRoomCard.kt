@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.PersonAdd
@@ -53,7 +52,7 @@ internal fun JamRoomCard(jam: Jam, isRadioEnabled: Boolean, viewModel: JamViewMo
     val share = { shareJam(context, viewModel.shareUrl(jam.code), jam.code) }
 
     Surface(
-        shape = RoundedCornerShape(32.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp)
     ) {
@@ -115,7 +114,7 @@ private fun MembersPanel(members: List<String>, onInvite: () -> Unit) {
     val card = MaterialTheme.colorScheme.surfaceContainer
     Surface(
         onClick = onInvite,
-        shape = RoundedCornerShape(20.dp),
+        shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceContainerHigh
     ) {
         Row(
@@ -132,13 +131,13 @@ private fun MembersPanel(members: List<String>, onInvite: () -> Unit) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = members.joinToString(", "),
-                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
+                    style = MaterialTheme.typography.bodyLarge,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = pluralStringResource(R.plurals.jam_member_count, members.size, members.size),
-                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }

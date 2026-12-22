@@ -14,10 +14,16 @@ import com.wander.android.data.sources.ShareKind
  * what is behind it, and most targets will show the subject line.
  */
 internal fun Context.launchShareSheet(link: ShareLink) {
+    val count = link.target.trackCount
+    val description = if (count == null) {
+        link.target.description
+    } else {
+        resources.getQuantityString(R.plurals.share_playlist_description, count, count, link.target.title)
+    }
     val intent = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
-        putExtra(Intent.EXTRA_SUBJECT, link.target.description)
-        putExtra(Intent.EXTRA_TEXT, "${link.target.description}\n${link.url}")
+        putExtra(Intent.EXTRA_SUBJECT, description)
+        putExtra(Intent.EXTRA_TEXT, "$description\n${link.url}")
     }
     // Always the chooser, never a remembered default: sharing a track is a deliberate act aimed
     // at one person, and silently reusing last time's target would send it to the wrong one.

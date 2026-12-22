@@ -11,7 +11,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -65,7 +64,7 @@ internal fun FingerprintsScreen(
         modifier = Modifier.fillMaxSize().pageGlow(listState),
         header = {
             SubPageHeader(
-                title = stringResource(R.string.settings_fingerprints),
+                title = stringResource(R.string.settings_what_has_been_measured),
                 onBack = onBack,
                 lifted = listState.canScrollBackward
             )
@@ -115,7 +114,7 @@ internal fun FingerprintsScreen(
 @Composable
 private fun FingerprintsSkeleton(top: Dp) {
     Column(modifier = Modifier.padding(top = top + 8.dp)) {
-        SkeletonBox(Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(168.dp), RoundedCornerShape(26.dp))
+        SkeletonBox(Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(168.dp), MaterialTheme.shapes.large)
         Column(modifier = Modifier.padding(top = 24.dp)) {
             repeat(LOADING_SOURCES) { SkeletonRow() }
         }

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Blender
 import androidx.compose.material3.ButtonDefaults
@@ -33,7 +32,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wander.android.R
@@ -41,7 +39,9 @@ import com.wander.android.data.sources.agro.BlendInfo
 import com.wander.android.data.sources.agro.BlendRefresh
 import com.wander.android.ui.components.ConfirmRequest
 import com.wander.android.ui.components.rememberConfirmState
+import com.wander.android.ui.components.text
 import com.wander.android.ui.screens.library.blend.Faces
+import com.wander.android.ui.theme.overline
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
@@ -62,7 +62,7 @@ internal fun BlendBanner(agroId: String, onLeft: () -> Unit, viewModel: BlendBan
     val colors = MaterialTheme.colorScheme
     val blend = info
     if (blend == null) {
-        error?.let { BlendUnavailable(it, onLeave = { viewModel.leave(agroId) }) }
+        error?.let { BlendUnavailable(it.text(), onLeave = { viewModel.leave(agroId) }) }
         return
     }
 
@@ -83,7 +83,7 @@ internal fun BlendBanner(agroId: String, onLeft: () -> Unit, viewModel: BlendBan
     val waiting = blend.members.filterNot { it.joined }.map { it.username }
 
     Surface(
-        shape = RoundedCornerShape(28.dp),
+        shape = MaterialTheme.shapes.large,
         color = colors.surfaceContainer,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).animateContentSize()
     ) {
@@ -99,7 +99,7 @@ internal fun BlendBanner(agroId: String, onLeft: () -> Unit, viewModel: BlendBan
                     Icon(Icons.Rounded.Blender, null, tint = colors.onTertiaryContainer, modifier = Modifier.size(14.dp))
                     Text(
                         text = stringResource(R.string.blend_banner_badge),
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp),
+                        style = MaterialTheme.typography.overline,
                         color = colors.onTertiaryContainer
                     )
                 }
@@ -123,7 +123,7 @@ internal fun BlendBanner(agroId: String, onLeft: () -> Unit, viewModel: BlendBan
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.onSurfaceVariant
             )
-            error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.error) }
+            error?.let { Text(it.text(), style = MaterialTheme.typography.bodySmall, color = colors.error) }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (blend.isCreator) {
                     FilledTonalButton(onClick = { editing = true }, shapes = ButtonDefaults.shapes(), modifier = Modifier.weight(1f)) {
@@ -148,7 +148,7 @@ internal fun BlendBanner(agroId: String, onLeft: () -> Unit, viewModel: BlendBan
 @Composable
 private fun BlendUnavailable(error: String, onLeave: () -> Unit) {
     Surface(
-        shape = RoundedCornerShape(28.dp),
+        shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.errorContainer,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
     ) {

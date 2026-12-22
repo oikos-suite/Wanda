@@ -1,9 +1,11 @@
 package com.wander.android.data.podcast
 
 import android.util.Xml
+import com.wander.android.R
 import com.wander.android.core.database.entity.PodcastEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.wander.android.core.network.UserFacingException
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.xmlpull.v1.XmlPullParserException
@@ -52,7 +54,9 @@ class PodcastFeedClient @Inject constructor(private val client: OkHttpClient) {
             if (!response.isSuccessful) throw IOException("The feed answered HTTP ${response.code}")
             val source = response.body.source()
             source.request(MAX_FEED_BYTES + 1)
-            if (source.buffer.size > MAX_FEED_BYTES) throw IOException("The feed is larger than 10 MB")
+            if (source.buffer.size > MAX_FEED_BYTES) {
+                throw UserFacingException(R.string.reason_feed_too_large, "The feed is larger than 10 MB")
+            }
 
             val parser = Xml.newPullParser()
             val feed = try {

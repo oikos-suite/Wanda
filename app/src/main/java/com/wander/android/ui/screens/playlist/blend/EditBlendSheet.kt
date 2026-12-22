@@ -17,20 +17,23 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.data.sources.agro.BlendInfo
 import com.wander.android.data.sources.agro.BlendRecipe
 import com.wander.android.ui.components.WandaSheet
 import com.wander.android.ui.components.newplaylist.BlendRecipeControls
+import com.wander.android.ui.components.sentenceKeyboard
 
 /** The creator's view of a blend's recipe: its name, size, mix, reach and refresh. */
 @Composable
 internal fun EditBlendSheet(blend: BlendInfo, onSave: (String, BlendRecipe) -> Unit, onDismiss: () -> Unit) {
-    var title by remember { mutableStateOf(blend.title) }
+    var title by rememberSaveable { mutableStateOf(blend.title) }
     var recipe by remember { mutableStateOf(blend.recipe) }
     WandaSheet(onDismissRequest = onDismiss) { dismiss ->
         Column(
@@ -46,6 +49,7 @@ internal fun EditBlendSheet(blend: BlendInfo, onSave: (String, BlendRecipe) -> U
                 value = title,
                 onValueChange = { title = it },
                 singleLine = true,
+                keyboardOptions = sentenceKeyboard(ImeAction.Done),
                 label = { Text(stringResource(R.string.common_name)) },
                 shape = MaterialTheme.shapes.large,
                 modifier = Modifier.fillMaxWidth()

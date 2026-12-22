@@ -23,12 +23,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wander.android.data.sources.agro.AgroFeedItem
 import com.wander.android.ui.components.CuteAvatar
 import com.wander.android.ui.components.groupedListItem
-import com.wander.android.ui.components.scrollingTitle
 
 /**
  * One thing a friend has been doing lately.
@@ -55,7 +55,7 @@ internal fun FeedItemCard(
         modifier = modifier
             .fillMaxWidth()
             .groupedListItem(index, count)
-            .clickable { onOpenProfile(item.username) }
+            .clickable(role = Role.Button) { onOpenProfile(item.username) }
             .heightIn(min = 64.dp)
             .padding(start = 10.dp, end = 12.dp, top = 8.dp, bottom = 8.dp)
     ) {
@@ -77,8 +77,7 @@ internal fun FeedItemCard(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
-                    overflow = TextOverflow.Clip,
-                    modifier = Modifier.scrollingTitle()
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }

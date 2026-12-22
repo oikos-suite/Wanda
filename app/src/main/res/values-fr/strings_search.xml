@@ -25,7 +25,7 @@
     <!-- Content description of the button that removes one recent search. %1$s is the search. -->
     <string name="search_recent_remove">Retirer %1$s des recherches récentes</string>
     <!-- The mood tiles under an empty search field. Each one starts a radio across every source. -->
-    <string name="search_mood_radio_title">Radio d\'humeur</string>
+    <string name="search_mood_radio_title">Radio d’ambiance</string>
     <string name="search_mood_radio_hint">Puise dans toutes vos sources</string>
     <!-- Content description of one mood tile. %1$s is the mood's name. -->
     <string name="search_mood_radio_start">Lancer la radio %1$s</string>
@@ -34,7 +34,11 @@
     <!-- Every source the search asked failed to answer, and nothing on the device matched. -->
     <string name="search_failed_title">La recherche n’a pas abouti</string>
     <string name="search_failed_message">Aucune de vos sources n’a répondu. Vérifiez votre connexion et réessayez.</string>
-    <string name="search_retry">Try again</string>
+    <string name="search_retry">Réessayer</string>
     <!-- Some sources answered and some did not. %1$s is the list of source names that did not. -->
-    <string name="search_sources_unanswered">Certaines sources n’ont pas répondu : %1$s</string>
+    <string name="search_sources_unanswered">Certaines sources n’ont pas répondu : %1$s</string>
+    <plurals name="search_playlists_show_more">
+        <item quantity="one">Afficher %1$d autre playlist</item>
+        <item quantity="other">Afficher %1$d autres playlists</item>
+    </plurals>
 </resources>

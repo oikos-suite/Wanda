@@ -8,6 +8,7 @@ import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.MoreExecutors
 import com.wander.android.R
 import com.wander.android.core.security.SecureStorage
+import com.wander.android.core.text.UiText
 import com.wander.android.data.model.UnifiedTrack
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -54,8 +55,8 @@ class PlayerConnection @Inject constructor(
     private val liveNowPlaying = MutableStateFlow<LiveNowPlaying?>(null)
     val isRadioMode: StateFlow<Boolean> get() = secureStorage.isRadioMode
 
-    private val _errors = MutableSharedFlow<PlaybackMessage>(extraBufferCapacity = 1)
-    val errors: SharedFlow<PlaybackMessage> = _errors.asSharedFlow()
+    private val _errors = MutableSharedFlow<UiText>(extraBufferCapacity = 1)
+    val errors: SharedFlow<UiText> = _errors.asSharedFlow()
 
     private val _notices = MutableSharedFlow<PlaybackNotice>(extraBufferCapacity = 1)
     val notices: SharedFlow<PlaybackNotice> = _notices.asSharedFlow()
@@ -251,14 +252,14 @@ class PlayerConnection @Inject constructor(
 
     /** Raises [message], already localized by the caller, as a snackbar through [notices]. */
     fun notify(message: String, undo: (() -> Unit)? = null) =
-        _notices.tryEmit(PlaybackNotice(PlaybackMessage.Verbatim(message), undo))
+        _notices.tryEmit(PlaybackNotice(UiText.Verbatim(message), undo))
 
-    fun notifyNoStation() = _notices.tryEmit(PlaybackNotice(PlaybackMessage.Resource(R.string.radio_no_station)))
+    fun notifyNoStation() = _notices.tryEmit(PlaybackNotice(UiText.Resource(R.string.radio_no_station)))
 
     fun toggleRadio() {
         val enabled = !secureStorage.isRadioMode.value
         secureStorage.setRadioMode(enabled)
-        val message = PlaybackMessage.Resource(if (enabled) R.string.radio_mode_on else R.string.radio_mode_off)
+        val message = UiText.Resource(if (enabled) R.string.radio_mode_on else R.string.radio_mode_off)
         _notices.tryEmit(PlaybackNotice(message))
     }
 

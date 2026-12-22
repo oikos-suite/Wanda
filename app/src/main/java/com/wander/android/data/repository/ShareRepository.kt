@@ -1,6 +1,10 @@
 package com.wander.android.data.repository
 
+import com.wander.android.R
+import com.wander.android.core.network.userReason
 import com.wander.android.core.playback.SpeedAndPitch
+import com.wander.android.core.text.UiText
+import com.wander.android.core.text.uiText
 import com.wander.android.data.model.SourceType
 import com.wander.android.data.model.UnifiedAlbum
 import com.wander.android.data.model.UnifiedPlaylist
@@ -39,8 +43,8 @@ class ShareRepository @Inject constructor(
     private val _links = MutableSharedFlow<ShareLink>(extraBufferCapacity = 1)
     val links: SharedFlow<ShareLink> = _links.asSharedFlow()
 
-    private val _errors = MutableSharedFlow<String>(extraBufferCapacity = 1)
-    val errors: SharedFlow<String> = _errors.asSharedFlow()
+    private val _errors = MutableSharedFlow<UiText>(extraBufferCapacity = 1)
+    val errors: SharedFlow<UiText> = _errors.asSharedFlow()
 
     /** Whether [track]'s backend can publish a link at all — decides if the action is offered. */
     fun canShare(track: UnifiedTrack): Boolean = canShare(track.source)
@@ -168,7 +172,7 @@ class ShareRepository @Inject constructor(
                 id
             },
             onFailure = {
-                _errors.tryEmit("Couldn't publish the playlist to Agro: ${it.message}")
+                _errors.tryEmit(uiText(R.string.share_publish_failed, it.userReason()))
                 null
             }
         )
@@ -188,7 +192,7 @@ class ShareRepository @Inject constructor(
                     source = playlist.source,
                     id = playlist.id,
                     title = playlist.name,
-                    subtitle = "$trackCount tracks"
+                    trackCount = trackCount
                 ),
                 url = url
             )
@@ -204,9 +208,7 @@ class ShareRepository @Inject constructor(
     fun shareUniversalPlaylist(playlist: UnifiedPlaylist, tracks: List<UnifiedTrack>) {
         val link = UniversalPlaylistLink.from(playlist.name, tracks)
         if (link == null) {
-            _errors.tryEmit(
-                "A playlist link holds up to ${UniversalPlaylistLink.MAX_TRACKS} tracks, and this one has ${tracks.size}."
-            )
+            _errors.tryEmit(uiText(R.string.share_playlist_too_long, UniversalPlaylistLink.MAX_TRACKS, tracks.size))
             return
         }
         _links.tryEmit(
@@ -216,7 +218,7 @@ class ShareRepository @Inject constructor(
                     source = playlist.source,
                     id = playlist.id,
                     title = playlist.name,
-                    subtitle = "${tracks.size} tracks"
+                    trackCount = tracks.size
                 ),
                 url = link.toUri()
             )
@@ -241,7 +243,7 @@ class ShareRepository @Inject constructor(
             onFailure = {
                 // Sharing is off by default on a fresh Navidrome, and the server says so — which
                 // is a setting the user can go and change, so the reason is worth passing on.
-                _errors.tryEmit(it.message ?: "Couldn't create a share link for that.")
+                _errors.tryEmit(uiText(R.string.share_link_failed, it.userReason()))
             }
         )
     }

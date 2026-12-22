@@ -1,6 +1,7 @@
 package com.wander.android.core.playback
 
 import androidx.media3.session.MediaController
+import com.wander.android.core.text.UiText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -26,7 +27,7 @@ internal object PlaybackStateFlowBuilder {
         orderLocked: StateFlow<Boolean>,
         isRadioMode: StateFlow<Boolean>,
         resolvedLive: StateFlow<Set<String>>,
-        onError: (PlaybackMessage) -> Unit,
+        onError: (UiText) -> Unit,
         scope: CoroutineScope
     ): StateFlow<PlaybackState> {
         lateinit var stateRef: StateFlow<PlaybackState>
@@ -64,7 +65,7 @@ internal object PlaybackStateFlowBuilder {
         isRadioMode: StateFlow<Boolean>,
         isLiveNow: () -> Boolean,
         isOrderLocked: () -> Boolean,
-        onError: (PlaybackMessage) -> Unit
+        onError: (UiText) -> Unit
     ): Flow<PlaybackState> = callbackFlow {
         val listener =
             PlaybackEventListener(ctrl, collaborators, isRadioMode, isLiveNow, isOrderLocked, onError) { trySend(it) }

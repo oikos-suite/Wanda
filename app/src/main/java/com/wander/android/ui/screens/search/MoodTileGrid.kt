@@ -43,8 +43,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.data.repository.MoodPreset
+import com.wander.android.ui.components.FixedHeightText
 import com.wander.android.ui.components.icon
 import com.wander.android.ui.components.label
+import com.wander.android.ui.components.largeText
 
 /** The moods two to a row, each a tile that starts its radio. */
 @Composable
@@ -110,7 +112,7 @@ private fun MoodTile(
         contentColor = MoodInk,
         border = if (playing) BorderStroke(3.dp, MoodInk) else null,
         modifier = modifier
-            .height(120.dp)
+            .height(if (largeText()) 168.dp else 120.dp)
             .semantics {
                 contentDescription = description
                 selected = playing
@@ -133,13 +135,15 @@ private fun MoodTile(
                     .padding(16.dp)
             ) {
                 Icon(if (playing) Icons.Rounded.GraphicEq else mood.icon(), contentDescription = null)
-                Text(
-                    text = name,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
+                FixedHeightText(most = MOOD_NAME_SCALE) {
+                    Text(
+                        text = name,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
         }
     }
@@ -171,3 +175,6 @@ private val Decorations = listOf(
 
 private val DecorationTurns = listOf(0f, 45f, 12f, -30f)
 private const val PRESS_TURN = 30f
+
+/** As large as a mood's name gets before its longest word is wider than half a phone. */
+private const val MOOD_NAME_SCALE = 1.4f

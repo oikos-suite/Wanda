@@ -1,6 +1,5 @@
 package com.wander.android.data.repository
 
-import android.content.Context
 import android.util.Log
 import com.wander.android.R
 import com.wander.android.core.database.dao.LikeSyncDao
@@ -8,11 +7,12 @@ import com.wander.android.core.database.dao.TrackDao
 import com.wander.android.core.database.entity.PendingLikeEntity
 import com.wander.android.core.database.entity.RemoteLikeEntity
 import com.wander.android.core.network.loggableMessage
+import com.wander.android.core.text.UiText
+import com.wander.android.core.text.uiText
 import com.wander.android.core.work.LikeSyncScheduler
 import com.wander.android.data.model.SourceType
 import com.wander.android.data.sources.IMusicSource
 import com.wander.android.data.sources.navidrome.SubsonicServerException
-import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -30,16 +30,15 @@ import kotlinx.coroutines.flow.asSharedFlow
  */
 @Singleton
 class LikeOutbox @Inject constructor(
-    @param:ApplicationContext private val context: Context,
     private val dao: LikeSyncDao,
     private val trackDao: TrackDao,
     private val sources: Set<@JvmSuppressWildcards IMusicSource>,
     private val scheduler: LikeSyncScheduler
 ) {
-    private val _failures = MutableSharedFlow<String>(extraBufferCapacity = FAILURE_BUFFER)
+    private val _failures = MutableSharedFlow<UiText>(extraBufferCapacity = FAILURE_BUFFER)
 
     /** A like that will never reach its backend, said once, for the app's snackbar. */
-    val failures: SharedFlow<String> = _failures.asSharedFlow()
+    val failures: SharedFlow<UiText> = _failures.asSharedFlow()
 
     /** Queues [liked] for [trackId] and tries it at once; a miss is left to the worker. */
     suspend fun submit(trackId: String, liked: Boolean) {
@@ -93,9 +92,9 @@ class LikeOutbox @Inject constructor(
     private suspend fun reportGivenUp(wish: PendingLikeEntity, source: IMusicSource) {
         val title = trackDao.getTrackById(wish.trackId)?.title
         val message = when {
-            title == null -> context.getString(R.string.like_sync_gave_up, source.displayName)
-            wish.liked -> context.getString(R.string.like_sync_gave_up_like, title, source.displayName)
-            else -> context.getString(R.string.like_sync_gave_up_unlike, title, source.displayName)
+            title == null -> uiText(R.string.like_sync_gave_up, source.displayName)
+            wish.liked -> uiText(R.string.like_sync_gave_up_like, title, source.displayName)
+            else -> uiText(R.string.like_sync_gave_up_unlike, title, source.displayName)
         }
         _failures.tryEmit(message)
     }

@@ -2,12 +2,12 @@
 <resources>
     <string name="backup_section_metadata">Corrections de métadonnées</string>
     <string name="backup_section_metadata_detail">Titres, artistes et albums corrigés depuis le catalogue</string>
-    <string name="backup_section_shared">Playlists partagées et jams</string>
-    <string name="backup_section_shared_detail">Vos copies des playlists partagées et vos récaps de jam</string>
+    <string name="backup_section_shared">Playlists partagées et Jams</string>
+    <string name="backup_section_shared_detail">Vos copies des playlists partagées et vos bilans de Jam</string>
     <string name="backup_section_features">Analyse du son</string>
-    <string name="backup_section_features_detail">Tempo, énergie et tonalité mesurés pour chaque titre</string>
+    <string name="backup_section_features_detail">Tempo, énergie et tonalité de chaque titre</string>
     <string name="backup_section_embeddings">Empreintes audio</string>
-    <string name="backup_section_embeddings_detail">Évite de réindexer vos titres les plus écoutés, mais ajoute jusqu’à environ 12 Mo</string>
+    <string name="backup_section_embeddings_detail">Évite de réindexer vos titres les plus écoutés, mais ajoute jusqu’à environ 12 Mo</string>
     <string name="cloud_backup_part_metadata">Corrections</string>
     <string name="cloud_backup_part_shared">Partagés</string>
     <string name="cloud_backup_part_features">Analyse</string>

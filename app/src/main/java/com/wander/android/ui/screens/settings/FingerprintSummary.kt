@@ -19,7 +19,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.wander.android.R
 import com.wander.android.core.notification.WorkEta
 import java.text.NumberFormat
@@ -64,7 +63,7 @@ private fun Count(embedded: Int, total: Int) {
     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             text = format.format(embedded),
-            style = MaterialTheme.typography.displayMedium.copy(fontSize = 48.sp, lineHeight = 48.sp),
+            style = MaterialTheme.typography.displayMedium,
             fontWeight = FontWeight.ExtraBold,
             modifier = Modifier.alignByBaseline()
         )

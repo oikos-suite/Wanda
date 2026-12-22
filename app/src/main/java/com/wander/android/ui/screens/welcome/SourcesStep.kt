@@ -12,9 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.wander.android.R
 import com.wander.android.ui.components.arrives
 import com.wander.android.ui.components.groupedListItem
@@ -82,11 +80,10 @@ internal fun SourcesStep(
 /** The greeting, large, with the one line that says what Wanda is. */
 @Composable
 private fun WelcomeTitle() {
-    Column(modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 24.dp, bottom = 10.dp)) {
+    Column(modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = 10.dp)) {
         Text(
             text = stringResource(R.string.welcome_welcome_wanda),
-            style = MaterialTheme.typography.displaySmall.copy(fontSize = 34.sp, lineHeight = 38.sp),
-            fontWeight = FontWeight.ExtraBold
+            style = MaterialTheme.typography.headlineLarge
         )
         Text(
             text = stringResource(R.string.welcome_one_library_one_queue_one),
