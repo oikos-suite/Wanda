@@ -63,7 +63,7 @@ fun rememberSystemAnimationsDisabled(): Boolean {
  * Every [MotionScheme] spec, as close to instant as a spec can be. Everything that already pulls
  * its animation spec from `MaterialTheme.motionScheme` — which is nearly everything in this app;
  * see the doc comment on `WanderTheme` — is covered by swapping this in for
- * [MotionScheme.expressive] for free: a switch still flips, a card still presses down and back,
+ * [WandaMotionScheme] for free: a switch still flips, a card still presses down and back,
  * just without an eased duration. That is "reduce motion", not "remove feedback".
  *
  * **Not `snap()`.** Predictive back's live preview works by *seeking* into the nav graph's

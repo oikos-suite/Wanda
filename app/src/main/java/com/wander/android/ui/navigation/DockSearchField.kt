@@ -124,11 +124,12 @@ internal fun DockSearchField(
 @Composable
 private fun SearchLeading(searching: Boolean, onListen: () -> Unit) {
     val haptics = rememberHaptics()
+    val motion = MaterialTheme.motionScheme
     AnimatedContent(
         targetState = searching,
         transitionSpec = {
-            (fadeIn() + scaleIn(initialScale = 0.6f)) togetherWith
-                (fadeOut() + scaleOut(targetScale = 0.6f))
+            (fadeIn(motion.defaultEffectsSpec()) + scaleIn(motion.fastSpatialSpec(), initialScale = 0.6f)) togetherWith
+                (fadeOut(motion.fastEffectsSpec()) + scaleOut(motion.fastSpatialSpec(), targetScale = 0.6f))
         },
         label = "searchLeading"
     ) { active ->

@@ -40,8 +40,8 @@ import com.wander.android.ui.components.AddToPlaylistHost
 import com.wander.android.ui.components.WandaNoticeHost
 import com.wander.android.ui.components.backResistance
 import com.wander.android.ui.components.rememberHaptics
-import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.launch
 
 /**
  * The queue, as a drawer over the player rather than a screen on top of it — a panel that follows
@@ -82,16 +82,17 @@ internal fun QueueDrawer(
     val snackbarHostState = remember { SnackbarHostState() }
     var itemGenerations by remember { mutableStateOf(mapOf<String, Int>()) }
 
-    val spec = remember { queueDrawerSpec<Float>() }
+    val spec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+    val closing = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
     val surfaceColor = MaterialTheme.colorScheme.surfaceContainerLow
-    val closeDrawer: () -> Unit = { scope.launch { drawer.close(spec) } }
+    val closeDrawer: () -> Unit = { scope.launch { drawer.close(closing) } }
 
     // A back swipe pulls the drawer down with the finger, with growing resistance, and lets it
     // spring back up if the swipe is abandoned.
     PredictiveBackHandler(enabled = true) { events ->
         try {
             events.collect { drawer.snapTo(1f - backResistance(it.progress) * BackPeek) }
-            drawer.close(spec)
+            drawer.close(closing)
         } catch (_: CancellationException) {
             drawer.open(spec)
         }

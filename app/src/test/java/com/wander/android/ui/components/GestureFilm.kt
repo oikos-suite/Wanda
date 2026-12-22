@@ -20,11 +20,13 @@ import androidx.compose.runtime.Recomposer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.ComposeView
 import java.io.File
+import java.time.Duration
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.robolectric.shadow.api.Shadow
+import org.robolectric.shadows.ShadowChoreographer
 import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowLooper
 import org.robolectric.shadows.ShadowWindowManagerImpl
@@ -46,10 +48,14 @@ internal class GestureFilm(
     private var downAt = 0L
     private var at = Offset.Zero
     private var target: View = activity.window.decorView
+    private var nextFrameAt = SystemClock.uptimeMillis()
     internal val windowManager: WindowManager get() = activity.windowManager
 
     init {
         dir.mkdirs()
+        // Left alone, Robolectric takes 15 ms over every frame the window draws of its own, several
+        // to one of ours, and whatever moves is filmed at up to three times its real speed.
+        ShadowChoreographer.setFrameDelay(Duration.ofMillis(1))
     }
 
     fun frame(times: Int = 1) = repeat(times) {
@@ -61,7 +67,9 @@ internal class GestureFilm(
     fun settle(frames: Int) = repeat(frames) { tick() }
 
     private fun tick() {
-        ShadowLooper.idleMainLooper(FRAME_MS, TimeUnit.MILLISECONDS)
+        // To the next frame's own time, less what drawing the last one took, so they stay even.
+        nextFrameAt = maxOf(nextFrameAt + FRAME_MS, SystemClock.uptimeMillis() + 1)
+        ShadowLooper.idleMainLooper(nextFrameAt - SystemClock.uptimeMillis(), TimeUnit.MILLISECONDS)
         clock.sendFrame(TimeUnit.MILLISECONDS.toNanos(SystemClock.uptimeMillis()))
         ShadowLooper.idleMainLooper()
     }

@@ -1,26 +1,27 @@
 package com.wander.android.ui.components.player
 
-import kotlinx.coroutines.coroutineScope
-import androidx.compose.animation.core.animate
 import androidx.activity.BackEventCompat
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.animate
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
 import com.wander.android.ui.components.backResistance
 import com.wander.android.ui.components.rubberBand
+import com.wander.android.ui.theme.within
 import kotlin.math.abs
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 
 enum class PlayerSheetValue {
     COLLAPSED,
@@ -32,9 +33,18 @@ enum class PlayerSheetValue {
  */
 @Stable
 class PlayerSheetState(
-    initialValue: PlayerSheetValue = PlayerSheetValue.COLLAPSED,
-    private val animationSpec: AnimationSpec<Float> = MotionScheme.expressive().defaultSpatialSpec()
+    initialValue: PlayerSheetValue,
+    motion: MotionScheme
 ) {
+    /** Opening, and a drag let go: at the pace of what arrives. */
+    private val openSpec = motion.defaultSpatialSpec<Float>().within(ONE_PIXEL)
+
+    /** Closing, at the pace of every way back. */
+    private val closeSpec = motion.fastSpatialSpec<Float>().within(ONE_PIXEL)
+
+    /** The back gesture's pose, a share of its full extent rather than pixels, easing out with either. */
+    private val poseSpec = motion.fastSpatialSpec<Float>()
+
     var targetValue by mutableStateOf(initialValue)
         internal set
 
@@ -122,7 +132,7 @@ class PlayerSheetState(
             // alone here — retargeting it on every frame of the dock row's spring is what stranded
             // the cover mid-overshoot in the first place.
             if (wasCollapsed) {
-                scope.launch { offset.animateTo(newMaxOffset, animationSpec) }
+                scope.launch { offset.animateTo(newMaxOffset, closeSpec) }
             }
             return
         }
@@ -140,7 +150,7 @@ class PlayerSheetState(
         coroutineScope {
             // A cancelled back swipe: the sheet grows back and the blur behind it returns together.
             launch { easeBackOut(clearBlur = true) }
-            if (offset.value != 0f) offset.animateTo(0f, animationSpec)
+            if (offset.value != 0f) offset.animateTo(0f, openSpec)
         }
     }
 
@@ -150,7 +160,7 @@ class PlayerSheetState(
             // The blur keeps the value the gesture let go at — it is already mostly clear, and
             // it fades the rest of the way with the collapse's own progress.
             launch { easeBackOut(clearBlur = false) }
-            if (maxOffsetPx > 0f) offset.animateTo(maxOffsetPx, animationSpec)
+            if (maxOffsetPx > 0f) offset.animateTo(maxOffsetPx, closeSpec)
         }
         predictiveBackProgress = 0f
     }
@@ -159,7 +169,7 @@ class PlayerSheetState(
         val from = predictiveBackVisual
         val blurFrom = predictiveBackProgress
         if (from == 0f && (!clearBlur || blurFrom == 0f)) return
-        animate(1f, 0f, animationSpec = animationSpec) { value, _ ->
+        animate(1f, 0f, animationSpec = poseSpec) { value, _ ->
             predictiveBackVisual = from * value
             if (clearBlur) predictiveBackProgress = blurFrom * value
         }
@@ -231,17 +241,15 @@ class PlayerSheetState(
         // the whole sheet lifted off the top of the screen for a frame or two on release. There
         // is no travel to animate, so there is nothing to animate.
         if (offset.value == target) return false
-        offset.animateTo(target, animationSpec, initialVelocity = velocity)
+        offset.animateTo(target, if (target == 0f) openSpec else closeSpec, initialVelocity = velocity)
         return true
     }
 
     companion object {
         const val FLING_VELOCITY = 1000f
 
-        val Saver: Saver<PlayerSheetState, PlayerSheetValue> = Saver(
-            save = { it.targetValue },
-            restore = { PlayerSheetState(it) }
-        )
+        /** The offset is in pixels: closer than one to its end, it is there. */
+        private const val ONE_PIXEL = 1f
     }
 }
 
@@ -249,14 +257,14 @@ class PlayerSheetState(
 fun rememberPlayerSheetState(
     initialValue: PlayerSheetValue = PlayerSheetValue.COLLAPSED
 ): PlayerSheetState {
-    val spec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
-    val saver = androidx.compose.runtime.remember(spec) {
+    val motion = MaterialTheme.motionScheme
+    val saver = remember(motion) {
         Saver<PlayerSheetState, PlayerSheetValue>(
             save = { it.targetValue },
-            restore = { PlayerSheetState(it, spec) }
+            restore = { PlayerSheetState(it, motion) }
         )
     }
     return rememberSaveable(saver = saver) {
-        PlayerSheetState(initialValue, spec)
+        PlayerSheetState(initialValue, motion)
     }
 }

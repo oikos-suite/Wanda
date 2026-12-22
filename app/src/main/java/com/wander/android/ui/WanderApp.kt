@@ -1,5 +1,6 @@
 package com.wander.android.ui
 
+import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -35,7 +37,6 @@ import com.wander.android.ui.components.SharedArtworkLayout
 import com.wander.android.ui.components.TrackDownloadViewModel
 import com.wander.android.ui.components.attachedBarOf
 import com.wander.android.ui.components.backdropBlur
-import com.wander.android.ui.components.dockSpec
 import com.wander.android.ui.components.height
 import com.wander.android.ui.components.player.MiniPlayerShadowInset
 import com.wander.android.ui.components.player.PlayerSheet
@@ -56,6 +57,7 @@ import com.wander.android.ui.screens.social.SocialViewModel
 import com.wander.android.ui.theme.CoverTintedTheme
 import com.wander.android.ui.theme.LocalDarkTheme
 import com.wander.android.ui.theme.rememberCoverSeedColor
+import com.wander.android.ui.theme.within
 import kotlinx.coroutines.launch
 
 /**
@@ -129,7 +131,7 @@ fun WanderApp(
     // out of step with the thing its padding was supposedly making room for.
     val dockBottom by animateDpAsState(
         targetValue = dockMetrics.dockBottom,
-        animationSpec = dockSpec(),
+        animationSpec = motionScheme.defaultSpatialSpec<Dp>().within(Dp.VisibilityThreshold),
         label = "dockBottomInset"
     )
     // A wide window trades the dock's buttons for a rail at the start edge; see `rememberUseNavRail`.

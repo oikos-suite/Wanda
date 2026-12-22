@@ -62,6 +62,6 @@ internal fun Modifier.arrivalRise(state: ArrivalState, order: Int): Modifier {
 
 private const val NOT_YET = -1L
 private const val RISE_WINDOW_MS = 700L
-private const val STAGGER_STEP_MS = 45L
+private const val STAGGER_STEP_MS = 30L
 private const val MAX_STAGGERED_ORDER = 6
 private val RiseDistance = 18.dp

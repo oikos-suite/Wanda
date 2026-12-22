@@ -111,5 +111,5 @@ private fun TileRow(
 }
 
 private const val TILES_PER_ROW = 2
-private const val TILE_STAGGER_MILLIS = 40L
+private const val TILE_STAGGER_MILLIS = 25L
 private val TileGap = 8.dp

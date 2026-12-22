@@ -47,7 +47,7 @@ internal fun Modifier.arrives(index: Int): Modifier {
     }
 }
 
-private const val STEP_MS = 28L
+private const val STEP_MS = 20L
 
 /** Rows past this one arrive with it, so a long page is never waited on. */
 private const val LAST_STAGGERED = 9

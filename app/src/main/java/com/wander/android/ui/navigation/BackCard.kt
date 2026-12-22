@@ -2,8 +2,8 @@ package com.wander.android.ui.navigation
 
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.EnterExitState
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
@@ -50,7 +50,8 @@ internal fun Modifier.backCard(scope: AnimatedVisibilityScope, opener: Transform
             hold.letGoAt = swipe.value
             hold.lean = gesture.lean
         }
-        val folded = FastOutSlowInEasing.transform(hold.sinceLetGo(swipe.value))
+        // Off at once, slowing as it closes on the spot: one that gathered speed first felt stuck.
+        val folded = LinearOutSlowInEasing.transform(hold.sinceLetGo(swipe.value))
         val scale = lerp(1f, FOLDED_SCALE, folded)
         scaleX = scale
         scaleY = scale

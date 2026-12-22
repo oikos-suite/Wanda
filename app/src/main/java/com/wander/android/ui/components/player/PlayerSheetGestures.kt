@@ -104,7 +104,7 @@ internal fun Modifier.sheetDraggable(
     val dismissDistancePx = with(density) { DockedDismissDistance.toPx() }
     val flingDistancePx = with(density) { DockedDismissFlingDistance.toPx() }
     val sheetHeightPx = with(density) { sheetHeight.toPx() }
-    val slideSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+    val slideSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
     val session = remember { SheetDragSession() }
 
     return draggable(

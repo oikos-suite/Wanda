@@ -62,7 +62,7 @@ private fun fading(color: Color): State<Color> =
     animateColorAsState(color, MaterialTheme.motionScheme.slowEffectsSpec(), label = "coverLight")
 
 /** Slow enough to read as light, and quickest at first, so it keeps up with lines dragged past. */
-private val Notch = tween<Float>(durationMillis = 1_500, easing = LinearOutSlowInEasing)
+private val Notch = tween<Float>(durationMillis = 900, easing = LinearOutSlowInEasing)
 
 private const val SEEN_FROM = 0.1f
 

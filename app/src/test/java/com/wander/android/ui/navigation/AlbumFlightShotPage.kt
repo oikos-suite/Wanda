@@ -1,5 +1,7 @@
 package com.wander.android.ui.navigation
 
+import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.core.Transition
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -44,10 +46,10 @@ import com.wander.android.ui.theme.heroTitle
  * Two pages in the app's own navigation and page transitions ([detailDestination]): a grid of
  * albums under a title, and an album's page, its hero, sheet and collapsing bar as the real one
  * lays them out. The tapped cover flies into the hero ([com.wander.android.ui.components.sharedArtwork]),
- * on glass, as on a phone that blurs.
+ * on glass, as on a phone that blurs. [onAlbumPage] is handed the album page's own coming and going.
  */
 @Composable
-internal fun AlbumFlightShotPage() {
+internal fun AlbumFlightShotPage(onAlbumPage: (Transition<EnterExitState>) -> Unit = {}) {
     WanderTheme(dynamicColor = false, darkTheme = false) {
         CompositionLocalProvider(LocalGlass provides rememberGlass(true)) {
             Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
@@ -80,6 +82,7 @@ internal fun AlbumFlightShotPage() {
                             }
                         }
                         detailDestination(motion, "$ALBUM/{index}") { entry ->
+                            onAlbumPage(transition)
                             val album = ShotAlbums[entry.arguments?.getString("index")?.toIntOrNull() ?: 0]
                             ShotAlbumPage(album, onBack = nav::popBackStack)
                         }
