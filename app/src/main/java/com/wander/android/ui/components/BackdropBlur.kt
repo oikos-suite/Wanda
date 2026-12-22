@@ -6,7 +6,7 @@ import android.os.Build
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.snap
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
@@ -96,18 +96,21 @@ fun BackdropBlurSource(amount: () -> Float) {
 }
 
 /**
- * Blurs an animated destination while it is still arriving — fully at the start of its enter,
- * sharp once visible. A predictive back seeks that enter with the finger, so the screen being
- * revealed sharpens exactly as far as the swipe has gone.
+ * Blurs the screen a back swipe reveals: fully as the swipe begins, sharpening exactly as far as the
+ * finger has gone.
+ *
+ * Only then. Blurring a whole screen anew on every frame is the dearest thing a page change can ask
+ * of a phone, and one opened by a tap is still fading in while it would show, so nobody sees it.
  */
 @Composable
 fun Modifier.enteringBlur(scope: AnimatedVisibilityScope): Modifier {
-    val swipe = rememberBackSwipe()
+    val revealed = rememberBackSwipe().carries(scope.transition)
     val blur = scope.transition.animateFloat(
-        transitionSpec = { if (swipe.isActive) backSwipeSpec() else spring() },
+        transitionSpec = { if (revealed) backSwipeSpec() else snap() },
         label = "enteringBlur"
     ) { state ->
         if (state == EnterExitState.PreEnter) 1f else 0f
     }
+    if (!revealed) return this
     return backdropBlur(LocalBackBlurEnabled.current) { blur.value }
 }

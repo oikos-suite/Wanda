@@ -27,7 +27,6 @@ import com.wander.android.ui.components.ActionEmphasis
 import com.wander.android.ui.components.ConnectedGroup
 import com.wander.android.ui.components.ConnectedSize
 import com.wander.android.ui.components.MenuAction
-import com.wander.android.ui.components.bouncySpec
 import com.wander.android.ui.components.rememberHaptics
 
 /**
@@ -44,7 +43,8 @@ internal fun LibraryPlayShufflePill(
     modifier: Modifier = Modifier
 ) {
     val haptics = rememberHaptics()
-    val effects = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+    val motion = MaterialTheme.motionScheme
+    val effects = motion.fastEffectsSpec<Float>()
     val corner = TransformOrigin(1f, 1f)
 
     Box(
@@ -53,15 +53,16 @@ internal fun LibraryPlayShufflePill(
             .padding(end = 16.dp, bottom = bottomInset + 16.dp),
         contentAlignment = Alignment.BottomEnd
     ) {
-        // Bouncy, not just fast-spatial: the same spring the dock row and the mini player use for
-        // their own appear/disappear, so this corner pair grows and shrinks with the same lively
-        // character as the rest of the shell's chrome rather than reading as a flatter, separate
-        // animation next to them. Scale and fade only — never `expandVertically`/`shrinkVertically`,
-        // which is the "collapsing frame" look this is deliberately not.
+        // The same springs the dock row and the mini player appear and leave on, so this corner pair
+        // moves with the rest of the shell's chrome rather than as a separate animation beside it.
+        // Scale and fade only — never `expandVertically`/`shrinkVertically`, which is the
+        // "collapsing frame" look this is deliberately not.
         AnimatedVisibility(
             visible = visible,
-            enter = fadeIn(effects) + scaleIn(bouncySpec(), initialScale = 0.4f, transformOrigin = corner),
-            exit = fadeOut(effects) + scaleOut(bouncySpec(), targetScale = 0.4f, transformOrigin = corner)
+            enter = fadeIn(effects) +
+                scaleIn(motion.defaultSpatialSpec(), initialScale = 0.4f, transformOrigin = corner),
+            exit = fadeOut(effects) +
+                scaleOut(motion.fastSpatialSpec(), targetScale = 0.4f, transformOrigin = corner)
         ) {
             // The album pages' connected pair, floating: play all, wide and labelled, and shuffle
             // beside it. One fixed pill casts the shadow, so the segments can reshape under the

@@ -111,8 +111,8 @@ fun FastScroller(
     ) {
         AnimatedVisibility(
             visible = dragging || recentlyScrolled,
-            enter = fadeIn(),
-            exit = fadeOut(),
+            enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
+            exit = fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec()),
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 // Read in the layout phase, so a scroll moves the thumb without recomposing it.

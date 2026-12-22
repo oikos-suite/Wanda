@@ -1,6 +1,7 @@
 package com.wander.android.ui.components.player
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
@@ -27,8 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.wander.android.ui.components.LocalGlass
 import com.wander.android.ui.components.MiniArtworkSize
 import com.wander.android.ui.components.MiniRowVerticalPadding
-import com.wander.android.ui.components.bouncySpec
-import com.wander.android.ui.components.dockSpec
+import com.wander.android.ui.theme.within
 
 /**
  * Height of the docked strip, summed from what `MiniPlayer` actually lays out rather than guessed:
@@ -132,13 +132,16 @@ fun PlayerSheet(
     // between frames whenever a track started or the queue ran out, while the dock row beside it
     // (`WanderDock`) already slid and scaled in on a spring. One chrome element cutting and the
     // other springing read as two different animations rather than the shell arriving as one
-    // piece — this gives the sheet the same bouncy slide+fade `WanderDock` uses.
+    // piece — this gives the sheet the same slide and fade `WanderDock` uses.
+    val motion = MaterialTheme.motionScheme
+    // What the dock row, the strip's resting place and its corners all move on, so they stay in step.
+    val settle = motion.defaultSpatialSpec<Dp>().within(Dp.VisibilityThreshold)
     AnimatedVisibility(
         visible = isVisible,
-        enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) +
-            slideInVertically(bouncySpec()) { it / 2 },
-        exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
-            slideOutVertically(bouncySpec()) { it / 2 },
+        enter = fadeIn(motion.defaultEffectsSpec()) +
+            slideInVertically(motion.defaultSpatialSpec()) { it / 2 },
+        exit = fadeOut(motion.fastEffectsSpec()) +
+            slideOutVertically(motion.fastSpatialSpec()) { it / 2 },
         modifier = modifier.fillMaxSize()
     ) {
         // Navigating between a root and a page beneath it takes a dock row out from under the strip,
@@ -151,7 +154,7 @@ fun PlayerSheet(
         // of the spring. Every read below is inside a `layout`, a `graphicsLayer` or an effect.
         val dockedHeightState = animateDpAsState(
             targetValue = dockedHeight,
-            animationSpec = MaterialTheme.motionScheme.slowSpatialSpec(),
+            animationSpec = settle,
             label = "docked-height"
         )
 
@@ -162,7 +165,7 @@ fun PlayerSheet(
         // spring the dock row animates on so the two stay in step.
         val bottomInsetState = animateDpAsState(
             targetValue = bottomInset,
-            animationSpec = dockSpec(),
+            animationSpec = settle,
             label = "bottom-inset"
         )
 
@@ -171,7 +174,7 @@ fun PlayerSheet(
         // read only inside `graphicsLayer` below — never in composition scope.
         val pairednessState = animateFloatAsState(
             targetValue = if (pairedWithDockRow) 1f else 0f,
-            animationSpec = MaterialTheme.motionScheme.slowSpatialSpec(),
+            animationSpec = motion.defaultSpatialSpec(),
             label = "docked-pairedness"
         )
 

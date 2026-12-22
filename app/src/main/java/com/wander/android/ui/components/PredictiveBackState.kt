@@ -65,7 +65,7 @@ fun rememberPredictiveBack(enabled: Boolean, onBack: () -> Unit): PredictiveBack
 @Composable
 fun PredictiveBack(state: PredictiveBackState, enabled: Boolean, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
-    val settleSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+    val settleSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
     val currentOnBack by rememberUpdatedState(onBack)
     val haptics = rememberHaptics()
     // Whatever the last committed swipe left, the next page opens whole.

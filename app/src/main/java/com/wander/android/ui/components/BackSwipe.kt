@@ -66,6 +66,7 @@ private val BackSwipeEasing = Easing(::backResistance)
 
 /**
  * The length of a swiped page's way out. The finger covers part of it and what is left plays once
- * it lifts, so this also sets how long a let-go page takes to leave: 300 ms from half way.
+ * it lifts, so this also sets how long a let-go page takes to leave: a quarter of a second after the
+ * shortest flick, half that from half way. It follows the finger just as well however short it is.
  */
-internal const val BACK_SWIPE_MILLIS = 600
+internal const val BACK_SWIPE_MILLIS = 280

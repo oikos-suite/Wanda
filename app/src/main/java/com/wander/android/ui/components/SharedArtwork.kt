@@ -8,13 +8,14 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.SharedTransitionScope
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.State
@@ -31,6 +32,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import com.wander.android.ui.theme.within
 
 /**
  * The shell's [SharedTransitionScope], wrapped around the nav host. Null outside it (previews, a
@@ -83,8 +85,7 @@ const val HERO_ARTWORK_CORNER = 0f
  *   exactly into the frame the sheet leaves for it, with the sheet fading in with its page.
  * - Both ends are laid out at the moving size, not scaled, so a card's corners are not blown up
  *   with it; each picture fades quickly to the other.
- * - The bounds move on a softly bouncing spring ([FlightSpring]): it lands a touch past the end and
- *   settles back. The standard one, which never passes its target, read as a flat, linear slide.
+ * - The bounds move on the scheme's own springs, flying home faster than out ([flightTransform]).
  *   A spring, not a timed curve: the page under the cover scales in as it flies, moving the
  *   target every frame, and a timed curve restarts on each move, so the cover jumped about.
  *
@@ -99,11 +100,14 @@ fun Modifier.sharedArtwork(key: String?, restingCorner: Float, travelCorner: Flo
     val placed = coverSpot(key)
     if (shared == null || destination == null || key == null) return placed
     val claimed = rememberSharedKeyClaim(key)
-    val onCard = rememberUpdatedState(rememberBackSwipe().carries(destination.transition))
+    val carried = rememberBackSwipe().carries(destination.transition)
+    val onCard = rememberUpdatedState(carried)
     val config = remember { StaysOnCard(onCard) }
-    // At the flight's own pace, so the corner squares off as the cover grows, not before.
+    val motion = MaterialTheme.motionScheme
+    // At the flight's own pace, so the corner squares off as the cover grows, not before. A cover
+    // that stays on its card has no corner to turn, and a spring here would outlast the swipe.
     val corner by destination.transition.animateFloat(
-        transitionSpec = { spring(stiffness = Spring.StiffnessMediumLow) },
+        transitionSpec = { if (carried) snap() else motion.defaultSpatialSpec() },
         label = "artworkCorner"
     ) { state ->
         if (state == EnterExitState.Visible) restingCorner else travelCorner
@@ -114,7 +118,8 @@ fun Modifier.sharedArtwork(key: String?, restingCorner: Float, travelCorner: Flo
     val widest = maxOf(restingCorner, travelCorner)
     val heroEnd = minOf(restingCorner, travelCorner) == HERO_ARTWORK_CORNER && widest > 0f
     clip.heroness = if (heroEnd) ({ 1f - corner / widest }) else ({ 0f })
-    val effects = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+    val effects = motion.fastEffectsSpec<Float>()
+    val flight = remember(motion) { flightTransform(motion) }
     return if (!claimed) {
         placed
     } else {
@@ -124,7 +129,7 @@ fun Modifier.sharedArtwork(key: String?, restingCorner: Float, travelCorner: Flo
                 animatedVisibilityScope = destination,
                 enter = fadeIn(effects),
                 exit = fadeOut(effects),
-                boundsTransform = FlightTransform,
+                boundsTransform = flight,
                 resizeMode = SharedTransitionScope.ResizeMode.RemeasureToBounds,
                 clipInOverlayDuringTransition = clip
             )
@@ -138,15 +143,13 @@ private class StaysOnCard(private val onCard: State<Boolean>) : SharedTransition
     override val SharedTransitionScope.SharedContentState.isEnabled: Boolean get() = !onCard.value
 }
 
-/** Bouncier than the standard spring, softer than the expressive one, which swelled past the hero. */
-private val FlightSpring = spring(
-    dampingRatio = 0.78f,
-    stiffness = Spring.StiffnessMediumLow,
-    visibilityThreshold = Rect.VisibilityThreshold
-)
-
+/** Out to the larger end at the pace of what arrives, home to the smaller at the pace of a way back. */
 @OptIn(ExperimentalSharedTransitionApi::class)
-private val FlightTransform = BoundsTransform { _, _ -> FlightSpring }
+private fun flightTransform(motion: MotionScheme): BoundsTransform {
+    val out = motion.defaultSpatialSpec<Rect>().within(Rect.VisibilityThreshold)
+    val home = motion.fastSpatialSpec<Rect>().within(Rect.VisibilityThreshold)
+    return BoundsTransform { initial, target -> if (target.width < initial.width) home else out }
+}
 
 /**
  * A rounded rectangle over the moving bounds, its corner a share of their shorter side, less the

@@ -1,9 +1,10 @@
 name: Performance Benchmark
 
-# Runs the same journeys (scroll, album page, player, settings, idle playback, screen off) on an
-# emulator against main and this branch (or tags put in the matrix), built as `fastDebug` (release speed, debug key), and
-# puts their frame times, jank, idle redraws and CPU side by side. The emulator draws in software,
-# so the numbers only mean something next to each other, not as a phone's absolute figures.
+# Runs the same journeys on an emulator against the last release and this branch (put any two tags in
+# the matrix), built as `fastDebug` (release speed, debug key), and puts the results side by side.
+# `motion` times each movement; `bench` counts what is drawn and burnt while nobody touches the screen.
+# The emulator draws in software, so the numbers only mean something next to each other, not as a
+# phone's absolute figures.
 on:
   pull_request:
     branches: [ main ]
@@ -21,15 +22,17 @@ concurrency:
 
 jobs:
   bench:
-    name: Bench ${{ matrix.ref }}
+    name: ${{ matrix.run }} ${{ matrix.ref }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        # main against this branch, which carries the fixes being measured, over 1,800 songs: the
-        # analysis of a library that size is what a still screen competes with.
-        ref: [ v1.9.22, v1.9.23 ]
+        # The last release against this branch.
+        ref: [ v1.9.23, branch ]
+        # `bench` runs over 1,800 songs: the analysis of a library that size is what a still screen
+        # competes with. `motion` keeps to what a movement itself costs.
+        run: [ motion, bench ]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -47,7 +50,7 @@ jobs:
       - name: Make the fake library
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
-          ALBUMS=60 TRACKS=6 SECONDS_PER_TRACK=20 bash scripts/perf/make-library.sh "$RUNNER_TEMP/music"
+          ALBUMS=${{ matrix.run == 'bench' && 300 || 60 }} TRACKS=6 SECONDS_PER_TRACK=20 bash scripts/perf/make-library.sh "$RUNNER_TEMP/music"
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -62,14 +65,14 @@ jobs:
           ram-size: 4096M
           disable-animations: false
           emulator-options: -no-window -no-audio -no-boot-anim -camera-back none
-          script: bash scripts/perf/motion.sh src/app/build/outputs/apk/fastDebug/app-fastDebug.apk "$RUNNER_TEMP/music" "$RUNNER_TEMP/out" ${{ matrix.ref }}
+          script: bash scripts/perf/${{ matrix.run }}.sh src/app/build/outputs/apk/fastDebug/app-fastDebug.apk "$RUNNER_TEMP/music" "$RUNNER_TEMP/out" ${{ matrix.ref }}
       - name: Summary
         if: always()
         run: |
-          { echo "### ${{ matrix.ref }}"; echo '```'; cat "$RUNNER_TEMP/out/motion.tsv" 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-          cat "$RUNNER_TEMP/out/motion.tsv" 2>/dev/null || true
+          { echo "### ${{ matrix.run }} ${{ matrix.ref }}"; echo '```'; cat "$RUNNER_TEMP/out/results.tsv" 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/out/results.tsv" 2>/dev/null || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: perf-${{ matrix.ref }}
+          name: perf-${{ matrix.run }}-${{ matrix.ref }}
           path: ${{ runner.temp }}/out

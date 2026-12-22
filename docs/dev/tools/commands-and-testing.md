@@ -44,9 +44,15 @@ Line coverage was 5.3% when the floor was set to 5. Raise `minBound` whenever co
 
 ## Startup Profile
 
-`app/src/main/baseline-prof.txt` is the recorded cold-start profile (27k rules, source names); it is
-compiled into the ART profile for release-like builds (`:app:compileFastDebugArtProfile` checks it)
-and installed at runtime by `profileinstaller`.
+`app/src/main/baseline-prof.txt` tells Android what to compile ahead of time. Its first rules take in
+whole packages, all of `com.wander.android.ui` and the Compose libraries it moves with, so a new screen
+is covered without recording anything. The rest is a recorded cold start (27k rules, source names),
+for the code underneath. It is compiled into the ART profile for release-like builds
+(`:app:compileFastDebugArtProfile` checks it) and installed at runtime by `profileinstaller`; Android
+acts on it the next time the phone is idle and charging.
+
+`scripts/perf/motion.sh` (the Performance Benchmark workflow) times every movement as installed, with
+the profile applied, and with everything compiled. The last two should be close.
 
 `:baselineprofile` is a self-instrumenting macrobenchmark module. It needs a device or emulator on
 API 28+. Record against the `nonMinified` build, never `fastDebug` or `release`: a minified build
@@ -65,8 +71,7 @@ gradlew.bat :baselineprofile:connectedFastDebugAndroidTest
 ```
 
 The Baseline Profile Gradle plugin is not used: its generated variants fail under this project's
-pre-AGP-9 KSP setup (`kspBenchmarkReleaseKotlin`). The profile covers only the first screen so far;
-add journeys (search, playback, the queue) to `BaselineProfileGenerator` and re-record.
+pre-AGP-9 KSP setup (`kspBenchmarkReleaseKotlin`). When re-recording, keep the package rules at the top.
 
 ## 3. Agro Contract
 

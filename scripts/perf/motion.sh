@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 # Times the app's movements on a running emulator: opening a page and coming back from it, by
-# button and by swipe, changing tab, the player, scrolling, settings. Each is done four times on
-# the build as it was just installed, when Android has compiled none of it yet, then again with all
-# of it compiled: the gap between the two is what a baseline profile is there to close.
+# button and by swipe, changing tab, the player, scrolling, settings. All of it three times over:
+#   fresh     as just installed, when Android has compiled none of it yet
+#   profiled  with what the build's baseline profile names compiled, as a phone does overnight
+#   compiled  with everything compiled, the best there is
+# A profile is as good as profiled is close to compiled. Every section starts the app again, so one
+# that loses its way costs only itself.
 #
 # Usage: motion.sh <apk> <music-folder> <out-folder> <label>
 set -uo pipefail
@@ -11,7 +14,7 @@ apk="$1"; music="$2"; out="$3"; label="$4"
 pkg=com.wander.android.debug
 here="$(cd "$(dirname "$0")" && pwd)"
 mkdir -p "$out"
-results="$out/motion.tsv"
+results="$out/results.tsv"
 log() { echo "[$label] $*"; }
 ui() { python3 "$here/ui.py" "$@"; }
 shot() { adb exec-out screencap -p > "$out/$1.png" 2>/dev/null || true; }
@@ -40,71 +43,89 @@ timed() {
   python3 "$here/frames.py" "$pkg" "$label" "$pass/$name" | tee -a "$results"
 }
 tap_at() { adb shell input tap "$1" "$2"; }
-fling() { adb shell input swipe $((w / 2)) $((h * 3 / 4)) $((w / 2)) $((h / 4)) 120; }
+fling() { adb shell input swipe $((w / 2)) $((h * 7 / 10)) $((w / 2)) $((h / 4)) 120; }
+# Back down the page, which also brings the dock back.
+unfling() { adb shell input swipe $((w / 2)) $((h / 3)) $((w / 2)) $((h * 3 / 4)) 120; sleep 1; }
 back_swipe() { adb shell input swipe 2 $((h / 2)) $((w / 2)) $((h / 2)) 160; }
 where() { ui where "$@" 2> /dev/null; }
+lost() { log "$pass: no $1"; shot "$pass-no-$1"; }
 
-journeys() {
-  local i album library settings row
-  library=$(where "Library") || { log "no Library"; shot "$pass-lost"; return; }
-  for i in 1 2 3 4; do
-    timed tab_to_library tap_at $library
-    timed tab_back back
-  done
+restart() {
+  adb shell am force-stop "$pkg"; sleep 1
+  adb shell am start -W -n "$activity" | tr -d '\r' | awk -F': ' '/TotalTime/ {print "ms=" $2}'
+  sleep "${1:-5}"
+}
+
+tabs() {
+  local library i
+  restart > /dev/null
+  library=$(where "Library") || { lost library; return; }
+  for i in 1 2 3 4; do timed tab_to_library tap_at $library; timed tab_back back; done
   for i in 1 2 3; do timed home_scroll fling; done
-  adb shell am start -n "$activity" > /dev/null
-  tap_at $library; sleep 2
-  ui tap "Tracks" > /dev/null; sleep 1
+}
+
+albums() {
+  local album i
+  restart > /dev/null
+  ui tap "Library" > /dev/null || { lost library; return; }
+  sleep 2
+  ui tap "Tracks" > /dev/null; sleep 2
   for i in 1 2 3; do timed library_scroll fling; done
+  for i in 1 2 3 4; do unfling; done
   ui tap "Albums" > /dev/null; sleep 2
-  album=$(where "Bench Album 1" "Bench Album") || { log "no album"; shot "$pass-no-album"; return; }
+  album=$(where "Bench Album 1" "Bench Album") || { lost album; return; }
   # The cover above the title.
   album="${album% *} $(( ${album#* } - 60 ))"
-  shot "$pass-albums"
+  for i in 1 2 3 4; do timed album_open tap_at $album; timed album_back back; done
+  for i in 1 2 3 4; do tap_at $album; sleep 1.6; timed album_back_swipe back_swipe; done
+}
+
+player() {
+  local mini i
+  restart > /dev/null
+  ui tap "Library" > /dev/null; sleep 2
+  ui tap "Tracks" > /dev/null; sleep 2
+  ui tap "Bench Song 1-1" "Bench Song" > /dev/null || { lost song; return; }
+  sleep 3
+  adb shell input keyevent KEYCODE_MEDIA_PAUSE; sleep 1
+  ui has "Library" > /dev/null 2>&1 || { back; sleep 2; }
+  mini=$(ui where-lowest "Bench Song 1-1" "Bench Song" 2> /dev/null) || { lost mini; return; }
   for i in 1 2 3 4; do
-    timed album_open tap_at $album
-    [ "$i" = 1 ] && shot "$pass-album"
-    timed album_back back
-  done
-  for i in 1 2 3 4; do
-    tap_at $album; sleep 1.8
-    timed album_back_swipe back_swipe
-  done
-  tap_at $album; sleep 2
-  row=$(where "Bench Song" "Bench") && { tap_at $row; sleep 3; }
-  ui tap "Pause" > /dev/null 2>&1; sleep 1
-  shot "$pass-playing"
-  ui has "Lyrics" "Queue" > /dev/null 2>&1 && ! ui has "Library" > /dev/null 2>&1 && { back; sleep 2; }
-  for i in 1 2 3 4; do
-    timed player_open tap_at $((w / 3)) $((h * 90 / 100))
+    timed player_open tap_at $mini
     [ "$i" = 1 ] && shot "$pass-player"
     timed player_close back
   done
-  back; sleep 2
-  ui tap "Home" > /dev/null 2>&1 || back; sleep 2
-  settings=$(where "Settings") || { log "no Settings"; shot "$pass-no-settings"; return; }
-  for i in 1 2 3; do
-    timed settings_open tap_at $settings
-    timed settings_back back
-  done
 }
 
-launch() {
-  adb shell am force-stop "$pkg"; sleep 2
-  printf '%s\t%s/cold_start\t%s\n' "$label" "$pass" \
-    "$(adb shell am start -W -n "$activity" | tr -d '\r' | awk -F': ' '/TotalTime/ {print "ms=" $2}')" | tee -a "$results"
-  sleep 8
+settings() {
+  local settings i
+  restart > /dev/null
+  settings=$(where "Settings") || { lost settings; return; }
+  for i in 1 2 3; do timed settings_open tap_at $settings; timed settings_back back; done
 }
 
-pass=setup; launch
+journeys() {
+  printf '%s\t%s/cold_start\t%s\n' "$label" "$pass" "$(restart)" | tee -a "$results"
+  tabs; albums; player; settings
+}
+
+# --- Through setup, and past the first launch's indexing -------------------------------------------
+pass=setup
+restart 8
 ui tap "Skip setup" "Skip" > /dev/null || log "no skip"
 sleep 5
 ui tap "Skip setup" > /dev/null 2>&1
 sleep 25
 ui tap "Later" > /dev/null 2>&1
 
-pass=fresh; launch; journeys
-log "compiling"
+adb shell dumpsys package dexopt | grep -A4 "\[$pkg\]"
+pass=fresh; journeys
+# What a phone does with the profile an app brings, the night after an update.
+adb shell am broadcast -a androidx.profileinstaller.action.INSTALL_PROFILE "$pkg/androidx.profileinstaller.ProfileInstallReceiver"
+adb shell am force-stop "$pkg"
+adb shell cmd package compile -m speed-profile -f "$pkg"
+adb shell dumpsys package dexopt | grep -A4 "\[$pkg\]"
+pass=profiled; journeys
 adb shell cmd package compile -m speed -f "$pkg"
-pass=compiled; launch; journeys
+pass=compiled; journeys
 log done
