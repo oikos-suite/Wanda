@@ -4,6 +4,7 @@ import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -36,13 +37,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.wander.android.core.permissions.hasPermission
-import com.wander.android.ui.components.dockSpec
 import com.wander.android.ui.components.listen.ListenSheet
 import com.wander.android.ui.components.player.MiniPlayerGap
 import com.wander.android.ui.components.player.MiniStripHeight
@@ -54,6 +55,7 @@ import com.wander.android.ui.navigation.NavLayoutViewModel
 import com.wander.android.ui.navigation.ShellRequest
 import com.wander.android.ui.navigation.TopLevelDestination
 import com.wander.android.ui.navigation.WanderDock
+import com.wander.android.ui.theme.within
 
 internal class WanderDockState(
     val standaloneDock: @Composable BoxScope.() -> Unit
@@ -174,6 +176,7 @@ internal fun rememberWanderDockState(
     // one first, so ending the search leaves you where you started.
     val onQueryChange: (String) -> Unit = viewModel::setSearchQuery
 
+    val slide = motionScheme.defaultSpatialSpec<IntOffset>().within(IntOffset.VisibilityThreshold)
     val standaloneDock: @Composable BoxScope.() -> Unit = {
         AnimatedVisibility(
             visible = showDockRow,
@@ -181,11 +184,11 @@ internal fun rememberWanderDockState(
             // content padding animate on, so the dock leaving and returning reads as one motion
             // the player above it follows rather than three unrelated ones.
             enter = fadeIn(motionScheme.defaultEffectsSpec()) +
-                slideInVertically(dockSpec()) { it } +
-                scaleIn(dockSpec(), initialScale = 0.85f),
+                slideInVertically(slide) { it } +
+                scaleIn(motionScheme.defaultSpatialSpec(), initialScale = 0.85f),
             exit = fadeOut(motionScheme.fastEffectsSpec()) +
-                slideOutVertically(dockSpec()) { it } +
-                scaleOut(dockSpec(), targetScale = 0.85f),
+                slideOutVertically(slide) { it } +
+                scaleOut(motionScheme.defaultSpatialSpec(), targetScale = 0.85f),
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 // A side navigation bar or cutout in landscape: the dock spans the width, so it

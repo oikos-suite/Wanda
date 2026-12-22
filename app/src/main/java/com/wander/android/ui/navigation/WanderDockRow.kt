@@ -115,16 +115,13 @@ fun WanderDockRow(
             )
         }
 
+        val motion = MaterialTheme.motionScheme
         AnimatedVisibility(
             visible = !focused,
-            enter = expandHorizontally(
-                expandFrom = Alignment.Start,
-                animationSpec = MaterialTheme.motionScheme.fastSpatialSpec()
-            ) + fadeIn() + scaleIn(initialScale = 0.7f),
-            exit = shrinkHorizontally(
-                shrinkTowards = Alignment.Start,
-                animationSpec = MaterialTheme.motionScheme.fastSpatialSpec()
-            ) + fadeOut() + scaleOut(targetScale = 0.7f)
+            enter = expandHorizontally(motion.fastSpatialSpec(), expandFrom = Alignment.Start) +
+                fadeIn(motion.defaultEffectsSpec()) + scaleIn(motion.fastSpatialSpec(), initialScale = 0.7f),
+            exit = shrinkHorizontally(motion.fastSpatialSpec(), shrinkTowards = Alignment.Start) +
+                fadeOut(motion.fastEffectsSpec()) + scaleOut(motion.fastSpatialSpec(), targetScale = 0.7f)
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(DockInset)) {
                 items.forEach { item ->

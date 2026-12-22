@@ -60,10 +60,11 @@ fun TrackSelectionBar(
     extraActions: List<SelectionAction> = emptyList()
 ) {
     BackHandler(enabled = selection.isActive) { selection.clear() }
+    val motion = MaterialTheme.motionScheme
     AnimatedVisibility(
         visible = selection.isActive,
-        enter = fadeIn() + slideInVertically { -it },
-        exit = fadeOut() + slideOutVertically { -it },
+        enter = fadeIn(motion.defaultEffectsSpec()) + slideInVertically(motion.defaultSpatialSpec()) { -it },
+        exit = fadeOut(motion.fastEffectsSpec()) + slideOutVertically(motion.fastSpatialSpec()) { -it },
         modifier = modifier.fillMaxWidth()
     ) {
         Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {

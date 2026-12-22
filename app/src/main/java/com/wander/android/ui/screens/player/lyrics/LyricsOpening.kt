@@ -28,7 +28,8 @@ import kotlinx.coroutines.launch
 internal class LyricsOpening(
     isUp: Boolean,
     private val scope: CoroutineScope,
-    private val spec: AnimationSpec<Float>,
+    private val opening: AnimationSpec<Float>,
+    private val closing: AnimationSpec<Float>,
     private val onClose: () -> Unit
 ) : PulledPage {
     // Closing ends as the cover fills its place again: a bounce there would show the light round it.
@@ -55,7 +56,7 @@ internal class LyricsOpening(
 
     suspend fun follow(isUp: Boolean) {
         this.isUp = isUp
-        open.animateTo(if (isUp) 1f else 0f, spec, leavingAt.also { leavingAt = 0f })
+        open.animateTo(if (isUp) 1f else 0f, if (isUp) opening else closing, leavingAt.also { leavingAt = 0f })
     }
 
     override fun pullTo(open: Float) {
@@ -63,7 +64,7 @@ internal class LyricsOpening(
     }
 
     override fun reopen() {
-        scope.launch { open.animateTo(1f, spec) }
+        scope.launch { open.animateTo(1f, opening) }
     }
 
     override fun close(velocity: Float) {
@@ -76,9 +77,11 @@ internal class LyricsOpening(
 @Composable
 internal fun rememberLyricsOpening(isUp: Boolean, onToggle: () -> Unit): LyricsOpening {
     val scope = rememberCoroutineScope()
-    val spec = MaterialTheme.motionScheme.slowSpatialSpec<Float>()
+    val motion = MaterialTheme.motionScheme
     val toggle by rememberUpdatedState(onToggle)
-    val opening = remember(scope, spec) { LyricsOpening(isUp, scope, spec) { toggle() } }
+    val opening = remember(scope, motion) {
+        LyricsOpening(isUp, scope, motion.defaultSpatialSpec(), motion.fastSpatialSpec()) { toggle() }
+    }
     LaunchedEffect(opening, isUp) { opening.follow(isUp) }
     PulledPageBack(opening)
     return opening

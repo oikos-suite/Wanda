@@ -53,7 +53,7 @@ fun <T : Any> BackLayers(
     val transition = updateTransition(page, label = "backLayers")
     val motion = MaterialTheme.motionScheme
     val depth by transition.animateFloat(
-        transitionSpec = { motion.defaultEffectsSpec() },
+        transitionSpec = { if (targetState != null) motion.defaultEffectsSpec() else motion.fastEffectsSpec() },
         label = "backLayersDepth"
     ) { if (it != null) 1f else 0f }
     val scrim = MaterialTheme.colorScheme.scrim.copy(alpha = BASE_DIM)
@@ -121,11 +121,13 @@ fun <T : Any> BackLayers(
 
 /** A page opens out of the base and leaves into it; one page replacing another cross-fades. */
 private fun <T : Any> AnimatedContentTransitionScope<T?>.pageTransition(motion: MotionScheme): ContentTransform {
-    val spatial = motion.defaultSpatialSpec<Float>()
     val effects = motion.defaultEffectsSpec<Float>()
     return when {
-        initialState == null -> (scaleIn(spatial, PAGE_SCALE) + fadeIn(effects)) togetherWith ExitTransition.None
-        targetState == null -> EnterTransition.None togetherWith (scaleOut(spatial, PAGE_SCALE) + fadeOut(effects))
+        initialState == null ->
+            (scaleIn(motion.defaultSpatialSpec(), PAGE_SCALE) + fadeIn(effects)) togetherWith ExitTransition.None
+        targetState == null ->
+            EnterTransition.None togetherWith
+                (scaleOut(motion.fastSpatialSpec(), PAGE_SCALE) + fadeOut(motion.fastEffectsSpec()))
         else -> fadeIn(effects) togetherWith fadeOut(effects)
     }
 }

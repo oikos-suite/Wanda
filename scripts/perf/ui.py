@@ -5,6 +5,8 @@ Usage: ui.py tap <label> [<label> ...]   taps the first node whose text or descr
                                          one of the labels (exact, then prefix), exits 1 if none
        ui.py tap-lowest <label> [...]    the same, taking the match lowest on screen
        ui.py has <label>               exits 0 when such a node is on screen
+       ui.py where <label> [...]       prints that node's centre as "x y", to be tapped later
+       ui.py where-lowest <label> [...]  the same, taking the match lowest on screen
 """
 import re
 import subprocess
@@ -56,10 +58,13 @@ def screen():
 
 def main():
     command, labels = sys.argv[1], sys.argv[2:]
-    point = find(screen(), labels, lowest=command == "tap-lowest")
+    point = find(screen(), labels, lowest=command.endswith("-lowest"))
     if point is None:
         print(f"ui: none of {labels} on screen", file=sys.stderr)
         sys.exit(1)
+    if command in ("where", "where-lowest"):
+        print(point[0], point[1])
+        return
     if command in ("tap", "tap-lowest"):
         subprocess.run(["adb", "shell", "input", "tap", str(point[0]), str(point[1])], check=True)
     print(f"ui: {command} {labels} at {point}")

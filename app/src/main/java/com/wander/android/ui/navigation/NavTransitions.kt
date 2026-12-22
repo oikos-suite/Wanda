@@ -3,14 +3,17 @@ package com.wander.android.ui.navigation
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.FiniteAnimationSpec
-import androidx.compose.material3.MotionScheme
+import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.material3.MotionScheme
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.unit.IntOffset
+import com.wander.android.ui.theme.within
 
 /**
  * Material's shared-axis motion. Without these every destination fell back to NavHost's default
@@ -19,6 +22,9 @@ import androidx.compose.ui.graphics.TransformOrigin
  * Tabs move along X because they are peers; detail screens move along Z (a scale-and-fade) because
  * they sit on top of what opened them. Opening one, both screens scale about the spot that was
  * touched ([TouchOrigin]), so the new page unfolds from the row or card that asked for it.
+ *
+ * What leaves, and all of a way back, moves at the scheme's fast pace: the page underneath was seen a
+ * moment ago and only has to be there again.
  *
  * None of this runs under a back swipe: see [PageMotion.isSwipingBack].
  */
@@ -63,8 +69,9 @@ private fun <T> MotionScheme.effects(): FiniteAnimationSpec<T> = defaultEffectsS
  */
 fun tabEnter(from: String?, to: String?, motion: MotionScheme): EnterTransition {
     val direction = tabDirection(from, to) ?: return detailPopEnter(motion)
-    return slideInHorizontally(motion.spatial()) { width -> direction * width / X_TRAVEL } +
-        fadeIn(motion.effects())
+    return slideInHorizontally(motion.spatial<IntOffset>().within(IntOffset.VisibilityThreshold)) { width ->
+        direction * width / X_TRAVEL
+    } + fadeIn(motion.effects())
 }
 
 /** The counterpart: the outgoing tab leaves towards the side the incoming one came from. */
@@ -75,8 +82,9 @@ fun tabExit(
     origin: TransformOrigin = TransformOrigin.Center
 ): ExitTransition {
     val direction = tabDirection(from, to) ?: return detailExit(motion, origin)
-    return slideOutHorizontally(motion.spatial()) { width -> -direction * width / X_TRAVEL } +
-        fadeOut(motion.effects())
+    return slideOutHorizontally(motion.fastSpatialSpec<IntOffset>().within(IntOffset.VisibilityThreshold)) { width ->
+        -direction * width / X_TRAVEL
+    } + fadeOut(motion.fastEffectsSpec())
 }
 
 /** Detail screens grow in from slightly behind the caller, out of [origin]. */
@@ -84,13 +92,14 @@ fun detailEnter(motion: MotionScheme, origin: TransformOrigin = TransformOrigin.
     scaleIn(motion.spatial(), initialScale = Z_SCALE_IN, transformOrigin = origin) + fadeIn(motion.effects())
 
 fun detailExit(motion: MotionScheme, origin: TransformOrigin = TransformOrigin.Center): ExitTransition =
-    scaleOut(motion.spatial(), targetScale = Z_SCALE_OUT, transformOrigin = origin) + fadeOut(motion.effects())
+    scaleOut(motion.fastSpatialSpec(), targetScale = Z_SCALE_OUT, transformOrigin = origin) +
+        fadeOut(motion.fastEffectsSpec())
 
 fun detailPopEnter(motion: MotionScheme): EnterTransition =
-    scaleIn(motion.spatial(), initialScale = Z_SCALE_OUT) + fadeIn(motion.effects())
+    scaleIn(motion.fastSpatialSpec(), initialScale = Z_SCALE_OUT) + fadeIn(motion.fastEffectsSpec())
 
 fun detailPopExit(motion: MotionScheme): ExitTransition =
-    scaleOut(motion.spatial(), targetScale = Z_SCALE_AWAY) + fadeOut(motion.effects())
+    scaleOut(motion.fastSpatialSpec(), targetScale = Z_SCALE_AWAY) + fadeOut(motion.fastEffectsSpec())
 
 /**
  * Which way the bar is being travelled: +1 rightwards, -1 leftwards, 0 for a tab to itself.

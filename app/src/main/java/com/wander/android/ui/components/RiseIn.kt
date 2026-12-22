@@ -46,4 +46,4 @@ internal fun Modifier.riseIn(delayMillis: Long, rise: Dp = 14.dp, from: Float = 
 }
 
 /** The delay of the [index]th item of a run: [step] between each. */
-internal fun stagger(index: Int, step: Long = 50L): Long = index * step
+internal fun stagger(index: Int, step: Long = 35L): Long = index * step

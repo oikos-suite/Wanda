@@ -35,13 +35,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.wander.android.ui.components.WandaSheet
 import com.wander.android.R
-import com.wander.android.data.repository.IndexReadiness
 import com.wander.android.data.model.SourceType
+import com.wander.android.data.repository.IndexReadiness
 import com.wander.android.data.repository.Recognition
-import com.wander.android.data.repository.RecognitionEngine
 import com.wander.android.ui.components.Artwork
+import com.wander.android.ui.components.WandaSheet
 
 /**
  * "What is this?" — the microphone, matched against the user's own library.
@@ -82,11 +81,13 @@ fun ListenSheet(
                 .padding(horizontal = 24.dp)
                 .padding(bottom = 40.dp)
         ) {
+            val motion = MaterialTheme.motionScheme
             AnimatedContent(
                 targetState = state,
                 transitionSpec = {
-                    (fadeIn() + scaleIn(initialScale = 0.92f)) togetherWith
-                        (fadeOut() + scaleOut(targetScale = 0.92f))
+                    val arrival = fadeIn(motion.defaultEffectsSpec()) + scaleIn(motion.defaultSpatialSpec(), SWAP_SCALE)
+                    val exit = fadeOut(motion.fastEffectsSpec()) + scaleOut(motion.fastSpatialSpec(), SWAP_SCALE)
+                    arrival togetherWith exit
                 },
                 label = "listenState",
                 contentAlignment = Alignment.Center
@@ -237,3 +238,6 @@ private fun Failed(onRetry: () -> Unit) {
 
 private fun formatPosition(seconds: Int): String =
     "%d:%02d".format(seconds / 60, seconds % 60)
+
+/** The scale one state grows from and the last shrinks to. */
+private const val SWAP_SCALE = 0.92f

@@ -1,3 +1,21 @@
+# Every screen, menu and movement of the app, wherever it lives: Android then has them compiled
+# rather than working them out as they first run, which is what made each one stutter after an
+# update. A rule for the whole package, so a new screen is covered the day it is written.
+Lcom/wander/android/ui/**;
+HSPLcom/wander/android/ui/**;->**(**)**
+# What moves pages, cuts the expressive shapes and draws the controls. These libraries bring rules
+# for a few of their classes at most; only what the app uses of them is left to compile.
+Landroidx/compose/animation/**;
+HSPLandroidx/compose/animation/**;->**(**)**
+Landroidx/compose/foundation/**;
+HSPLandroidx/compose/foundation/**;->**(**)**
+Landroidx/compose/material3/**;
+HSPLandroidx/compose/material3/**;->**(**)**
+Landroidx/navigation/compose/**;
+HSPLandroidx/navigation/compose/**;->**(**)**
+Landroidx/graphics/shapes/**;
+HSPLandroidx/graphics/shapes/**;->**(**)**
+# What a cold start touches, as recorded; see docs/dev/tools/commands-and-testing.md.
 Landroidx/activity/ActivityFlags;
 HSPLandroidx/activity/ActivityFlags;-><clinit>()V
 HSPLandroidx/activity/ActivityFlags;-><init>()V

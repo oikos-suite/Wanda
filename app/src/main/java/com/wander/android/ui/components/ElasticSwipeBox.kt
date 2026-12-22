@@ -1,13 +1,12 @@
 package com.wander.android.ui.components
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -22,9 +21,10 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
-import kotlinx.coroutines.launch
+import com.wander.android.ui.theme.within
 import kotlin.math.abs
 import kotlin.math.sign
+import kotlinx.coroutines.launch
 
 /** Which way a row is being swiped, in reading order. */
 enum class SwipeSide { START, END }
@@ -41,12 +41,6 @@ private val StepFractions = floatArrayOf(0.28f, 0.55f)
 
 /** A flick this fast (px/s) toward a side fires its first step however short the pull. */
 private const val FLING_VELOCITY = 1500f
-
-/** A little bounce back past rest on release — the feel of the system back arrow letting go. */
-private val ReturnSpring = spring<Float>(
-    dampingRatio = Spring.DampingRatioMediumBouncy,
-    stiffness = Spring.StiffnessMediumLow
-)
 
 /**
  * Which step of its side a pull of [travel] px on a row [width] px wide has reached: 0 short of
@@ -84,6 +78,7 @@ fun ElasticSwipeBox(
 ) {
     val haptics = rememberHaptics()
     val scope = rememberCoroutineScope()
+    val springBack = MaterialTheme.motionScheme.defaultSpatialSpec<Float>().within(1f)
     val offset = remember { Animatable(0f) }
     var raw by remember { mutableFloatStateOf(0f) }
     var width by remember { mutableIntStateOf(0) }
@@ -156,7 +151,7 @@ fun ElasticSwipeBox(
                         }
                         settling = sideOf(travel)?.let { it to step }
                         try {
-                            offset.animateTo(0f, ReturnSpring, velocity)
+                            offset.animateTo(0f, springBack, velocity)
                         } finally {
                             settling = null
                         }
