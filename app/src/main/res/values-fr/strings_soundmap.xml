@@ -1,30 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- The map layout of the Library's Tracks section, beside list view. -->
     <string name="library_view_map">Affichage en carte</string>
+    <!-- Read aloud for the map: %1$d songs on it (the quantity). -->
     <plurals name="soundmap_description">
         <item quantity="one">Carte du son de %1$d titre. Glissez le doigt pour écouter.</item>
-        <item quantity="many">Carte du son de %1$d titres. Glissez le doigt pour écouter.</item>
         <item quantity="other">Carte du son de %1$d titres. Glissez le doigt pour écouter.</item>
     </plurals>
+    <!-- The four ends of the map's axes: energy upward, tempo to the right. -->
     <string name="soundmap_energetic">énergique</string>
     <string name="soundmap_calm">calme</string>
     <string name="soundmap_slow">lent</string>
     <string name="soundmap_fast">rapide</string>
+    <!-- The count over the map. %1$d songs placed on it (the quantity). -->
     <plurals name="soundmap_count">
         <item quantity="one">%1$d titre sur la carte</item>
-        <item quantity="many">%1$d titres sur la carte</item>
         <item quantity="other">%1$d titres sur la carte</item>
     </plurals>
+    <!-- %1$s is the count above; %2$d songs not analysed yet. -->
     <string name="soundmap_count_pending">%1$s · %2$d en attente d’analyse</string>
     <string name="soundmap_empty_title">La carte se remplit</string>
     <string name="soundmap_empty_message">Chaque titre arrive sur la carte une fois analysé. Suivez l’avancée dans Paramètres › Lecture et stockage.</string>
     <string name="soundmap_hint">Posez le doigt sur la carte pour écouter. Lâchez pour lancer les titres autour.</string>
+    <!-- Over the song in the card under the map. -->
     <string name="soundmap_kicker_chosen">Sous le doigt</string>
     <string name="soundmap_kicker_preview">Extrait sous le doigt</string>
     <string name="soundmap_kicker_radio">Radio lancée depuis ici</string>
+    <!-- %1$s is the artist; %2$d more songs from the same corner of the map are queued (the quantity). -->
     <plurals name="soundmap_radio_others">
         <item quantity="one">%1$s · et %2$d titre de ce coin</item>
-        <item quantity="many">%1$s · et %2$d titres de ce coin</item>
         <item quantity="other">%1$s · et %2$d titres de ce coin</item>
     </plurals>
     <string name="soundmap_play">Lire</string>

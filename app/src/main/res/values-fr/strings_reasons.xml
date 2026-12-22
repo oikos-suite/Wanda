@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Why something involving a file failed, after a sentence saying what did -->
     <string name="reason_file_failed">Le fichier n’a pas pu être ouvert ou enregistré. Vérifiez le stockage et réessayez.</string>
     <string name="reason_file_damaged">Le fichier est endommagé ou vide.</string>
     <string name="reason_not_web_address">Ce n’est pas une adresse web.</string>
@@ -10,6 +11,7 @@
     <string name="reason_podcast_index_key">PodcastIndex a refusé la clé. Vérifiez-la dans les paramètres.</string>
     <string name="reason_playlist_empty">Cette playlist ne contient aucun titre à importer.</string>
     <string name="reason_no_account_name">Saisissez d’abord un nom de compte.</string>
+    <!-- %1$s = the user name that was typed -->
     <string name="reason_listenbrainz_no_user">ListenBrainz n’a aucun compte nommé %1$s.</string>
     <string name="reason_listenbrainz_token">ListenBrainz ne reconnaît pas ce jeton.</string>
     <string name="reason_lastfm_no_key">Connectez d’abord Last.fm : une clé d’API est nécessaire.</string>

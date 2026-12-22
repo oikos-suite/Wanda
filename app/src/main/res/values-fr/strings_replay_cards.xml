@@ -1,25 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
+    <!-- Replay: the top songs as a till receipt. -->
     <string name="replay_receipt_headline">Top %1$d</string>
     <string name="replay_receipt_header">AGRO REPLAY %1$d</string>
     <string name="replay_receipt_plays">ÉCOUTES</string>
     <string name="replay_receipt_minutes">MINUTES</string>
     <string name="replay_receipt_thanks">MERCI D’AVOIR ÉCOUTÉ</string>
+    <!-- Replay: music under the cards. %1$s is the title, %2$s the artist. -->
     <string name="replay_now_playing">♪ %1$s · %2$s</string>
     <string name="replay_sound_off">Couper la musique</string>
     <string name="replay_sound_on">Remettre la musique</string>
-
+    <!-- Replay: when the top songs came out. -->
     <string name="replay_era_headline">Ton année musicale</string>
-
+    <!-- Replay: the genres card. %1$s is the genre. -->
     <string name="replay_genres_play">▶ Écouter : %1$s</string>
+    <!-- %1$s is a genre, %2$d its share of the plays in percent. -->
     <string name="replay_genre_share">%1$s %2$d %%</string>
-
+    <!-- Replay: the year on one poster. -->
     <string name="replay_poster_artists">Top artistes</string>
     <string name="replay_poster_songs">Top titres</string>
     <string name="replay_poster_minutes">Minutes d’écoute</string>
     <string name="replay_poster_genre">Genre préféré</string>
-
+    <!-- Replay: the number one artist, teased and then revealed. -->
     <string name="replay_reveal_tease">De tout ce que tu as écouté cette année, un nom revenait sans cesse…</string>
     <string name="replay_reveal_kicker">Ton artiste n°1</string>
     <plurals name="replay_reveal_plays">
@@ -30,12 +32,14 @@
         <item quantity="one">Environ %1$d heure ensemble.</item>
         <item quantity="other">Environ %1$d heures ensemble.</item>
     </plurals>
-
+    <!-- Replay, Wrapped-style cards. -->
     <string name="replay_percent">%1$d %%</string>
+    <!-- Raw templates: %1$s is the share, %2$s the number of listeners, both set in bold. -->
     <plurals name="replay_minutes_standing">
         <item quantity="one">Tu fais partie des %1$s d’auditeurs et auditrices qui écoutent le plus sur ce serveur, sur %2$s personne.</item>
         <item quantity="other">Tu fais partie des %1$s d’auditeurs et auditrices qui écoutent le plus sur ce serveur, sur %2$s personnes.</item>
     </plurals>
+    <!-- Raw template: %1$s is the year, %2$s the decade (2010), both set in bold. -->
     <string name="replay_era_line">La moitié de ce que tu as écouté est sortie avant %1$s, surtout dans les années %2$s.</string>
     <string name="replay_top_artists_headline">Tes artistes préférés</string>
     <string name="replay_top_songs_headline">Tes titres préférés</string>
