@@ -51,8 +51,9 @@ for the code underneath. It is compiled into the ART profile for release-like bu
 (`:app:compileFastDebugArtProfile` checks it) and installed at runtime by `profileinstaller`; Android
 acts on it the next time the phone is idle and charging.
 
-`scripts/perf/motion.sh` (the Performance Benchmark workflow) times every movement as installed, with
-the profile applied, and with everything compiled. The last two should be close.
+`scripts/perf/motion.sh` (the Performance Benchmark workflow) times every movement in two builds, as
+installed and with only the shipped profile compiled. The builds take turns on one emulator: two
+runners are never equally fast, so figures from different jobs do not compare.
 
 `:baselineprofile` is a self-instrumenting macrobenchmark module. It needs a device or emulator on
 API 28+. Record against the `nonMinified` build, never `fastDebug` or `release`: a minified build
