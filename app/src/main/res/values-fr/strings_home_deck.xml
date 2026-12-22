@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_deck_resume">Reprendre</string>
+    <string name="home_deck_resume_from">Reprendre depuis %1$s</string>
+    <string name="home_deck_resume_left">%1$s, il reste %2$s</string>
+    <string name="home_deck_picks_morning">Pour ce matin</string>
+    <string name="home_deck_picks_afternoon">Pour cet après-midi</string>
+    <string name="home_deck_picks_evening">Pour ce soir</string>
+    <string name="home_deck_two_counts">%1$s, %2$s</string>
+    <plurals name="home_deck_songs">
+        <item quantity="one">%1$d titre</item>
+        <item quantity="other">%1$d titres</item>
+    </plurals>
+    <plurals name="home_deck_artists">
+        <item quantity="one">%1$d artiste</item>
+        <item quantity="other">%1$d artistes</item>
+    </plurals>
+    <string name="home_deck_live">En direct</string>
+    <string name="home_deck_jam_of">La Jam de %1$s</string>
+    <string name="home_deck_jam_playing">%1$s sur %2$s</string>
+    <string name="home_deck_jam_join">Rejoindre</string>
+    <string name="home_deck_jam_host">Hôte</string>
+    <string name="home_deck_added_today">Ajouté aujourd’hui</string>
+    <string name="home_deck_added_yesterday">Ajouté hier</string>
+    <plurals name="home_deck_added_days">
+        <item quantity="one">Ajouté il y a %1$d jour</item>
+        <item quantity="other">Ajouté il y a %1$d jours</item>
+    </plurals>
+    <string name="home_deck_added_on_server">%1$s sur le serveur</string>
+    <string name="home_deck_replay_label">Replay %1$d</string>
+    <string name="home_deck_replay_title">Votre année</string>
+    <plurals name="home_deck_replay_plays">
+        <item quantity="one">%1$,d écoute sur ce téléphone</item>
+        <item quantity="other">%1$,d écoutes sur ce téléphone</item>
+    </plurals>
+    <string name="home_deck_replay_open">Ouvrir</string>
+    <string name="home_deck_replay_watch">Voir le Replay</string>
+    <string name="home_deck_replay_album">Album le plus écouté</string>
+    <string name="home_deck_replay_artist">Artiste le plus écouté</string>
+    <string name="home_deck_replay_track">Titre le plus écouté</string>
+    <string name="home_deck_play">Lire</string>
+    <string name="home_deck_open_card">Ouvrir</string>
+    <string name="home_deck_next_card">Carte suivante</string>
+    <string name="home_deck_previous_card">Carte précédente</string>
+</resources>

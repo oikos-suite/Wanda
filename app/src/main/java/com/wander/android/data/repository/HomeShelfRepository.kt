@@ -8,6 +8,9 @@ import com.wander.android.data.model.UnifiedTrack
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -79,6 +82,30 @@ class HomeShelfRepository @Inject constructor(
         trackDao.getRecentlyAddedTracks(limit * OVERFETCH).map(TrackEntity::toUnifiedTrack).filterNot { it.isEpisode }.take(limit)
     }
 
+    /**
+     * The album that came into the library last, with the songs of it seen among the newest ones.
+     *
+     * Null when nothing came in since [since], and when a whole library arrived at once — the first
+     * sync, a rebuilt server — since no album is "the new one" then.
+     */
+    suspend fun getFreshAlbum(since: Long): FreshAlbum? = withContext(Dispatchers.IO) {
+        freshAlbumOf(trackDao.getRecentlyAddedTracks(FRESH_WINDOW), since)
+    }
+
+    /** How many times something was played in each month of [year], January first. */
+    suspend fun getMonthlyPlays(
+        year: Int,
+        zone: ZoneId = ZoneId.systemDefault()
+    ): List<Int> = withContext(Dispatchers.IO) {
+        val start = LocalDate.of(year, 1, 1)
+        val counts = IntArray(MONTHS)
+        historyDao.getPlayTimesBetween(
+            since = start.atStartOfDay(zone).toInstant().toEpochMilli(),
+            until = start.plusYears(1).atStartOfDay(zone).toInstant().toEpochMilli()
+        ).forEach { counts[Instant.ofEpochMilli(it).atZone(zone).monthValue - 1]++ }
+        counts.toList()
+    }
+
     suspend fun getLateNight(limit: Int): List<UnifiedTrack> = withContext(Dispatchers.IO) {
         historyDao.getLateNightTracks(limit).map(TrackEntity::toUnifiedTrack)
     }
@@ -130,6 +157,11 @@ class HomeShelfRepository @Inject constructor(
     private companion object {
         /** How much wider to cast the net before collapsing copies down to recordings. */
         const val OVERFETCH = 3
+
+        /** How many of the newest songs are looked through for the last album. */
+        const val FRESH_WINDOW = 200
+
+        const val MONTHS = 12
 
         /** A favourite not played for this long is "forgotten". */
         const val FORGOTTEN_AFTER_MILLIS = 30L * 24 * 60 * 60 * 1000

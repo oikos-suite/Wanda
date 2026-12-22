@@ -24,9 +24,10 @@ internal class SecureAppPreferences(private val prefs: SharedPreferences) {
         get() = prefs.getStringSet(KEY_RELEASE_PRIMED_ARTISTS, emptySet()).orEmpty()
         set(value) = prefs.edit { putStringSet(KEY_RELEASE_PRIMED_ARTISTS, value) }
 
-    var lastSeenReplayYear: Int
-        get() = prefs.getInt(KEY_REPLAY_SEEN_YEAR, 0)
-        set(value) = prefs.edit { putInt(KEY_REPLAY_SEEN_YEAR, value) }
+    /** The year whose Replay card was sent away from Home with "Don't show again". */
+    var hiddenReplayYear: Int
+        get() = prefs.getInt(KEY_REPLAY_HIDDEN_YEAR, 0)
+        set(value) = prefs.edit { putInt(KEY_REPLAY_HIDDEN_YEAR, value) }
 
     var isIncognitoMode: Boolean
         get() = prefs.getBoolean(KEY_INCOGNITO, false)

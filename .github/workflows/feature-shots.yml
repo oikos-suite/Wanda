@@ -1,7 +1,8 @@
 name: Feature Screenshots
 
 # Films new features as a finger uses them, frame by frame, for a reviewer to watch before they
-# ship: the sound map, the premium details (menus, dock, Friends, statistics, back) and the settings. The frames and a short video of each come back as the "feature-shots"
+# ship: Home's cards, History, the sound map, the premium details (menus, dock, Friends, statistics,
+# back) and the settings. The frames and a short video of each come back as the "feature-shots"
 # artifact, and the videos are printed to the log too.
 on:
   pull_request:
@@ -9,6 +10,10 @@ on:
     paths:
       - 'app/src/main/java/com/wander/android/ui/screens/library/soundmap/**'
       - 'app/src/test/java/com/wander/android/ui/screens/library/soundmap/*Shot*.kt'
+      - 'app/src/main/java/com/wander/android/ui/screens/home/deck/**'
+      - 'app/src/test/java/com/wander/android/ui/screens/home/deck/*Shot*.kt'
+      - 'app/src/main/java/com/wander/android/ui/screens/library/history/**'
+      - 'app/src/test/java/com/wander/android/ui/screens/library/history/*Shot*.kt'
       - 'app/src/test/java/com/wander/android/ui/components/MenuDetailsScreenshotTest.kt'
       - 'app/src/test/java/com/wander/android/ui/components/PremiumMenuShotPage.kt'
       - 'app/src/test/java/com/wander/android/ui/components/Motion*.kt'
@@ -55,6 +60,8 @@ jobs:
           chmod +x gradlew
           ./gradlew :app:testDebugUnitTest \
             --tests 'com.wander.android.ui.screens.library.soundmap.SoundMapScreenshotTest' \
+            --tests 'com.wander.android.ui.screens.home.deck.HomeDeckScreenshotTest' \
+            --tests 'com.wander.android.ui.screens.library.history.HistoryScreenshotTest' \
             --tests 'com.wander.android.ui.components.MenuDetailsScreenshotTest' \
             --tests 'com.wander.android.ui.components.MotionScreenshotTest' \
             --tests 'com.wander.android.ui.navigation.DockShortcutsScreenshotTest' \

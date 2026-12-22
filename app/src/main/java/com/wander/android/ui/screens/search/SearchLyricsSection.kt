@@ -13,7 +13,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -21,7 +20,7 @@ import com.wander.android.R
 import com.wander.android.data.model.LyricMatch
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.LyricMatchRow
-import com.wander.android.ui.components.rememberShelfEntranceScale
+import com.wander.android.ui.components.arrives
 
 /** How many lyric matches show before the section is expanded. */
 private const val COLLAPSED_LYRICS = 5
@@ -77,13 +76,12 @@ internal fun LazyListScope.lyricMatchesSection(
         key = { _, match -> "lyric_${match.track.id}" },
         contentType = { _, _ -> "lyric_match" }
     ) { index, match ->
-        val entranceScale = rememberShelfEntranceScale(index)
         LyricMatchRow(
             match = match,
             searchQuery = query,
             onPlay = { onPlay(match) },
             onLongPress = { onLongPress(match.track) },
-            modifier = Modifier.animateItem().scale(entranceScale)
+            modifier = Modifier.animateItem().arrives(index)
         )
     }
     if (collapsible) {

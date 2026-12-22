@@ -20,14 +20,13 @@ internal object ReplayAvailability {
         today.year.takeIf { today.monthValue >= FIRST_MONTH }
 
     /**
-     * Whether to put the offer in front of somebody right now.
+     * The year whose card belongs on Home right now, if any.
      *
-     * [lastSeenYear] is the watermark: the most recent year somebody opened, or asked not to be
-     * shown again. A year rather than a flag, so next November offers itself without anything having
-     * to reset it.
+     * [hiddenYear] is the watermark: the most recent year somebody asked not to be shown again. A
+     * year rather than a flag, so next November offers itself without anything having to reset it.
      */
-    fun shouldOffer(today: LocalDate, lastSeenYear: Int): Int? =
-        offeredYear(today)?.takeIf { it > lastSeenYear }
+    fun cardYear(today: LocalDate, hiddenYear: Int): Int? =
+        offeredYear(today)?.takeIf { it > hiddenYear }
 
     /**
      * The year to show when somebody asks for a recap out of season, from Settings.

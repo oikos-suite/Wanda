@@ -1183,12 +1183,7 @@
     <string name="backup_section_episodes">Avancement des podcasts</string>
     <string name="backup_section_episodes_detail">Où vous vous êtes arrêté dans chaque épisode</string>
     <string name="backup_exported_verified">Sauvegarde créée, puis relue pour vérifier que tout y est. Conservez-la dans un endroit sûr.</string>
-    <string name="replay_offer_title">Ton %1$d est prêt</string>
-    <string name="replay_offer_subtitle">Une année d’écoute, une carte à la fois</string>
-    <string name="replay_offer_open">Ouvrir</string>
-    <string name="replay_offer_later">Plus tard</string>
     <string name="replay_offer_never">Ne plus afficher</string>
-    <string name="replay_offer_settings_hint">Tu peux l’ouvrir à tout moment dans Paramètres › À propos.</string>
     <string name="replay_intro_kicker">Agro Replay</string>
     <string name="replay_intro_scope_fleet">Tout ce que tu as écouté, sur tous les appareils de ton compte Agro.</string>
     <string name="replay_intro_scope_device">Tout ce que tu as écouté sur cet appareil.</string>

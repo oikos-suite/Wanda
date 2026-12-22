@@ -1,6 +1,5 @@
 package com.wander.android.core.database.dao
 
-import androidx.paging.PagingSource
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
@@ -44,25 +43,6 @@ interface HistoryDao : HistoryEditQueries {
         """
     )
     suspend fun getRecentlyPlayedTracksOnce(limit: Int = 200): List<TrackEntity>
-
-    /**
-     * Every play, newest first, one row each — the History screen's source.
-     *
-     * See [HistoryTrackEntry] for why this is a log rather than the deduplicated collection
-     * [getRecentlyPlayedTracksFlow] returns. `Int` keys are page offsets: fine here since the log
-     * only ever grows at the front (new plays), so an offset a user has already scrolled past
-     * stays valid even as more history accumulates above it.
-     */
-    @Query(
-        """
-        SELECT h.historyId AS historyId, h.playedAt AS playedAt, t.*
-        FROM history h
-        INNER JOIN tracks t ON t.id = h.trackId
-        WHERE h.hidden = 0
-        ORDER BY h.playedAt DESC
-        """
-    )
-    fun pagedHistory(): PagingSource<Int, HistoryTrackEntry>
 
     /**
      * Plays of one source's tracks ([idPrefix], e.g. `navidrome:`) it has not been told about yet —
@@ -177,6 +157,10 @@ interface HistoryDao : HistoryEditQueries {
         """
     )
     suspend fun getPlaysBetween(since: Long, until: Long): List<PlayedTrack>
+
+    /** When each visible play inside `[since, until)` happened, for counting them by month. */
+    @Query("SELECT playedAt FROM history WHERE hidden = 0 AND playedAt >= :since AND playedAt < :until")
+    suspend fun getPlayTimesBetween(since: Long, until: Long): List<Long>
 
     /**
      * The artists played before [before], and nothing else about them.
