@@ -2,7 +2,7 @@
 <resources>
     <!-- Settings → Playback & storage: stop background work until turned back off. -->
     <string name="settings_pause_measuring">Pause analysing</string>
-    <string name="settings_pause_measuring_sub">Stops analysing now, and nothing is analysed in the background until you turn this off.</string>
+    <string name="settings_pause_measuring_sub">Stops analysing now, and nothing is analysed in the background until you turn this off</string>
     <string name="settings_pause_downloads">Pause downloads</string>
-    <string name="settings_pause_downloads_sub">Stops downloading now, and nothing downloads in the background until you turn this off.</string>
+    <string name="settings_pause_downloads_sub">Stops downloading now, and nothing downloads in the background until you turn this off</string>
 </resources>

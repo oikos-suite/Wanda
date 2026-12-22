@@ -175,7 +175,7 @@ private fun PlaylistsContent(
     Column(modifier = Modifier.fillMaxSize()) {
         PlaylistToolbar(
             count = pluralStringResource(R.plurals.library_count_playlists, playlists.size, playlists.size)
-                .takeIf { !shared },
+                .takeIf { !shared && playlists.isNotEmpty() },
             canCreate = viewModel.canCreatePlaylists,
             onNewPlaylist = { naming = true },
             onOpenImport = actions.onOpenImport

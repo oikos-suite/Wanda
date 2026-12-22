@@ -64,7 +64,7 @@ internal fun FingerprintsScreen(
         modifier = Modifier.fillMaxSize().pageGlow(listState),
         header = {
             SubPageHeader(
-                title = stringResource(R.string.settings_fingerprints),
+                title = stringResource(R.string.settings_what_has_been_measured),
                 onBack = onBack,
                 lifted = listState.canScrollBackward
             )

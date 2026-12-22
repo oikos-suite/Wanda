@@ -53,15 +53,15 @@
     <!-- Artist page: expands a shelf the backend only sent a sample of -->
     <string name="artist_see_all">See all</string>
     <!-- Dialog when the network drops or comes back -->
-    <string name="network_offline_title">You\'re offline</string>
-    <string name="network_online_title">You\'re back online</string>
+    <string name="network_offline_title">You’re offline</string>
+    <string name="network_online_title">You’re back online</string>
     <string name="network_offline_message">No network connection. Turn on offline mode to play only what is already downloaded to this device?</string>
     <string name="network_online_message">The connection is back. Turn offline mode off and use your streaming sources again?</string>
     <string name="network_go_offline">Go offline</string>
     <string name="network_go_online">Go online</string>
     <!-- After sending a track to a friend; %1$s is the friend's name -->
     <string name="drop_sent_to">Sent to %1$s</string>
-    <string name="drop_not_sent">Couldn\'t send it. %1$s</string>
+    <string name="drop_not_sent">Couldn’t send it. %1$s</string>
     <!-- Screen reader description of a track's fingerprint status dot -->
     <string name="fingerprint_status_indexed">Fingerprinted</string>
     <string name="fingerprint_status_processing">Fingerprinting now</string>

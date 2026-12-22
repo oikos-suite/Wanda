@@ -47,11 +47,11 @@ class MenuActionRowsTest {
     }
 
     @Test
-    fun withoutAnythingToRemoveTheLastGroupStaysWithTheOthers() {
+    fun withoutAnythingToRemoveTheGroupsAreAsEvenAsTheyCome() {
         val quick = listOf("a", "b", "c", "d", "e").map { action(it, ActionEmphasis.ICON) }
         val rows = arrangeMenuActions(quick + action("link"))
 
-        assertEquals(listOf("segments: a b c d", "segments: e", "links: link"), rows.map(::describe))
+        assertEquals(listOf("segments: a b c", "segments: d e", "links: link"), rows.map(::describe))
     }
 
     @Test

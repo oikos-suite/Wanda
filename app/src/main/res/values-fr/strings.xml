@@ -562,7 +562,7 @@
     <string name="settings_copy_passphrase">Copier la phrase secrète</string>
     <string name="settings_cover_art_fills_screen_edge">La pochette remplit l’écran d’un bord à l’autre pendant la lecture</string>
     <string name="settings_custom_share_domain">Domaine de partage personnalisé</string>
-    <string name="settings_custom_sharing_links_off_while">Les liens de partage personnalisés sont coupés tant que le mode incognito est activé dans Confidentialité.</string>
+    <string name="settings_custom_sharing_links_off_while">Les liens de partage personnalisés sont coupés tant que le mode incognito est activé dans Confidentialité</string>
     <string name="settings_device_stops_appearing_other_devices">Cet appareil n’apparaît plus sur vos autres appareils et ne peut plus reprendre leurs sessions. Il faudra l’adresse du serveur et la phrase secrète pour l’associer à nouveau.</string>
     <string name="settings_domain">Domaine</string>
     <string name="settings_download_liked_tracks_now">Télécharger les titres aimés maintenant</string>
@@ -573,7 +573,6 @@
     <string name="settings_external_libraries_links">Bibliothèques externes et liens</string>
     <string name="settings_fetch_first_couple_seconds_ahead">Charge les premières secondes à l’avance pour que le passage au titre suivant soit immédiat. Utilise un peu de données pour un titre que vous n’écouterez peut-être pas.</string>
     <string name="settings_finds_latest_release_automatically_tells">Cherche la dernière version et vous prévient quand il y en a une. Désactivé par défaut : c’est un appel réseau au démarrage.</string>
-    <string name="settings_fingerprints">Empreintes</string>
     <string name="settings_forget_all">Tout oublier</string>
     <string name="settings_forget_all_credentials">Oublier tous les identifiants</string>
     <string name="settings_forget_all_credentials_2">Oublier tous les identifiants ?</string>
@@ -621,9 +620,9 @@
     <string name="settings_recognition_model">Modèle de reconnaissance</string>
     <string name="settings_reduce_motion">Réduire les mouvements</string>
     <string name="settings_repeat_passphrase">Répétez la phrase secrète</string>
-    <string name="settings_replaces_settings_device_ones_file">Remplace les paramètres de cet appareil par ceux du fichier.</string>
+    <string name="settings_replaces_settings_device_ones_file">Remplace les paramètres de cet appareil par ceux du fichier</string>
     <string name="settings_review_which_tracks_same_recording">Vérifiez quels titres sont le même enregistrement, avant toute fusion</string>
-    <string name="settings_route_metadata_lyric_requests_through">Faire passer les demandes de métadonnées et de paroles par votre serveur Agro, pour cacher votre adresse IP aux services externes comme LRCLIB et Archive.org.</string>
+    <string name="settings_route_metadata_lyric_requests_through">Faire passer les demandes de métadonnées et de paroles par votre serveur Agro, pour cacher votre adresse IP aux services externes comme LRCLIB et Archive.org</string>
     <string name="settings_save">Enregistrer</string>
     <string name="settings_scan_pairing_qr_code">Scanner le QR code d’association</string>
     <string name="settings_section_playback">Lecture</string>
@@ -642,7 +641,7 @@
     <string name="settings_section_now_playing">En cours de lecture</string>
     <string name="settings_reduce_motion_already_off">Déjà activé : les animations sont désactivées dans les paramètres du téléphone</string>
     <string name="settings_reduce_motion_sub">Désactive les ressorts, les rebonds et les transitions dans toute l’app</string>
-    <string name="settings_see_which_songs_wanda_can">Voir les titres que Wanda peut reconnaître, même fredonnés, et ceux qui attendent encore.</string>
+    <string name="settings_see_which_songs_wanda_can">Voir les titres que Wanda peut reconnaître, même fredonnés, et ceux qui attendent encore</string>
     <string name="settings_sends_acoustic_fingerprints_lyrics_tracks">Envoie les empreintes sonores et les paroles de vos titres et reçoit celles des autres : une musique mal étiquetée hérite ainsi de bonnes infos et de paroles. Les autres personnes du serveur voient quels enregistrements et paroles vous avez, pas ce que vous écoutez. La reconnaissance fonctionne dans les deux cas.</string>
     <string name="settings_server">Serveur</string>
     <string name="settings_server_address_username_password_erased">L’adresse du serveur, le nom d’utilisateur et le mot de passe sont effacés de cet appareil, et votre bibliothèque n’est plus synchronisée. Ce qui est déjà téléchargé reste lisible.</string>
@@ -651,7 +650,7 @@
     <string name="settings_share_example_com">partage.exemple.com</string>
     <string name="settings_share_links">Liens de partage</string>
     <string name="settings_share_my_listening_stats">Partager mes statistiques d’écoute</string>
-    <string name="settings_share_navidrome_address_between_devices">Partager l’adresse Subsonic entre les appareils.</string>
+    <string name="settings_share_navidrome_address_between_devices">Partager l’adresse Subsonic entre les appareils</string>
     <string name="settings_sharing_paused_incognito">Partage en pause en mode incognito</string>
     <string name="settings_show_what_i_m_playing">Montrer ce que j’écoute</string>
     <string name="settings_sign_out_deezer">Se déconnecter de Deezer ?</string>
@@ -723,7 +722,7 @@
     <string name="social_findable">Être visible</string>
     <string name="social_friends_appear_here_once_they">Vos amis apparaissent ici dès qu’ils partagent leur activité ou leurs statistiques.</string>
     <string name="social_friends_jamming">Vos amis sont en Jam</string>
-    <string name="social_friends_need_agro_server">Il faut un serveur Agro pour avoir des amis.</string>
+    <string name="social_friends_need_agro_server">Il faut un serveur Agro pour avoir des amis</string>
     <string name="social_have_them_point_their_camera">Votre ami vise ce code avec son appareil photo. Il change toutes les quelques minutes et cesse de fonctionner dès que vous fermez cette page.</string>
     <string name="social_hours">heures</string>
     <string name="social_how_appear">Comment vous apparaissez</string>
@@ -811,7 +810,7 @@
     <string name="stats_change_down">%1$d %%</string>
     <!-- Welcome / onboarding -->
     <string name="welcome_already_have_backup">Vous avez déjà une sauvegarde ? Importez-la.</string>
-    <string name="welcome_can_skip_download_later_from">Vous pouvez passer cette étape et le télécharger plus tard dans Paramètres › Empreintes.</string>
+    <string name="welcome_can_skip_download_later_from">Vous pouvez passer cette étape et le télécharger plus tard dans Paramètres › Lecture et stockage.</string>
     <string name="welcome_download_model">Télécharger le modèle</string>
     <string name="welcome_gestures">Gestes</string>
     <string name="welcome_hold_phone_speaker_wanda_names">Approchez votre téléphone d’une enceinte et Wanda vous dit ce qui passe.</string>
@@ -973,7 +972,7 @@
     <string name="cloud_backup_none">Aucune sauvegarde sur Agro pour l’instant</string>
     <string name="cloud_backup_now">Sauvegarder maintenant</string>
     <string name="cloud_backup_checking">Votre serveur Agro garde-t-il des sauvegardes ? Vérification…</string>
-    <string name="cloud_backup_unreachable">Agro est injoignable : impossible de savoir s’il garde des sauvegardes.</string>
+    <string name="cloud_backup_unreachable">Agro est injoignable : impossible de savoir s’il garde des sauvegardes</string>
     <string name="cloud_backup_server_lacks">Votre serveur Agro ne garde pas de sauvegardes. Mettez Agro à jour pour activer cette option.</string>
     <string name="cloud_backup_no_key">L’association par QR code n’apporte pas la clé de votre coffre. Touchez pour l’ouvrir avec votre phrase secrète.</string>
     <string name="cloud_backup_no_key_old_server">L’association par QR code n’apporte pas la clé de votre coffre, et ce serveur Agro ne peut pas l’envoyer. Mettez Agro à jour, ou touchez pour associer en tapant votre phrase secrète.</string>
@@ -988,12 +987,12 @@
     <string name="cloud_backup_unlock_failed">Impossible d’ouvrir le coffre. %1$s</string>
     <string name="cloud_backup_wrong_passphrase">Cette phrase secrète n’ouvre pas la clé de votre coffre.</string>
     <string name="cloud_backup_accounts">Inclure les connexions</string>
-    <string name="cloud_backup_accounts_sub">Désactivé : après une restauration, vous vous reconnectez à vos sources.</string>
+    <string name="cloud_backup_accounts_sub">Désactivé : après une restauration, vous vous reconnectez à vos sources</string>
     <string name="cloud_backup_accounts_confirm_title">Inclure les connexions dans les sauvegardes ?</string>
     <string name="cloud_backup_accounts_confirm_message">Votre mot de passe Subsonic et vos sessions YouTube et Deezer seraient gardés sur Agro, scellés comme le reste. Votre phrase secrète serait alors leur seule protection si quelqu’un copiait la base du serveur.</string>
     <string name="cloud_backup_accounts_confirm">Inclure</string>
     <string name="cloud_backup_restore">Restaurer depuis Agro</string>
-    <string name="cloud_backup_restore_sub">Ramenez sur cet appareil une sauvegarde de n’importe lequel de vos appareils.</string>
+    <string name="cloud_backup_restore_sub">Ramenez sur cet appareil une sauvegarde de n’importe lequel de vos appareils</string>
     <string name="cloud_backup_restore_warning">Remplace ce que cet appareil contient pour chaque partie présente dans la sauvegarde.</string>
     <string name="cloud_backup_restore_confirm">Restaurer</string>
     <string name="cloud_backup_restore_empty">Aucune sauvegarde sur Agro pour l’instant.</string>
@@ -1294,7 +1293,6 @@
     <string name="podcasts_inbox">À écouter</string>
     <string name="podcasts_manage">Abonnements</string>
     <string name="podcasts_inbox_empty">Vous êtes à jour.</string>
-    <string name="podcasts_empty_action">Ajouter un podcast</string>
     <string name="podcasts_title">Podcasts</string>
     <plurals name="podcasts_subscription_count">
         <item quantity="one">%1$d abonnement</item>
@@ -1435,5 +1433,5 @@
     <string name="notif_drop_love_failed">Impossible d’envoyer votre réaction.</string>
     <string name="notif_friend_answer_failed">Impossible de répondre à la demande d’ami.</string>
     <string name="settings_radio_artwork_lookup">Pochettes des titres radio</string>
-    <string name="settings_radio_artwork_lookup_subtitle">Quand votre bibliothèque n’a pas la pochette du titre qu’une radio diffuse, la chercher dans le catalogue public de Deezer. Aucun compte requis</string>
+    <string name="settings_radio_artwork_lookup_subtitle">Quand votre bibliothèque n’a pas la pochette du titre qu’une radio diffuse, la chercher dans le catalogue public de Deezer. Aucun compte requis.</string>
 </resources>

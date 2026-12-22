@@ -66,7 +66,7 @@ internal fun LibraryPodcastsPage(
                 title = R.string.podcasts_empty_title,
                 message = R.string.podcasts_empty_message,
                 icon = Icons.Rounded.Podcasts,
-                actionLabel = R.string.podcasts_empty_action,
+                actionLabel = R.string.podcasts_add,
                 onAction = onOpenSubscriptions
             )
         }

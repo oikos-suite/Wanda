@@ -2,7 +2,7 @@
 <resources>
     <!-- Settings → Playback & storage: stop background work until turned back off. -->
     <string name="settings_pause_measuring">Mettre l’analyse en pause</string>
-    <string name="settings_pause_measuring_sub">Arrête l’analyse tout de suite, et rien n’est analysé en arrière-plan tant que c’est activé.</string>
+    <string name="settings_pause_measuring_sub">Arrête l’analyse tout de suite, et rien n’est analysé en arrière-plan tant que c’est activé</string>
     <string name="settings_pause_downloads">Mettre les téléchargements en pause</string>
-    <string name="settings_pause_downloads_sub">Arrête les téléchargements tout de suite, et rien n’est téléchargé en arrière-plan tant que c’est activé.</string>
+    <string name="settings_pause_downloads_sub">Arrête les téléchargements tout de suite, et rien n’est téléchargé en arrière-plan tant que c’est activé</string>
 </resources>

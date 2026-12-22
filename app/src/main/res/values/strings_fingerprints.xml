@@ -49,13 +49,13 @@
         <item quantity="other">%1$d songs not analysed</item>
     </plurals>
     <string name="fp_failure_unreachable">Source unreachable</string>
-    <string name="fp_failure_unreachable_sub">Server offline, session expired, or the song was removed.</string>
+    <string name="fp_failure_unreachable_sub">Server offline, session expired, or the song was removed</string>
     <string name="fp_failure_unreadable">Audio unreadable</string>
-    <string name="fp_failure_unreadable_sub">This phone cannot decode its format.</string>
+    <string name="fp_failure_unreadable_sub">This phone cannot decode its format</string>
     <string name="fp_failure_incomplete">Too short or silent</string>
-    <string name="fp_failure_incomplete_sub">Not enough sound to analyse the whole song.</string>
+    <string name="fp_failure_incomplete_sub">Not enough sound to analyse the whole song</string>
     <string name="fp_failure_error">Unexpected error</string>
-    <string name="fp_failure_error_sub">Something went wrong while analysing it.</string>
+    <string name="fp_failure_error_sub">Something went wrong while analysing it</string>
     <string name="fp_failures_retry_note">Tried again on their own, a little later each time.</string>
     <string name="fp_retry_now">Retry now</string>
     <!-- One reason and its count in an opened source: "Source unreachable (2)". -->
@@ -70,7 +70,7 @@
     <string name="fp_section_deezer_sub">Deezer. Read through the player’s own decryption; analysing one downloads the song, so these fill in over Wi-Fi.</string>
     <string name="fp_source_other">Other sources</string>
     <string name="fp_source_other_sub">Everything else you play</string>
-    <string name="fp_section_other_sub">Analysed whenever they can be streamed.</string>
+    <string name="fp_section_other_sub">Analysed whenever they can be streamed</string>
 
     <!-- Analysing notification. %1$d songs analysed of %2$d in this sweep, across its batches (the quantity). -->
     <plurals name="notif_measuring_progress">

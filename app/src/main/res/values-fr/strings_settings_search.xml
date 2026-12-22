@@ -2,6 +2,5 @@
 <resources>
     <!-- The search field at the top of Settings. -->
     <string name="settings_search_hint">Rechercher dans les paramètres</string>
-    <string name="settings_search_clear">Effacer la recherche</string>
     <string name="settings_search_no_results">Aucun paramètre ne correspond.</string>
 </resources>

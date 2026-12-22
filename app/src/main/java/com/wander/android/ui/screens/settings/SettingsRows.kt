@@ -114,7 +114,7 @@ fun SettingsRow(
                     Modifier
                 }
             )
-            .padding(horizontal = 20.dp, vertical = 18.dp)
+            .padding(horizontal = 20.dp, vertical = 16.dp)
     ) {
         leading?.invoke()
         if (leading == null && icon != null) {

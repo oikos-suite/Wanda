@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
+import com.wander.android.ui.components.SearchField
 import com.wander.android.ui.components.largeText
 import com.wander.android.ui.components.riseIn
 import com.wander.android.ui.components.stagger
@@ -61,7 +62,14 @@ internal fun SettingsScreen(
         contentPadding = contentPadding,
         onBack = null
     ) {
-        item(key = "search") { SettingsSearchField(query = query, onQueryChange = { query = it }) }
+        item(key = "search") {
+            SearchField(
+                query = query,
+                onQueryChange = { query = it },
+                hint = stringResource(R.string.settings_search_hint),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+            )
+        }
 
         if (query.isNotBlank()) {
             settingsSearchResults(query) { entry -> onOpenCategory(entry.category, entry.focusKey) }

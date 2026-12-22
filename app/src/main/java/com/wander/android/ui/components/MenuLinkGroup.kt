@@ -80,7 +80,7 @@ private fun LinkText(action: MenuAction, modifier: Modifier) {
             Text(
                 action.label,
                 style = MaterialTheme.typography.bodyLarge,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
             return@Column
@@ -91,7 +91,12 @@ private fun LinkText(action: MenuAction, modifier: Modifier) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1
         )
-        Text(detail, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(
+            text = detail,
+            style = MaterialTheme.typography.bodyLarge,
+            maxLines = if (largeText()) 2 else 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 

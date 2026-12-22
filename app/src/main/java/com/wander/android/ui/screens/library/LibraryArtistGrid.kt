@@ -46,7 +46,7 @@ internal fun ArtistGrid(
     val inset = contentPadding.nestedListInset()
     LazyVerticalGrid(
         state = state,
-        columns = GridCells.Adaptive(minSize = 104.dp),
+        columns = GridCells.Adaptive(minSize = if (largeText()) 144.dp else 104.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = inset.calculateBottomPadding()),

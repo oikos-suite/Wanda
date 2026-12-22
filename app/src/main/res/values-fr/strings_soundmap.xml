@@ -17,7 +17,7 @@
     </plurals>
     <string name="soundmap_count_pending">%1$s · %2$d en attente d’analyse</string>
     <string name="soundmap_empty_title">La carte se remplit</string>
-    <string name="soundmap_empty_message">Chaque titre arrive sur la carte une fois analysé. Suivez l’avancée dans Paramètres › Empreintes.</string>
+    <string name="soundmap_empty_message">Chaque titre arrive sur la carte une fois analysé. Suivez l’avancée dans Paramètres › Lecture et stockage.</string>
     <string name="soundmap_hint">Posez le doigt sur la carte pour écouter. Lâchez pour lancer les titres autour.</string>
     <string name="soundmap_kicker_chosen">Sous le doigt</string>
     <string name="soundmap_kicker_preview">Extrait sous le doigt</string>

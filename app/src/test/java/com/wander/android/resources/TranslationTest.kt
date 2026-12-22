@@ -46,6 +46,20 @@ class TranslationTest {
         assertEquals(emptyList<String>(), frenchMatching(banned))
     }
 
+    @Test
+    fun aRowsSecondLineEndsInAFullStopOnlyWhenItIsSeveralSentences() {
+        val several = Regex("[.!?]\\s+\\S")
+        val wrong = listOf(english, french).flatMap { language ->
+            language.filterKeys { it.endsWith("_sub") || it.endsWith("_subtitle") }.values.flatten()
+        }.filter { !it.endsWith("?") && !it.endsWith("…") && several.containsMatchIn(it) != it.endsWith(".") }
+        assertEquals(emptyList<String>(), wrong)
+    }
+
+    @Test
+    fun englishApostrophesAreCurly() {
+        assertEquals(emptyList<String>(), english.filterValues { texts -> texts.any { "'" in it } }.keys.toList())
+    }
+
     private fun frenchMatching(pattern: Regex): List<String> =
         french.flatMap { (key, values) -> values.filter(pattern::containsMatchIn).map { "$key: $it" } }
 

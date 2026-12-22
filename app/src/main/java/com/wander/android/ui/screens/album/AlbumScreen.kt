@@ -214,7 +214,8 @@ fun AlbumScreen(
                                         track = track,
                                         onPlay = selection.onTap(item) { viewModel.play(index) },
                                         onLongPress = selection.onLongPress(item) { actionsFor = track },
-                                        selected = selection.stateOf(item.key)
+                                        selected = selection.stateOf(item.key),
+                                        showAlbum = false
                                     )
                                 }
                             }

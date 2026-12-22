@@ -1,9 +1,11 @@
 package com.wander.android.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -17,6 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -37,12 +40,27 @@ internal fun ConnectedGroup(
     text: (MenuAction) -> String = { it.label },
     trailing: (@Composable RowScope.() -> Unit)? = null
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(ConnectedGap), modifier = modifier.height(size.height)) {
-        actions.forEachIndexed { index, action ->
-            val ends = Ends(first = index == 0, last = index == actions.lastIndex && trailing == null)
-            ConnectedButton(action, text(action), size, weights[index], ends)
+    val row: @Composable (Modifier, TextStyle) -> Unit = { fill, caption ->
+        Row(horizontalArrangement = Arrangement.spacedBy(ConnectedGap), modifier = fill.height(size.height)) {
+            actions.forEachIndexed { index, action ->
+                val ends = Ends(first = index == 0, last = index == actions.lastIndex && trailing == null)
+                ConnectedButton(action, text(action), size, weights[index], ends, caption)
+            }
+            trailing?.invoke(this)
         }
-        trailing?.invoke(this)
+    }
+    if (!size.stacked) {
+        row(modifier, MaterialTheme.typography.labelMedium)
+        return
+    }
+    // Captions under icons sit side by side in equal segments, so they share one size.
+    FixedHeightText {
+        BoxWithConstraints(modifier) {
+            val style = MaterialTheme.typography.labelMedium
+            val share = (maxWidth - ConnectedGap * (actions.size - 1)) / actions.size - CaptionPadding * 2
+            val widest = widestLabel(actions.map(text), style)
+            row(Modifier.fillMaxWidth(), with(LocalDensity.current) { sharedLabelStyle(style, widest, share) })
+        }
     }
 }
 
@@ -52,7 +70,8 @@ private fun RowScope.ConnectedButton(
     text: String,
     size: ConnectedSize,
     baseWeight: Float,
-    ends: Ends
+    ends: Ends,
+    caption: TextStyle
 ) {
     val (container, content) = connectedColors(action)
     ConnectedSegment(
@@ -70,10 +89,11 @@ private fun RowScope.ConnectedButton(
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
-                modifier = Modifier.padding(horizontal = 6.dp)
+                modifier = Modifier.padding(horizontal = CaptionPadding)
             ) {
                 Icon(action.icon, contentDescription = null, modifier = Modifier.size(24.dp))
-                FittedText(text, MaterialTheme.typography.labelMedium, smallestLabel(), Modifier.padding(top = 6.dp))
+                // Still fitted: a pressed neighbour takes some of this segment's width.
+                FittedText(text, caption, smallestLabel(), Modifier.padding(top = 6.dp))
             }
         } else {
             Row(
@@ -109,6 +129,8 @@ private fun connectedColors(action: MenuAction): Pair<Color, Color> {
         ActionEmphasis.DANGER -> scheme.errorContainer to scheme.onErrorContainer
     }
 }
+
+private val CaptionPadding = 6.dp
 
 /** Whether a button starts or ends its group, and so has the group's round corners on that side. */
 private class Ends(val first: Boolean, val last: Boolean)

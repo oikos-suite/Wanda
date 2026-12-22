@@ -20,7 +20,7 @@
     <!-- %1$s is the count above; %2$d songs not analysed yet. -->
     <string name="soundmap_count_pending">%1$s · %2$d waiting to be analysed</string>
     <string name="soundmap_empty_title">The map is filling in</string>
-    <string name="soundmap_empty_message">Each song lands on the map once it has been analysed. Follow the progress in Settings, Fingerprints.</string>
+    <string name="soundmap_empty_message">Each song lands on the map once it has been analysed. Follow the progress in Settings › Playback and storage.</string>
     <string name="soundmap_hint">Hold a finger on the map to hear a song. Let go to play the songs around it.</string>
     <!-- Over the song in the card under the map. -->
     <string name="soundmap_kicker_chosen">Under your finger</string>

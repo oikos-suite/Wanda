@@ -17,7 +17,6 @@
     <string name="queue_save_as_playlist">Enregistrer la file comme playlist</string>
     <!-- The filter field over a long playlist's tracks. -->
     <string name="playlist_filter_hint">Chercher dans la playlist</string>
-    <string name="playlist_filter_clear">Effacer</string>
     <!-- %1$s is what was typed into the filter field. -->
     <string name="playlist_filter_no_matches">Aucun titre de cette playlist ne correspond à « %1$s »</string>
 </resources>

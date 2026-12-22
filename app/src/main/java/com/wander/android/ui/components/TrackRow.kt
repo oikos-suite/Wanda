@@ -86,7 +86,9 @@ fun TrackRow(
      */
     selected: Boolean? = null,
     /** Why the row stands where it does in its list's order, leading its second line; see [reasonedLine]. */
-    reason: String? = null
+    reason: String? = null,
+    /** Off on an album's own page, where every row would repeat the title above them. */
+    showAlbum: Boolean = true
 ) {
     // Dimming the whole row rather than each piece: the row is one object, and fading the parts
     // separately made the artwork and the text disagree about how unavailable the track was.
@@ -186,7 +188,7 @@ fun TrackRow(
                 }
                 TrackDownloadBadge(track)
                 Text(
-                    text = reasonedLine(reason, track.subtitle()),
+                    text = reasonedLine(reason, track.subtitle(showAlbum)),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -227,8 +229,8 @@ fun TrackRow(
 private const val DisabledAlpha = 0.38f
 
 /** "Artist · Album · 3:41", skipping whatever the source did not provide. */
-private fun UnifiedTrack.subtitle(): String = listOfNotNull(
+private fun UnifiedTrack.subtitle(showAlbum: Boolean): String = listOfNotNull(
     artist.takeIf { it.isNotBlank() },
-    album?.takeIf { it.isNotBlank() },
+    album?.takeIf { showAlbum && it.isNotBlank() },
     durationFormatted.takeIf { durationMs > 0 }
 ).joinToString(" · ")

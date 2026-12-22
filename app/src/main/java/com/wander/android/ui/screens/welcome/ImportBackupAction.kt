@@ -3,6 +3,7 @@ package com.wander.android.ui.screens.welcome
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -74,7 +75,9 @@ internal fun ImportBackupAction(
             importLauncher.launch(arrayOf("*/*"))
         },
         enabled = !busy,
-        shapes = ButtonDefaults.shapes()
+        shapes = ButtonDefaults.shapes(),
+        // The words, not the button's invisible edge, line up with the greeting above.
+        contentPadding = PaddingValues(horizontal = 8.dp)
     ) {
         Text(stringResource(R.string.welcome_already_have_backup))
     }

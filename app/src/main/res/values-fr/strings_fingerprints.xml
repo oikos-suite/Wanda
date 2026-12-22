@@ -47,13 +47,13 @@
         <item quantity="other">%1$d titres non analysés</item>
     </plurals>
     <string name="fp_failure_unreachable">Source injoignable</string>
-    <string name="fp_failure_unreachable_sub">Serveur hors ligne, session expirée, ou titre retiré.</string>
+    <string name="fp_failure_unreachable_sub">Serveur hors ligne, session expirée, ou titre retiré</string>
     <string name="fp_failure_unreadable">Audio illisible</string>
-    <string name="fp_failure_unreadable_sub">Ce téléphone ne sait pas décoder son format.</string>
+    <string name="fp_failure_unreadable_sub">Ce téléphone ne sait pas décoder son format</string>
     <string name="fp_failure_incomplete">Trop court ou silencieux</string>
-    <string name="fp_failure_incomplete_sub">Pas assez de son pour analyser tout le titre.</string>
+    <string name="fp_failure_incomplete_sub">Pas assez de son pour analyser tout le titre</string>
     <string name="fp_failure_error">Erreur inattendue</string>
-    <string name="fp_failure_error_sub">Un problème est survenu pendant l’analyse.</string>
+    <string name="fp_failure_error_sub">Un problème est survenu pendant l’analyse</string>
     <string name="fp_failures_retry_note">Réessayés automatiquement, un peu plus tard à chaque fois.</string>
     <string name="fp_retry_now">Réessayer maintenant</string>
     <string name="fp_failure_part">%1$s (%2$d)</string>
@@ -67,7 +67,7 @@
     <string name="fp_section_deezer_sub">Deezer. Lus par le lecteur lui-même ; chaque analyse télécharge le titre, donc cela avance en Wi-Fi.</string>
     <string name="fp_source_other">Autres sources</string>
     <string name="fp_source_other_sub">Tout ce que vous écoutez d’autre</string>
-    <string name="fp_section_other_sub">Analysés dès qu’ils peuvent être lus en streaming.</string>
+    <string name="fp_section_other_sub">Analysés dès qu’ils peuvent être lus en streaming</string>
     <!-- Measuring notification. %1$d songs measured of %2$d in this sweep, across its batches (the quantity). -->
     <plurals name="notif_measuring_progress">
         <item quantity="one">%1$d titre sur %2$d</item>

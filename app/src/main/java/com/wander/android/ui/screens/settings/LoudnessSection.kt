@@ -39,15 +39,17 @@ internal fun LoudnessSection(
     val preampDb by viewModel.preampDb.collectAsStateWithLifecycle()
 
     Column(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 18.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Text(stringResource(R.string.settings_loudness_title), style = MaterialTheme.typography.titleMedium)
-        Text(
-            text = stringResource(R.string.settings_loudness_summary),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        Column {
+            Text(stringResource(R.string.settings_loudness_title), style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = stringResource(R.string.settings_loudness_summary),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
         ConnectedToggleGroup(
             options = LoudnessMode.entries,
             selected = mode,

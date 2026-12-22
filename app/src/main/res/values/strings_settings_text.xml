@@ -27,7 +27,7 @@
     <string name="agro_pairing_connecting">Connecting…</string>
     <string name="agro_pairing_create_account">Create account</string>
     <string name="agro_pairing_pair">Pair</string>
-    <string name="agro_pairing_camera_failed">Couldn\'t open the camera app</string>
+    <string name="agro_pairing_camera_failed">Couldn’t open the camera app</string>
     <string name="agro_pairing_have_account">I already have an account</string>
     <string name="agro_pairing_create_on_server">Create an account on this server</string>
     <string name="agro_paired_petname">Your other devices will see this one as “%1$s”. This device holds a token of its own, which you can revoke from the server without changing your passphrase.</string>

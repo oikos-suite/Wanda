@@ -25,23 +25,31 @@ internal sealed interface MenuRow {
 /** The rows [actions] make, in the order they are drawn; see [MenuRow]. */
 internal fun arrangeMenuActions(actions: List<MenuAction>): List<MenuRow> {
     val hero = actions.filter { it.emphasis == ActionEmphasis.PRIMARY || it.emphasis == ActionEmphasis.SECONDARY }
-    val quick = actions.filter { it.emphasis == ActionEmphasis.ICON }.chunked(SEGMENTS_PER_ROW)
+    val quick = actions.filter { it.emphasis == ActionEmphasis.ICON }
     val links = actions.filter { it.emphasis == ActionEmphasis.TONAL }
     val danger = actions.filter { it.emphasis == ActionEmphasis.DANGER }
 
     // A short last group of quick actions keeps the only danger company rather than a row alone.
-    val joinsFoot = danger.size == 1 && quick.lastOrNull()?.let { it.size <= FOOT_SEGMENTS } == true
-    val ownRows = if (joinsFoot) quick.dropLast(1) else quick
+    val leftOver = quick.chunked(SEGMENTS_PER_ROW).lastOrNull().orEmpty()
+    val joinsFoot = danger.size == 1 && leftOver.size in 1..FOOT_SEGMENTS
+    val ownRows = if (joinsFoot) quick.dropLast(leftOver.size).chunked(SEGMENTS_PER_ROW) else evenRows(quick)
     return buildList {
         hero.chunked(2).forEach { add(MenuRow.Hero(it)) }
         ownRows.forEach { add(MenuRow.Segments(it)) }
         if (links.isNotEmpty()) add(MenuRow.Links(links))
         if (joinsFoot) {
-            add(MenuRow.Foot(quick.last(), danger.single()))
+            add(MenuRow.Foot(leftOver, danger.single()))
         } else {
             danger.forEach { add(MenuRow.Foot(emptyList(), it)) }
         }
     }
+}
+
+/** [quick] in as few rows as it takes, as equal as they come: five are three and two, never four and one. */
+private fun evenRows(quick: List<MenuAction>): List<List<MenuAction>> {
+    if (quick.isEmpty()) return emptyList()
+    val rows = (quick.size + SEGMENTS_PER_ROW - 1) / SEGMENTS_PER_ROW
+    return quick.chunked((quick.size + rows - 1) / rows)
 }
 
 /** Quick actions joined in one group before the next row starts. */

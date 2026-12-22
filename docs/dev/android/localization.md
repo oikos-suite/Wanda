@@ -45,5 +45,5 @@ New English and French strings are written together. `TranslationTest` fails whe
 | Jam, Blend, Replay | la Jam, le Blend, le Replay | lower case |
 
 - **French**: "vous" everywhere, except in a message the user sends to a friend. Curly apostrophes, « guillemets », a non-breaking space before `:`, `;`, `!`, `?` and inside guillemets.
-- **English**: British spelling (colour, favourite, recognise), curly quotation marks, "Subsonic" for the server whatever software runs it.
-- **Both**: sentence case for titles and buttons. A button is a verb. No full stop at the end of a title, a label or a button.
+- **English**: British spelling (colour, favourite, recognise), curly quotation marks and apostrophes, "Subsonic" for the server whatever software runs it.
+- **Both**: sentence case for titles and buttons. A button is a verb. No full stop at the end of a title, a label or a button. The line under a setting's name ends in one only when it is several sentences. "and", never "&". A place in the app is written as its path: Settings › Playback and storage.

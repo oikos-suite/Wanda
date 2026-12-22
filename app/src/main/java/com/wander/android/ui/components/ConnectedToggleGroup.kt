@@ -20,7 +20,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
@@ -28,12 +27,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.wander.android.ui.theme.segmentLabel
 
 /**
@@ -90,8 +86,7 @@ internal fun <T> ConnectedToggleButtons(
                     }
                     Text(
                         text = labels[index],
-                        style = style,
-                        fontSize = fit.size,
+                        style = fit.style,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -102,7 +97,7 @@ internal fun <T> ConnectedToggleButtons(
     if (equalWidth) {
         BoxWithConstraints(modifier.fillMaxWidth()) { row(labelFit(labels, style, maxWidth)) }
     } else {
-        row(LabelFit(style.fontSize, showsCheck = true))
+        row(LabelFit(style, showsCheck = true))
     }
 }
 
@@ -140,8 +135,8 @@ private fun ConnectedToggle(
     )
 }
 
-/** The size every label of a row is written in, and whether there is room for the chosen one's check. */
-private class LabelFit(val size: TextUnit, val showsCheck: Boolean)
+/** How every label of a row is written, and whether there is room for the chosen one's check. */
+private class LabelFit(val style: TextStyle, val showsCheck: Boolean)
 
 /**
  * What fits [labels] into equal shares of [width]: full size with room for the check where there is
@@ -151,22 +146,13 @@ private class LabelFit(val size: TextUnit, val showsCheck: Boolean)
  */
 @Composable
 private fun labelFit(labels: List<String>, style: TextStyle, width: Dp): LabelFit {
-    val measurer = rememberTextMeasurer()
-    val density = LocalDensity.current
-    return remember(labels, style, width, density) {
-        with(density) {
-            val gaps = ButtonGroupDefaults.ConnectedSpaceBetween * (labels.size - 1)
-            val share = ((width - gaps) / labels.size - SharedPadding * 2).toPx()
-            val widths = labels.map { measurer.measure(it, style, maxLines = 1, softWrap = false).size.width }
-            val widest = widths.max().toFloat()
-            val check = (CheckSize + CheckGap).toPx()
-            when {
-                widest + check <= share -> LabelFit(style.fontSize, showsCheck = true)
-                widest <= share -> LabelFit(style.fontSize, showsCheck = false)
-                else -> LabelFit(style.fontSize * (share / widest).coerceAtLeast(SMALLEST_LABEL), showsCheck = false)
-            }
-        }
-    }
+    val gaps = ButtonGroupDefaults.ConnectedSpaceBetween * (labels.size - 1)
+    val share = (width - gaps) / labels.size - SharedPadding * 2
+    val widest = widestLabel(labels, style)
+    return LabelFit(
+        style = with(LocalDensity.current) { sharedLabelStyle(style, widest, share) },
+        showsCheck = widest + CheckSize + CheckGap <= share
+    )
 }
 
 /** One option chosen at a time. */
@@ -204,6 +190,3 @@ private val CheckGap = 6.dp
 /** Inside a button that shares the row, where every dp goes to the label, and inside one that does not. */
 private val SharedPadding = 8.dp
 private val ScrolledPadding = 16.dp
-
-/** Two thirds of the label's size: 10 sp, the smallest text the app sets. */
-private const val SMALLEST_LABEL = 0.67f

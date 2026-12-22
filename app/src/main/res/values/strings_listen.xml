@@ -9,9 +9,9 @@
         <item quantity="other">Searching the %1$d tracks analysed on this device.</item>
     </plurals>
     <plurals name="listen_no_match">
-        <item quantity="one">It isn\'t the %1$d track analysed on this device, or the room was too loud. Try again closer to the speaker.</item>
-        <item quantity="other">It isn\'t one of the %1$d tracks analysed on this device, or the room was too loud. Try again closer to the speaker.</item>
+        <item quantity="one">It isn’t the %1$d track analysed on this device, or the room was too loud. Try again closer to the speaker.</item>
+        <item quantity="other">It isn’t one of the %1$d tracks analysed on this device, or the room was too loud. Try again closer to the speaker.</item>
     </plurals>
-    <string name="listen_index_filling">Wanda recognises music saved on this device, and is still analysing it in the background. Settings › Fingerprints shows how far it has got.</string>
-    <string name="listen_model_missing">Recognition needs a model that isn\'t downloaded yet. Get it in Settings › Fingerprints: about 35 MB, once.</string>
+    <string name="listen_index_filling">Wanda recognises music saved on this device, and is still analysing it in the background. Settings › Playback and storage shows how far it has got.</string>
+    <string name="listen_model_missing">Recognition needs a model that isn’t downloaded yet. Get it in Settings › Playback and storage: about 35 MB, once.</string>
 </resources>
