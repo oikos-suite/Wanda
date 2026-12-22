@@ -2,6 +2,8 @@ package com.wander.android.ui.screens.library
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.wander.android.core.network.userReason
+import com.wander.android.core.text.UiText
 import com.wander.android.data.repository.sharedplaylist.SharedWithMeRepository
 import com.wander.android.data.sources.agro.AgroSharedListing
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -23,9 +25,9 @@ class SharedWithMeViewModel @Inject constructor(
     private val _state = MutableStateFlow<SharedWithMe>(SharedWithMe.NotLoaded)
     val state: StateFlow<SharedWithMe> = _state.asStateFlow()
 
-    private val _error = MutableStateFlow<String?>(null)
+    private val _error = MutableStateFlow<UiText?>(null)
     /** Why the last leave or unfollow failed, until the next try. */
-    val error: StateFlow<String?> = _error.asStateFlow()
+    val error: StateFlow<UiText?> = _error.asStateFlow()
 
     val isAvailable: Boolean get() = repository.isAvailable
 
@@ -46,7 +48,7 @@ class SharedWithMeViewModel @Inject constructor(
     /** Leaves or unfollows [listing], then re-reads, so the row goes with it. */
     fun remove(listing: AgroSharedListing) {
         viewModelScope.launch {
-            _error.value = repository.remove(listing).exceptionOrNull()?.message
+            _error.value = repository.remove(listing).exceptionOrNull()?.userReason()
             read()
         }
     }
@@ -55,7 +57,7 @@ class SharedWithMeViewModel @Inject constructor(
         if (_state.value == SharedWithMe.NotLoaded) _state.value = SharedWithMe.Loading
         _state.value = repository.list().fold(
             onSuccess = { SharedWithMe.Loaded(it) },
-            onFailure = { SharedWithMe.Failed(it.message.orEmpty()) }
+            onFailure = { SharedWithMe.Failed(it.userReason()) }
         )
     }
 }
@@ -65,5 +67,5 @@ sealed interface SharedWithMe {
     data object NotLoaded : SharedWithMe
     data object Loading : SharedWithMe
     data class Loaded(val items: List<AgroSharedListing>) : SharedWithMe
-    data class Failed(val message: String) : SharedWithMe
+    data class Failed(val reason: UiText) : SharedWithMe
 }

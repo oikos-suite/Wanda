@@ -1,6 +1,5 @@
 package com.wander.android.ui.screens.library.history
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -11,16 +10,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wander.android.R
 import com.wander.android.ui.components.AddToPlaylistHost
+import com.wander.android.ui.components.EmptyPage
 import com.wander.android.ui.components.EmptyState
 import com.wander.android.ui.components.SubPageHeader
 import com.wander.android.ui.components.SubPageLayout
+import com.wander.android.ui.components.nestedListInset
 import com.wander.android.ui.components.pageGlow
 import com.wander.android.ui.components.selection.TrackSwipeBox
 import com.wander.android.ui.components.selection.rememberTrackSelectionState
@@ -111,8 +111,8 @@ private fun EmptyHistory(contentPadding: PaddingValues, onBack: () -> Unit) {
         insets = contentPadding,
         modifier = Modifier.fillMaxSize().pageGlow(listState),
         header = { SubPageHeader(stringResource(R.string.library_history), onBack) }
-    ) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    ) { top ->
+        EmptyPage(contentPadding.nestedListInset(top)) {
             EmptyState(R.string.library_nothing_played_yet, R.string.library_everything_play_turns_up_here)
         }
     }

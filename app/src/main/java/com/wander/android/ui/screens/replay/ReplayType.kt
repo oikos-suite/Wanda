@@ -6,36 +6,31 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.googlefonts.Font
-import androidx.compose.ui.text.googlefonts.GoogleFont
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import com.wander.android.ui.theme.fontProvider
+import com.wander.android.R
+import com.wander.android.ui.theme.variableFont
 
 // The story's own type, in the register of the recaps it answers: a wide, very heavy grotesque
 // for headlines and big numbers, a plain grotesque for the sentences under them, and a monospace
-// for the receipt. All open fonts fetched through the app's downloadable-fonts provider, so
-// nothing is bundled; until they arrive, or without Play services, the platform fallback draws.
-
-private val Unbounded = GoogleFont("Unbounded")
-private val Bricolage = GoogleFont("Bricolage Grotesque")
-private val GeistMono = GoogleFont("Geist Mono")
+// for the receipt. All open fonts (OFL), carried in the APK as Latin subsets with just the weights
+// used here, so a recap looks the same offline and without Play services.
 
 internal val ReplayDisplayFamily = FontFamily(
-    Font(googleFont = Unbounded, fontProvider = fontProvider, weight = FontWeight.Bold),
-    Font(googleFont = Unbounded, fontProvider = fontProvider, weight = FontWeight.Black)
+    variableFont(R.font.unbounded, FontWeight.Bold),
+    variableFont(R.font.unbounded, FontWeight.Black)
 )
 
 internal val ReplayTextFamily = FontFamily(
-    Font(googleFont = Bricolage, fontProvider = fontProvider, weight = FontWeight.Medium),
-    Font(googleFont = Bricolage, fontProvider = fontProvider, weight = FontWeight.Bold),
-    Font(googleFont = Bricolage, fontProvider = fontProvider, weight = FontWeight.ExtraBold)
+    variableFont(R.font.bricolage_grotesque, FontWeight.Medium),
+    variableFont(R.font.bricolage_grotesque, FontWeight.Bold),
+    variableFont(R.font.bricolage_grotesque, FontWeight.ExtraBold)
 )
 
 internal val ReplayMonoFamily = FontFamily(
-    Font(googleFont = GeistMono, fontProvider = fontProvider, weight = FontWeight.Medium),
-    Font(googleFont = GeistMono, fontProvider = fontProvider, weight = FontWeight.Bold)
+    variableFont(R.font.geist_mono, FontWeight.Medium),
+    variableFont(R.font.geist_mono, FontWeight.Bold)
 )
 
 /** Card headlines: wide, heavy, centred. */

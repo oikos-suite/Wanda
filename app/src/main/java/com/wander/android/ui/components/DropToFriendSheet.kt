@@ -16,15 +16,18 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wander.android.R
+import com.wander.android.core.network.userReason
+import com.wander.android.core.text.uiText
 import com.wander.android.data.model.UnifiedTrack
 
 /**
@@ -46,7 +49,7 @@ internal fun DropToFriendSheet(
 ) {
     val friends by viewModel.friends.collectAsStateWithLifecycle()
     val sending by viewModel.sending.collectAsStateWithLifecycle()
-    var note by remember { mutableStateOf("") }
+    var note by rememberSaveable { mutableStateOf("") }
     val context = LocalContext.current
 
     WandaSheet(
@@ -78,6 +81,7 @@ internal fun DropToFriendSheet(
                     )
                 },
                 maxLines = 4,
+                keyboardOptions = sentenceKeyboard(),
                 enabled = !sending,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp)
             )
@@ -112,13 +116,13 @@ internal fun DropToFriendSheet(
                             .fillMaxWidth()
                             // Disabled while a send is in flight, so a double tap cannot send the
                             // same track to two people by accident.
-                            .clickable(enabled = !sending) {
+                            .clickable(role = Role.Button, enabled = !sending) {
                                 viewModel.send(friend.username, track, note) { error ->
                                     onSent(
                                         if (error == null) {
                                             context.getString(R.string.drop_sent_to, friend.name)
                                         } else {
-                                            error.message ?: context.getString(R.string.drop_not_sent)
+                                            uiText(R.string.drop_not_sent, error.userReason()).resolve(context)
                                         }
                                     )
                                     onDismiss()

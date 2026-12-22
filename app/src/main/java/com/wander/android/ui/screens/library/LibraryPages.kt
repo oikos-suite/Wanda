@@ -1,6 +1,5 @@
 package com.wander.android.ui.screens.library
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -9,7 +8,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -17,7 +15,9 @@ import com.wander.android.R
 import com.wander.android.data.model.UnifiedAlbum
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.AddToPlaylistController
+import com.wander.android.ui.components.EmptyPage
 import com.wander.android.ui.components.EmptyState
+import com.wander.android.ui.components.nestedListInset
 import com.wander.android.ui.components.newplaylist.NewPlaylistSheet
 import com.wander.android.ui.components.selection.TrackSelectionState
 
@@ -91,7 +91,7 @@ private fun AlbumsContent(
             browse = browse
         )
         if (offline && albums.isEmpty()) {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            EmptyPage(contentPadding.nestedListInset()) {
                 EmptyState(
                     title = R.string.library_albums_offline_empty_title,
                     message = R.string.library_albums_offline_empty_message
@@ -175,7 +175,7 @@ private fun PlaylistsContent(
     Column(modifier = Modifier.fillMaxSize()) {
         PlaylistToolbar(
             count = pluralStringResource(R.plurals.library_count_playlists, playlists.size, playlists.size)
-                .takeIf { !shared },
+                .takeIf { !shared && playlists.isNotEmpty() },
             canCreate = viewModel.canCreatePlaylists,
             onNewPlaylist = { naming = true },
             onOpenImport = actions.onOpenImport

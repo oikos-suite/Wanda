@@ -9,7 +9,7 @@
     <string name="playlist_details_save">Enregistrer</string>
     <!-- Shown in the edit dialog when the playlist has been shared through Agro, which has no rename. -->
     <!-- Accessibility label of the drag grip on a playlist row; %1$s is the song's title. -->
-    <string name="playlist_reorder">Reorder %1$s</string>
+    <string name="playlist_reorder">Déplacer %1$s</string>
     <string name="playlist_details_shared_note">Les amis qui la suivent sur Agro gardent le nom sous lequel elle a été partagée.</string>
     <!-- Header button that saves the playlist as an .m3u8 file — not an offline download. -->
     <string name="playlist_export_m3u">Exporter en M3U</string>
@@ -17,7 +17,6 @@
     <string name="queue_save_as_playlist">Enregistrer la file comme playlist</string>
     <!-- The filter field over a long playlist's tracks. -->
     <string name="playlist_filter_hint">Chercher dans la playlist</string>
-    <string name="playlist_filter_clear">Effacer</string>
     <!-- %1$s is what was typed into the filter field. -->
-    <string name="playlist_filter_no_matches">Aucun titre de cette playlist ne correspond à « %1$s »</string>
+    <string name="playlist_filter_no_matches">Aucun titre de cette playlist ne correspond à « %1$s »</string>
 </resources>

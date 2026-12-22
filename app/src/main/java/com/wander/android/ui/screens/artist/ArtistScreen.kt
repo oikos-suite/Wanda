@@ -35,6 +35,7 @@ import com.wander.android.ui.components.AddToPlaylistHost
 import com.wander.android.ui.components.AlbumActionsSheet
 import com.wander.android.ui.components.CompactHeroTopBar
 import com.wander.android.ui.components.ContentSwap
+import com.wander.android.ui.components.EmptyPage
 import com.wander.android.ui.components.EmptyState
 import com.wander.android.ui.components.PagePhase
 import com.wander.android.ui.components.TrackActionsSheet
@@ -97,12 +98,7 @@ internal fun ArtistScreen(
             when (shown) {
                 PagePhase.LOADING -> ArtistSkeleton(contentPadding.listInset())
 
-                PagePhase.EMPTY -> Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(contentPadding),
-                    contentAlignment = Alignment.Center
-                ) {
+                PagePhase.EMPTY -> EmptyPage(contentPadding) {
                     EmptyState(
                         title = stringResource(R.string.artist_nothing_by, state.artist),
                         message = stringResource(R.string.artist_none_connected_sources_has_anything)

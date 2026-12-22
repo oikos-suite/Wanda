@@ -1,5 +1,7 @@
 package com.wander.android.core.backup
 
+import com.wander.android.R
+import com.wander.android.core.network.UserFacingException
 import com.wander.android.core.security.AgroVault
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -38,12 +40,13 @@ internal object BackupCodec {
 
     fun lockOf(packed: ByteArray): BackupLock {
         if (packed.size <= HEADER_BYTES || !packed.copyOfRange(0, MAGIC.size).contentEquals(MAGIC)) {
-            throw IOException("That is not a Wanda backup")
+            throw UserFacingException(R.string.reason_backup_not_wanda, "not a Wanda backup")
         }
         if (packed[4].toInt() != FORMAT) {
-            throw IOException("That backup was made by another version of Wanda, which this one cannot read")
+            throw UserFacingException(R.string.reason_backup_other_version, "format ${packed[4]}")
         }
-        return BackupLock.entries.getOrNull(packed[5].toInt()) ?: throw IOException("That is not a Wanda backup")
+        return BackupLock.entries.getOrNull(packed[5].toInt())
+            ?: throw UserFacingException(R.string.reason_backup_not_wanda, "not a Wanda backup")
     }
 
     fun sealWithVaultKey(json: ByteArray, backupKey: ByteArray): ByteArray =
@@ -75,7 +78,9 @@ internal object BackupCodec {
      */
     fun openWithPassphrase(packed: ByteArray, passphrase: String): ByteArray {
         val body = bodyLockedBy(packed, BackupLock.PASSPHRASE)
-        if (body.size <= SALT_BYTES) throw IOException("The backup's header is damaged")
+        if (body.size <= SALT_BYTES) {
+            throw UserFacingException(R.string.reason_backup_damaged, "damaged header")
+        }
         val key = AgroVault.deriveWrappingKey(passphrase, body.copyOfRange(0, SALT_BYTES))
         return try {
             gunzip(AgroVault.openBytes(body.copyOfRange(SALT_BYTES, body.size), key, "backup"))
@@ -87,8 +92,10 @@ internal object BackupCodec {
     private fun bodyLockedBy(packed: ByteArray, expected: BackupLock): ByteArray {
         when (lockOf(packed)) {
             expected -> Unit
-            BackupLock.VAULT -> throw IOException("That backup is locked with your vault key — restore it from Agro")
-            BackupLock.PASSPHRASE -> throw IOException("That backup is locked with a passphrase — import it as a file")
+            BackupLock.VAULT ->
+                throw UserFacingException(R.string.reason_backup_vault_locked, "locked with the vault key")
+            BackupLock.PASSPHRASE ->
+                throw UserFacingException(R.string.reason_backup_passphrase_locked, "locked with a passphrase")
         }
         return packed.copyOfRange(HEADER_BYTES, packed.size)
     }
@@ -107,7 +114,7 @@ internal fun BackupDocument.toJsonBytes(): ByteArray =
 /** Decodes what a backup opened to, and refuses it unless every section checks out. */
 internal fun ByteArray.toVerifiedDocument(): BackupDocument {
     val document = runCatching { BackupJson.decodeFromString(BackupDocument.serializer(), String(this, Charsets.UTF_8)) }
-        .getOrElse { throw IOException("The backup's contents are damaged", it) }
+        .getOrElse { throw UserFacingException(R.string.reason_backup_damaged, "damaged contents", it) }
     document.verifyIntegrity(BackupJson)
     return document
 }

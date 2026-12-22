@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.data.model.LibrarySort
 import com.wander.android.data.model.UnifiedAlbum
+import com.wander.android.ui.components.EmptyPage
 import com.wander.android.ui.components.EmptyState
 import com.wander.android.ui.components.FastScroller
 import com.wander.android.ui.components.ScrollToTopOnReselect
@@ -62,7 +63,7 @@ internal fun AlbumGrid(
     order: Any? = null
 ) {
     if (albums.isEmpty()) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        EmptyPage(contentPadding.nestedListInset()) {
             EmptyState(
                 title = R.string.library_no_albums_yet,
                 message = loadError ?: R.string.library_albums_appear_once_connected_source,
@@ -101,18 +102,19 @@ internal fun AlbumGrid(
     Box(modifier = Modifier.fillMaxSize()) {
         LazyVerticalGrid(
             state = gridState,
-            columns = GridCells.Adaptive(minSize = 156.dp),
+            columns = GridCells.Adaptive(minSize = MinCell),
             contentPadding = contentPadding.nestedListInset(),
             modifier = Modifier
                 .fillMaxSize()
-                .padding(end = if (starts != null) LetterRailGutter else 0.dp)
+                // With each card's own 8 dp, the covers sit on the 16 dp edge every list here has.
+                .padding(start = 8.dp, end = if (starts != null) LetterRailGutter else 8.dp)
         ) {
             if (showsRecentRow) {
                 item(span = { GridItemSpan(maxLineSpan) }, key = "recent_header") {
                     Text(
                         text = stringResource(R.string.library_recent),
                         style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)
                     )
                 }
                 item(span = { GridItemSpan(maxLineSpan) }, key = "recent_row") {
@@ -125,8 +127,8 @@ internal fun AlbumGrid(
                     // anyway once the row can't scroll further.
                     CompositionLocalProvider(LocalOverscrollFactory provides null) {
                         LazyRow(
-                            contentPadding = PaddingValues(horizontal = 16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            contentPadding = PaddingValues(horizontal = 0.dp),
+                            horizontalArrangement = Arrangement.spacedBy(0.dp),
                             modifier = Modifier.padding(bottom = 16.dp)
                         ) {
                             itemsIndexed(recentAlbums, key = { _, album -> "recent_${album.id}" }) { index, album ->
@@ -153,7 +155,7 @@ internal fun AlbumGrid(
                     Text(
                         text = stringResource(R.string.library_all_albums),
                         style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)
                     )
                 }
             }
@@ -217,3 +219,6 @@ internal fun albumLetter(sort: LibrarySort?): ((UnifiedAlbum) -> String?)? = whe
     LibrarySort.ARTIST -> { album -> fastScrollLetter(album.artist) }
     else -> null
 }
+
+/** Two covers across even on a 320 dp phone, with the rail's gutter beside them. */
+private val MinCell = 144.dp

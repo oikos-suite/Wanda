@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,15 +26,16 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.wander.android.R
 import com.wander.android.data.sources.agro.AgroFriendNowPlaying
 import com.wander.android.data.sources.agro.AgroProfile
 import com.wander.android.ui.components.Artwork
 import com.wander.android.ui.components.CuteAvatar
+import com.wander.android.ui.components.FixedHeightText
 import com.wander.android.ui.components.PersonShape
 import com.wander.android.ui.theme.extraColors
 import com.wander.android.ui.theme.sectionTitle
@@ -96,7 +96,9 @@ internal fun ListeningNowCarousel(
         modifier = Modifier.fillMaxWidth().height(CardHeight)
     ) { index ->
         val (profile, now) = playing[index]
-        PresenceCard(profile, now, onOpen = { onOpenProfile(profile.username) })
+        FixedHeightText {
+            PresenceCard(profile, now, onOpen = { onOpenProfile(profile.username) })
+        }
     }
 }
 
@@ -110,8 +112,8 @@ private fun CarouselItemScope.PresenceCard(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .maskClip(RoundedCornerShape(28.dp))
-            .clickable(onClick = onOpen)
+            .maskClip(MaterialTheme.shapes.large)
+            .clickable(role = Role.Button, onClick = onOpen)
     ) {
         Artwork(
             url = now.artworkUrl,
@@ -135,7 +137,7 @@ private fun CarouselItemScope.PresenceCard(
                     val span = (info.maxSize - info.minSize).coerceAtLeast(1f)
                     alpha = ((info.size - info.minSize) / span).coerceIn(0f, 1f)
                 }
-                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.82f), RoundedCornerShape(20.dp))
+                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.82f), MaterialTheme.shapes.medium)
                 .padding(horizontal = 12.dp, vertical = 10.dp)
         ) {
             Row(
@@ -145,7 +147,7 @@ private fun CarouselItemScope.PresenceCard(
                 CuteAvatar(seed = profile.username, avatarUrl = profile.avatarUrl, size = 24.dp, shape = PersonShape)
                 Text(
                     text = profile.name,
-                    style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp),
+                    style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -166,7 +168,7 @@ private fun CarouselItemScope.PresenceCard(
                 }
                 Text(
                     text = now.artistName,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis

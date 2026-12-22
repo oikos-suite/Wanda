@@ -22,8 +22,8 @@
     <string name="home_greeting_evening">Good evening</string>
     <!-- Home: shelf titles -->
     <string name="home_quick_picks">Quick picks</string>
-    <string name="home_recently_played">Recently Played</string>
-    <string name="home_your_favorites">Your Favorites</string>
+    <string name="home_recently_played">Recently played</string>
+    <string name="home_your_favorites">Your favourites</string>
     <string name="home_discover">Discover</string>
     <!-- Home: a shelf of suggestions built from the last track played; %1$s is its title -->
     <string name="home_because_you_listened">Because you listened to %1$s</string>
@@ -53,22 +53,22 @@
     <!-- Artist page: expands a shelf the backend only sent a sample of -->
     <string name="artist_see_all">See all</string>
     <!-- Dialog when the network drops or comes back -->
-    <string name="network_offline_title">You\'re offline</string>
-    <string name="network_online_title">You\'re back online</string>
+    <string name="network_offline_title">You’re offline</string>
+    <string name="network_online_title">You’re back online</string>
     <string name="network_offline_message">No network connection. Turn on offline mode to play only what is already downloaded to this device?</string>
     <string name="network_online_message">The connection is back. Turn offline mode off and use your streaming sources again?</string>
     <string name="network_go_offline">Go offline</string>
     <string name="network_go_online">Go online</string>
     <!-- After sending a track to a friend; %1$s is the friend's name -->
     <string name="drop_sent_to">Sent to %1$s</string>
-    <string name="drop_not_sent">That could not be sent</string>
+    <string name="drop_not_sent">Couldn’t send it. %1$s</string>
     <!-- Screen reader description of a track's fingerprint status dot -->
     <string name="fingerprint_status_indexed">Fingerprinted</string>
     <string name="fingerprint_status_processing">Fingerprinting now</string>
     <string name="fingerprint_status_missing">Not fingerprinted</string>
 
     <!-- Home: Deezer's chart shelf -->
-    <string name="deezer_shelf_top_charts">Deezer Top Charts</string>
+    <string name="deezer_shelf_top_charts">Deezer top charts</string>
 
     <!-- Play/pause button's screen reader label while a track is playing -->
     <string name="action_pause">Pause</string>

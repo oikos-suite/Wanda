@@ -2,6 +2,7 @@ package com.wander.android.core.network
 
 import androidx.annotation.StringRes
 import com.wander.android.R
+import com.wander.android.core.text.UiText
 import com.wander.android.data.sources.agro.AgroAuthError
 import com.wander.android.data.sources.navidrome.SubsonicServerException
 import io.ktor.client.plugins.ResponseException
@@ -46,6 +47,28 @@ fun Throwable.userMessageRes(): Int = when (errorKind()) {
     ErrorKind.SERVER -> R.string.error_server
     ErrorKind.UNKNOWN -> R.string.error_unknown
 }
+
+/**
+ * A failure that knows its own sentence, for a cause the listener can act on more precisely than
+ * [ErrorKind] says: a feed that is not one, a passphrase that is wrong. [diagnostic] is for logs.
+ */
+open class UserFacingException(
+    val reason: UiText,
+    diagnostic: String,
+    cause: Throwable? = null
+) : IOException(diagnostic, cause) {
+
+    constructor(@StringRes reason: Int, diagnostic: String, cause: Throwable? = null) :
+        this(UiText.Resource(reason), diagnostic, cause)
+}
+
+/** Why it failed, in the listener's language: the failure's own reason, or the one for its kind. */
+fun Throwable.userReason(): UiText =
+    (this as? UserFacingException)?.reason ?: UiText.Resource(userMessageRes())
+
+/** [userReason] for work on a file, where an I/O failure is about storage rather than a server. */
+fun Throwable.fileReason(): UiText =
+    (this as? UserFacingException)?.reason ?: UiText.Resource(R.string.reason_file_failed)
 
 private const val HTTP_UNAUTHORIZED = 401
 private const val HTTP_FORBIDDEN = 403

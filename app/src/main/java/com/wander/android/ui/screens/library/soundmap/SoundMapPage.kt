@@ -1,7 +1,6 @@
 package com.wander.android.ui.screens.library.soundmap
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -29,6 +28,7 @@ import com.wander.android.R
 import com.wander.android.data.soundmap.SoundMapPoint
 import com.wander.android.ui.components.ConnectedSegment
 import com.wander.android.ui.components.ConnectedSize
+import com.wander.android.ui.components.EmptyPage
 import com.wander.android.ui.components.EmptyState
 import com.wander.android.ui.components.nestedListInset
 
@@ -44,7 +44,7 @@ internal fun SoundMapPage(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val pick by viewModel.pick.collectAsStateWithLifecycle()
     if (!state.isLoading && state.points.isEmpty()) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        EmptyPage(contentPadding.nestedListInset()) {
             EmptyState(
                 title = R.string.soundmap_empty_title,
                 message = R.string.soundmap_empty_message,

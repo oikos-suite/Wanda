@@ -21,6 +21,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -52,6 +53,7 @@ internal fun RecentSearchRow(
             .fillMaxWidth()
             .groupedListItem(index, count)
             .combinedClickable(
+                role = Role.Button,
                 onClick = onSelect,
                 onLongClickLabel = removeLabel,
                 onLongClick = {

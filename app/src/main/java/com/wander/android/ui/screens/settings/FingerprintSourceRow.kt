@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -60,7 +61,7 @@ internal fun FingerprintSourceRow(
             .groupedListItem(index, count)
             .background(surface)
             .semantics { selected = opened }
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .heightIn(min = 80.dp)
             .padding(start = 10.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
         contentAlignment = Alignment.CenterStart

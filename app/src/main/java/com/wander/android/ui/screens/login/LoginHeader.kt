@@ -14,9 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.wander.android.ui.components.RoundBadge
 
 /** The top of a sign-in screen: the source's badge, the title large, and where the secret is kept. */
@@ -27,12 +25,12 @@ internal fun LoginHeader(icon: ImageVector, title: String, note: String) {
         RoundBadge(icon, size = 56.dp, container = scheme.primaryContainer, content = scheme.onPrimaryContainer)
         Text(
             text = title,
-            style = MaterialTheme.typography.headlineLarge.copy(fontSize = 32.sp, lineHeight = 36.sp),
-            fontWeight = FontWeight.ExtraBold,
+            style = MaterialTheme.typography.headlineLarge,
             modifier = Modifier.padding(top = 18.dp)
         )
         Row(
-            verticalAlignment = Alignment.CenterVertically,
+            // On the first line, whatever the note's length.
+            verticalAlignment = Alignment.Top,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             modifier = Modifier.padding(top = 8.dp)
         ) {
@@ -40,7 +38,7 @@ internal fun LoginHeader(icon: ImageVector, title: String, note: String) {
                 Icons.Rounded.Lock,
                 contentDescription = null,
                 tint = scheme.onSurfaceVariant,
-                modifier = Modifier.size(16.dp)
+                modifier = Modifier.padding(top = 2.dp).size(16.dp)
             )
             Text(text = note, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
         }

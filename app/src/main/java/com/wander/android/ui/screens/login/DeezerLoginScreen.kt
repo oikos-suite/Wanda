@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -36,6 +35,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wander.android.R
+import com.wander.android.ui.components.SecretField
 import com.wander.android.ui.components.WebViewLifecycle
 import com.wander.android.ui.components.WebViewPopupDialog
 import com.wander.android.ui.components.blockLoginAsset
@@ -134,16 +134,14 @@ fun DeezerLoginScreen(
 /** The pasted-ARL fallback, for when the embedded sign-in never completes. */
 @Composable
 private fun ManualArlSection(state: DeezerLoginState, viewModel: DeezerLoginViewModel, onDone: () -> Unit) {
-    OutlinedTextField(
+    SecretField(
         value = state.manualArl,
         onValueChange = viewModel::onManualArlChange,
-        label = { Text(stringResource(R.string.login_paste_arl)) },
+        label = stringResource(R.string.login_paste_arl),
         isError = state.error != null,
-        supportingText = state.error?.let { error -> { Text(stringResource(error)) } },
-        singleLine = true,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp)
+        supportingText = state.error?.let { stringResource(it) },
+        onDone = viewModel::submitManualArl,
+        modifier = Modifier.padding(horizontal = 20.dp)
     )
 
     // Cancel was missing once: a login that never completes — the WebView stuck on Deezer's own

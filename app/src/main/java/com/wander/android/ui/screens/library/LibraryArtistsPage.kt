@@ -26,12 +26,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wander.android.R
 import com.wander.android.core.database.dao.LibraryArtistRow
 import com.wander.android.data.model.LibrarySort
+import com.wander.android.ui.components.EmptyPage
 import com.wander.android.ui.components.EmptyState
 import com.wander.android.ui.components.ScrollToTopOnReselect
 import com.wander.android.ui.components.fastScrollLetter
@@ -64,7 +66,7 @@ internal fun LibraryArtistsPage(
             browse = browse
         )
         if (artists.isEmpty()) {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            EmptyPage(contentPadding.nestedListInset()) {
                 EmptyState(
                     title = R.string.library_artists_empty_title,
                     message = R.string.library_artists_empty_message,
@@ -144,7 +146,7 @@ private fun ArtistRow(artist: LibraryArtistRow, reason: String?, onClick: () -> 
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 10.dp)
     ) {
         // A monogram rather than a photograph, for the reason `ArtistMonogram` gives.

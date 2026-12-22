@@ -13,18 +13,18 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.ui.components.ConnectedGap
 import com.wander.android.ui.components.ConnectedSegment
 import com.wander.android.ui.components.ConnectedSize
+import com.wander.android.ui.components.FittedText
+import com.wander.android.ui.components.smallestLabel
 
 /**
  * The foot of every sign-in screen: "Annuler" narrow on the left and the sign-in itself wide in
@@ -81,12 +81,7 @@ private fun SegmentLabel(icon: ImageVector, text: String) {
         modifier = Modifier.padding(horizontal = 12.dp)
     ) {
         Icon(icon, contentDescription = null, modifier = Modifier.size(22.dp))
-        Text(
-            text = text,
-            style = MaterialTheme.typography.titleSmall,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
+        FittedText(text, MaterialTheme.typography.titleSmall, smallestLabel())
     }
 }
 

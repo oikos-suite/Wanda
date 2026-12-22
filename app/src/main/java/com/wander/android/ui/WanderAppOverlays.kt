@@ -108,9 +108,10 @@ internal fun BoxScope.WanderAppOverlays(
         onStopOrDispose { job.cancel() }
     }
 
+    val context = androidx.compose.ui.platform.LocalContext.current
     androidx.compose.runtime.LaunchedEffect(agroError) {
         val message = agroError ?: return@LaunchedEffect
-        snackbarHostState.showSnackbar(message, withDismissAction = true)
+        snackbarHostState.showSnackbar(message.resolve(context), withDismissAction = true)
         agroViewModel.clearError()
     }
 
@@ -145,17 +146,16 @@ internal fun BoxScope.WanderAppOverlays(
     }
 
     val incognitoDone = androidx.compose.ui.res.stringResource(R.string.together_went_incognito)
-    androidx.compose.runtime.LaunchedEffect(listenersViewModel) {
+    androidx.compose.runtime.LaunchedEffect(listenersViewModel, context) {
         listenersViewModel.outcomes.collect { outcome ->
             val message = when (outcome) {
                 IncognitoOutcome.Done -> incognitoDone
-                is IncognitoOutcome.Failed -> outcome.message ?: return@collect
+                is IncognitoOutcome.Failed -> outcome.reason.resolve(context)
             }
             snackbarHostState.showSnackbar(message, withDismissAction = true)
         }
     }
 
-    val context = androidx.compose.ui.platform.LocalContext.current
     androidx.compose.runtime.LaunchedEffect(viewModel, context) {
         viewModel.launchMessages.collect { message ->
             snackbarHostState.showSnackbar(context.getString(message), withDismissAction = true)

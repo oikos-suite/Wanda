@@ -16,6 +16,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
+import com.wander.android.core.text.UiText
 import com.wander.android.data.model.SourceType
 import com.wander.android.data.model.UnifiedPlaylist
 import com.wander.android.data.sources.agro.AgroSharedListing
@@ -23,6 +24,7 @@ import com.wander.android.data.sources.agro.PlaylistRole
 import com.wander.android.ui.components.ConfirmRequest
 import com.wander.android.ui.components.SkeletonRow
 import com.wander.android.ui.components.groupedListItem
+import com.wander.android.ui.components.text
 
 /** Which playlists the tab is showing. */
 internal enum class PlaylistScope { YOURS, SHARED }
@@ -33,19 +35,19 @@ internal enum class PlaylistScope { YOURS, SHARED }
  */
 internal fun LazyListScope.sharedWithMeItems(
     state: SharedWithMe,
-    error: String?,
+    error: UiText?,
     onOpen: (AgroSharedListing) -> Unit,
     onRemove: (AgroSharedListing) -> Unit,
     onRetry: () -> Unit
 ) {
-    error?.let { item(key = "shared_error") { SharedMessage(it, Modifier.animateItem()) } }
+    error?.let { item(key = "shared_error") { SharedMessage(it.text(), Modifier.animateItem()) } }
     when (state) {
         SharedWithMe.NotLoaded, SharedWithMe.Loading -> items(count = 3, key = { "shared_skeleton_$it" }) {
             SkeletonRow(leadingSize = 48.dp, leadingShape = MaterialTheme.shapes.extraSmall, modifier = Modifier.animateItem())
         }
 
         is SharedWithMe.Failed -> item(key = "shared_failed") {
-            SharedMessage(stringResource(R.string.shared_with_me_failed, state.message), Modifier.animateItem()) {
+            SharedMessage(stringResource(R.string.shared_with_me_failed, state.reason.text()), Modifier.animateItem()) {
                 TextButton(onClick = onRetry) { Text(stringResource(R.string.common_try_again)) }
             }
         }

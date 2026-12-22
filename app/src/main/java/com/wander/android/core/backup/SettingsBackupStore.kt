@@ -2,6 +2,8 @@ package com.wander.android.core.backup
 
 import android.content.Context
 import android.net.Uri
+import com.wander.android.R
+import com.wander.android.core.network.UserFacingException
 import com.wander.android.core.security.AgroVault
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -49,15 +51,15 @@ internal class SettingsBackupStore @Inject constructor(
         val sealed = BackupCodec.sealWithPassphrase(document.toJsonBytes(), passphrase)
         context.contentResolver.openOutputStream(target, "wt")
             ?.use { it.write(sealed) }
-            ?: throw IOException("Could not open the backup file for writing")
+            ?: throw IOException("no stream to write the backup to")
 
         val written = try {
             read(target, passphrase)
         } catch (e: AgroVault.VaultException) {
-            throw IOException("The written backup could not be opened again — keep your old one", e)
+            throw UserFacingException(R.string.reason_backup_unverified, "the written backup did not open", e)
         }
         if (written.manifest != document.manifest) {
-            throw IOException("The written backup does not match this device — keep your old one")
+            throw UserFacingException(R.string.reason_backup_unverified, "the written backup does not match")
         }
         document.summary()
     }
@@ -77,7 +79,7 @@ internal class SettingsBackupStore @Inject constructor(
     private fun read(source: Uri, passphrase: String): BackupDocument {
         val packed = context.contentResolver.openInputStream(source)
             ?.use { it.readBytes() }
-            ?: throw IOException("Could not open the backup file")
+            ?: throw IOException("no stream to read the backup from")
         return BackupCodec.openWithPassphrase(packed, passphrase).toVerifiedDocument()
     }
 }

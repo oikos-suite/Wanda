@@ -14,6 +14,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wander.android.R
@@ -72,7 +73,7 @@ fun HomeScreen(
         if (showSessionSheet) {
             SessionSheet(
                 handoff = handoff,
-                deviceName = sessionDevice?.petname ?: "another device",
+                deviceName = sessionDevice?.petname ?: stringResource(R.string.handoff_unnamed_device),
                 isLive = sessionIsLive,
                 isResuming = isResuming,
                 artworkUrl = sessionArtwork,

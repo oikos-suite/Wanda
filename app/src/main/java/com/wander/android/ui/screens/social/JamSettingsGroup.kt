@@ -9,14 +9,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Group
 import androidx.compose.material.icons.rounded.Radio
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -26,11 +23,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
-import androidx.compose.ui.unit.sp
 import com.wander.android.R
 import com.wander.android.ui.components.RoundBadge
 import com.wander.android.ui.components.SegmentGap
+import com.wander.android.ui.components.WandaSwitch
 import com.wander.android.ui.components.segmentedShape
 
 /**
@@ -86,31 +82,14 @@ private fun SettingRow(
         ) {
             RoundBadge(icon = icon, size = 36.dp)
             Column(modifier = Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp))
+                Text(title, style = MaterialTheme.typography.bodyLarge)
                 Text(
                     text = subtitle,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 1.35.em),
+                    style = MaterialTheme.typography.bodyMedium,
                     color = colors.onSurfaceVariant,
                 )
             }
-            // Null: the row above already handles the toggle, and a second target would read twice.
-            Switch(
-                checked = checked,
-                onCheckedChange = null,
-                thumbContent = if (checked) {
-                    { Icon(Icons.Rounded.Check, contentDescription = null, tint = colors.primary, modifier = Modifier.size(16.dp)) }
-                } else {
-                    null
-                },
-                colors = SwitchDefaults.colors(
-                    checkedTrackColor = colors.primary,
-                    checkedBorderColor = colors.primary,
-                    checkedThumbColor = colors.onPrimary,
-                    uncheckedTrackColor = colors.surfaceContainerHighest,
-                    uncheckedBorderColor = colors.outline,
-                    uncheckedThumbColor = colors.outline
-                )
-            )
+            WandaSwitch(checked = checked)
         }
     }
 }

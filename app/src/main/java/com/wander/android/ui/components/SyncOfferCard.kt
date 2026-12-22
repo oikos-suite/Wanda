@@ -27,7 +27,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
@@ -65,7 +67,7 @@ internal fun SyncOfferCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onOpenDetails),
+            .clickable(role = Role.Button, onClick = onOpenDetails),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
@@ -84,7 +86,7 @@ internal fun SyncOfferCard(
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 Text(
-                    text = if (count == 1) "1 track available" else "$count tracks available",
+                    text = pluralStringResource(R.plurals.sync_offer_tracks_available, count, count),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1
@@ -136,10 +138,10 @@ internal fun SyncOfferCard(
                 shapes = ButtonDefaults.shapes(),
                 contentPadding = ButtonDefaults.ButtonWithIconContentPadding
             ) {
-                // Centred rather than left-aligned: "Syncing…" is three times the width of "Get",
+                // Centred rather than left-aligned: the busy label is much wider than the resting one,
                 // and a start-aligned label made the button's text jump sideways on every tap.
                 Text(
-                    text = if (isFetching) "Syncing…" else "Get",
+                    text = stringResource(if (isFetching) R.string.sync_offer_fetching else R.string.sync_offer_get),
                     style = MaterialTheme.typography.labelLarge,
                     textAlign = TextAlign.Center,
                     maxLines = 1

@@ -6,6 +6,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.wander.android.R
+import com.wander.android.core.network.fileReason
 import com.wander.android.data.model.SourceType
 import com.wander.android.data.model.UnifiedPlaylist
 import com.wander.android.data.model.UnifiedTrack
@@ -126,7 +127,7 @@ class PlaylistShareViewModel @Inject constructor(
         viewModelScope.launch {
             working(R.string.playlist_working_file) { exporter.shareableFile(playlist.name, tracks) }.fold(
                 onSuccess = { _fileShares.tryEmit(it) },
-                onFailure = { publications.report(R.string.playlist_file_failed, it.message.orEmpty()) }
+                onFailure = { publications.report(R.string.playlist_file_failed, it.fileReason()) }
             )
         }
     }
@@ -136,7 +137,7 @@ class PlaylistShareViewModel @Inject constructor(
         viewModelScope.launch {
             exporter.saveTo(target, playlist.name, tracks).fold(
                 onSuccess = { publications.report(R.string.playlist_file_saved, playlist.name) },
-                onFailure = { publications.report(R.string.playlist_file_failed, it.message.orEmpty()) }
+                onFailure = { publications.report(R.string.playlist_file_failed, it.fileReason()) }
             )
         }
     }

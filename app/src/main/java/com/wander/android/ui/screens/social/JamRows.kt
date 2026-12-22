@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
@@ -28,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,6 +36,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
@@ -46,6 +48,7 @@ import com.wander.android.ui.components.Artwork
 import com.wander.android.ui.components.CuteAvatar
 import com.wander.android.ui.components.PersonShape
 import com.wander.android.ui.components.SegmentGap
+import com.wander.android.ui.components.identifierKeyboard
 import com.wander.android.ui.components.segmentedShape
 import com.wander.android.ui.theme.listSupporting
 import com.wander.android.ui.theme.listTitle
@@ -133,7 +136,7 @@ private fun JamTrackRow(
                 url = track.artworkUrl,
                 contentDescription = null,
                 sizeDp = 52.dp,
-                shape = RoundedCornerShape(14.dp),
+                shape = MaterialTheme.shapes.medium,
                 modifier = Modifier.size(52.dp)
             )
             Column(modifier = Modifier.weight(1f)) {
@@ -188,7 +191,7 @@ internal fun StartOrJoin(
     initialCode: String? = null,
     modifier: Modifier = Modifier
 ) {
-    var code by remember(initialCode) { mutableStateOf(initialCode.orEmpty()) }
+    var code by rememberSaveable(initialCode) { mutableStateOf(initialCode.orEmpty()) }
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
@@ -208,8 +211,8 @@ internal fun StartOrJoin(
                     Column(modifier = Modifier.padding(16.dp)) {
                         Text(stringResource(R.string.social_s_jam, open.host), style = MaterialTheme.typography.titleMedium)
                         Text(
-                            text = open.nowPlayingTitle?.let { "Playing $it" }
-                                ?: "${open.members.size} in the room",
+                            text = open.nowPlayingTitle?.let { stringResource(R.string.jam_open_playing, it) }
+                                ?: open.members.size.let { pluralStringResource(R.plurals.jam_open_members, it, it) },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -228,6 +231,8 @@ internal fun StartOrJoin(
             onValueChange = { code = it.uppercase() },
             label = { Text(stringResource(R.string.common_join_code)) },
             singleLine = true,
+            keyboardOptions = identifierKeyboard().copy(capitalization = KeyboardCapitalization.Characters),
+            keyboardActions = KeyboardActions(onDone = { if (code.isNotBlank()) onJoin(code) }),
             modifier = Modifier.fillMaxWidth()
         )
         OutlinedButton(

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.wander.android.core.audio.fingerprint.FingerprintIndexing
 import com.wander.android.core.security.SecureStorage
+import com.wander.android.core.text.UiText
 import com.wander.android.core.update.UpdateCheckResult
 import com.wander.android.core.update.UpdateChecker
 import com.wander.android.data.repository.FetchProgress
@@ -124,7 +125,7 @@ class WanderAppViewModel @Inject constructor(
     fun acceptSyncOffer() = syncCoordinator.acceptSyncOffer(viewModelScope)
     fun dismissSyncOffer() = syncCoordinator.dismissSyncOffer()
     fun refreshShareSettings() = syncCoordinator.refreshShareSettings(viewModelScope)
-    val syncErrors: SharedFlow<String> = syncCoordinator.syncErrors(viewModelScope)
+    val syncErrors: SharedFlow<UiText> = syncCoordinator.syncErrors(viewModelScope)
 
     // ── Network transitions (delegated to NetworkPromptCoordinator) ─────────────────────────
 

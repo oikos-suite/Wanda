@@ -27,6 +27,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.wander.android.ui.theme.LocalReducedMotion
@@ -80,13 +82,13 @@ fun EmptyState(
         Emblem(icon)
         Text(
             text = title,
-            style = MaterialTheme.typography.headlineSmall,
+            style = MaterialTheme.typography.headlineSmall.balanced(),
             textAlign = TextAlign.Center,
             modifier = Modifier.riseIn(stagger(1))
         )
         Text(
             text = message,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyMedium.balanced(),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
             modifier = Modifier.riseIn(stagger(2))
@@ -140,6 +142,9 @@ private fun Emblem(icon: ImageVector) {
         )
     }
 }
+
+/** Lines of about the same length, so a short centred text never leaves its last word on its own. */
+private fun TextStyle.balanced(): TextStyle = copy(lineBreak = LineBreak.Heading)
 
 /** After the emblem, the title and the message. */
 private const val BUTTON_ORDER = 3

@@ -3,6 +3,7 @@ package com.wander.android.data.importer
 import kotlinx.serialization.Serializable
 import java.net.URI
 import java.net.URISyntaxException
+import com.wander.android.core.text.UiText
 
 enum class PlatformType(
     val displayName: String,
@@ -81,5 +82,5 @@ sealed interface ImportProgress {
         val playlistName: String,
         val trackCount: Int
     ) : ImportProgress
-    data class Failed(val error: String) : ImportProgress
+    data class Failed(val error: UiText) : ImportProgress
 }

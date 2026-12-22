@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.Role
 import com.wander.android.ui.components.rememberHaptics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -109,6 +110,7 @@ internal fun QueueRadioButton(
             .size(ButtonSize)
             .clip(CircleShape)
             .combinedClickable(
+                role = Role.Button,
                 onClick = onOpenQueue,
                 onLongClickLabel = longClickLabel,
                 onLongClick = {

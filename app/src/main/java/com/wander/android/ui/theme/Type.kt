@@ -1,69 +1,57 @@
 package com.wander.android.ui.theme
 
+import androidx.annotation.FontRes
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.googlefonts.GoogleFont
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.sp
 import com.wander.android.R
 
-internal val fontProvider = GoogleFont.Provider(
-    providerAuthority = "com.google.android.gms.fonts",
-    providerPackage = "com.google.android.gms",
-    certificates = R.array.com_google_android_gms_fonts_certs
-)
-
 /**
- * The same variable font Material 3 Expressive's own "Rounded" style is built from — Google made
- * it public (OFL) in late 2025. Requesting it by weight through the downloadable-fonts provider,
- * same as the font it replaces; the provider serves the family's own default instance on its
- * roundness/grade/width axes rather than anything Compose can dial in per-weight.
+ * Google Sans Flex, the variable font Material 3 Expressive's own "Rounded" style is built from
+ * (OFL). It ships in the APK, as every font here does: fetched from Google Play services instead,
+ * text started in Roboto and changed face under the reader on a first launch, and never got the
+ * font at all on a phone without Play services. `res/font/google_sans_flex.ttf` is the family's
+ * Latin, extended Latin and Vietnamese glyphs on its weight and `ROND` axes.
  */
-private val PlayfulFont = GoogleFont("Google Sans Flex")
+internal fun variableFont(@FontRes font: Int, weight: FontWeight, vararg axes: FontVariation.Setting) = Font(
+    resId = font,
+    weight = weight,
+    variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight), *axes)
+)
 
 val WandaFontFamily = FontFamily(
-    androidx.compose.ui.text.googlefonts.Font(googleFont = PlayfulFont, fontProvider = fontProvider, weight = FontWeight.Normal),
-    androidx.compose.ui.text.googlefonts.Font(googleFont = PlayfulFont, fontProvider = fontProvider, weight = FontWeight.Medium),
-    androidx.compose.ui.text.googlefonts.Font(googleFont = PlayfulFont, fontProvider = fontProvider, weight = FontWeight.SemiBold),
-    androidx.compose.ui.text.googlefonts.Font(googleFont = PlayfulFont, fontProvider = fontProvider, weight = FontWeight.Bold),
-    androidx.compose.ui.text.googlefonts.Font(googleFont = PlayfulFont, fontProvider = fontProvider, weight = FontWeight.ExtraBold)
-)
-
-/**
- * Titles get their roundness from a *bundled* copy of the same font instead: the downloadable
- * provider above serves only the family's default instance on its variation axes, with no way for
- * Compose to dial `ROND` in per style, so the axis this app actually wants is unreachable through
- * it. `res/font/google_sans_flex.ttf` is the family's Latin static+variable subset (OFL-licensed,
- * same as the downloadable copy), which `FontVariation.Settings` can push on `ROND` directly.
- *
- * Only the weights the title/headline styles below actually use — dialing in every weight the
- * downloadable family carries was never needed for a handful of styles.
- */
-private fun roundedFont(weight: FontWeight) = Font(
-    resId = R.font.google_sans_flex,
-    weight = weight,
-    variationSettings = FontVariation.Settings(
-        FontVariation.weight(weight.weight),
-        FontVariation.Setting("ROND", TitleRoundness)
-    )
+    listOf(
+        FontWeight.Normal,
+        FontWeight.Medium,
+        FontWeight.SemiBold,
+        FontWeight.Bold,
+        FontWeight.ExtraBold,
+        FontWeight.Black
+    ).map { variableFont(R.font.google_sans_flex, it) }
 )
 
 /**
  * How far up the family's 0–100 `ROND` axis titles sit. Short of the maximum: full roundness on a
  * *bold* weight starts eating into letterform distinctiveness at these sizes, and the brief asked
- * for noticeably rounder, not cartoonish. Worth a visual pass in a running build before shipping.
+ * for noticeably rounder, not cartoonish.
  */
-private const val TitleRoundness = 65f
+private const val TITLE_ROUNDNESS = 65f
 
+/** Titles: the same font, rounder. */
 private val WandaRoundedFontFamily = FontFamily(
-    roundedFont(FontWeight.Medium),
-    roundedFont(FontWeight.SemiBold),
-    roundedFont(FontWeight.Bold),
-    roundedFont(FontWeight.ExtraBold)
+    listOf(
+        FontWeight.Medium,
+        FontWeight.SemiBold,
+        FontWeight.Bold,
+        FontWeight.ExtraBold,
+        FontWeight.Black
+    ).map { variableFont(R.font.google_sans_flex, it, FontVariation.Setting("ROND", TITLE_ROUNDNESS)) }
 )
 
 /**
@@ -77,7 +65,8 @@ private val FullLineHeight = LineHeightStyle(
     trim = LineHeightStyle.Trim.None
 )
 
-internal val WandaTypography = Typography(
+/** The scale itself; [WandaTypography] adds the emphasized half of it. */
+private val WandaScale = Typography(
     displayLarge = TextStyle(
         fontFamily = WandaRoundedFontFamily,
         lineHeightStyle = FullLineHeight,
@@ -85,6 +74,24 @@ internal val WandaTypography = Typography(
         fontSize = 54.sp,
         lineHeight = 60.sp,
         letterSpacing = (-1).sp
+    ),
+    displayMedium = TextStyle(
+        fontFamily = WandaRoundedFontFamily,
+        lineHeightStyle = FullLineHeight,
+        fontWeight = FontWeight.ExtraBold,
+        fontSize = 44.sp,
+        lineHeight = 50.sp,
+        letterSpacing = (-0.8).sp
+    ),
+    // Material's large top bar draws its title in displaySmall, and the pages without one draw
+    // theirs in headlineLarge: the same size, so every page's name looks the same.
+    displaySmall = TextStyle(
+        fontFamily = WandaRoundedFontFamily,
+        lineHeightStyle = FullLineHeight,
+        fontWeight = FontWeight.Bold,
+        fontSize = 32.sp,
+        lineHeight = 40.sp,
+        letterSpacing = (-0.5).sp
     ),
     headlineLarge = TextStyle(
         fontFamily = WandaRoundedFontFamily,
@@ -180,3 +187,32 @@ internal val WandaTypography = Typography(
         letterSpacing = 0.5.sp
     )
 )
+
+/**
+ * Every style the app may ask for, emphasized ones included: Material fills in whatever a scale
+ * leaves out with its own baseline in the phone's default font, which is how the player's title,
+ * the mini player's and the settings pages' names came to be the only text in another typeface.
+ * Emphasis here is one step heavier, never larger.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+internal val WandaTypography: Typography = with(WandaScale) {
+    copy(
+        displayLargeEmphasized = displayLarge.weighing(FontWeight.Black),
+        displayMediumEmphasized = displayMedium.weighing(FontWeight.Black),
+        displaySmallEmphasized = displaySmall.weighing(FontWeight.ExtraBold),
+        headlineLargeEmphasized = headlineLarge.weighing(FontWeight.ExtraBold),
+        headlineMediumEmphasized = headlineMedium.weighing(FontWeight.ExtraBold),
+        headlineSmallEmphasized = headlineSmall.weighing(FontWeight.ExtraBold),
+        titleLargeEmphasized = titleLarge.weighing(FontWeight.Bold),
+        titleMediumEmphasized = titleMedium.weighing(FontWeight.Bold),
+        titleSmallEmphasized = titleSmall.weighing(FontWeight.SemiBold),
+        bodyLargeEmphasized = bodyLarge.weighing(FontWeight.Medium),
+        bodyMediumEmphasized = bodyMedium.weighing(FontWeight.Medium),
+        bodySmallEmphasized = bodySmall.weighing(FontWeight.Medium),
+        labelLargeEmphasized = labelLarge.weighing(FontWeight.Bold),
+        labelMediumEmphasized = labelMedium.weighing(FontWeight.SemiBold),
+        labelSmallEmphasized = labelSmall.weighing(FontWeight.Bold)
+    )
+}
+
+private fun TextStyle.weighing(weight: FontWeight): TextStyle = copy(fontWeight = weight)

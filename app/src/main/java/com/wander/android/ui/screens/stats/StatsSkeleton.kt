@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -48,7 +49,7 @@ internal fun StatsSkeleton(modifier: Modifier = Modifier) {
             modifier = Modifier.fillMaxWidth().height(FactHeight)
         )
         SkeletonBox(
-            shape = RoundedCornerShape(28.dp),
+            shape = MaterialTheme.shapes.large,
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp).height(ChartHeight)
         )
     }

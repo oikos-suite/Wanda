@@ -36,7 +36,10 @@ internal fun PodcastSubscriptionsHeader(
     SubPageHeader(
         title = stringResource(R.string.podcasts_title),
         onBack = callbacks.onBack,
-        subtitle = count?.let { pluralStringResource(R.plurals.podcasts_subscription_count, it, it) },
+        // Nothing followed yet is what the page itself says.
+        subtitle = count?.takeIf { it > 0 }?.let {
+            pluralStringResource(R.plurals.podcasts_subscription_count, it, it)
+        },
         lifted = lifted
     ) {
         Box {

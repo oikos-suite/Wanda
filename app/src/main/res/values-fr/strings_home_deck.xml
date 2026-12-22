@@ -16,7 +16,7 @@
         <item quantity="other">%1$d artistes</item>
     </plurals>
     <string name="home_deck_live">En direct</string>
-    <string name="home_deck_jam_of">Le jam de %1$s</string>
+    <string name="home_deck_jam_of">La Jam de %1$s</string>
     <string name="home_deck_jam_playing">%1$s sur %2$s</string>
     <string name="home_deck_jam_join">Rejoindre</string>
     <string name="home_deck_jam_host">Hôte</string>

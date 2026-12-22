@@ -26,6 +26,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -85,7 +86,9 @@ fun TrackRow(
      */
     selected: Boolean? = null,
     /** Why the row stands where it does in its list's order, leading its second line; see [reasonedLine]. */
-    reason: String? = null
+    reason: String? = null,
+    /** Off on an album's own page, where every row would repeat the title above them. */
+    showAlbum: Boolean = true
 ) {
     // Dimming the whole row rather than each piece: the row is one object, and fading the parts
     // separately made the artwork and the text disagree about how unavailable the track was.
@@ -120,6 +123,7 @@ fun TrackRow(
             // Long press stays live while the tap does not: the actions sheet is still useful on
             // an unplayable track — it is where "download" and "add to playlist" live.
             .combinedClickable(
+                role = Role.Button,
                 interactionSource = interactionSource,
                 indication = null,
                 onClick = { if (enabled || selected != null) onPlay() },
@@ -184,12 +188,11 @@ fun TrackRow(
                 }
                 TrackDownloadBadge(track)
                 Text(
-                    text = reasonedLine(reason, track.subtitle()),
+                    text = reasonedLine(reason, track.subtitle(showAlbum)),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
-                    overflow = TextOverflow.Clip,
-                    modifier = Modifier.scrollingTitle()
+                    overflow = TextOverflow.Ellipsis
                 )
             }
             OfflineUnavailableNote(track, enabled)
@@ -226,8 +229,8 @@ fun TrackRow(
 private const val DisabledAlpha = 0.38f
 
 /** "Artist · Album · 3:41", skipping whatever the source did not provide. */
-private fun UnifiedTrack.subtitle(): String = listOfNotNull(
+private fun UnifiedTrack.subtitle(showAlbum: Boolean): String = listOfNotNull(
     artist.takeIf { it.isNotBlank() },
-    album?.takeIf { it.isNotBlank() },
+    album?.takeIf { showAlbum && it.isNotBlank() },
     durationFormatted.takeIf { durationMs > 0 }
 ).joinToString(" · ")

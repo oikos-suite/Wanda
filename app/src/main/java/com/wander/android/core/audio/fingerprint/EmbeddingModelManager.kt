@@ -2,6 +2,11 @@ package com.wander.android.core.audio.fingerprint
 
 import android.content.Context
 import android.util.Log
+import com.wander.android.R
+import com.wander.android.core.network.UserFacingException
+import com.wander.android.core.network.userReason
+import com.wander.android.core.text.UiText
+import com.wander.android.core.text.uiText
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -45,7 +50,7 @@ class EmbeddingModelManager @Inject constructor(
         data object Absent : State
         data class Downloading(val fraction: Float) : State
         data object Ready : State
-        data class Failed(val message: String) : State
+        data class Failed(val reason: UiText) : State
     }
 
     /** `filesDir/models/wanda_embedder.tflite`. */
@@ -104,7 +109,7 @@ class EmbeddingModelManager @Inject constructor(
         } catch (e: IOException) {
             tmp.safeDelete()
             Log.w(TAG, "model download failed", e)
-            _state.value = State.Failed(e.message ?: "download failed")
+            _state.value = State.Failed(e.userReason())
         }
     }
 
@@ -130,7 +135,9 @@ class EmbeddingModelManager @Inject constructor(
             }
         }
         val hex = digest.digest().joinToString("") { "%02x".format(it.toInt() and 0xff) }
-        if (hex != SHA256) throw IOException("checksum mismatch (got $hex)")
+        if (hex != SHA256) {
+            throw UserFacingException(R.string.reason_model_damaged, "checksum mismatch (got $hex)")
+        }
     }
 
     private fun installAndVerify(tmp: File): State {
@@ -141,8 +148,9 @@ class EmbeddingModelManager @Inject constructor(
 
         val problem = selfCheck()
         if (problem != null) {
+            Log.w(TAG, "model self-check failed: $problem")
             modelFile.safeDelete()
-            return State.Failed(problem)
+            return UNUSABLE
         }
 
         marker.writeText(SHA256)
@@ -159,12 +167,13 @@ class EmbeddingModelManager @Inject constructor(
             _state.value = State.Ready
             true
         } else {
-            _state.value = State.Failed(problem)
+            Log.w(TAG, "model self-check failed: $problem")
+            _state.value = UNUSABLE
             false
         }
     }
 
-    /** null on success, else a short reason the model cannot be used. */
+    /** null on success, else a short reason the model cannot be used, for the logs. */
     private fun selfCheck(): String? = try {
         val buffer = RandomAccessFile(modelFile, "r").use { raf ->
             raf.channel.map(FileChannel.MapMode.READ_ONLY, 0, modelFile.length())
@@ -185,10 +194,7 @@ class EmbeddingModelManager @Inject constructor(
         unloadable(e)
     }
 
-    private fun unloadable(e: Exception): String {
-        Log.w(TAG, "model self-check failed", e)
-        return "model could not be loaded: ${e.message}"
-    }
+    private fun unloadable(e: Exception): String = "model could not be loaded: ${e.message}"
 
     /** Removes the model. For a Settings "free up space" action. */
     fun delete() {
@@ -205,6 +211,8 @@ class EmbeddingModelManager @Inject constructor(
     }
 
     companion object {
+        private val UNUSABLE = State.Failed(uiText(R.string.reason_model_unusable))
+
         private const val TAG = "EmbeddingModel"
         const val FILE_NAME = "wanda_embedder.tflite"
 

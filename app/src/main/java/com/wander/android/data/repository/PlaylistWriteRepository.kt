@@ -1,5 +1,8 @@
 package com.wander.android.data.repository
 
+import com.wander.android.core.network.userReason
+import com.wander.android.core.text.UiText
+import com.wander.android.core.text.uiText
 import com.wander.android.data.repository.sharedplaylist.SharedPlaylistMirror
 import androidx.annotation.StringRes
 import com.wander.android.R
@@ -41,7 +44,7 @@ class PlaylistWriteRepository @Inject constructor(
     private val outcomes: PlaylistPublicationRepository,
     private val serverEdits: ServerPlaylistEdits
 ) {
-    private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 1)
+    private val _messages = MutableSharedFlow<UiText>(extraBufferCapacity = 1)
 
     /**
      * Outcomes worth telling the user about, merged into the app's snackbar by
@@ -49,7 +52,7 @@ class PlaylistWriteRepository @Inject constructor(
      * happens off-screen — the sheet is already gone by the time the server answers — so silence
      * would leave the user with no idea whether it worked.
      */
-    val messages: SharedFlow<String> = _messages.asSharedFlow()
+    val messages: SharedFlow<UiText> = _messages.asSharedFlow()
 
     private fun writableSource(type: SourceType): IMusicSource? = sources.firstOrNull {
         it.sourceType == type && it.isConfigured.value && it.capabilities.playlistWrite
@@ -86,8 +89,8 @@ class PlaylistWriteRepository @Inject constructor(
             )
         if (type == SourceType.LOCAL) persistForUniversalPlaylist(tracks)
         source.createPlaylist(name.trim(), trackIds)
-            .onSuccess { _messages.tryEmit("Created \"${name.trim()}\".") }
-            .onFailure { _messages.tryEmit(it.message ?: "Couldn't create that playlist.") }
+            .onSuccess { _messages.tryEmit(uiText(R.string.playlist_created, name.trim())) }
+            .onFailure { _messages.tryEmit(uiText(R.string.playlist_create_failed, it.userReason())) }
     }
 
     /**
@@ -122,14 +125,14 @@ class PlaylistWriteRepository @Inject constructor(
         }
         source.addToPlaylist(playlist.id, trackIds)
             .onSuccess { syncIfPublished(playlist.id) }
-            .onSuccess { _messages.tryEmit("Added to \"${playlist.name}\".") }
-            .onFailure { _messages.tryEmit(it.message ?: "Couldn't add to that playlist.") }
+            .onSuccess { _messages.tryEmit(uiText(R.string.playlist_added_to, playlist.name)) }
+            .onFailure { _messages.tryEmit(uiText(R.string.playlist_add_failed, it.userReason())) }
     }
 
     suspend fun deletePlaylist(playlist: UnifiedPlaylist): Result<Unit> = withContext(Dispatchers.IO) {
         deleting(playlist)
-            .onSuccess { _messages.tryEmit("Deleted \"${playlist.name}\".") }
-            .onFailure { _messages.tryEmit(it.message ?: "Couldn't delete that playlist.") }
+            .onSuccess { _messages.tryEmit(uiText(R.string.playlist_deleted, playlist.name)) }
+            .onFailure { _messages.tryEmit(uiText(R.string.playlist_delete_failed, it.userReason())) }
     }
 
     private suspend fun deleting(playlist: UnifiedPlaylist): Result<Unit> {

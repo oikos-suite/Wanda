@@ -1,5 +1,6 @@
 package com.wander.android.ui.screens.queue
 
+import androidx.compose.ui.semantics.Role
 import com.wander.android.ui.components.ClearQueueButton
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -82,7 +83,7 @@ internal fun QueueScreen(
                 modifier = Modifier
                     .weight(1f)
                     .padding(start = 8.dp)
-                    .then(if (jam != null) Modifier.clickable(onClick = onOpenJam) else Modifier)
+                    .then(if (jam != null) Modifier.clickable(role = Role.Button, onClick = onOpenJam) else Modifier)
             ) {
                 Text(
                     text = if (jam != null) {

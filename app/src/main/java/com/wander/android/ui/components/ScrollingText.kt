@@ -10,9 +10,12 @@ import androidx.compose.ui.Modifier
  * Ellipsis is fine for a subtitle you can guess at, but a track title is the one thing on the
  * screen you actually need to read, and "Everything In Its Right Pl…" is not it.
  *
- * Applied to titles and artist lines wherever a track is named. It costs nothing on the rows that
- * fit: `basicMarquee` only animates text that actually overflows, so a list of short titles never
- * starts an animation at all.
+ * Applied to titles wherever a track, an album or a playlist is named, and to the lines under them
+ * only where one thing is on show: the player, the mini player, a sheet's header. A list's second
+ * lines end in an ellipsis, because twenty rows scrolling at once is a screen that never sits still.
+ * It costs nothing on the rows that fit: `basicMarquee` only animates text that actually overflows,
+ * so a list of short titles never starts an animation at all. What overflows fades out at its end
+ * ([fadeWhenCut]), so a title at rest reads as going on rather than sliced through a letter.
  *
  * Not applied to body copy, descriptions or anything that is allowed more than one line — those
  * wrap, which is a better answer than scrolling.
@@ -27,7 +30,7 @@ import androidx.compose.ui.Modifier
  * dock and the mini player. A row scrolled back into view, or a new song in the mini player,
  * scrolls again.
  */
-internal fun Modifier.scrollingTitle(): Modifier = basicMarquee(
+internal fun Modifier.scrollingTitle(): Modifier = fadeWhenCut().basicMarquee(
     iterations = SCROLL_PASSES,
     animationMode = MarqueeAnimationMode.Immediately,
     repeatDelayMillis = REPEAT_DELAY_MS,

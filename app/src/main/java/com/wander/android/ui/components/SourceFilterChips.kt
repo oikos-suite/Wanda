@@ -7,12 +7,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.wander.android.R
 import com.wander.android.data.model.SourceType
 import com.wander.android.data.model.nameRes
+import com.wander.android.ui.theme.segmentLabel
 
 /**
  * "All" plus one option per connected backend, on one track with a single pill that slides and
@@ -44,7 +43,7 @@ fun SourceFilterChips(
         SourceChipMark(source, chosen)
         Text(
             text = stringResource(source?.let(label) ?: R.string.common_all),
-            style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
+            style = MaterialTheme.typography.segmentLabel,
             maxLines = 1,
             softWrap = false
         )

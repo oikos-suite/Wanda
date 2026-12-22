@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -42,6 +43,7 @@ import com.wander.android.core.playback.PlayerConnection
 import com.wander.android.core.playback.progressOf
 import com.wander.android.core.playback.rememberPlaybackPosition
 import com.wander.android.data.model.UnifiedTrack
+import com.wander.android.ui.components.FixedHeightText
 import com.wander.android.ui.components.player.MiniBleedingCover
 import com.wander.android.ui.components.player.MiniCoverBleedWidth
 import com.wander.android.ui.components.player.MiniProgressHairline
@@ -150,14 +152,16 @@ fun MiniPlayer(
                     .padding(start = MiniTextInset, end = 8.dp)
                     .padding(vertical = MiniRowVerticalPadding)
             ) {
-                MiniStripText(
-                    track = track,
-                    contentAlpha = contentAlpha,
-                    swipeOffset = swipeOffset,
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(end = 8.dp)
-                )
+                FixedHeightText {
+                    MiniStripText(
+                        track = track,
+                        contentAlpha = contentAlpha,
+                        swipeOffset = swipeOffset,
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(end = 8.dp)
+                    )
+                }
                 MiniStripControls(
                     isPlaying = isPlaying,
                     isBuffering = isBuffering,
@@ -192,7 +196,8 @@ private fun MiniStripText(
 ) {
     Column(
         verticalArrangement = Arrangement.Center,
-        modifier = modifier.graphicsLayer {
+        // As tall as its two lines, over the row's own padding where larger text needs it.
+        modifier = modifier.wrapContentHeight(unbounded = true).graphicsLayer {
             translationX = swipeOffset()
             // Fades as it travels, so the outgoing title does not simply run into the play
             // button. Reaching zero at the skip threshold means the gesture's commit point is

@@ -20,7 +20,6 @@ import com.wander.android.ui.components.ActionEmphasis
 import com.wander.android.ui.components.HeaderActions
 import com.wander.android.ui.components.MenuAction
 import com.wander.android.ui.components.headerInset
-import com.wander.android.ui.theme.screenTitle
 
 /**
  * The top of the Friends tab: the tab's name, and the two things you do *to* the roster.
@@ -40,12 +39,12 @@ internal fun SocialHeader(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .padding(contentPadding.headerInset())
-            .padding(start = 24.dp, end = 16.dp, top = 20.dp, bottom = 16.dp)
+            .padding(start = 20.dp, end = 16.dp, top = 16.dp, bottom = 8.dp)
             .fillMaxWidth()
     ) {
         Text(
             text = stringResource(R.string.nav_friends),
-            style = MaterialTheme.typography.screenTitle,
+            style = MaterialTheme.typography.headlineLarge,
             modifier = Modifier.weight(1f)
         )
         // Off-grid stays outside the `isPaired` gate, unlike everything beside it: it is the one

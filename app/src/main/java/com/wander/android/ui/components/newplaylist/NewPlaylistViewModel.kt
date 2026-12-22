@@ -5,6 +5,8 @@ import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.wander.android.R
+import com.wander.android.core.network.userReason
+import com.wander.android.core.text.UiText
 import com.wander.android.data.model.SourceType
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.data.repository.BlendRepository
@@ -42,7 +44,7 @@ internal data class NewPlaylistUiState(
     val canBlend: Boolean = false,
     val isCreating: Boolean = false,
     @param:StringRes val error: Int? = null,
-    val errorDetail: String? = null
+    val errorDetail: UiText? = null
 ) {
     val kinds: List<NewPlaylistKind>
         get() = listOfNotNull(
@@ -116,7 +118,11 @@ internal class NewPlaylistViewModel @Inject constructor(
                 },
                 onFailure = { error ->
                     _state.update {
-                        it.copy(isCreating = false, error = R.string.new_playlist_failed, errorDetail = error.message)
+                        it.copy(
+                            isCreating = false,
+                            error = R.string.new_playlist_failed,
+                            errorDetail = error.userReason()
+                        )
                     }
                 }
             )

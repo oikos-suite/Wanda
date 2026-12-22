@@ -1,6 +1,9 @@
 package com.wander.android.core.backup
 
+import com.wander.android.R
+import com.wander.android.core.network.UserFacingException
 import com.wander.android.core.security.AgroVault
+import com.wander.android.core.text.uiText
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -67,16 +70,16 @@ class BackupCodecTest {
     @Test
     fun openingWithTheWrongKindOfKeySaysWhereItBelongs() {
         val vault = BackupCodec.sealWithVaultKey(json, key)
-        val error = assertThrows(IOException::class.java) { BackupCodec.openWithPassphrase(vault, "x") }
-        assertTrue(error.message!!.contains("Agro"))
+        val error = assertThrows(UserFacingException::class.java) { BackupCodec.openWithPassphrase(vault, "x") }
+        assertEquals(uiText(R.string.reason_backup_vault_locked), error.reason)
     }
 
     @Test
     fun bytesThatAreNotABackupOrAnotherFormatAreRefusedByName() {
         assertThrows(IOException::class.java) { BackupCodec.lockOf("not a backup".toByteArray()) }
         val other = BackupCodec.sealWithVaultKey(json, key).also { it[4] = 9 }
-        val error = assertThrows(IOException::class.java) { BackupCodec.openWithVaultKey(other, key) }
-        assertTrue(error.message!!.contains("another version"))
+        val error = assertThrows(UserFacingException::class.java) { BackupCodec.openWithVaultKey(other, key) }
+        assertEquals(uiText(R.string.reason_backup_other_version), error.reason)
     }
 
     @Test

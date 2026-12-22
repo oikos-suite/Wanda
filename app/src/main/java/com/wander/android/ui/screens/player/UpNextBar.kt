@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -24,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -69,14 +71,14 @@ internal fun UpNextBar(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
-            .height(RowHeight)
+            .heightIn(min = RowHeight)
             .trackPress(morph)
             .clip(morph.shape(0, 1))
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .clickable(onClick = onOpenQueue)
+            .clickable(role = Role.Button, onClick = onOpenQueue)
             .pressShrink(morph)
             .semantics(mergeDescendants = true) { contentDescription = description }
-            .padding(start = 10.dp, end = 14.dp)
+            .padding(start = 10.dp, end = 14.dp, top = 6.dp, bottom = 6.dp)
     ) {
         UpNextThumb(next, isRadioMode)
         Column(modifier = Modifier.weight(1f).clearAndSetSemantics { }) {

@@ -9,6 +9,7 @@ import com.wander.android.core.database.entity.TrackEntity
 import com.wander.android.core.network.ConnectivityObserver
 import com.wander.android.core.security.SecureStorage
 import com.wander.android.core.sync.ScrobbleSyncScheduler
+import com.wander.android.core.text.UiText
 import com.wander.android.data.model.SearchKind
 import com.wander.android.data.model.SourceType
 import com.wander.android.data.model.UnifiedAlbum
@@ -189,7 +190,7 @@ class MusicRepository @Inject constructor(
         activeSources().filter { it.capabilities.holdsTracks }.map { it.sourceType }
 
     // ── Likes & History ─────────────────────────────────────────────────────────────────────
-    val writeErrors: SharedFlow<String> = likeOutbox.failures
+    val writeErrors: SharedFlow<UiText> = likeOutbox.failures
     fun getLikedTrackIdsFlow(): Flow<Set<String>> = likesAndHistory.getLikedTrackIdsFlow()
     suspend fun toggleLike(track: UnifiedTrack) = likesAndHistory.toggleLike(track)
     suspend fun like(track: UnifiedTrack) = likesAndHistory.setLiked(track, liked = true)

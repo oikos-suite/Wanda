@@ -3,7 +3,6 @@ package com.wander.android.ui.screens.playlist
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -16,10 +15,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.ui.components.WandaDialog
+import com.wander.android.ui.components.sentenceKeyboard
 
 /**
  * Renames a playlist and changes its description. The name may not be blank; an emptied
@@ -46,7 +46,7 @@ internal fun PlaylistDetailsDialog(
                     value = newName,
                     onValueChange = { newName = it },
                     singleLine = true,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                    keyboardOptions = sentenceKeyboard(ImeAction.Next),
                     label = { Text(stringResource(R.string.playlist_details_name)) },
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -55,7 +55,7 @@ internal fun PlaylistDetailsDialog(
                     onValueChange = { newDescription = it },
                     minLines = 2,
                     maxLines = 4,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                    keyboardOptions = sentenceKeyboard(),
                     label = { Text(stringResource(R.string.playlist_details_description)) },
                     modifier = Modifier.fillMaxWidth()
                 )

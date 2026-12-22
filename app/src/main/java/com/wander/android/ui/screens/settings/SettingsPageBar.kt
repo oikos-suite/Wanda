@@ -6,14 +6,11 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeFlexibleTopAppBar
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
@@ -25,10 +22,11 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
+import com.wander.android.ui.components.FittedText
+import com.wander.android.ui.components.RoundBackButton
+import com.wander.android.ui.components.SmallestTitle
 import com.wander.android.ui.components.glass
 import com.wander.android.ui.components.glassEdgeColor
 import dev.chrisbanes.haze.HazeState
@@ -62,16 +60,16 @@ internal fun SettingsPageBar(
         BarGround(pageGlass) { lift }
         LargeFlexibleTopAppBar(
             title = {
-                Text(text = title, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                FittedText(title, LocalTextStyle.current, smallest = SmallestTitle)
             },
             navigationIcon = {
                 if (onBack != null) {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = stringResource(R.string.settings_back_settings)
-                        )
-                    }
+                    RoundBackButton(
+                        onClick = onBack,
+                        label = stringResource(R.string.settings_back_settings),
+                        // With the slot's own 4 dp, on the 16 dp edge every other page's back sits on.
+                        modifier = Modifier.padding(start = 12.dp, end = 4.dp)
+                    )
                 }
             },
             windowInsets = WindowInsets(

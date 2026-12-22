@@ -1,5 +1,7 @@
 package com.wander.android.ui.screens.social
 
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import com.wander.android.ui.components.ConfirmInPlace
 import com.wander.android.ui.components.ConfirmRequest
 import androidx.compose.runtime.setValue
@@ -7,7 +9,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -102,7 +103,7 @@ internal fun DropActionsSheet(
                                 style = MaterialTheme.typography.headlineSmall,
                                 modifier = Modifier
                                     .clip(CircleShape)
-                                    .clickable { onReact(emoji) }
+                                    .toggleable(value = chosen, role = Role.Button) { onReact(emoji) }
                                     .then(
                                         if (chosen) {
                                             Modifier.background(

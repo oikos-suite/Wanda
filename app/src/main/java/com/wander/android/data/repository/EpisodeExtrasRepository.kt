@@ -1,8 +1,10 @@
 package com.wander.android.data.repository
 
 import android.util.LruCache
+import com.wander.android.R
 import com.wander.android.core.database.dao.EpisodeExtrasDao
 import com.wander.android.core.database.entity.EpisodeExtrasEntity
+import com.wander.android.core.network.UserFacingException
 import com.wander.android.data.podcast.Chapter
 import com.wander.android.data.podcast.EpisodeChapters
 import com.wander.android.data.podcast.TranscriptCue
@@ -43,7 +45,7 @@ class EpisodeExtrasRepository @Inject constructor(
     suspend fun transcript(url: String, mime: String?): Result<List<TranscriptCue>> {
         transcriptCache.get(url)?.let { return Result.success(it) }
         val format = TranscriptParser.formatOf(mime)
-            ?: return Result.failure(IOException("This transcript format is not supported"))
+            ?: return Result.failure(UserFacingException(R.string.reason_transcript_unsupported, "unsupported: $mime"))
         return try {
             Result.success(TranscriptParser.parse(format, download(url)).also { transcriptCache.put(url, it) })
         } catch (e: IOException) {

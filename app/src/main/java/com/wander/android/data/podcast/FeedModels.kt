@@ -1,9 +1,12 @@
 package com.wander.android.data.podcast
 
-import java.io.IOException
+import androidx.annotation.StringRes
+import com.wander.android.R
+import com.wander.android.core.network.UserFacingException
 
 /** A feed that arrived but is not one this parser can read. */
-class FeedParseException(message: String) : IOException(message)
+class FeedParseException(diagnostic: String, @StringRes reason: Int = R.string.reason_feed_unreadable) :
+    UserFacingException(reason, diagnostic)
 
 /** A transcript the feed offers for an episode (`<podcast:transcript>`), in whatever [mimeType] it came. */
 data class TranscriptLink(val url: String, val mimeType: String?)

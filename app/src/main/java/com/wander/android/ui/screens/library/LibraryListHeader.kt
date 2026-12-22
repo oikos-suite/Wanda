@@ -37,7 +37,7 @@ internal fun LibraryListHeader(
         modifier = Modifier
             .fillMaxWidth()
             .height(40.dp)
-            .padding(start = 20.dp, end = 8.dp)
+            .padding(start = 20.dp, end = 16.dp)
     ) {
         Text(
             text = count.orEmpty(),

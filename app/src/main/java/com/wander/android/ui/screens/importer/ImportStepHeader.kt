@@ -35,8 +35,7 @@ internal fun ImportStepHeader(step: Int, stepCount: Int, label: Int, onBack: () 
     Column {
         SubPageHeader(
             title = stringResource(R.string.importer_import_playlist),
-            onBack = onBack,
-            titleStyle = MaterialTheme.typography.headlineSmall
+            onBack = onBack
         )
         Row(
             horizontalArrangement = Arrangement.spacedBy(4.dp),

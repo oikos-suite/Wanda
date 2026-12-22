@@ -49,7 +49,7 @@ internal class PlaylistCreator @Inject constructor(
             local.map { AgroPlaylistTrack(it.title, it.artist, it.album, it.durationMs) },
             visibility
         ).getOrElse {
-            publications.report(R.string.new_playlist_created_not_shared, it.message.orEmpty())
+            publications.report(R.string.new_playlist_created_not_shared)
             return Result.success(id)
         }
         publications.record(id, agroId, visibility, local)

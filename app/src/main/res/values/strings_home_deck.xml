@@ -24,7 +24,7 @@
     <!-- Card label: a friend's jam is running right now. -->
     <string name="home_deck_live">Live</string>
     <!-- %1$s is the host's name. -->
-    <string name="home_deck_jam_of">%1$s\'s jam</string>
+    <string name="home_deck_jam_of">%1$s’s Jam</string>
     <!-- %1$s is a list of names, %2$s the song playing. -->
     <string name="home_deck_jam_playing">%1$s on %2$s</string>
     <string name="home_deck_jam_join">Join</string>

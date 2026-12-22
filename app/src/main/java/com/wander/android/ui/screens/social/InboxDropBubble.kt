@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
@@ -71,6 +72,7 @@ internal fun ConversationDropMessage(
                 }
                 .clip(bubbleShape)
                 .combinedClickable(
+                    role = Role.Button,
                     onClick = onPlay,
                     onLongClickLabel = stringResource(R.string.common_more_options),
                     onLongClick = {

@@ -12,7 +12,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -126,9 +125,9 @@ private fun MergePreviewSkeleton(top: Dp) {
         verticalArrangement = Arrangement.spacedBy(14.dp),
         modifier = Modifier.padding(top = top).padding(horizontal = 16.dp)
     ) {
-        SkeletonBox(Modifier.fillMaxWidth().height(116.dp), shape = RoundedCornerShape(26.dp))
+        SkeletonBox(Modifier.fillMaxWidth().height(116.dp), shape = MaterialTheme.shapes.large)
         repeat(LOADING_GROUPS) {
-            SkeletonBox(Modifier.fillMaxWidth().height(208.dp), shape = RoundedCornerShape(24.dp))
+            SkeletonBox(Modifier.fillMaxWidth().height(208.dp), shape = MaterialTheme.shapes.large)
         }
     }
 }
@@ -140,7 +139,7 @@ private fun MergeSummary(report: MergeReport) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
-            .background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(26.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainer, MaterialTheme.shapes.large)
             .padding(20.dp)
     ) {
         Text(

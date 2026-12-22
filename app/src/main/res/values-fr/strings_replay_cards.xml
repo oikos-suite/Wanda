@@ -5,19 +5,19 @@
     <string name="replay_receipt_header">AGRO REPLAY %1$d</string>
     <string name="replay_receipt_plays">ÉCOUTES</string>
     <string name="replay_receipt_minutes">MINUTES</string>
-    <string name="replay_receipt_thanks">MERCI D\'AVOIR ÉCOUTÉ</string>
+    <string name="replay_receipt_thanks">MERCI D’AVOIR ÉCOUTÉ</string>
     <string name="replay_now_playing">♪ %1$s · %2$s</string>
     <string name="replay_sound_off">Couper la musique</string>
     <string name="replay_sound_on">Remettre la musique</string>
 
     <string name="replay_era_headline">Ton année musicale</string>
 
-    <string name="replay_genres_play">▶ Écouter : %1$s</string>
-    <string name="replay_genre_share">%1$s %2$d %%</string>
+    <string name="replay_genres_play">▶ Écouter : %1$s</string>
+    <string name="replay_genre_share">%1$s %2$d %%</string>
 
     <string name="replay_poster_artists">Top artistes</string>
     <string name="replay_poster_songs">Top titres</string>
-    <string name="replay_poster_minutes">Minutes d\'écoute</string>
+    <string name="replay_poster_minutes">Minutes d’écoute</string>
     <string name="replay_poster_genre">Genre préféré</string>
 
     <string name="replay_reveal_tease">De tout ce que tu as écouté cette année, un nom revenait sans cesse…</string>
@@ -31,14 +31,14 @@
         <item quantity="other">Environ %1$d heures ensemble.</item>
     </plurals>
 
-    <string name="replay_percent">%1$d %%</string>
+    <string name="replay_percent">%1$d %%</string>
     <plurals name="replay_minutes_standing">
-        <item quantity="one">Tu fais partie des %1$s d\'auditeurs et auditrices qui écoutent le plus sur ce serveur, sur %2$s personne.</item>
-        <item quantity="other">Tu fais partie des %1$s d\'auditeurs et auditrices qui écoutent le plus sur ce serveur, sur %2$s personnes.</item>
+        <item quantity="one">Tu fais partie des %1$s d’auditeurs et auditrices qui écoutent le plus sur ce serveur, sur %2$s personne.</item>
+        <item quantity="other">Tu fais partie des %1$s d’auditeurs et auditrices qui écoutent le plus sur ce serveur, sur %2$s personnes.</item>
     </plurals>
     <string name="replay_era_line">La moitié de ce que tu as écouté est sortie avant %1$s, surtout dans les années %2$s.</string>
-    <string name="replay_top_artists_headline">Ton top artistes</string>
-    <string name="replay_top_songs_headline">Ton top titres</string>
+    <string name="replay_top_artists_headline">Tes artistes préférés</string>
+    <string name="replay_top_songs_headline">Tes titres préférés</string>
     <string name="replay_song_plays_label">Écoutes au total</string>
     <string name="replay_card_plays">Écoutes</string>
 </resources>

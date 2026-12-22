@@ -14,12 +14,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
+import com.wander.android.ui.components.SearchField
+import com.wander.android.ui.components.largeText
 import com.wander.android.ui.components.riseIn
 import com.wander.android.ui.components.stagger
 
@@ -49,19 +52,30 @@ internal fun SettingsScreen(
     // Saved, so coming back from a page opened from the results lands on the same results.
     var query by rememberSaveable { mutableStateOf("") }
 
+    // One above the other with large text, where half a screen breaks "Connections" in two.
+    val perRow = if (largeText()) 1 else TILES_PER_ROW
+    val rows = remember(perRow) { SettingsCategory.entries.chunked(perRow) }
+
     SettingsPageFrame(
         title = stringResource(R.string.nav_settings),
         glow = MaterialTheme.colorScheme.primary,
         contentPadding = contentPadding,
         onBack = null
     ) {
-        item(key = "search") { SettingsSearchField(query = query, onQueryChange = { query = it }) }
+        item(key = "search") {
+            SearchField(
+                query = query,
+                onQueryChange = { query = it },
+                hint = stringResource(R.string.settings_search_hint),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+            )
+        }
 
         if (query.isNotBlank()) {
             settingsSearchResults(query) { entry -> onOpenCategory(entry.category, entry.focusKey) }
         } else {
-            itemsIndexed(TileRows, key = { _, row -> "tiles-${row.first().name}" }) { index, row ->
-                TileRow(row, firstIndex = index * TILES_PER_ROW) { onOpenCategory(it, null) }
+            itemsIndexed(rows, key = { _, row -> "tiles-${row.first().name}" }) { index, row ->
+                TileRow(row, perRow, firstIndex = index * perRow) { onOpenCategory(it, null) }
             }
         }
     }
@@ -69,7 +83,12 @@ internal fun SettingsScreen(
 
 /** One row of the hub's grid: two tiles of the same height, or one and an empty half. */
 @Composable
-private fun TileRow(row: List<SettingsCategory>, firstIndex: Int, onOpen: (SettingsCategory) -> Unit) {
+private fun TileRow(
+    row: List<SettingsCategory>,
+    perRow: Int,
+    firstIndex: Int,
+    onOpen: (SettingsCategory) -> Unit
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -87,11 +106,10 @@ private fun TileRow(row: List<SettingsCategory>, firstIndex: Int, onOpen: (Setti
                     .riseIn(stagger(firstIndex + offset, step = TILE_STAGGER_MILLIS))
             )
         }
-        repeat(TILES_PER_ROW - row.size) { Spacer(Modifier.weight(1f)) }
+        repeat(perRow - row.size) { Spacer(Modifier.weight(1f)) }
     }
 }
 
 private const val TILES_PER_ROW = 2
 private const val TILE_STAGGER_MILLIS = 40L
 private val TileGap = 8.dp
-private val TileRows = SettingsCategory.entries.chunked(TILES_PER_ROW)

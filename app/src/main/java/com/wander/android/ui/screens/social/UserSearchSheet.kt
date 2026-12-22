@@ -24,11 +24,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.wander.android.ui.components.WandaSheet
 import com.wander.android.R
 import com.wander.android.data.sources.agro.AgroProfile
 import com.wander.android.data.sources.agro.FriendState
+import com.wander.android.ui.components.identifierKeyboard
 
 /**
  * Finding people by username.
@@ -93,6 +95,7 @@ internal fun UserSearchSheet(
                 label = { Text(stringResource(R.string.common_username)) },
                 supportingText = { Text(stringResource(R.string.social_starts_need_most_name_not)) },
                 singleLine = true,
+                keyboardOptions = identifierKeyboard(ImeAction.Search),
                 modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)
             )
 

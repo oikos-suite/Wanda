@@ -1,9 +1,12 @@
 package com.wander.android.data.repository
 
+import com.wander.android.R
 import com.wander.android.core.database.dao.PlaylistDao
 import com.wander.android.core.database.dao.TrackDao
 import com.wander.android.core.database.entity.PlaylistEntity
 import com.wander.android.core.database.entity.TrackEntity
+import com.wander.android.core.network.UserFacingException
+import com.wander.android.core.network.userReason
 import com.wander.android.core.work.PlaylistImportScheduler
 import com.wander.android.core.work.PlaylistImportWorker
 import com.wander.android.data.importer.ImportProgress
@@ -47,7 +50,7 @@ class PlaylistImportRepository @Inject constructor(
         return savePending(rawPlaylist, title, tracksToImport).also { result ->
             _progress.value = result.fold(
                 onSuccess = { ImportProgress.Success(it, title, count) },
-                onFailure = { ImportProgress.Failed(it.message.orEmpty()) }
+                onFailure = { ImportProgress.Failed(it.userReason()) }
             )
         }
     }
@@ -67,7 +70,7 @@ class PlaylistImportRepository @Inject constructor(
     ): Result<String> = withContext(Dispatchers.IO) {
         val tracks = tracksToImport ?: rawPlaylist.tracks
         if (tracks.isEmpty()) {
-            return@withContext Result.failure(IllegalStateException("This playlist has no tracks to import."))
+            return@withContext Result.failure(UserFacingException(R.string.reason_playlist_empty, "nothing to import"))
         }
 
         val placeholders = tracks.map { raw ->

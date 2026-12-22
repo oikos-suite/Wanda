@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.DownloadDone
@@ -25,6 +24,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -58,6 +58,7 @@ internal fun PodcastSubscriptionRow(
             .fillMaxWidth()
             .groupedListItem(index, count)
             .combinedClickable(
+                role = Role.Button,
                 onClick = { onAutoDownloadChange(!podcast.autoDownload) },
                 onLongClickLabel = unsubscribe,
                 onLongClick = {
@@ -73,7 +74,7 @@ internal fun PodcastSubscriptionRow(
             url = podcast.artworkUrl,
             contentDescription = null,
             sizeDp = ArtworkSize,
-            shape = RoundedCornerShape(16.dp),
+            shape = MaterialTheme.shapes.medium,
             modifier = Modifier.size(ArtworkSize)
         )
         Column(modifier = Modifier.weight(1f)) {

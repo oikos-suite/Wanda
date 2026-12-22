@@ -7,6 +7,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.wander.android.R
 import com.wander.android.core.database.entity.PodcastEntity
+import com.wander.android.core.network.UserFacingException
+import com.wander.android.core.network.fileReason
+import com.wander.android.core.network.userReason
+import com.wander.android.core.text.UiText
 import com.wander.android.data.repository.OpmlImportResult
 import com.wander.android.data.repository.PodcastAutoDownloads
 import com.wander.android.data.repository.PodcastRepository
@@ -26,9 +30,6 @@ import kotlinx.coroutines.withContext
 import java.io.IOException
 import javax.inject.Inject
 
-/** A message for the snackbar: a string resource and its format arguments, resolved where it is shown. */
-class UiMessage(@param:StringRes val res: Int, val args: List<Any> = emptyList())
-
 @HiltViewModel
 class PodcastSubscriptionsViewModel @Inject constructor(
     private val podcasts: PodcastRepository,
@@ -42,13 +43,13 @@ class PodcastSubscriptionsViewModel @Inject constructor(
     private val _busy = MutableStateFlow(false)
     val isBusy: StateFlow<Boolean> = _busy.asStateFlow()
 
-    private val _messages = MutableSharedFlow<UiMessage>(extraBufferCapacity = 4)
-    val messages: SharedFlow<UiMessage> = _messages.asSharedFlow()
+    private val _messages = MutableSharedFlow<UiText>(extraBufferCapacity = 4)
+    val messages: SharedFlow<UiText> = _messages.asSharedFlow()
 
     fun add(url: String) = busy {
         podcasts.subscribe(url)
             .onSuccess { say(R.string.podcasts_added, it.title) }
-            .onFailure { say(R.string.podcasts_add_failed, it.message.orEmpty()) }
+            .onFailure { say(R.string.podcasts_add_failed, it.userReason()) }
     }
 
     fun remove(feedUrl: String) {
@@ -75,12 +76,12 @@ class PodcastSubscriptionsViewModel @Inject constructor(
     fun importOpml(uri: Uri) = busy {
         val result = withContext<Result<OpmlImportResult>>(Dispatchers.IO) {
             val input = context.contentResolver.openInputStream(uri)
-                ?: return@withContext Result.failure(IOException(context.getString(R.string.podcasts_file_unreadable)))
+                ?: return@withContext Result.failure(noStream())
             input.use { podcasts.importOpml(it) }
         }
         result
             .onSuccess { say(R.string.podcasts_import_done, it.added, it.alreadySubscribed, it.invalid) }
-            .onFailure { say(R.string.podcasts_import_failed, it.message.orEmpty()) }
+            .onFailure { say(R.string.podcasts_import_failed, it.fileReason()) }
     }
 
     fun exportOpml(uri: Uri) = busy {
@@ -88,17 +89,19 @@ class PodcastSubscriptionsViewModel @Inject constructor(
         try {
             withContext(Dispatchers.IO) {
                 val output = context.contentResolver.openOutputStream(uri)
-                    ?: throw IOException(context.getString(R.string.podcasts_file_unreadable))
+                    ?: throw noStream()
                 output.use { it.write(xml.toByteArray(Charsets.UTF_8)) }
             }
             say(R.string.podcasts_export_done)
         } catch (e: IOException) {
-            say(R.string.podcasts_export_failed, e.message.orEmpty())
+            say(R.string.podcasts_export_failed, e.fileReason())
         }
     }
 
+    private fun noStream() = UserFacingException(R.string.podcasts_file_unreadable, "no stream for the chosen file")
+
     private fun say(@StringRes res: Int, vararg args: Any) {
-        _messages.tryEmit(UiMessage(res, args.toList()))
+        _messages.tryEmit(UiText.Resource(res, args.toList()))
     }
 
     /** Runs [block] with the progress bar showing; one operation at a time. */

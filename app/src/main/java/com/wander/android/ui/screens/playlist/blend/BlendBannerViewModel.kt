@@ -2,6 +2,12 @@ package com.wander.android.ui.screens.playlist.blend
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.wander.android.R
+import com.wander.android.core.network.ErrorKind
+import com.wander.android.core.network.errorKind
+import com.wander.android.core.network.userReason
+import com.wander.android.core.text.UiText
+import com.wander.android.core.text.uiText
 import com.wander.android.data.repository.BlendRepository
 import com.wander.android.data.repository.sharedplaylist.SharedPlaylistRepository
 import com.wander.android.data.sources.agro.BlendInfo
@@ -30,8 +36,8 @@ internal class BlendBannerViewModel @Inject constructor(
     private val _info = MutableStateFlow<BlendInfo?>(null)
     val info: StateFlow<BlendInfo?> = _info.asStateFlow()
 
-    private val _error = MutableStateFlow<String?>(null)
-    val error: StateFlow<String?> = _error.asStateFlow()
+    private val _error = MutableStateFlow<UiText?>(null)
+    val error: StateFlow<UiText?> = _error.asStateFlow()
 
     private val _left = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     /** Fires once this account is out of it, for the screen to close. */
@@ -43,20 +49,28 @@ internal class BlendBannerViewModel @Inject constructor(
         if (loadedFor == agroId) return
         loadedFor = agroId
         viewModelScope.launch {
-            blends.info(agroId).fold(onSuccess = { _info.value = it }, onFailure = { _error.value = it.message })
+            blends.info(agroId).fold(onSuccess = { _info.value = it }, onFailure = { _error.value = it.unavailable() })
         }
     }
+
+    /** Agro answers the same way for a blend that ended and one this account left, so both are said. */
+    private fun Throwable.unavailable(): UiText =
+        if (errorKind() == ErrorKind.SERVER) uiText(R.string.blend_unavailable) else userReason()
 
     /** Leaves it — or, for its creator, ends it for everyone. */
     fun leave(agroId: String) {
         viewModelScope.launch {
-            shared.remove(agroId).fold(onSuccess = { _left.tryEmit(Unit) }, onFailure = { _error.value = it.message })
+            shared.remove(agroId)
+                .onSuccess { _left.tryEmit(Unit) }
+                .onFailure { _error.value = it.userReason() }
         }
     }
 
     fun update(agroId: String, title: String, recipe: BlendRecipe) {
         viewModelScope.launch {
-            blends.update(agroId, title, recipe).fold(onSuccess = { _info.value = it }, onFailure = { _error.value = it.message })
+            blends.update(agroId, title, recipe)
+                .onSuccess { _info.value = it }
+                .onFailure { _error.value = it.userReason() }
         }
     }
 }

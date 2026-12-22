@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.wander.android.core.backup.BackupSection
 import com.wander.android.core.backup.SettingsBackupStore
+import com.wander.android.core.network.fileReason
 import com.wander.android.core.security.AgroVault
 import com.wander.android.R
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -95,7 +96,7 @@ internal class BackupViewModel @Inject constructor(
      */
     private fun Throwable.readableMessage(): String = when (this) {
         is AgroVault.VaultException -> context.getString(R.string.backup_wrong_passphrase_or_damaged)
-        else -> message ?: context.getString(R.string.backup_file_unreadable)
+        else -> fileReason().resolve(context)
     }
 }
 

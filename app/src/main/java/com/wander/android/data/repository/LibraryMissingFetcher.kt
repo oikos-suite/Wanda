@@ -1,9 +1,12 @@
 package com.wander.android.data.repository
 
 import android.content.ContentUris
+import com.wander.android.R
 import com.wander.android.core.database.dao.TrackDao
+import com.wander.android.core.network.UserFacingException
 import com.wander.android.core.sync.MediaStoreWriter
 import com.wander.android.core.sync.WriteResult
+import com.wander.android.core.text.uiText
 import com.wander.android.data.model.SourceType
 import com.wander.android.data.sources.agro.AgroLibraryApi
 import com.wander.android.data.sources.agro.AgroUploader
@@ -40,7 +43,7 @@ internal class LibraryMissingFetcher @Inject constructor(
             }
             onProgress(FetchProgress(done.toSet(), track.contentHash, tracks.size, stream.route))
             val written = write(track, stream.response)
-            problemOf(track, written)?.let { return@withContext partialOrFailure(fetched, IOException(it)) }
+            problemOf(track, written)?.let { return@withContext partialOrFailure(fetched, it) }
             fetched++
             done += track.contentHash
             (written as? WriteResult.Written)?.let { result ->
@@ -69,11 +72,14 @@ internal class LibraryMissingFetcher @Inject constructor(
             )
         }
 
-    private fun problemOf(track: MissingTrack, written: WriteResult): String? = when (written) {
+    private fun problemOf(track: MissingTrack, written: WriteResult): UserFacingException? = when (written) {
         is WriteResult.Written -> null
-        WriteResult.Empty -> "Nothing arrived for \"${track.title}\" — the device holding it did not send."
-        WriteResult.HashMismatch -> "\"${track.title}\" arrived corrupted."
-        is WriteResult.Failed -> "Couldn't save \"${track.title}\": ${written.reason}."
+        WriteResult.Empty ->
+            UserFacingException(uiText(R.string.sync_track_not_sent, track.title), "nothing arrived")
+        WriteResult.HashMismatch ->
+            UserFacingException(uiText(R.string.sync_track_damaged, track.title), "hash mismatch")
+        is WriteResult.Failed ->
+            UserFacingException(uiText(R.string.sync_track_not_saved, track.title), written.reason)
     }
 
     /** A failure only fails the batch when nothing was fetched before it; otherwise report the partial count. */

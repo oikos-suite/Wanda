@@ -20,12 +20,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.core.database.dao.LibraryArtistRow
 import com.wander.android.ui.components.ArtistMonogram
+import com.wander.android.ui.components.largeText
 import com.wander.android.ui.components.nestedListInset
 
 /**
@@ -44,7 +46,7 @@ internal fun ArtistGrid(
     val inset = contentPadding.nestedListInset()
     LazyVerticalGrid(
         state = state,
-        columns = GridCells.Adaptive(minSize = 104.dp),
+        columns = GridCells.Adaptive(minSize = if (largeText()) 144.dp else 104.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = inset.calculateBottomPadding()),
@@ -63,7 +65,7 @@ private fun ArtistCell(artist: LibraryArtistRow, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.large)
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(4.dp)
     ) {
         ArtistMonogram(
@@ -77,7 +79,7 @@ private fun ArtistCell(artist: LibraryArtistRow, onClick: () -> Unit) {
             text = artist.name,
             style = MaterialTheme.typography.titleSmall,
             textAlign = TextAlign.Center,
-            maxLines = 1,
+            maxLines = if (largeText()) 2 else 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(top = 8.dp)
         )

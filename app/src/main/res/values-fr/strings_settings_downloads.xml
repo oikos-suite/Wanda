@@ -3,25 +3,25 @@
     <!-- Settings → Playback & storage → Downloads: what the background sweep fetches. -->
     <string name="settings_section_downloads">Téléchargements</string>
     <string name="settings_auto_download_liked">Télécharger les titres aimés</string>
-    <string name="settings_auto_download_liked_sub">Garde les titres que vous aimez sur ce téléphone, quelques-uns à la fois, pendant qu’il charge.</string>
+    <string name="settings_auto_download_liked_sub">Garde les titres que vous aimez sur ce téléphone, quelques-uns à la fois, pendant qu’il charge</string>
     <string name="settings_auto_download_predicted">Télécharger aussi les titres prévus</string>
-    <string name="settings_auto_download_predicted_sub">Remplit l’espace libre avec les titres que vous écouterez sans doute bientôt, d’après quand et combien vous les écoutez.</string>
+    <string name="settings_auto_download_predicted_sub">Remplit l’espace libre avec les titres que vous écouterez sans doute bientôt, d’après quand et combien vous les écoutez</string>
     <string name="settings_download_wifi_only">En Wi-Fi uniquement</string>
     <string name="settings_download_wifi_only_sub">Désactivez pour autoriser aussi les données mobiles. Le téléchargement attend toujours que le téléphone charge.</string>
     <string name="settings_download_limit">Limite de stockage</string>
-    <string name="settings_download_limit_sub">Le téléchargement s’arrête quand les téléchargements atteignent cette taille.</string>
+    <string name="settings_download_limit_sub">Le téléchargement s’arrête quand les téléchargements atteignent cette taille</string>
     <string name="settings_delete_all_downloads">Supprimer tous les téléchargements</string>
     <string name="settings_delete_all_downloads_sub">Retire tous les titres téléchargés de ce téléphone. Ils restent lisibles en streaming.</string>
-    <string name="settings_delete_all_downloads_confirm_title">Supprimer tous les téléchargements ?</string>
+    <string name="settings_delete_all_downloads_confirm_title">Supprimer tous les téléchargements ?</string>
     <string name="settings_delete_all_downloads_confirm_message">Tous les titres téléchargés sont retirés de ce téléphone et seront lus en streaming. Les titres aimés se retéléchargeront plus tard si le téléchargement des titres aimés reste activé.</string>
     <string name="settings_delete_all_downloads_confirm">Supprimer</string>
     <!-- Shown above the download settings when the last run found the phone full. -->
-    <string name="settings_downloads_storage_full">Téléchargements en pause : stockage plein</string>
+    <string name="settings_downloads_storage_full">Téléchargements en pause : stockage plein</string>
     <string name="settings_downloads_storage_full_sub">Il n’y a plus de place sur ce téléphone pour plus de musique. Libérez de l’espace et le téléchargement reprendra tout seul.</string>
     <string name="settings_stream_cache_size">Taille du cache de streaming</string>
     <string name="settings_stream_cache_size_sub">La quantité de musique récente gardée pour la réécouter sans données. Prend effet au prochain démarrage de Wanda.</string>
     <!-- Size choices: a cap that is not a cap, megabytes, gigabytes. -->
-    <string name="settings_size_unlimited">No limit</string>
-    <string name="settings_size_mb">%1$d MB</string>
-    <string name="settings_size_gb">%1$d GB</string>
+    <string name="settings_size_unlimited">Sans limite</string>
+    <string name="settings_size_mb">%1$d Mo</string>
+    <string name="settings_size_gb">%1$d Go</string>
 </resources>

@@ -1,6 +1,5 @@
 package com.wander.android.ui.screens.playlist
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,6 +27,7 @@ import com.wander.android.data.repository.sharedplaylist.SharedSyncState
 import com.wander.android.ui.components.AddToPlaylistHost
 import com.wander.android.ui.components.CompactHeroTopBar
 import com.wander.android.ui.components.ContentSwap
+import com.wander.android.ui.components.EmptyPage
 import com.wander.android.ui.components.EmptyState
 import com.wander.android.ui.components.PagePhase
 import com.wander.android.ui.components.TrackDetailsHost
@@ -128,12 +128,7 @@ fun PlaylistScreen(
                 }
 
                 PagePhase.EMPTY -> {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(contentPadding),
-                        contentAlignment = Alignment.Center
-                    ) {
+                    EmptyPage(contentPadding) {
                         EmptyState(
                             title = stringResource(R.string.playlist_playlist_unavailable),
                             message = stringResource(loadError ?: R.string.playlist_playlist_couldn_t_loaded_from),

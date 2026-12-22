@@ -21,6 +21,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.data.importer.ImportProgress
+import com.wander.android.ui.components.text
 
 @Composable
 internal fun ImportProgressContent(progress: ImportProgress) {
@@ -70,7 +71,7 @@ internal fun ImportProgressContent(progress: ImportProgress) {
                     color = MaterialTheme.colorScheme.error
                 )
                 Text(
-                    text = progress.error,
+                    text = progress.error.text(),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center

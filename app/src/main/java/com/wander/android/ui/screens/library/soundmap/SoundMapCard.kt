@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material3.Icon
@@ -52,7 +51,7 @@ internal fun SoundMapCard(pick: SoundMapPick?, modifier: Modifier = Modifier) {
         modifier = modifier
             .fillMaxWidth()
             .height(CardHeight)
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(24.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.shapes.large)
             .padding(start = 12.dp, end = 16.dp)
     ) {
         if (pick == null) {
@@ -74,7 +73,7 @@ private fun RowScope.Picked(pick: SoundMapPick) {
         url = pick.track.artworkUrl,
         contentDescription = null,
         sizeDp = CoverSize,
-        shape = RoundedCornerShape(14.dp),
+        shape = MaterialTheme.shapes.medium,
         // Artwork fills what it is given: without a size, the cover took the whole card.
         modifier = Modifier.size(CoverSize)
     )

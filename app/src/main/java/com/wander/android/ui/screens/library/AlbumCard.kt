@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -44,7 +45,7 @@ fun AlbumCard(
     onLongClick: (() -> Unit)? = null,
     /** The line under the title — the artist by default; an artist's own page shows the year. */
     subtitle: String = album.artist,
-    /** Nominal cell width. The grid is `Adaptive(156.dp)`, so cells never fall below this. */
+    /** Nominal cell width. The Library's grid gives its cells about this much. */
     artworkSize: Dp = 160.dp,
     /** Carries the cover into the album's page; see [sharedArtwork]. Null where it repeats. */
     sharedKey: String? = null
@@ -58,6 +59,7 @@ fun AlbumCard(
         modifier = modifier
             .arrives(index).scale(scale)
             .combinedClickable(
+                role = Role.Button,
                 interactionSource = interactionSource,
                 indication = null,
                 onClick = onClick,
@@ -91,8 +93,7 @@ fun AlbumCard(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
-                overflow = TextOverflow.Clip,
-                modifier = Modifier.scrollingTitle()
+                overflow = TextOverflow.Ellipsis
             )
         }
     }

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playlist_created">« %1$s » a été créée</string>
+    <string name="playlist_create_failed">Impossible de créer la playlist. %1$s</string>
+    <string name="playlist_add_failed">Impossible d’ajouter à la playlist. %1$s</string>
+    <string name="playlist_deleted">« %1$s » a été supprimée</string>
+    <string name="playlist_delete_failed">Impossible de supprimer la playlist. %1$s</string>
+    <string name="share_publish_failed">Impossible de publier la playlist sur Agro. %1$s</string>
+    <string name="share_playlist_too_long">Un lien contient au plus %1$d titres et cette playlist en compte %2$d. Partagez-la plutôt sous forme de fichier.</string>
+    <string name="share_link_failed">Impossible de créer le lien. %1$s</string>
+    <string name="sync_upload_failed">Impossible d’envoyer « %1$s » vers votre serveur.</string>
+    <string name="sync_fetch_failed">Impossible de récupérer les titres. %1$s</string>
+    <string name="sync_track_not_sent">L’appareil qui possède « %1$s » ne l’a pas envoyé.</string>
+    <string name="sync_track_damaged">« %1$s » est arrivé endommagé.</string>
+    <string name="sync_track_not_saved">« %1$s » n’a pas pu être enregistré sur cet appareil.</string>
+    <plurals name="sync_tracks_added">
+        <item quantity="one">%1$d titre ajouté sur cet appareil</item>
+        <item quantity="other">%1$d titres ajoutés sur cet appareil</item>
+        <item quantity="many">%1$d titres ajoutés sur cet appareil</item>
+    </plurals>
+    <string name="session_track_missing">« %1$s » n’est pas disponible sur cet appareil.</string>
+    <string name="blend_unavailable">Impossible d’ouvrir ce Blend. Il est sans doute terminé.</string>
+    <string name="jam_open_playing">En cours : %1$s</string>
+    <plurals name="share_playlist_description">
+        <item quantity="one">%2$s, %1$d titre</item>
+        <item quantity="other">%2$s, %1$d titres</item>
+        <item quantity="many">%2$s, %1$d titres</item>
+    </plurals>
+    <string name="sync_offer_get">Récupérer</string>
+    <string name="sync_offer_fetching">En cours…</string>
+    <string name="sync_offer_from">Depuis %1$s</string>
+    <string name="sync_offer_from_devices">Depuis vos autres appareils</string>
+    <string name="sync_offer_channel">Nouvelle musique sur vos appareils</string>
+    <string name="sync_progress_count">%1$d sur %2$d</string>
+    <string name="sync_progress_preparing">Préparation…</string>
+    <string name="artist_albums">Albums</string>
+    <string name="artist_singles">Singles et EP</string>
+    <string name="audio_track_unnamed">Piste sans nom</string>
+    <string name="listen_tile">Reconnaître un titre</string>
+    <plurals name="jam_open_members">
+        <item quantity="one">%1$d personne présente</item>
+        <item quantity="other">%1$d personnes présentes</item>
+        <item quantity="many">%1$d personnes présentes</item>
+    </plurals>
+    <string name="login_server_not_found">Aucun serveur à cette adresse. Vérifiez-la et réessayez.</string>
+    <string name="login_server_silent">Le serveur ne répond pas. Vérifiez que ce téléphone peut l’atteindre.</string>
+    <string name="login_certificate_rejected">Le certificat de sécurité du serveur n’est pas valide : rien n’a été envoyé.</string>
+    <string name="login_refused">Nom d’utilisateur ou mot de passe incorrect.</string>
+    <string name="secret_show">Afficher</string>
+    <string name="secret_hide">Masquer</string>
+    <string name="settings_share_domain_message">Vos liens de partage utilisent cette adresse au lieu de celle du serveur. Ce doit être une page que vous hébergez et qui renvoie vers le titre.</string>
+    <string name="welcome_model_ready">Téléchargé et vérifié. La reconnaissance est prête.</string>
+</resources>

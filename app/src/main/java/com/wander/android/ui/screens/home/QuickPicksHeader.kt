@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
@@ -140,6 +141,7 @@ private fun CoverCluster(
                         )
                         .bridgeEnd(tracks[index], shape)
                         .combinedClickable(
+                            role = Role.Button,
                             onClick = { onPlay(index) },
                             onLongClickLabel = stringResource(R.string.common_more_options),
                             onLongClick = { onLongPress(tracks[index]) }

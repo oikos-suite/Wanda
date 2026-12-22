@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,6 +46,7 @@ import com.wander.android.R
 import com.wander.android.data.soundmap.SoundMapLayout
 import com.wander.android.data.soundmap.SoundMapMist
 import com.wander.android.data.soundmap.SoundMapPoint
+import com.wander.android.ui.theme.WandaShapes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -186,7 +186,7 @@ private fun fogColor(point: SoundMapPoint): Color =
 private fun dotColor(point: SoundMapPoint): Color =
     Color.hsv(point.hue, MIN_SATURATION + (MAX_SATURATION - MIN_SATURATION) * point.tonal, DOT_VALUE)
 
-private val MapShape = RoundedCornerShape(28.dp)
+private val MapShape = WandaShapes.large
 private val Inset: Dp = 30.dp
 private val AxisInset: Dp = 14.dp
 private val PointSize: Dp = 14.dp

@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Shown for any failure to reach a server: no connection, timeout, unknown host -->
-    <string name="error_network">Connexion impossible. Vérifiez votre connexion et réessayez.</string>
+    <string name="error_network">La connexion n’a pas abouti. Vérifiez-la et réessayez.</string>
     <!-- Shown when a server refused the account: sign-in expired, wrong credentials, not active -->
-    <string name="error_auth">Votre connexion a été refusée. Reconnectez-vous dans les réglages.</string>
+    <string name="error_auth">Votre connexion a été refusée. Reconnectez-vous dans les paramètres.</string>
     <!-- Shown when a server answered but couldn't complete the request -->
-    <string name="error_server">Le serveur n’a pas pu aller au bout. Réessayez plus tard.</string>
+    <string name="error_server">Le serveur n’a pas pu terminer. Réessayez plus tard.</string>
     <!-- Shown for any other failure -->
     <string name="error_unknown">Un problème est survenu. Réessayez.</string>
     <!-- Title over the reason when an album's or playlist's tracks could not be loaded -->
     <string name="collection_tracks_load_failed">Impossible de charger les titres</string>
     <!-- Title of an error state when something could not be loaded -->
-    <string name="error_load_title">Impossible de charger ceci</string>
+    <string name="error_load_title">Chargement impossible</string>
     <!-- Friend search: the server would not take the friend request (existing, blocked or unknown alike) -->
     <string name="social_request_not_sent">La demande n’a pas pu être envoyée.</string>
     <!-- Off-grid sharing errors -->
@@ -24,5 +24,5 @@
     <string name="offgrid_error_no_answer">Cet appareil n’a pas répondu.</string>
     <string name="offgrid_error_listen_along">Impossible de suivre ce que joue cet appareil.</string>
     <!-- Retry button on an error state -->
-    <string name="error_retry">Try again</string>
+    <string name="error_retry">Réessayer</string>
 </resources>
