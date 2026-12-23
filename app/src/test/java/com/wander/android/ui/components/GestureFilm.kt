@@ -17,6 +17,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.BroadcastFrameClock
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Recomposer
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.ComposeView
 import java.io.File
@@ -70,6 +71,10 @@ internal class GestureFilm(
         // To the next frame's own time, less what drawing the last one took, so they stay even.
         nextFrameAt = maxOf(nextFrameAt + FRAME_MS, SystemClock.uptimeMillis() + 1)
         ShadowLooper.idleMainLooper(nextFrameAt - SystemClock.uptimeMillis(), TimeUnit.MILLISECONDS)
+        // Compose announces what a test has changed through one messenger for the whole process, posted
+        // to the main looper. A test that ended with one on its way took it down with its looper, and
+        // nothing any later test changed was ever drawn.
+        Snapshot.sendApplyNotifications()
         clock.sendFrame(TimeUnit.MILLISECONDS.toNanos(SystemClock.uptimeMillis()))
         ShadowLooper.idleMainLooper()
     }

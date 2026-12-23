@@ -17,6 +17,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.dp
 import com.wander.android.core.database.KeystoreRobolectricRunner
 import java.io.File
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
@@ -34,6 +35,9 @@ import org.robolectric.annotation.GraphicsMode
 class MenuSheetPagerTest {
     @get:Rule
     val folder = TemporaryFolder()
+
+    @After
+    fun forgetCovers() = forgetShotCovers()
 
     private val composed = mutableListOf<Int>()
     private var height = 0

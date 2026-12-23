@@ -16,9 +16,11 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.dp
 import com.wander.android.core.database.KeystoreRobolectricRunner
 import com.wander.android.ui.components.GestureFilm
+import com.wander.android.ui.components.forgetShotCovers
 import com.wander.android.ui.components.listInset
 import com.wander.android.ui.components.setFilmedContent
 import java.io.File
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -35,6 +37,9 @@ import org.robolectric.annotation.GraphicsMode
 class ShellPaddingTest {
     @get:Rule
     val folder = TemporaryFolder()
+
+    @After
+    fun forgetCovers() = forgetShotCovers()
 
     private val composed = mutableListOf<String>()
     private val heights = mutableListOf<Int>()

@@ -10,8 +10,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import com.wander.android.core.database.KeystoreRobolectricRunner
 import com.wander.android.ui.components.GestureFilm
+import com.wander.android.ui.components.forgetShotCovers
 import com.wander.android.ui.components.setFilmedContent
 import java.io.File
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -30,6 +32,9 @@ import org.robolectric.annotation.Config
 class CoverTintedThemeTest {
     @get:Rule
     val folder = TemporaryFolder()
+
+    @After
+    fun forgetCovers() = forgetShotCovers()
 
     @Test
     fun aNewCoverRecoloursTheAppOnce() {
