@@ -28,7 +28,7 @@ jobs:
     timeout-minutes: 30
     strategy:
       matrix:
-        ref: [ v1.9.25, branch ]
+        ref: [ v1.9.25 ]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -54,16 +54,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: motion
+          - name: without theme
             albums: 60
-            command: motion.sh "$RUNNER_TEMP/music" "$RUNNER_TEMP/out" v1.9.25 "$RUNNER_TEMP/apk/apk-v1.9.25/app-fastDebug.apk" - branch "$RUNNER_TEMP/apk/apk-branch/app-fastDebug.apk" -
-          # 1,800 songs: the analysis of a library that size is what a still screen competes with.
-          - name: bench v1.9.25
-            albums: 300
-            command: bench.sh "$RUNNER_TEMP/apk/apk-v1.9.25/app-fastDebug.apk" "$RUNNER_TEMP/music" "$RUNNER_TEMP/out" v1.9.25
-          - name: bench branch
-            albums: 300
-            command: bench.sh "$RUNNER_TEMP/apk/apk-branch/app-fastDebug.apk" "$RUNNER_TEMP/music" "$RUNNER_TEMP/out" branch
+            command: motion.sh "$RUNNER_TEMP/music" "$RUNNER_TEMP/out" all "$RUNNER_TEMP/apk/apk-v1.9.25/app-fastDebug.apk" - no-theme "$RUNNER_TEMP/apk/apk-v1.9.25/app-fastDebug.apk" "Dynamic cover art theme"
+          - name: without glass
+            albums: 60
+            command: motion.sh "$RUNNER_TEMP/music" "$RUNNER_TEMP/out" all "$RUNNER_TEMP/apk/apk-v1.9.25/app-fastDebug.apk" - no-glass "$RUNNER_TEMP/apk/apk-v1.9.25/app-fastDebug.apk" "Frosted glass"
+          - name: without blur
+            albums: 60
+            command: motion.sh "$RUNNER_TEMP/music" "$RUNNER_TEMP/out" all "$RUNNER_TEMP/apk/apk-v1.9.25/app-fastDebug.apk" - no-blur "$RUNNER_TEMP/apk/apk-v1.9.25/app-fastDebug.apk" "Blur behind back gestures"
+          - name: scale
+            albums: 780
+            command: scale.sh "$RUNNER_TEMP/music" "$RUNNER_TEMP/out" "$RUNNER_TEMP/apk/apk-v1.9.25/app-fastDebug.apk"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -79,6 +81,8 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Run the journeys
+        env:
+          PASSES: profiled
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -86,6 +90,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           ram-size: 4096M
+          disk-size: 10G
           disable-animations: false
           emulator-options: -no-window -no-audio -no-boot-anim -camera-back none
           script: bash scripts/perf/${{ matrix.command }}
