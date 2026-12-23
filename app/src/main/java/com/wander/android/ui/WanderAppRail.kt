@@ -2,8 +2,6 @@ package com.wander.android.ui
 
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -11,7 +9,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.navigation.NavHostController
 import androidx.window.core.layout.WindowSizeClass
 import com.wander.android.ui.navigation.LocalTabReselection
@@ -40,7 +37,7 @@ internal fun rememberUseNavRail(): Boolean {
 internal fun BoxScope.ShellNavRail(
     navController: NavHostController,
     currentRoute: String?,
-    bottomClearance: Dp,
+    bottomClearance: PaddingValues,
     onWidthChanged: (Dp) -> Unit
 ) {
     val density = LocalDensity.current
@@ -55,12 +52,3 @@ internal fun BoxScope.ShellNavRail(
             .onSizeChanged { size -> onWidthChanged(with(density) { size.width.toDp() }) }
     )
 }
-
-/** This padding with its start edge pushed out to at least [start] — past the rail, when shown. */
-internal fun PaddingValues.withMinStart(start: Dp, direction: LayoutDirection): PaddingValues =
-    PaddingValues(
-        start = maxOf(calculateStartPadding(direction), start),
-        top = calculateTopPadding(),
-        end = calculateEndPadding(direction),
-        bottom = calculateBottomPadding()
-    )

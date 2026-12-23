@@ -9,10 +9,13 @@
 #             is idle and charging
 # Every section starts the app again, so one that loses its way costs only itself.
 #
-# Usage: motion.sh <music-folder> <out-folder> <label> <apk> [<label> <apk> ...]
+# Usage: motion.sh <music-folder> <out-folder> <label> <apk> <switch> [<label> <apk> <switch> ...]
+#   <switch>  a switch of Look and feel to turn off first ("Frosted glass"), or - to leave them all
+# PASSES="profiled" times only that pass, ROUNDS=1 takes each turn once.
 set -uo pipefail
 
 music="$1"; out="$2"; shift 2
+passes="${PASSES:-fresh profiled}"
 pkg=com.wander.android.debug
 here="$(cd "$(dirname "$0")" && pwd)"
 mkdir -p "$out"
@@ -30,16 +33,23 @@ adb shell locksettings set-disabled true > /dev/null 2>&1 || true
 adb shell svc power stayon true
 adb shell settings put global hide_error_dialogs 1
 adb shell cmd overlay enable com.android.internal.systemui.navbar.gestural > /dev/null 2>&1 || true
+adb shell rm -rf /sdcard/Music/bench
 adb push "$music" /sdcard/Music/bench > /dev/null
 adb shell content call --uri content://media --method scan_volume --arg external_primary > /dev/null
 sleep 5
 
+# How long the app's UI thread has been running on a processor, in microseconds. Unlike a frame's length
+# it leaves out what the thread waits for: a window being made, or the emulator's drawing in software,
+# which takes the processors the app would have run on.
+ui_cpu() { adb shell 'cat /proc/$(pidof '"$pkg"')/schedstat' | awk '{print int($1 / 1000)}'; }
+
 # Does one movement and times it. The rest of the line is the command that starts it.
 timed() {
-  local name="$1"; shift
+  local name="$1" before; shift
   adb shell dumpsys gfxinfo "$pkg" reset > /dev/null
+  before=$(ui_cpu)
   "$@"; sleep 1.6
-  python3 "$here/frames.py" "$pkg" "$label" "$pass/$name" | tee -a "$results"
+  python3 "$here/frames.py" "$pkg" "$label" "$pass/$name" "$(( $(ui_cpu) - before ))" | tee -a "$results"
 }
 tap_at() { adb shell input tap "$1" "$2"; }
 fling() { adb shell input swipe $((w / 2)) $((h * 7 / 10)) $((w / 2)) $((h / 4)) 120; }
@@ -96,6 +106,46 @@ player() {
   done
 }
 
+# A new cover, which recolours the app: on Home, then with the player open.
+skips() {
+  local mini i where
+  restart > /dev/null
+  ui tap "Library" > /dev/null; sleep 2
+  ui tap "Tracks" > /dev/null; sleep 2
+  ui tap "Bench Song 1-1" "Bench Song" > /dev/null || { lost song; return; }
+  sleep 3
+  ui has "Library" > /dev/null 2>&1 || { back; sleep 2; }
+  for where in list player; do
+    if [ "$where" = player ]; then
+      mini=$(ui where-lowest "Bench Song" 2> /dev/null) || { lost mini; return; }
+      tap_at $mini; sleep 3
+    fi
+    for i in 1 2 3; do
+      # Past the rest of the album, whose songs share one cover.
+      for _ in 1 2 3 4 5; do adb shell input keyevent KEYCODE_MEDIA_NEXT; sleep 0.4; done
+      sleep 3
+      timed "skip_$where" adb shell input keyevent KEYCODE_MEDIA_NEXT
+    done
+    shot "$pass-skip-$where"
+  done
+  adb shell input keyevent KEYCODE_MEDIA_PAUSE
+}
+
+# The menu a long press opens, over a page that blurs behind it.
+menu() {
+  local song x y i
+  restart > /dev/null
+  ui tap "Library" > /dev/null; sleep 2
+  ui tap "Tracks" > /dev/null; sleep 2
+  song=$(where "Bench Song 1-1" "Bench Song") || { lost song; return; }
+  x=${song% *}; y=${song#* }
+  for i in 1 2 3; do
+    timed menu_open adb shell input swipe "$x" "$y" "$x" "$y" 700
+    [ "$i" = 1 ] && shot "$pass-menu"
+    timed menu_close back
+  done
+}
+
 settings() {
   local settings i
   restart > /dev/null
@@ -105,10 +155,24 @@ settings() {
 
 journeys() {
   printf '%s\t%s/cold_start\t%s\n' "$label" "$pass" "$(restart)" | tee -a "$results"
-  tabs; albums; player; settings
+  # The player first: its song stays docked, as it is in use, through everything after it.
+  player; tabs; albums; skips; menu; settings
 }
 
 state() { adb shell dumpsys package dexopt | grep -A3 "\[$pkg\]" | grep -o "status=[^]]*\] \[reason=[^]]*" | head -1; }
+
+# Turns off one switch of Look and feel.
+switch_off() {
+  restart > /dev/null
+  ui tap "Settings" > /dev/null || { lost settings; return; }
+  sleep 2
+  ui tap "Look and feel" > /dev/null; sleep 2
+  for _ in 1 2 3 4 5 6; do
+    if ui tap "$1" > /dev/null 2>&1; then sleep 1; shot "switch"; return; fi
+    adb shell input swipe $((w / 2)) $((h * 7 / 10)) $((w / 2)) $((h * 4 / 10)) 400; sleep 1
+  done
+  lost switch
+}
 
 # One build, from installing it to its last journey.
 turn() {
@@ -126,8 +190,12 @@ turn() {
   sleep 20
   ui tap "Later" > /dev/null 2>&1
 
-  log "fresh: $(state)"
-  pass=fresh; journeys
+  [ "$3" = "-" ] || switch_off "$3"
+
+  if [[ "$passes" == *fresh* ]]; then
+    log "fresh: $(state)"
+    pass=fresh; journeys
+  fi
   # Its own profile alone, without what the journeys above have just taught Android about it.
   adb shell am force-stop "$pkg"
   adb shell pm art clear-app-profiles "$pkg"
@@ -140,11 +208,11 @@ turn() {
 }
 
 # Twice round, so a runner that slows down half way through slows both.
-for round in 1 2; do
+for ((round = 0; round < ${ROUNDS:-2}; round++)); do
   builds=("$@")
-  while [ "${#builds[@]}" -ge 2 ]; do
-    turn "${builds[0]}" "${builds[1]}"
-    builds=("${builds[@]:2}")
+  while [ "${#builds[@]}" -ge 3 ]; do
+    turn "${builds[0]}" "${builds[1]}" "${builds[2]}"
+    builds=("${builds[@]:3}")
   done
 done
 log done

@@ -2,10 +2,6 @@ package com.wander.android.ui.theme
 
 import android.content.Context
 import android.graphics.Bitmap
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
@@ -49,12 +45,12 @@ private val seedColorCache = java.util.Collections.synchronizedMap(
  * applies instantly without falling back to default theme during the decode.
  *
  * The palette is worked out off the main thread: on it, the first menu opened on a cover froze for
- * the length of the extraction, right as the sheet started to rise. [crossfade] false hands the
- * colour over at once instead of over [SeedTweenMs]: a whole theme fed a colour that changes every
- * frame recomposes everything under it every frame.
+ * the length of the extraction, right as the sheet started to rise. The colour is handed over at
+ * once: a surface that should ease into it does so as it draws (see [sheetGlow]), since whatever
+ * reads a colour here is composed again each time it changes.
  */
 @Composable
-fun rememberCoverSeedColor(url: String?, crossfade: Boolean = true): Color? {
+fun rememberCoverSeedColor(url: String?): Color? {
     val context = LocalContext.current
     var seedColor by remember { mutableStateOf(url?.let { seedColorCache[it] }) }
 
@@ -77,12 +73,7 @@ fun rememberCoverSeedColor(url: String?, crossfade: Boolean = true): Color? {
         }
     }
 
-    val animated by animateColorAsState(
-        targetValue = seedColor ?: Color.Transparent,
-        animationSpec = if (crossfade) tween(SeedTweenMs) else snap(),
-        label = "coverSeed"
-    )
-    return if (seedColor == null) null else animated
+    return seedColor
 }
 
 /** The cover at [url] through Coil, small and readable: enough for a palette, cheap to decode. */
@@ -99,9 +90,6 @@ internal suspend fun loadSmallCover(context: Context, url: String): Bitmap? {
 }
 
 private const val PALETTE_SIZE = 128
-
-/** Long enough to read as a crossfade, short enough to have finished before the cover settles. */
-private const val SeedTweenMs = 450
 
 /**
  * Extracts a dominant seed colour from [bitmap] using [Palette], picking in priority order:
@@ -141,7 +129,7 @@ fun extractSeedColor(bitmap: Bitmap): Color? {
 }
 
 // ---------------------------------------------------------------------------
-// Animated scoped theme
+// Scoped theme
 // ---------------------------------------------------------------------------
 
 /** What the outermost [CoverTintedTheme] started from, for the ones nested inside it. */
@@ -150,8 +138,12 @@ private class TintRoot(val untinted: ColorScheme, val seed: Color?, val amoled: 
 private val LocalTintRoot = staticCompositionLocalOf<TintRoot?> { null }
 
 /**
- * Wraps [content] in a [MaterialExpressiveTheme] whose colour scheme smoothly transitions to
- * one seeded from [seedColor] whenever the playing track changes.
+ * Wraps [content] in a [MaterialExpressiveTheme] whose colour scheme is seeded from [seedColor].
+ *
+ * The scheme is the same object until one of its ingredients changes, and then it changes once.
+ * Everything on screen reads it, so a new one composes every screen anew: easing from one cover's
+ * colours to the next did that on every frame of the change. The large surfaces ease into their new
+ * colour by themselves, as they draw.
  *
  * Nested inside another (the Jam screen and the player sit inside the app's), it tints from the
  * same untinted scheme rather than [base]: tinting a tinted scheme again doubled the wash there,
@@ -164,35 +156,25 @@ fun CoverTintedTheme(
     base: ColorScheme,
     dark: Boolean,
     amoled: Boolean,
-    /** False to take a new seed at once: see [rememberCoverSeedColor]'s `crossfade`. */
-    crossfade: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val root = LocalTintRoot.current
     val untinted = root?.untinted ?: base
-    val ownOrOuterSeed = seedColor ?: root?.seed
+    val seed = seedColor ?: root?.seed
     val black = amoled || root?.amoled == true
-    val motion = MaterialTheme.motionScheme
-    val seed by animateColorAsState(
-        ownOrOuterSeed ?: untinted.primary,
-        if (crossfade) motion.slowEffectsSpec() else snap(),
-        label = "coverSeed",
-    )
-    val strength by animateFloatAsState(
-        if (ownOrOuterSeed != null) 1f else 0f,
-        if (crossfade) motion.slowEffectsSpec() else snap(),
-        label = "coverTintStrength",
-    )
-
-    val scheme = untinted.tintedByCover(seed, strength, dark)
+    val scheme = remember(untinted, seed, black, dark) {
+        val tinted = seed?.let { untinted.tintedByCover(it, dark) } ?: untinted
+        if (black && dark) tinted.toAmoled() else tinted
+    }
+    val tintRoot = remember(untinted, seed, black) { TintRoot(untinted, seed, black) }
 
     MaterialExpressiveTheme(
-        colorScheme  = if (black && dark) scheme.toAmoled() else scheme,
-        motionScheme = motion,
+        colorScheme  = scheme,
+        motionScheme = MaterialTheme.motionScheme,
         shapes       = WandaShapes,
         typography   = WandaTypography,
     ) {
-        CompositionLocalProvider(LocalTintRoot provides TintRoot(untinted, ownOrOuterSeed, black), content = content)
+        CompositionLocalProvider(LocalTintRoot provides tintRoot, content = content)
     }
 }
 

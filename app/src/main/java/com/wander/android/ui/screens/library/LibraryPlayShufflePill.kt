@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -20,13 +21,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.ui.components.ActionEmphasis
 import com.wander.android.ui.components.ConnectedGroup
 import com.wander.android.ui.components.ConnectedSize
 import com.wander.android.ui.components.MenuAction
+import com.wander.android.ui.components.nestedListInset
 import com.wander.android.ui.components.rememberHaptics
 
 /**
@@ -39,7 +40,7 @@ internal fun LibraryPlayShufflePill(
     visible: Boolean,
     onPlayAll: () -> Unit,
     onShuffle: () -> Unit,
-    bottomInset: Dp,
+    inset: PaddingValues,
     modifier: Modifier = Modifier
 ) {
     val haptics = rememberHaptics()
@@ -50,7 +51,8 @@ internal fun LibraryPlayShufflePill(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .padding(end = 16.dp, bottom = bottomInset + 16.dp),
+            .padding(inset.nestedListInset())
+            .padding(end = 16.dp, bottom = 16.dp),
         contentAlignment = Alignment.BottomEnd
     ) {
         // The same springs the dock row and the mini player appear and leave on, so this corner pair

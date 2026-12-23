@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
@@ -27,6 +28,9 @@ import kotlin.coroutines.cancellation.CancellationException
 
 /** How small a sheet gets at the far end of a back swipe, before it commits and slides away. */
 private const val BackMinScale = 0.9f
+
+/** Whether the sheet this is in has come up and is not on its way: what can wait for it, does. */
+internal val LocalSheetAtRest = staticCompositionLocalOf<() -> Boolean> { { true } }
 
 /**
  * Every bottom sheet in the app. A [ModalBottomSheet] that answers a back swipe itself, so it can
@@ -109,7 +113,8 @@ fun WandaSheet(
         // No stretch overscroll inside a sheet. A list pulled down at its top stretches first and
         // only then lets the sheet move, so the first swipe to close did nothing and the second
         // worked. Without it the drag goes straight to the sheet.
-        CompositionLocalProvider(LocalOverscrollFactory provides null) {
+        val atRest = remember(sheetState) { { sheetState.isVisible && !sheetState.isAnimationRunning } }
+        CompositionLocalProvider(LocalOverscrollFactory provides null, LocalSheetAtRest provides atRest) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 content = { content(animatedDismiss) }

@@ -3,6 +3,7 @@ package com.wander.android.ui
 import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -16,8 +17,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -37,6 +38,7 @@ import com.wander.android.ui.components.SharedArtworkLayout
 import com.wander.android.ui.components.TrackDownloadViewModel
 import com.wander.android.ui.components.attachedBarOf
 import com.wander.android.ui.components.backdropBlur
+import com.wander.android.ui.components.easingBackground
 import com.wander.android.ui.components.height
 import com.wander.android.ui.components.player.MiniPlayerShadowInset
 import com.wander.android.ui.components.player.PlayerSheet
@@ -129,11 +131,12 @@ fun WanderApp(
     // The result was the content above snapping to its new inset instantly while the chrome below
     // it was still animating in underneath — the list visibly jumping (the "top part teleports"),
     // out of step with the thing its padding was supposedly making room for.
-    val dockBottom by animateDpAsState(
+    val dockBottom = animateDpAsState(
         targetValue = dockMetrics.dockBottom,
         animationSpec = motionScheme.defaultSpatialSpec<Dp>().within(Dp.VisibilityThreshold),
         label = "dockBottomInset"
     )
+    val aboveDock = remember(dockBottom) { ShellPadding(PaddingValues(0.dp)) { dockBottom.value } }
     // A wide window trades the dock's buttons for a rail at the start edge; see `rememberUseNavRail`.
     val useRail = rememberUseNavRail() && showChrome
     var railWidth by remember { mutableStateOf(0.dp) }
@@ -171,7 +174,9 @@ fun WanderApp(
                     .backdropBlur(isBackBlurEnabled) { backdropBlur.amount() }
             ) {
                 Scaffold(
-                    containerColor = MaterialTheme.colorScheme.background,
+                    // Drawn by the modifier instead, which eases it into a new cover's colour.
+                    containerColor = Color.Transparent,
+                    contentColor = MaterialTheme.colorScheme.onBackground,
                     contentWindowInsets = shellContentInsets(),
                     modifier = Modifier.shellGlassSource().backdropBlur(isBackBlurEnabled) {
                         val back = sheetState.predictiveBackProgress
@@ -180,7 +185,7 @@ fun WanderApp(
                             covered >= 1f && back == 0f -> 0f
                             else -> covered * (1f - back)
                         }
-                    }
+                    }.easingBackground(MaterialTheme.colorScheme.background)
                 ) { padding ->
                     // `!showChrome` used to snap this straight to `0.dp`, not fall through to
                     // `dockBottom`: a hard cut the instant a route like History hid the chrome,
@@ -189,13 +194,9 @@ fun WanderApp(
                     // the space immediately; the chrome leaving it was still visibly catching up.
                     // `dockBottom` already resolves to the right, system-inset-only target for a
                     // chromeless route (see `calculateDockMetrics`) and it is already animated.
-                    val extraBottom = when {
-                        !showChrome || attachedBar == null -> dockBottom + MiniPlayerShadowInset
-                        else -> dockBottom + attachedBar.height + MiniPlayerShadowInset
-                    }
-                    val direction = LocalLayoutDirection.current
-                    val contentPadding = remember(padding, extraBottom, direction, railInset) {
-                        padding.plusBottom(extraBottom, direction).withMinStart(railInset, direction)
+                    val barHeight = if (showChrome && attachedBar != null) attachedBar.height else 0.dp
+                    val contentPadding = remember(padding, barHeight, railInset, dockBottom) {
+                        ShellPadding(padding, railInset) { dockBottom.value + barHeight + MiniPlayerShadowInset }
                     }
                     SharedArtworkLayout(Modifier.fillMaxSize().nestedScroll(dockAway.connection)) {
                         NavHost(
@@ -219,7 +220,7 @@ fun WanderApp(
                 }
 
                 if (useRail) {
-                    ShellNavRail(navController, currentRoute, bottomClearance = dockBottom) { railWidth = it }
+                    ShellNavRail(navController, currentRoute, bottomClearance = aboveDock) { railWidth = it }
                 }
 
                 val dockState = rememberWanderDockState(
@@ -287,7 +288,7 @@ fun WanderApp(
                     shell = ShellOverlayState(
                         showChrome = showChrome,
                         isPlayingHere = isPlayingHere,
-                        dockBottom = dockBottom,
+                        aboveDock = aboveDock,
                         attachedBar = attachedBar
                     )
                 )

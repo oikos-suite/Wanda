@@ -4,8 +4,10 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 
 /**
@@ -38,22 +40,36 @@ fun PaddingValues.headerInset(): PaddingValues {
  * keeping clear of a side navigation bar or cutout. [top] keeps the first row clear of a bar the
  * list scrolls under; [extraBottom] is added below the last item.
  */
-@Composable
-fun PaddingValues.listInset(top: Dp = 0.dp, extraBottom: Dp = 0.dp): PaddingValues {
-    val direction = LocalLayoutDirection.current
-    return PaddingValues(
-        start = calculateStartPadding(direction),
-        top = top,
-        end = calculateEndPadding(direction),
-        bottom = calculateBottomPadding() + extraBottom
-    )
-}
+fun PaddingValues.listInset(top: Dp = 0.dp, extraBottom: Dp = 0.dp): PaddingValues =
+    ListPadding(page = this, sides = null, top = top, extraBottom = extraBottom)
 
 /**
  * The bottom inset only, for a list whose container already took [headerInset]'s side edges.
  * [top] keeps the first row clear of a header the list scrolls under (see [SubPageLayout]);
- * [extraBottom] is added below the last item.
+ * [sides] is the list's own margin, and [extraBottom] is added below the last item.
  */
-@Composable
-fun PaddingValues.nestedListInset(top: Dp = 0.dp, extraBottom: Dp = 0.dp): PaddingValues =
-    PaddingValues(top = top, bottom = calculateBottomPadding() + extraBottom)
+fun PaddingValues.nestedListInset(top: Dp = 0.dp, sides: Dp = 0.dp, extraBottom: Dp = 0.dp): PaddingValues =
+    ListPadding(page = this, sides = sides, top = top, extraBottom = extraBottom)
+
+/**
+ * A list's padding taken from its [page]'s, which is asked again each time the list is laid out: the
+ * foot of the page moves with the dock, and that should move the list, not compose its screen again.
+ */
+@Stable
+private data class ListPadding(
+    private val page: PaddingValues,
+    /** The list's own side margins, or null to keep the page's. */
+    private val sides: Dp?,
+    private val top: Dp,
+    private val extraBottom: Dp
+) : PaddingValues {
+    override fun calculateLeftPadding(layoutDirection: LayoutDirection): Dp =
+        sides ?: page.calculateLeftPadding(layoutDirection)
+
+    override fun calculateRightPadding(layoutDirection: LayoutDirection): Dp =
+        sides ?: page.calculateRightPadding(layoutDirection)
+
+    override fun calculateTopPadding(): Dp = top
+
+    override fun calculateBottomPadding(): Dp = page.calculateBottomPadding() + extraBottom
+}

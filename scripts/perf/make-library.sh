@@ -11,7 +11,8 @@ seconds="${SECONDS_PER_TRACK:-180}"
 mkdir -p "$out"
 
 patterns=(mandelbrot testsrc2 smptehdbars rgbtestsrc cellauto life mandelbrot testsrc2)
-for a in $(seq 1 "$albums"); do
+make_album() {
+  local a="$1" cover pattern name t freq
   cover="$out/cover-$a.jpg"
   pattern="${patterns[$(((a - 1) % ${#patterns[@]}))]}"
   ffmpeg -loglevel error -y -f lavfi -i "$pattern=size=600x600" -frames:v 1 \
@@ -29,7 +30,13 @@ for a in $(seq 1 "$albums"); do
       "$out/a$(printf %02d "$a")-t$(printf %02d "$t").mp3"
   done
   rm "$cover"
+}
+# Several at a time: a library the size of a real one is thousands of files.
+for a in $(seq 1 "$albums"); do
+  while (($(jobs -rp | wc -l) >= $(nproc))); do wait -n; done
+  make_album "$a" &
 done
+wait
 # One album whose titles never fit a phone's row, so the scrolling titles have something to scroll.
 ffmpeg -loglevel error -y -f lavfi -i "mandelbrot=size=600x600" -frames:v 1 -vf "hue=h=200" "$out/cover-long.jpg"
 for t in 1 2; do

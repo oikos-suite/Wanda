@@ -27,7 +27,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -41,6 +40,7 @@ import com.wander.android.R
 import com.wander.android.ui.components.SectionOverline
 import com.wander.android.ui.components.SubPageHeader
 import com.wander.android.ui.components.headerInset
+import com.wander.android.ui.components.nestedListInset
 import com.wander.android.ui.components.pageGlow
 
 /**
@@ -90,7 +90,7 @@ internal fun MyProfileScreen(
             .pageGlow(scroll)
             .padding(contentPadding.headerInset())
             .verticalScroll(scroll)
-            .padding(bottom = contentPadding.calculateBottomPadding())
+            .padding(contentPadding.nestedListInset())
     ) {
         SubPageHeader(
             title = stringResource(R.string.common_my_profile),

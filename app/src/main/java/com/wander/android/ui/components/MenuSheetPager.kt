@@ -1,38 +1,38 @@
 package com.wander.android.ui.components
 
-import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
+import kotlinx.coroutines.flow.first
 
 /**
- * A [HorizontalPager] that morphs to the natural height of whichever page is showing, rather than
- * a fixed height sized for the tallest possible page (wasted space on the shorter one) or clipped
- * to the shortest (content cut off on the taller one, with an internal scroll standing in for
- * "auto size" and reading as broken — see `TrackInfoPage` and the buttons page it shares a pager
- * with in `TrackActionsSheet` / `NowPlayingMenuDrawer`).
+ * A [HorizontalPager] as tall as whichever page is showing, easing from one height to the next,
+ * rather than sized for the tallest page (wasted space on the shorter one) or for the shortest
+ * (content cut off on the taller one) — see `TrackInfoPage` and the buttons page it shares a pager
+ * with in `TrackActionsSheet` / `NowPlayingMenuDrawer`.
  *
- * [HorizontalPager] needs a bounded height to lay its pages out, so simply reading a page's size
- * off `onSizeChanged` doesn't work: once the pager is given that measured height, the page is
- * re-measured *inside* it and reports the same (now-clamped) height straight back, chasing its own
- * tail instead of settling on the content's real size. A [SubcomposeLayout] probe measures each
- * page once under unbounded height, outside the pager's own bounded pass, so the probe measurement
- * never feeds back into itself. The pager then animates to whichever page is current as the user
- * swipes, rather than jumping straight to the new size.
+ * The pages are laid out as tall as they like and note their height as they are, and the pager then
+ * takes the current one's in the same pass. Each page is built once: they used to be built a second
+ * time only to be measured, all of them in the frame the menu opened in, which it froze on.
  *
- * Each page keeps its natural height inside the pager and is clipped rather than squeezed while
- * the pager is shorter than it: the page beside the current one stays composed, and a squeezed
- * buttons page shrank its auto-sized labels and kept them small once it was back.
+ * For the same reason the pages beside the current one wait for the sheet to be up
+ * ([LocalSheetAtRest]). From then on they stay, so that a swipe finds the next one ready.
  */
 @Composable
 internal fun MenuSheetPager(
@@ -40,34 +40,32 @@ internal fun MenuSheetPager(
     modifier: Modifier = Modifier,
     page: @Composable (page: Int) -> Unit
 ) {
-    SubcomposeLayout(modifier = modifier.fillMaxWidth()) { constraints ->
-        val unbounded = Constraints(maxWidth = constraints.maxWidth)
-        val heightsPx = (0 until state.pageCount).map { index ->
-            subcompose(MenuSheetPagerSlot.Probe(index)) { Box { page(index) } }
-                .first()
-                .measure(unbounded)
-                .height
-        }
-        val targetHeight = heightsPx.getOrElse(state.currentPage) { heightsPx.maxOrNull() ?: 0 }.toDp()
-
-        val pagerPlaceable = subcompose(MenuSheetPagerSlot.Pager) {
-            val animatedHeight by animateDpAsState(targetValue = targetHeight, label = "menuSheetPagerHeight")
-            HorizontalPager(
-                state = state,
-                beyondViewportPageCount = 1,
-                modifier = Modifier.fillMaxWidth().height(animatedHeight).clipToBounds()
-            ) { index ->
-                Box(Modifier.wrapContentHeight(Alignment.Top, unbounded = true)) { page(index) }
-            }
-        }.first().measure(unbounded)
-
-        layout(pagerPlaceable.width, pagerPlaceable.height) {
-            pagerPlaceable.place(0, 0)
-        }
+    val heights = remember { mutableStateMapOf<Int, Int>() }
+    val atRest by rememberUpdatedState(LocalSheetAtRest.current)
+    var opened by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        snapshotFlow { atRest() }.first { it }
+        opened = true
     }
-}
 
-private sealed class MenuSheetPagerSlot {
-    data class Probe(val index: Int) : MenuSheetPagerSlot()
-    data object Pager : MenuSheetPagerSlot()
+    HorizontalPager(
+        state = state,
+        beyondViewportPageCount = if (opened) 1 else 0,
+        verticalAlignment = Alignment.Top,
+        modifier = modifier
+            .fillMaxWidth()
+            .animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec())
+            .layout { measurable, constraints ->
+                val pager = measurable.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
+                layout(pager.width, heights[state.currentPage] ?: pager.height) { pager.place(0, 0) }
+            }
+    ) { index ->
+        Box(
+            Modifier.layout { measurable, constraints ->
+                val content = measurable.measure(constraints)
+                heights[index] = content.height
+                layout(content.width, content.height) { content.place(0, 0) }
+            }
+        ) { page(index) }
+    }
 }
