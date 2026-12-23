@@ -77,7 +77,7 @@ class MenuSheetPagerTest {
     @Test
     fun theOtherPageIsReadyOnceTheSheetIsUp() {
         atRest = true
-        film.frame(2)
+        film.frame(READY)
         assertEquals(listOf(0, 1), composed)
         assertEquals("Still as tall as the page on show", HEIGHTS[0], height)
     }
@@ -85,7 +85,7 @@ class MenuSheetPagerTest {
     @Test
     fun theSheetTakesTheHeightOfThePageItIsTurnedTo() {
         atRest = true
-        film.frame(2)
+        film.frame(READY)
         state.requestScrollToPage(1)
         film.frame(SETTLE)
         assertEquals(HEIGHTS[1], height)
@@ -93,4 +93,7 @@ class MenuSheetPagerTest {
 }
 
 private val HEIGHTS = listOf(300, 420)
+
+/** The sheet being up is heard of in a coroutine, so the page follows a frame or more behind it. */
+private const val READY = 6
 private const val SETTLE = 30

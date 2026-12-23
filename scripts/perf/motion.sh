@@ -38,12 +38,18 @@ adb push "$music" /sdcard/Music/bench > /dev/null
 adb shell content call --uri content://media --method scan_volume --arg external_primary > /dev/null
 sleep 5
 
+# How long the app's UI thread has been running on a processor, in microseconds. Unlike a frame's length
+# it leaves out what the thread waits for: a window being made, or the emulator's drawing in software,
+# which takes the processors the app would have run on.
+ui_cpu() { adb shell 'cat /proc/$(pidof '"$pkg"')/schedstat' | awk '{print int($1 / 1000)}'; }
+
 # Does one movement and times it. The rest of the line is the command that starts it.
 timed() {
-  local name="$1"; shift
+  local name="$1" before; shift
   adb shell dumpsys gfxinfo "$pkg" reset > /dev/null
+  before=$(ui_cpu)
   "$@"; sleep 1.6
-  python3 "$here/frames.py" "$pkg" "$label" "$pass/$name" | tee -a "$results"
+  python3 "$here/frames.py" "$pkg" "$label" "$pass/$name" "$(( $(ui_cpu) - before ))" | tee -a "$results"
 }
 tap_at() { adb shell input tap "$1" "$2"; }
 fling() { adb shell input swipe $((w / 2)) $((h * 7 / 10)) $((w / 2)) $((h / 4)) 120; }
