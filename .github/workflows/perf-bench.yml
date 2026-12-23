@@ -62,9 +62,13 @@ jobs:
             albums: 60
             passes: profiled
             command: motion.sh "$RUNNER_TEMP/music" "$RUNNER_TEMP/out" v1.9.25 "$RUNNER_TEMP/apk/apk-v1.9.25/app-fastDebug.apk" - branch "$RUNNER_TEMP/apk/apk-branch/app-fastDebug.apk" -
-          - name: trace
-            albums: 60
-            command: trace.sh "$RUNNER_TEMP/music" "$RUNNER_TEMP/out" old "$RUNNER_TEMP/apk/apk-v1.9.25/app-fastDebug.apk" new "$RUNNER_TEMP/apk/apk-branch/app-fastDebug.apk"
+          # 1,800 songs: the analysis of a library that size is what a still screen competes with.
+          - name: bench v1.9.25
+            albums: 300
+            command: bench.sh "$RUNNER_TEMP/apk/apk-v1.9.25/app-fastDebug.apk" "$RUNNER_TEMP/music" "$RUNNER_TEMP/out" v1.9.25
+          - name: bench branch
+            albums: 300
+            command: bench.sh "$RUNNER_TEMP/apk/apk-branch/app-fastDebug.apk" "$RUNNER_TEMP/music" "$RUNNER_TEMP/out" branch
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
