@@ -54,7 +54,7 @@ internal fun rememberPlayerSheetColors(baseColor: Color, coverSeed: Color?): Pla
     val flat = coverSeed?.let { lerpColor(baseColor, lerpColor(it, Color.Black, DEEPEN_AMOUNT), SEED_BLEND_AMOUNT) }
         ?: baseColor
     val scrim = coverSeed?.let { lerpColor(flat, lerpColor(it, Color.White, LIFT_AMOUNT), SCRIM_BLEND_AMOUNT) } ?: flat
-    val spec = MaterialTheme.motionScheme.slowEffectsSpec<Color>()
+    val spec = MaterialTheme.motionScheme.defaultEffectsSpec<Color>()
     val easedFlat = animateColorAsState(flat, spec, label = "playerSheetFlat")
     val easedScrim = animateColorAsState(scrim, spec, label = "playerSheetScrim")
     return remember(easedFlat, easedScrim) { PlayerSheetColors(easedFlat, easedScrim) }

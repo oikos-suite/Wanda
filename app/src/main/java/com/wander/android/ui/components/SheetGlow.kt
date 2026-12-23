@@ -39,12 +39,12 @@ internal fun Modifier.sheetGlow(container: Color, glow: Color, shape: Shape, top
     val strength = if (container.luminance() < HALF) DARK_GLOW else LIGHT_GLOW
     val color by animateColorAsState(
         targetValue = glow.copy(alpha = glow.alpha * strength),
-        animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
         label = "sheetGlow"
     )
     val ground by animateColorAsState(
         targetValue = container,
-        animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
         label = "sheetGround"
     )
     // The outline is built once per size, not every frame of a drag or a scroll; a plain rectangle

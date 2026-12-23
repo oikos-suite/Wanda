@@ -15,7 +15,7 @@ import androidx.compose.ui.graphics.Color
 internal fun Modifier.easingBackground(color: Color): Modifier {
     val eased = animateColorAsState(
         targetValue = color,
-        animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
         label = "easingBackground"
     )
     return drawBehind { drawRect(eased.value) }

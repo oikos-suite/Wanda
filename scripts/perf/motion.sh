@@ -149,7 +149,8 @@ settings() {
 
 journeys() {
   printf '%s\t%s/cold_start\t%s\n' "$label" "$pass" "$(restart)" | tee -a "$results"
-  tabs; albums; player; skips; menu; settings
+  # The player first: its song stays docked, as it is in use, through everything after it.
+  player; tabs; albums; skips; menu; settings
 }
 
 state() { adb shell dumpsys package dexopt | grep -A3 "\[$pkg\]" | grep -o "status=[^]]*\] \[reason=[^]]*" | head -1; }
