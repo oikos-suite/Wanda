@@ -28,7 +28,7 @@ jobs:
     timeout-minutes: 30
     strategy:
       matrix:
-        ref: [ v1.9.23, branch ]
+        ref: [ v1.9.25, branch ]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -56,11 +56,11 @@ jobs:
         include:
           - name: motion
             albums: 60
-            command: motion.sh "$RUNNER_TEMP/music" "$RUNNER_TEMP/out" v1.9.23 "$RUNNER_TEMP/apk/apk-v1.9.23/app-fastDebug.apk" branch "$RUNNER_TEMP/apk/apk-branch/app-fastDebug.apk"
+            command: motion.sh "$RUNNER_TEMP/music" "$RUNNER_TEMP/out" v1.9.25 "$RUNNER_TEMP/apk/apk-v1.9.25/app-fastDebug.apk" - branch "$RUNNER_TEMP/apk/apk-branch/app-fastDebug.apk" -
           # 1,800 songs: the analysis of a library that size is what a still screen competes with.
-          - name: bench v1.9.23
+          - name: bench v1.9.25
             albums: 300
-            command: bench.sh "$RUNNER_TEMP/apk/apk-v1.9.23/app-fastDebug.apk" "$RUNNER_TEMP/music" "$RUNNER_TEMP/out" v1.9.23
+            command: bench.sh "$RUNNER_TEMP/apk/apk-v1.9.25/app-fastDebug.apk" "$RUNNER_TEMP/music" "$RUNNER_TEMP/out" v1.9.25
           - name: bench branch
             albums: 300
             command: bench.sh "$RUNNER_TEMP/apk/apk-branch/app-fastDebug.apk" "$RUNNER_TEMP/music" "$RUNNER_TEMP/out" branch
