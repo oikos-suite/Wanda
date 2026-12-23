@@ -2,12 +2,13 @@ package com.wander.android.ui.navigation
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -23,7 +24,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.Dp
 import com.wander.android.R
 
 /**
@@ -40,7 +40,7 @@ import com.wander.android.R
 @Composable
 fun WanderNavRail(
     currentRoute: String?,
-    bottomClearance: Dp,
+    bottomClearance: PaddingValues,
     onOpenHome: () -> Unit,
     onOpenItem: (DockItem) -> Unit,
     modifier: Modifier = Modifier
@@ -68,7 +68,7 @@ fun WanderNavRail(
                     onClick = { onOpenItem(item) }
                 )
             }
-            Spacer(Modifier.height(bottomClearance))
+            Spacer(Modifier.padding(bottomClearance))
         }
     }
 }

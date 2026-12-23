@@ -129,7 +129,7 @@ fun SearchScreen(
                 // The bottom inset carries the player and nav bar. The list gets it through
                 // `nestedListInset()`; anything centred has to be lifted by the same amount or it centres
                 // in a space that runs underneath them, and reads as sitting too low.
-                val centred = Modifier.padding(bottom = contentPadding.calculateBottomPadding())
+                val centred = Modifier.padding(contentPadding.nestedListInset())
 
                 when {
                     // The field, not `hasQuery`: the state trails typing by the debounce, and the

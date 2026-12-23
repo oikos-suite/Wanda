@@ -1,6 +1,7 @@
 package com.wander.android.ui
 
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.SnackbarHostState
@@ -10,7 +11,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.wander.android.R
@@ -49,7 +49,7 @@ internal class ShellViewModels(
 internal class ShellOverlayState(
     val showChrome: Boolean,
     val isPlayingHere: Boolean,
-    val dockBottom: Dp,
+    val aboveDock: PaddingValues,
     /** The card riding on top of the mini-player, if any — see [attachedBarOf]. */
     val attachedBar: AttachedBar?
 )
@@ -72,7 +72,6 @@ internal fun BoxScope.WanderAppOverlays(
     val jamViewModel = viewModels.jam
     val showChrome = shell.showChrome
     val isPlayingHere = shell.isPlayingHere
-    val dockBottom = shell.dockBottom
     val listenersViewModel = viewModels.listeners
     // Both bottom-anchored cards belong to the browsing surface, not to the player: floating
     // them over a full-screen Now Playing reads as a stray dialog.
@@ -136,7 +135,7 @@ internal fun BoxScope.WanderAppOverlays(
         sessionArtwork = sessionArtwork,
         onResume = agroViewModel::resume,
         onDismissHandoff = agroViewModel::dismiss,
-        dockBottom = dockBottom
+        aboveDock = shell.aboveDock
     )
 
     if (syncDetailsOpen) {
@@ -173,7 +172,7 @@ internal fun BoxScope.WanderAppOverlays(
         sheetState = sheetState,
         modifier = Modifier
             .align(Alignment.BottomCenter)
-            .padding(bottom = dockBottom)
+            .padding(shell.aboveDock)
     ) { bar ->
         when (bar) {
             is AttachedBar.InJam -> JamBar(

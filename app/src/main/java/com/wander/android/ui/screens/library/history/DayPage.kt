@@ -36,6 +36,7 @@ import com.wander.android.data.model.HistoryTrack
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.TrackDetailsHost
 import com.wander.android.ui.components.groupedListItem
+import com.wander.android.ui.components.nestedListInset
 import com.wander.android.ui.components.selection.TrackSelectionState
 import com.wander.android.ui.theme.heroTitle
 import com.wander.android.ui.theme.listTitle
@@ -71,7 +72,7 @@ internal fun DayPage(
     TrackDetailsHost {
         LazyColumn(
             state = listState,
-            contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding() + 16.dp),
+            contentPadding = contentPadding.nestedListInset(extraBottom = 16.dp),
             modifier = Modifier.fillMaxSize().nestedScroll(pull)
         ) {
             item(key = "head", contentType = "head") {

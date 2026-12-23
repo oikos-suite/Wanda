@@ -205,6 +205,7 @@ fun PlayerSheet(
             // pushes to two different final colours. The strip's background didn't match the full
             // player it grows into; it jumped to a different shade the moment the drag started.
             val baseColor = MaterialTheme.colorScheme.background
+            val colors = rememberPlayerSheetColors(baseColor, coverSeed)
             val glass = LocalGlass.current != null
 
             // Modifier order matters here. Outside in:
@@ -229,7 +230,7 @@ fun PlayerSheet(
                     // `background(...)` argument would recompose the sheet along with it.
                     .drawBehind {
                         val alpha = sheetFillAlpha(glass, sheetState.progress)
-                        drawPlayerSheetBackground(baseColor, coverSeed, seekProgress(), alpha)
+                        drawPlayerSheetBackground(colors, seekProgress(), alpha)
                     }
                     .sheetLayout(sheetState, sheetHeight) { dockedHeightState.value }
                     .sheetDraggable(sheetState, dockedDismiss, sheetHeight)

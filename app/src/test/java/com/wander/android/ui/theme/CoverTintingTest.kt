@@ -15,7 +15,7 @@ class CoverTintingTest {
         Color(0xFFF3C6D3), Color(0xFF808080), Color(0xFFFFFFFF)
     )
 
-    private fun onLight(seed: Color): ColorScheme = lightColorScheme().tintedByCover(seed, strength = 1f, dark = false)
+    private fun onLight(seed: Color): ColorScheme = lightColorScheme().tintedByCover(seed, dark = false)
 
     @Test
     fun theQuieterButtonsStayPaleOnALightScreen() {

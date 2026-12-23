@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -13,7 +14,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.data.repository.FetchProgress
@@ -62,15 +62,14 @@ internal fun BoxScope.BottomOffers(
     onDismissHandoff: (AgroHandoffState) -> Unit,
     /** Height of the navigation bar, measured rather than assumed. */
     /** What the dock and the system inset already occupy — see `WanderApp`. */
-    dockBottom: Dp
+    aboveDock: PaddingValues
 ) {
     // Clears the docked strip when one is up, so a card never covers the player it is offering to
     // replace.
-    val bottom = dockBottom + 12.dp
     val slot = Modifier
         .align(Alignment.BottomCenter)
-        .padding(horizontal = 12.dp)
-        .padding(bottom = bottom)
+        .padding(aboveDock)
+        .padding(start = 12.dp, end = 12.dp, bottom = 12.dp)
 
     // Animated rather than appearing outright: these are unsolicited cards over whatever the user
     // was reading, and something that pops into existence at the bottom of the screen reads as a

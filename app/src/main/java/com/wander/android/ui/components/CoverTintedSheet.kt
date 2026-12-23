@@ -31,17 +31,13 @@ internal fun CoverTintedSheet(
         WandaSheet(onDismissRequest = onDismissRequest, sheetState = sheetState, content = content)
         return
     }
-    // No crossfades: the sheet is rising, and a theme crossfading under it recomposed the whole
-    // menu every frame of the rise, the first time a cover's menu opened. The glow at the top still
-    // eases into the colour, which costs only a redraw.
-    val seed = rememberCoverSeedColor(artworkUrl, crossfade = false)
+    val seed = rememberCoverSeedColor(artworkUrl)
     CoverTintedTheme(
         seedColor = seed,
         base = MaterialTheme.colorScheme,
         dark = LocalDarkTheme.current,
         // Inherited: an AMOLED app keeps its black sheet under the tint.
-        amoled = false,
-        crossfade = false
+        amoled = false
     ) {
         // Darker and quieter than the tinted surfaces on it: the untinted surface with a hint of
         // the cover, so the glow at the top carries the colour and the buttons stand out.

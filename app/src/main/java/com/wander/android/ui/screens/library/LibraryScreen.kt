@@ -21,7 +21,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -193,7 +192,7 @@ fun LibraryScreen(
             filters = filtersIn(LibraryTab.TRACKS),
             viewModel = viewModel,
             browse = browse,
-            bottomInset = contentPadding.calculateBottomPadding()
+            inset = contentPadding
         )
 
         // Over the title and tabs: while selecting, those are not what the screen is about.
@@ -217,7 +216,7 @@ private fun TracksPlayPill(
     filters: Set<LibraryFilter>,
     viewModel: LibraryViewModel,
     browse: LibraryBrowseViewModel,
-    bottomInset: Dp
+    inset: PaddingValues
 ) {
     val filtered by browse.filteredTracks.collectAsStateWithLifecycle()
     val count by browse.trackCount.collectAsStateWithLifecycle()
@@ -229,6 +228,6 @@ private fun TracksPlayPill(
         visible = visible && !onMap && (if (whole) count > 0 else filtered.isNotEmpty()),
         onPlayAll = { if (whole) browse.playAllTracks() else viewModel.play(filtered, 0) },
         onShuffle = { if (whole) browse.shuffleAllTracks() else viewModel.play(filtered.shuffled(), 0) },
-        bottomInset = bottomInset
+        inset = inset
     )
 }

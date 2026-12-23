@@ -991,7 +991,7 @@
         <error line="146" column="17" source="standard:backing-property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/WanderApp.kt">
-        <error line="283" column="121" source="standard:max-line-length" />
+        <error line="284" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/WanderAppViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -1152,13 +1152,6 @@
     </file>
     <file name="app/src/main/java/com/wander/android/ui/components/player/PlayerSheet.kt">
         <error line="54" column="1" source="standard:kdoc" />
-    </file>
-    <file name="app/src/main/java/com/wander/android/ui/components/player/PlayerSheetBackground.kt">
-        <error line="11" column="19" source="standard:property-naming" />
-        <error line="14" column="19" source="standard:property-naming" />
-        <error line="17" column="19" source="standard:property-naming" />
-        <error line="20" column="19" source="standard:property-naming" />
-        <error line="26" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/components/player/PlayerSheetChrome.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -1883,70 +1876,68 @@
         <error line="112" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/theme/CoverPalette.kt">
-        <error line="104" column="19" source="standard:property-naming" />
-        <error line="190" column="21" source="standard:no-multi-spaces" />
-        <error line="192" column="16" source="standard:no-multi-spaces" />
-        <error line="193" column="20" source="standard:no-multi-spaces" />
+        <error line="172" column="21" source="standard:no-multi-spaces" />
+        <error line="174" column="16" source="standard:no-multi-spaces" />
+        <error line="175" column="20" source="standard:no-multi-spaces" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/theme/CoverTinting.kt">
-        <error line="30" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="41" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="47" column="17" source="standard:no-multi-spaces" />
-        <error line="48" column="19" source="standard:no-multi-spaces" />
-        <error line="49" column="26" source="standard:no-multi-spaces" />
-        <error line="50" column="28" source="standard:no-multi-spaces" />
-        <error line="51" column="19" source="standard:no-multi-spaces" />
-        <error line="52" column="21" source="standard:no-multi-spaces" />
-        <error line="53" column="28" source="standard:no-multi-spaces" />
-        <error line="55" column="18" source="standard:no-multi-spaces" />
+        <error line="27" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="38" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="43" column="17" source="standard:no-multi-spaces" />
+        <error line="44" column="19" source="standard:no-multi-spaces" />
+        <error line="45" column="26" source="standard:no-multi-spaces" />
+        <error line="46" column="28" source="standard:no-multi-spaces" />
+        <error line="47" column="19" source="standard:no-multi-spaces" />
+        <error line="48" column="21" source="standard:no-multi-spaces" />
+        <error line="49" column="28" source="standard:no-multi-spaces" />
+        <error line="51" column="18" source="standard:no-multi-spaces" />
+        <error line="52" column="20" source="standard:no-multi-spaces" />
+        <error line="53" column="27" source="standard:no-multi-spaces" />
+        <error line="54" column="29" source="standard:no-multi-spaces" />
         <error line="56" column="20" source="standard:no-multi-spaces" />
-        <error line="57" column="27" source="standard:no-multi-spaces" />
-        <error line="58" column="29" source="standard:no-multi-spaces" />
-        <error line="60" column="20" source="standard:no-multi-spaces" />
-        <error line="60" column="52" source="standard:no-multi-spaces" />
-        <error line="61" column="22" source="standard:no-multi-spaces" />
-        <error line="61" column="54" source="standard:no-multi-spaces" />
-        <error line="62" column="17" source="standard:no-multi-spaces" />
-        <error line="62" column="49" source="standard:no-multi-spaces" />
-        <error line="63" column="19" source="standard:no-multi-spaces" />
-        <error line="63" column="51" source="standard:no-multi-spaces" />
-        <error line="64" column="24" source="standard:no-multi-spaces" />
-        <error line="64" column="56" source="standard:no-multi-spaces" />
-        <error line="65" column="26" source="standard:no-multi-spaces" />
-        <error line="65" column="58" source="standard:no-multi-spaces" />
-        <error line="66" column="20" source="standard:no-multi-spaces" />
-        <error line="66" column="52" source="standard:no-multi-spaces" />
-        <error line="67" column="23" source="standard:no-multi-spaces" />
-        <error line="67" column="55" source="standard:no-multi-spaces" />
-        <error line="68" column="32" source="standard:no-multi-spaces" />
-        <error line="68" column="64" source="standard:no-multi-spaces" />
-        <error line="69" column="29" source="standard:no-multi-spaces" />
-        <error line="69" column="61" source="standard:no-multi-spaces" />
-        <error line="70" column="26" source="standard:no-multi-spaces" />
-        <error line="70" column="58" source="standard:no-multi-spaces" />
-        <error line="71" column="30" source="standard:no-multi-spaces" />
-        <error line="71" column="62" source="standard:no-multi-spaces" />
-        <error line="73" column="17" source="standard:no-multi-spaces" />
-        <error line="73" column="49" source="standard:no-multi-spaces" />
-        <error line="74" column="24" source="standard:no-multi-spaces" />
-        <error line="74" column="56" source="standard:no-multi-spaces" />
-        <error line="75" column="21" source="standard:no-multi-spaces" />
-        <error line="75" column="55" source="standard:no-multi-spaces" />
-        <error line="136" column="13" source="standard:no-multi-spaces" />
-        <error line="136" column="21" source="standard:no-multi-spaces" />
-        <error line="136" column="37" source="standard:no-multi-spaces" />
-        <error line="136" column="46" source="standard:no-multi-spaces" />
-        <error line="138" column="14" source="standard:no-multi-spaces" />
-        <error line="138" column="22" source="standard:no-multi-spaces" />
-        <error line="138" column="38" source="standard:no-multi-spaces" />
-        <error line="138" column="47" source="standard:no-multi-spaces" />
-        <error line="148" column="16" source="standard:no-multi-spaces" />
-        <error line="149" column="13" source="standard:no-multi-spaces" />
-        <error line="150" column="16" source="standard:no-multi-spaces" />
-        <error line="151" column="28" source="standard:no-multi-spaces" />
-        <error line="152" column="25" source="standard:no-multi-spaces" />
-        <error line="153" column="22" source="standard:no-multi-spaces" />
-        <error line="154" column="26" source="standard:no-multi-spaces" />
+        <error line="56" column="52" source="standard:no-multi-spaces" />
+        <error line="57" column="22" source="standard:no-multi-spaces" />
+        <error line="57" column="54" source="standard:no-multi-spaces" />
+        <error line="58" column="17" source="standard:no-multi-spaces" />
+        <error line="58" column="49" source="standard:no-multi-spaces" />
+        <error line="59" column="19" source="standard:no-multi-spaces" />
+        <error line="59" column="51" source="standard:no-multi-spaces" />
+        <error line="60" column="24" source="standard:no-multi-spaces" />
+        <error line="60" column="56" source="standard:no-multi-spaces" />
+        <error line="61" column="26" source="standard:no-multi-spaces" />
+        <error line="61" column="58" source="standard:no-multi-spaces" />
+        <error line="62" column="20" source="standard:no-multi-spaces" />
+        <error line="62" column="52" source="standard:no-multi-spaces" />
+        <error line="63" column="23" source="standard:no-multi-spaces" />
+        <error line="63" column="55" source="standard:no-multi-spaces" />
+        <error line="64" column="32" source="standard:no-multi-spaces" />
+        <error line="64" column="64" source="standard:no-multi-spaces" />
+        <error line="65" column="29" source="standard:no-multi-spaces" />
+        <error line="65" column="61" source="standard:no-multi-spaces" />
+        <error line="66" column="26" source="standard:no-multi-spaces" />
+        <error line="66" column="58" source="standard:no-multi-spaces" />
+        <error line="67" column="30" source="standard:no-multi-spaces" />
+        <error line="67" column="62" source="standard:no-multi-spaces" />
+        <error line="69" column="17" source="standard:no-multi-spaces" />
+        <error line="69" column="49" source="standard:no-multi-spaces" />
+        <error line="70" column="24" source="standard:no-multi-spaces" />
+        <error line="70" column="56" source="standard:no-multi-spaces" />
+        <error line="71" column="21" source="standard:no-multi-spaces" />
+        <error line="132" column="13" source="standard:no-multi-spaces" />
+        <error line="132" column="21" source="standard:no-multi-spaces" />
+        <error line="132" column="37" source="standard:no-multi-spaces" />
+        <error line="132" column="46" source="standard:no-multi-spaces" />
+        <error line="134" column="14" source="standard:no-multi-spaces" />
+        <error line="134" column="22" source="standard:no-multi-spaces" />
+        <error line="134" column="38" source="standard:no-multi-spaces" />
+        <error line="134" column="47" source="standard:no-multi-spaces" />
+        <error line="144" column="16" source="standard:no-multi-spaces" />
+        <error line="145" column="13" source="standard:no-multi-spaces" />
+        <error line="146" column="16" source="standard:no-multi-spaces" />
+        <error line="147" column="28" source="standard:no-multi-spaces" />
+        <error line="148" column="25" source="standard:no-multi-spaces" />
+        <error line="149" column="22" source="standard:no-multi-spaces" />
+        <error line="150" column="26" source="standard:no-multi-spaces" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/theme/ExpressiveType.kt">
         <error line="19" column="121" source="standard:max-line-length" />

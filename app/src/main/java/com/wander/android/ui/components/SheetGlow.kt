@@ -42,6 +42,11 @@ internal fun Modifier.sheetGlow(container: Color, glow: Color, shape: Shape, top
         animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
         label = "sheetGlow"
     )
+    val ground by animateColorAsState(
+        targetValue = container,
+        animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
+        label = "sheetGround"
+    )
     // The outline is built once per size, not every frame of a drag or a scroll; a plain rectangle
     // (every page's glow) needs no path at all.
     return drawWithCache {
@@ -55,12 +60,12 @@ internal fun Modifier.sheetGlow(container: Color, glow: Color, shape: Shape, top
             translate(top = top()) {
                 if (surface == null) {
                     clipRect(right = extended.width, bottom = extended.height) {
-                        drawRect(container, size = extended)
+                        drawRect(ground, size = extended)
                         drawTopGlow(color)
                     }
                 } else {
                     clipPath(surface) {
-                        drawRect(container, size = extended)
+                        drawRect(ground, size = extended)
                         drawTopGlow(color)
                     }
                 }

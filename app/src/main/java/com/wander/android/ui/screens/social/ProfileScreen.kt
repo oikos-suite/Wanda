@@ -3,8 +3,6 @@ package com.wander.android.ui.screens.social
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -15,7 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -56,21 +53,13 @@ internal fun ProfileScreen(
     val listState = rememberLazyListState()
     val titleState = rememberCollapsingTitleState(listState)
     val topInset = contentPadding.calculateTopPadding()
-    // The list's own insets, side edges included, with the bar's height added on top.
-    val sides = contentPadding.listInset()
-    val direction = LocalLayoutDirection.current
 
     // One Box, like the artist page: the list runs under the bar, which turns opaque and takes the
     // name once the hero's own copy of it scrolls up to meet it.
     Box(modifier = Modifier.fillMaxSize()) {
         LazyColumn(
             state = listState,
-            contentPadding = PaddingValues(
-                start = sides.calculateStartPadding(direction),
-                top = topInset + CompactHeroBarHeight,
-                end = sides.calculateEndPadding(direction),
-                bottom = sides.calculateBottomPadding()
-            ),
+            contentPadding = contentPadding.listInset(top = topInset + CompactHeroBarHeight),
             modifier = Modifier.fillMaxSize().glassSource(titleState.glass)
         ) {
             val profile = state.profile

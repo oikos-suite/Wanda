@@ -12,12 +12,9 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
@@ -38,7 +35,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -227,13 +223,3 @@ internal fun rememberWanderDockState(
 
 /** Past this the search field beside a rail is wider than anything typed into it. */
 private val RailDockMaxWidth = 640.dp
-
-internal fun PaddingValues.plusBottom(
-    extra: Dp,
-    direction: LayoutDirection
-): PaddingValues = PaddingValues(
-    start = calculateStartPadding(direction),
-    top = calculateTopPadding(),
-    end = calculateEndPadding(direction),
-    bottom = calculateBottomPadding() + extra
-)

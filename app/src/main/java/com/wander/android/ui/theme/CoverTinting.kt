@@ -8,8 +8,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.core.graphics.ColorUtils
 
 /**
- * Returns [this] scheme re-coloured around [seed], by [strength] (0 = untouched, 1 = fully
- * applied), respecting [dark].
+ * Returns [this] scheme re-coloured around [seed], respecting [dark].
  *
  * Two intensities, on purpose:
  * - **Accent roles** (primary/secondary/tertiary and their containers) are *derived* from the
@@ -22,40 +21,37 @@ import androidx.core.graphics.ColorUtils
  * second time; that look is now every screen's, from one pass (see [CoverTintedTheme]).
  */
 @Stable
-fun ColorScheme.tintedByCover(seed: Color, strength: Float, dark: Boolean): ColorScheme {
-    if (strength <= 0f) return this
-
-    // Blends toward the seed's tonal variant: an accent that reads as the cover's colour.
-    fun accent(from: Color, factor: Float) = lerp(from, seed.harmonise(factor, dark), strength)
+fun ColorScheme.tintedByCover(seed: Color, dark: Boolean): ColorScheme {
+    // The seed's tonal variant: an accent that reads as the cover's colour.
+    fun accent(factor: Float) = seed.harmonise(factor, dark)
     // Barely moves: a wash of the seed over a neutral.
-    fun wash(from: Color, amount: Float) = lerp(from, seed, amount * strength)
+    fun wash(from: Color, amount: Float) = lerp(from, seed, amount)
 
     // The resulting accent colours, computed once so their own "on" colour can be picked from
     // what they actually turned out to be rather than assumed from the theme.
-    val newPrimary = accent(primary, if (dark) 0.60f else 0.50f)
-    val newSecondary = accent(secondary, 0.40f)
-    val newTertiary = accent(tertiary, if (dark) 0.50f else 0.60f)
-    val newPrimaryContainer = lerp(primaryContainer, seed.container(0.25f, 0.84f, dark), strength)
-    val newSecondaryContainer = lerp(secondaryContainer, seed.container(0.20f, 0.88f, dark), strength)
-    val newTertiaryContainer = lerp(tertiaryContainer, seed.container(0.30f, 0.86f, dark), strength)
+    val newPrimary = accent(if (dark) 0.60f else 0.50f)
+    val newSecondary = accent(0.40f)
+    val newTertiary = accent(if (dark) 0.50f else 0.60f)
+    val newPrimaryContainer = seed.container(0.25f, 0.84f, dark)
+    val newSecondaryContainer = seed.container(0.20f, 0.88f, dark)
+    val newTertiaryContainer = seed.container(0.30f, 0.86f, dark)
     // The seed-derived text colour where it stays readable on its container, black or white where
     // a bright or dull cover would have left it washed out against it.
-    fun onContainer(container: Color, from: Color, factor: Float) =
-        lerp(from, seed.harmonise(factor, dark).readableOn(container), strength)
+    fun onContainer(container: Color, factor: Float) = seed.harmonise(factor, dark).readableOn(container)
 
     return copy(
         primary              = newPrimary,
-        onPrimary            = lerp(onPrimary, newPrimary.contrastingOnColor(), strength),
+        onPrimary            = newPrimary.contrastingOnColor(),
         primaryContainer     = newPrimaryContainer,
-        onPrimaryContainer   = onContainer(newPrimaryContainer, onPrimaryContainer, if (dark) 0.90f else DEEP_TEXT),
+        onPrimaryContainer   = onContainer(newPrimaryContainer, if (dark) 0.90f else DEEP_TEXT),
         secondary            = newSecondary,
-        onSecondary          = lerp(onSecondary, newSecondary.contrastingOnColor(), strength),
+        onSecondary          = newSecondary.contrastingOnColor(),
         secondaryContainer   = newSecondaryContainer,
-        onSecondaryContainer = onContainer(newSecondaryContainer, onSecondaryContainer, if (dark) 0.85f else DEEP_TEXT),
+        onSecondaryContainer = onContainer(newSecondaryContainer, if (dark) 0.85f else DEEP_TEXT),
         tertiary             = newTertiary,
-        onTertiary           = lerp(onTertiary, newTertiary.contrastingOnColor(), strength),
+        onTertiary           = newTertiary.contrastingOnColor(),
         tertiaryContainer    = newTertiaryContainer,
-        onTertiaryContainer  = onContainer(newTertiaryContainer, onTertiaryContainer, if (dark) 0.88f else DEEP_TEXT),
+        onTertiaryContainer  = onContainer(newTertiaryContainer, if (dark) 0.88f else DEEP_TEXT),
 
         background              = wash(background,              0.12f),
         onBackground            = wash(onBackground,            0.10f),
@@ -72,7 +68,7 @@ fun ColorScheme.tintedByCover(seed: Color, strength: Float, dark: Boolean): Colo
         surfaceContainerHighest = wash(surfaceContainerHighest, 0.15f),
         outline                 = wash(outline,                 0.26f),
         outlineVariant          = wash(outlineVariant,          0.23f),
-        surfaceTint             = accent(surfaceTint,           if (dark) 0.60f else 0.50f),
+        surfaceTint             = accent(if (dark) 0.60f else 0.50f),
     )
 }
 
