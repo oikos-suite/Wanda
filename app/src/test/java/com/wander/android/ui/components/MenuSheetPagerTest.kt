@@ -47,10 +47,12 @@ class MenuSheetPagerTest {
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
         val clock = setFilmedContent(activity) {
             CompositionLocalProvider(LocalSheetAtRest provides remember { { atRest } }) {
-                if (shown) Column {
-                    MenuSheetPager(state, Modifier.onSizeChanged { height = it.height }) { page ->
-                        SideEffect { composed += page }
-                        Box(Modifier.fillMaxWidth().height(HEIGHTS[page].dp))
+                if (shown) {
+                    Column {
+                        MenuSheetPager(state, Modifier.onSizeChanged { height = it.height }) { page ->
+                            SideEffect { composed += page }
+                            Box(Modifier.fillMaxWidth().height(HEIGHTS[page].dp))
+                        }
                     }
                 }
             }
