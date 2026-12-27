@@ -31,11 +31,11 @@ import com.wander.android.ui.screens.player.formatTime
 import com.wander.android.ui.screens.player.relief.ReliefBars
 
 /**
- * Over the cover while the lens is open: the time it looks at, large enough to read past a thumb,
- * which refrain that is, and the words sung there.
+ * Over the page while the lens is open: the time it looks at, large enough to read past a thumb,
+ * which refrain that is and, only over the lyrics ([isOverLyrics]), the words sung there.
  */
 @Composable
-internal fun LensReadout(lens: SeekLens, song: LensSong, modifier: Modifier = Modifier) {
+internal fun LensReadout(lens: SeekLens, song: LensSong, isOverLyrics: Boolean, modifier: Modifier = Modifier) {
     val shade = MaterialTheme.colorScheme.surfaceContainerLowest
     val atMs = (lens.at * song.durationMs).toLong()
     Box(
@@ -78,7 +78,7 @@ internal fun LensReadout(lens: SeekLens, song: LensSong, modifier: Modifier = Mo
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(top = 4.dp)
             )
-            if (song.lyricAt != null) WordsThere(song.lyricAt(atMs))
+            if (isOverLyrics && song.lyricAt != null) WordsThere(song.lyricAt(atMs))
         }
     }
 }

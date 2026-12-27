@@ -142,7 +142,7 @@ private fun ShotPlayer(song: ShotSong, track: UnifiedTrack, onBarPlaced: (Rect) 
                 lyrics = {
                     LyricsPage(faces, song.lyrics, reading, clock, wordByWord = true)
                 },
-                readout = { LensReadout(lens, song.lens) },
+                readout = { LensReadout(lens, song.lens, faces.isLyricsShown) },
                 controls = {
                     val calls = TransportCalls({ isPlaying = !isPlaying }, {}, {}, {}, { false }, {}, {})
                     FaceControls(faces, lens, state, calls, onOpenQueue = { faces.toggle(PlayerFace.QUEUE) }) {

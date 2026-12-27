@@ -56,6 +56,18 @@ class LensScreenshotTest {
         frame(SETTLE)
     }
 
+    @Test
+    fun overTheLyricsItNamesTheLine() = film("loupe-paroles", cover = 1, dark = false, isMeasured = true) {
+        settle(REST)
+        tap(LyricsButton)
+        settle(SETTLE)
+        down(onBar(0.3f))
+        slide(onBar(0.55f), DRAG)
+        frame(HOLD)
+        up()
+        frame(SETTLE)
+    }
+
     private fun onBar(at: Float, raised: Float = 0f) =
         Offset(bar.left + bar.width * at, bar.top + bar.height * TRACK_AT - raised)
 
@@ -69,6 +81,8 @@ class LensScreenshotTest {
         GestureFilm(activity, clock, File(out, name)).take()
     }
 }
+
+private val LyricsButton = Offset(137f, 2315f)
 
 /** How far down the seek bar its track is: the times are under it. */
 private const val TRACK_AT = 0.36f

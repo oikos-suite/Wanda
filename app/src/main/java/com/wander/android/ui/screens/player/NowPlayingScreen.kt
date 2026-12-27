@@ -145,7 +145,7 @@ internal fun NowPlayingScreen(
             lyrics = {
                 LyricsFace(faces, playerConnection, track, lyrics, reading, wordByWord)
             },
-            readout = { LensReadout(lens, lensSong) },
+            readout = { LensReadout(lens, lensSong, faces.isLyricsShown) },
             controls = {
                 val calls = remember(playerConnection) { TransportCalls(playerConnection) }
                 FaceControls(faces, lens, state, calls, ways.onOpenQueue) {
