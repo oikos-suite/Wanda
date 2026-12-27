@@ -10,8 +10,8 @@ import androidx.core.view.WindowCompat
 import com.wander.android.ui.theme.LocalDarkTheme
 
 /**
- * White status bar icons over the light the lyrics are read in, which is dark in the light theme
- * too. They are the theme's own again as soon as the player is less than wholly [shown].
+ * White status bar icons over the shaded top of a cover, which is dark in the light theme too. They
+ * are the theme's own again as soon as the player is less than wholly [shown].
  */
 @Composable
 internal fun LitStatusBar(isLit: Boolean, shown: () -> Float) {

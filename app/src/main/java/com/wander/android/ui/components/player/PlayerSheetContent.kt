@@ -14,7 +14,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
@@ -31,7 +30,6 @@ import com.wander.android.ui.screens.player.NowPlayingScreen
 import com.wander.android.ui.screens.player.PlayerWays
 import com.wander.android.ui.screens.player.face.PlayerFace
 import com.wander.android.ui.screens.player.face.rememberPlayerFaces
-import com.wander.android.ui.screens.player.lyrics.CoverLight
 import com.wander.android.ui.theme.rememberCoverSeedColor
 
 /**
@@ -143,12 +141,6 @@ internal fun PlayerSheetContent(
             onExpand = onExpand
         )
 
-        val lights = if (fullPlayerPresent) rememberPlayerLights(currentArtwork) else null
-        if (lights != null && faces.isLyricsShown) {
-            val lit = Modifier.fillMaxSize().graphicsLayer { alpha = shown() * faces.lyrics.coerceIn(0f, 1f) }
-            CoverLight(lights, faces, lit)
-        }
-
         MorphingArtwork(
             url = currentArtwork,
             contentDescription = playback.shownTrack?.title,
@@ -167,11 +159,10 @@ internal fun PlayerSheetContent(
             }
         )
 
-        if (lights != null) {
+        if (fullPlayerPresent) {
             NowPlayingScreen(
                 playerConnection = playerConnection,
                 faces = faces,
-                ground = lights.ground,
                 shown = shown,
                 ways = PlayerWays(
                     onOpenQueue = { if (playback.orderLocked) onOpenQueue() else faces.toggle(PlayerFace.QUEUE) },

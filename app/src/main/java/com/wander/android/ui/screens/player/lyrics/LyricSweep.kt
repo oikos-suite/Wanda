@@ -12,37 +12,39 @@ import androidx.compose.ui.util.lerp
 import kotlin.math.PI
 import kotlin.math.sin
 
-/** A whole line in one light: [lit] is 0 for one still to come, 1 for one that has been sung. */
-internal fun DrawScope.drawLitLine(line: LaidOutLine, lit: Float) {
-    drawText(line.text, color = Color.White.copy(alpha = lerp(TO_COME, 1f, lit)))
+/** A whole line of [ink] in one light: [lit] is 0 for one still to come, 1 for one that has been sung. */
+internal fun DrawScope.drawLitLine(line: LaidOutLine, ink: Color, lit: Float) {
+    drawText(line.text, color = ink.dimmed(lerp(TO_COME, 1f, lit)))
 }
 
 /**
  * The line being sung: the light crosses the word the voice is on, which lifts a little as it does.
  * [loose] evens the line out while the page is being dragged.
  */
-internal fun DrawScope.drawSungLine(line: LaidOutLine, sung: Sung?, loose: Float) {
-    if (sung == null) return drawLitLine(line, loose)
+internal fun DrawScope.drawSungLine(line: LaidOutLine, ink: Color, sung: Sung?, loose: Float) {
+    if (sung == null) return drawLitLine(line, ink, loose)
     val word = sung.word
     val text = line.text
     if (word.start > 0) {
-        clipPath(text.getPathForRange(0, word.start)) { drawText(text, color = Color.White) }
+        clipPath(text.getPathForRange(0, word.start)) { drawText(text, color = ink) }
     }
     val length = text.layoutInput.text.length
     if (word.end < length) {
-        clipPath(text.getPathForRange(word.end, length)) { drawLitLine(line, loose) }
+        clipPath(text.getPathForRange(word.end, length)) { drawLitLine(line, ink, loose) }
     }
     val lift = LIFT.toPx() * sin(sung.amount * PI.toFloat()) * (1f - loose)
     translate(top = -lift) {
         clipPath(text.getPathForRange(word.start, word.end)) {
             // Whole: left out, the text keeps the see-through of whatever was drawn with it last.
-            drawText(text, brush = line.lightAcross(word, lerp(sung.amount, 1f, loose)), alpha = 1f)
+            drawText(text, brush = line.lightAcross(word, ink, lerp(sung.amount, 1f, loose)), alpha = 1f)
         }
     }
 }
 
+private fun Color.dimmed(light: Float) = copy(alpha = alpha * light)
+
 /** A soft edge of light [amount] of the way across [word], in the direction it reads. */
-private fun LaidOutLine.lightAcross(word: PlacedWord, amount: Float): Brush {
+private fun LaidOutLine.lightAcross(word: PlacedWord, ink: Color, amount: Float): Brush {
     val first = text.getBoundingBox(word.start)
     val last = text.getBoundingBox(word.end - 1)
     val isRtl = text.getBidiRunDirection(word.start) == ResolvedTextDirection.Rtl
@@ -51,7 +53,7 @@ private fun LaidOutLine.lightAcross(word: PlacedWord, amount: Float): Brush {
     val edge = amount * (1f + SOFT_EDGE)
     val lit = from + across * (edge - SOFT_EDGE)
     val unlit = from + across * edge
-    val colors = listOf(Color.White, Color.White.copy(alpha = TO_COME))
+    val colors = listOf(ink, ink.dimmed(TO_COME))
     return if (isRtl) {
         Brush.horizontalGradient(colors.reversed(), startX = unlit, endX = lit)
     } else {

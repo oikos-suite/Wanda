@@ -10,8 +10,8 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -32,14 +32,13 @@ import com.wander.android.ui.screens.player.face.PlayerSeek
 import com.wander.android.ui.screens.player.face.SeekSong
 import com.wander.android.ui.screens.player.face.SungLine
 import com.wander.android.ui.screens.player.face.lyricsAlpha
-import com.wander.android.ui.screens.player.face.sungWords
 import com.wander.android.ui.screens.player.lens.LensReadout
 import com.wander.android.ui.screens.player.lens.LensSong
 import com.wander.android.ui.screens.player.lens.rememberSeekLens
 import com.wander.android.ui.screens.player.lyrics.LitStatusBar
-import com.wander.android.ui.screens.player.lyrics.LitTheme
 import com.wander.android.ui.screens.player.lyrics.LyricsFace
 import com.wander.android.ui.screens.player.lyrics.TuneButton
+import com.wander.android.ui.screens.player.lyrics.rememberLyricsClock
 import com.wander.android.ui.screens.player.lyrics.rememberLyricsReading
 import com.wander.android.ui.screens.player.relief.rememberTrackSound
 import com.wander.android.ui.screens.queue.QueueFace
@@ -70,7 +69,6 @@ internal class PlayerWays(
  * The full player over its cover: what each of its [faces] shows, over one set of controls.
  *
  * @param shown how much of it there is while it opens over the docked strip; read as it draws.
- * @param ground the room the lyrics are lit in; see `CoverLights`.
  */
 @Composable
 internal fun NowPlayingScreen(
@@ -78,7 +76,6 @@ internal fun NowPlayingScreen(
     faces: PlayerFaces,
     cover: CoverPlace,
     ways: PlayerWays,
-    ground: Color,
     shown: () -> Float,
     modifier: Modifier = Modifier,
     viewModel: NowPlayingViewModel = hiltViewModel()
@@ -107,66 +104,68 @@ internal fun NowPlayingScreen(
     val sound = rememberTrackSound(viewModel, track, state.durationMs)
     val lensSong = remember(sound, lineAt, state.durationMs) { LensSong(state.durationMs, sound.refrains, lineAt) }
     val reading = rememberLyricsReading(lyrics)
+    val wordByWord by viewModel.isLetterByLetterLyricsEnabled.collectAsStateWithLifecycle()
     val sides = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
 
-    LitStatusBar(faces.isLit, shown)
-    LitTheme(faces.isLit, ground) {
-        FacesLayout(
-            faces = faces,
-            lens = lens,
-            immersive = cover.fillsScreen,
-            shown = shown,
-            modifier = modifier,
-            slots = FaceSlots(
-                cover = {
-                    PlayerCover(
-                        track = track,
-                        isAway = faces.isUp,
-                        isLiked = isLiked,
-                        onLike = viewModel::like,
-                        onOpenLyrics = { faces.show(PlayerFace.LYRICS) },
-                        onOpenSpeedPitch = { dialogs.up = PlayerDialog.SPEED },
-                        skipSwipe = cover.skipSwipe,
-                        slot = cover.slot
-                    )
-                },
-                topBar = {
-                    PlayerTopBar(
-                        status = playerStatus(viewModel, ways.onOpenJam),
-                        album = song.shown.album,
-                        onOpenAlbum = song.shown.albumId?.let { id -> { ways.onOpenAlbum(id) } },
-                        onMinimize = ways.onMinimize,
-                        onOpenMenu = { dialogs.isMenuUp = true }
-                    )
-                },
-                title = { PlayerTitleBlock(song) { PlayerHeart(track, isLiked, viewModel::toggleLike, 28.dp) } },
-                sungLine = {
-                    SungLine(sungWords(lyrics, lineAt, playerConnection)) { faces.show(PlayerFace.LYRICS) }
-                },
-                header = {
-                    FaceHeader(faces, song.shown, song.position, Modifier.windowInsetsPadding(sides)) {
-                        if (faces.isLyricsShown && lyrics.syncType() != LyricsSyncType.NONE) {
-                            TuneButton(reading, Modifier.graphicsLayer { alpha = faces.lyricsAlpha })
-                        }
-                        PlayerHeart(track, isLiked, viewModel::toggleLike, 24.dp)
-                    }
-                },
-                queue = { QueueFace(faces, state, playerConnection, ways.onOpenArtist, ways.onOpenAlbum) },
-                lyrics = {
-                    val wordByWord by viewModel.isLetterByLetterLyricsEnabled.collectAsStateWithLifecycle()
-                    LyricsFace(faces, playerConnection, track, lyrics, reading, wordByWord)
-                },
-                readout = { LensReadout(lens, lensSong) },
-                controls = {
-                    val calls = remember(playerConnection) { TransportCalls(playerConnection) }
-                    FaceControls(faces, lens, state, calls, ways.onOpenQueue) {
-                        PlayerSeek(playerConnection, state, track, SeekSong(lens, sound, lensSong))
-                    }
+    LitStatusBar(!faces.isUp && !isSideways(), shown)
+    FacesLayout(
+        faces = faces,
+        lens = lens,
+        immersive = cover.fillsScreen,
+        shown = shown,
+        modifier = modifier,
+        slots = FaceSlots(
+            cover = {
+                PlayerCover(
+                    track = track,
+                    isAway = faces.isUp,
+                    isLiked = isLiked,
+                    onLike = viewModel::like,
+                    onOpenLyrics = { faces.show(PlayerFace.LYRICS) },
+                    onOpenSpeedPitch = { dialogs.up = PlayerDialog.SPEED },
+                    skipSwipe = cover.skipSwipe,
+                    slot = cover.slot
+                )
+            },
+            topBar = {
+                PlayerTopBar(
+                    status = playerStatus(viewModel, ways.onOpenJam),
+                    onMinimize = ways.onMinimize,
+                    onOpenMenu = { dialogs.isMenuUp = true }
+                )
+            },
+            title = { PlayerTitleBlock(song) { PlayerHeart(track, isLiked, viewModel::toggleLike, 28.dp) } },
+            sungLine = {
+                SungLine(lyrics, { rememberLyricsClock(playerConnection, track.id, wordByWord) }, wordByWord) {
+                    faces.show(PlayerFace.LYRICS)
                 }
-            )
+            },
+            header = {
+                FaceHeader(faces, song.shown, song.position, Modifier.windowInsetsPadding(sides)) {
+                    if (faces.isLyricsShown && lyrics.syncType() != LyricsSyncType.NONE) {
+                        TuneButton(reading, Modifier.graphicsLayer { alpha = faces.lyricsAlpha })
+                    }
+                    PlayerHeart(track, isLiked, viewModel::toggleLike, 24.dp)
+                }
+            },
+            queue = { QueueFace(faces, state, playerConnection, ways.onOpenArtist, ways.onOpenAlbum) },
+            lyrics = {
+                LyricsFace(faces, playerConnection, track, lyrics, reading, wordByWord)
+            },
+            readout = { LensReadout(lens, lensSong) },
+            controls = {
+                val calls = remember(playerConnection) { TransportCalls(playerConnection) }
+                FaceControls(faces, lens, state, calls, ways.onOpenQueue) {
+                    PlayerSeek(playerConnection, state, track, SeekSong(lens, sound, lensSong))
+                }
+            }
         )
-    }
+    )
 }
+
+/** The cover then has only half of the status bar's width under it. */
+@Composable
+private fun isSideways() = LocalWindowInfo.current.containerSize.let { it.width > it.height }
 
 /** The name the player shows: a radio's current song, or the one a swipe is about to land on. */
 private fun titledSong(state: PlaybackState, track: UnifiedTrack, previewIndex: Int?, ways: PlayerWays): TitledSong {
@@ -176,7 +175,8 @@ private fun titledSong(state: PlaybackState, track: UnifiedTrack, previewIndex: 
     return TitledSong(
         shown = shown,
         position = if (preview != null) state.orderedIndices.indexOf(previewIndex) else state.playPosition,
-        onOpenArtist = { ways.onOpenArtist(shown.artist, shown.artistId) }.takeIf { namesArtist }
+        onOpenArtist = { ways.onOpenArtist(shown.artist, shown.artistId) }.takeIf { namesArtist },
+        onOpenAlbum = shown.albumId?.let { id -> { ways.onOpenAlbum(id) } }
     )
 }
 

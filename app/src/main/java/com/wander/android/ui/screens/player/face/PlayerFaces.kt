@@ -8,7 +8,6 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.wander.android.ui.components.PulledPage
@@ -45,11 +44,8 @@ internal class PlayerFaces(face: PlayerFace, private val scope: CoroutineScope, 
     private val turned = Animatable(if (face == PlayerFace.LYRICS) 1f else 0f)
     val turn: Float get() = turned.value
 
-    /** How far the lyrics alone have come, and the light they are read in. */
+    /** How far the lyrics alone have come. */
     val lyrics: Float get() = open * turn
-
-    /** The line the light is turned to; the lyrics set it as the song goes. */
-    var litLine by mutableIntStateOf(0)
 
     override val isUp: Boolean get() = this.face != PlayerFace.COVER
 
@@ -60,9 +56,6 @@ internal class PlayerFaces(face: PlayerFace, private val scope: CoroutineScope, 
     val isWhole: Boolean by derivedStateOf { open >= 1f }
     val isQueueShown: Boolean by derivedStateOf { isOut && turn < 1f }
     val isLyricsShown: Boolean by derivedStateOf { isOut && turn > 0f }
-
-    /** The light has taken over the page, so what stands on it is written in white. */
-    val isLit: Boolean by derivedStateOf { lyrics > LIT_FROM }
 
     /** Bumped by every drag and every new animation: one that sees it move on stops. */
     private var generation = 0
@@ -133,8 +126,6 @@ internal class PlayerFaces(face: PlayerFace, private val scope: CoroutineScope, 
     }
 
     private companion object {
-        const val LIT_FROM = 0.5f
-
         /** In ways a second. */
         const val FLUNG = 2f
         const val PULLED_ENOUGH = 0.35f

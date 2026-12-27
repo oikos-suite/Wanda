@@ -163,7 +163,7 @@ private class FacesPolicy(
         const val READOUT = 7
         const val CONTROLS = 8
 
-        val LineOverControls = 22.dp
+        val LineOverControls = 14.dp
         val TitleOverLine = 20.dp
         val TitleOverControls = 16.dp
 

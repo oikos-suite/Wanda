@@ -29,32 +29,26 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
-import com.wander.android.core.playback.SleepTimerState
 import com.wander.android.data.sources.agro.Jam
 import com.wander.android.ui.components.AvatarGroup
 import com.wander.android.ui.theme.LiveIndicator
 
 /**
- * The two quiet buttons over the cover, minimize on the left and the overflow menu on the right,
- * and between them where the song is from. Whatever applies to the session rather than the song
- * takes that place while it does: see [PlayerStatus].
+ * The two quiet buttons over the cover, minimize on the left and the overflow menu on the right.
+ * Nothing is written between them, where covers carry their own title: only what applies to the
+ * session stands there, while it does; see [PlayerStatus].
  */
 @Composable
 internal fun PlayerTopBar(
     status: PlayerStatus,
-    /** The album's name, and the way to it when there is one. */
-    album: String?,
-    onOpenAlbum: (() -> Unit)?,
     onMinimize: () -> Unit,
     onOpenMenu: () -> Unit,
     modifier: Modifier = Modifier
@@ -63,8 +57,9 @@ internal fun PlayerTopBar(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
+            .background(TopShade)
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
-            .padding(start = 16.dp, end = 16.dp, top = 8.dp)
+            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = ShadeUnderButtons)
     ) {
         OverlayButton(Icons.Outlined.KeyboardArrowDown, stringResource(R.string.player_minimize), onMinimize)
         Column(
@@ -76,8 +71,6 @@ internal fun PlayerTopBar(
                 JamBadge(jam, status.onOpenJam)
             } else {
                 AnimatedMediaToggle(state = status.mediaToggle, onSwap = status.onSwapMediaType)
-                val isFree = status.mediaToggle == null && status.sleepTimer == SleepTimerState.Off
-                if (isFree && !album.isNullOrBlank()) FromAlbum(album, onOpenAlbum)
             }
             SleepTimerChip(status.sleepTimer)
         }
@@ -95,23 +88,6 @@ private fun OverlayButton(icon: ImageVector, description: String, onClick: () ->
 ) {
     Icon(icon, contentDescription = description)
 }
-
-/** White over any cover, so with a shadow for the pale ones. */
-@Composable
-private fun FromAlbum(album: String, onOpen: (() -> Unit)?) = Text(
-    text = stringResource(R.string.player_from_album, album),
-    style = MaterialTheme.typography.labelLarge.copy(
-        shadow = Shadow(Color.Black.copy(alpha = NAME_SHADOW_ALPHA), blurRadius = NAME_SHADOW_BLUR)
-    ),
-    fontWeight = FontWeight.SemiBold,
-    color = Color.White,
-    maxLines = 1,
-    overflow = TextOverflow.Ellipsis,
-    modifier = Modifier
-        .clip(MaterialTheme.shapes.small)
-        .clickable(role = Role.Button, enabled = onOpen != null) { onOpen?.invoke() }
-        .padding(horizontal = 12.dp, vertical = 12.dp)
-)
 
 /** The live jam's badge: who is in the room, and the way to it. */
 @Composable
@@ -162,5 +138,6 @@ private const val OVERLAY_SCRIM_ALPHA = 0.28f
 /** Roomier than the default 40dp: these are reached for over a busy cover, at the top of the screen. */
 private val OverlayButtonSize = 44.dp
 
-private const val NAME_SHADOW_ALPHA = 0.55f
-private const val NAME_SHADOW_BLUR = 14f
+/** Keeps the clock and the buttons readable over a pale cover, and is gone before the picture's middle. */
+private val TopShade = Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.38f), Color.Transparent))
+private val ShadeUnderButtons = 28.dp

@@ -19,7 +19,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * Films the player turning into its lyrics at a Pixel's 1080 × 2400 in French: the cover shrinking
- * to the corner, the light moving with the lines, a drag through them, a tap on one, and back. Only
+ * to the corner, the light crossing the words, a drag through them, a tap on one, and back. Only
  * with `FEATURE_SHOTS`.
  */
 @RunWith(KeystoreRobolectricRunner::class)
@@ -32,7 +32,7 @@ class LyricsScreenshotTest {
     fun forgetCovers() = forgetShotCovers()
 
     @Test
-    fun theCoverLightsTheWords() = film("paroles", cover = 1, dark = true) {
+    fun theVoiceLightsTheWords() = film("paroles", cover = 1, dark = true) {
         frame(REST)
         tap(LyricsButton)
         frame(READ)
@@ -72,7 +72,7 @@ class LyricsScreenshotTest {
 
 private val LyricsButton = Offset(137f, 2315f)
 private val TuneButton = Offset(860f, 116f)
-private val StaticHalf = Offset(780f, 1420f)
+private val StaticHalf = Offset(780f, 1547f)
 private const val START_MS = 9_300L
 private const val REST = 10
 private const val READ = 130

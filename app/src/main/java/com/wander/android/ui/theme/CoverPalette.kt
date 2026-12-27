@@ -15,7 +15,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.palette.graphics.Palette
 import coil3.SingletonImageLoader
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
@@ -38,7 +37,7 @@ private val seedColorCache = java.util.Collections.synchronizedMap(
 
 /**
  * Loads [url] through Coil at a small size (128 px — enough for palette accuracy, cheap to
- * decode) and extracts a seed colour using [Palette]. Returns null until the image arrives or
+ * decode) and extracts a seed colour ([extractSeedColor]). Returns null until the image arrives or
  * if the palette is empty (solid-black cover, etc.).
  *
  * Caches extracted seeds in an LRU memory cache so when the player is expanded, the colour scheme
@@ -91,51 +90,14 @@ internal suspend fun loadSmallCover(context: Context, url: String): Bitmap? {
 
 private const val PALETTE_SIZE = 128
 
-/**
- * Extracts a dominant seed colour from [bitmap] using [Palette], picking in priority order:
- * vibrant → muted → dominant. Returns null if the palette is empty.
- *
- * Safely converts [Config#HARDWARE] bitmaps to software bitmaps to avoid crashes on Android 8+.
- */
-fun extractSeedColor(bitmap: Bitmap): Color? {
-    val safeBitmap = if (bitmap.config == Bitmap.Config.HARDWARE) {
-        bitmap.copy(Bitmap.Config.ARGB_8888, false) ?: return null
-    } else {
-        bitmap
-    }
-    val palette = try {
-        Palette.from(safeBitmap)
-            .maximumColorCount(16)
-            .generate()
-    } catch (_: IllegalStateException) {
-        // The bitmap was recycled under us — Coil's memory cache can let go of it at any time.
-        // A missing seed colour just keeps the default theme.
-        if (safeBitmap != bitmap) safeBitmap.recycle()
-        return null
-    } catch (_: IllegalArgumentException) {
-        // An empty or zero-sized bitmap, which Palette cannot sample.
-        if (safeBitmap != bitmap) safeBitmap.recycle()
-        return null
-    }
-    val argb = palette.getVibrantColor(
-        palette.getMutedColor(
-            palette.getDominantColor(0)
-        )
-    )
-    if (safeBitmap != bitmap) {
-        safeBitmap.recycle()
-    }
-    return if (argb == 0) null else Color(argb)
-}
-
 // ---------------------------------------------------------------------------
 // Scoped theme
 // ---------------------------------------------------------------------------
 
 /** What the outermost [CoverTintedTheme] started from, for the ones nested inside it. */
-private class TintRoot(val untinted: ColorScheme, val seed: Color?, val amoled: Boolean)
+internal class TintRoot(val untinted: ColorScheme, val seed: Color?, val amoled: Boolean)
 
-private val LocalTintRoot = staticCompositionLocalOf<TintRoot?> { null }
+internal val LocalTintRoot = staticCompositionLocalOf<TintRoot?> { null }
 
 /**
  * Wraps [content] in a [MaterialExpressiveTheme] whose colour scheme is seeded from [seedColor].
@@ -169,10 +131,10 @@ fun CoverTintedTheme(
     val tintRoot = remember(untinted, seed, black) { TintRoot(untinted, seed, black) }
 
     MaterialExpressiveTheme(
-        colorScheme  = scheme,
+        colorScheme = scheme,
         motionScheme = MaterialTheme.motionScheme,
-        shapes       = WandaShapes,
-        typography   = WandaTypography,
+        shapes = WandaShapes,
+        typography = WandaTypography,
     ) {
         CompositionLocalProvider(LocalTintRoot provides tintRoot, content = content)
     }

@@ -1,143 +1,127 @@
 package com.wander.android.ui.screens.player.face
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.SizeTransform
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
+import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Lyrics
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.wander.android.R
-import com.wander.android.core.playback.PlayerConnection
-import com.wander.android.core.playback.rememberPlaybackPosition
+import com.wander.android.data.model.LyricLine
 import com.wander.android.data.model.LyricsState
+import com.wander.android.data.model.LyricsSyncType
+import com.wander.android.data.model.syncType
+import com.wander.android.ui.screens.player.lyricLineIndexAt
+import com.wander.android.ui.screens.player.lyrics.LyricSheet
+import com.wander.android.ui.screens.player.lyrics.LyricsClock
+import com.wander.android.ui.screens.player.lyrics.rememberLyricSheet
 import com.wander.android.ui.theme.LocalReducedMotion
 
 /**
- * What the pill under the song's name says: the line being sung, or only that there are lyrics when
- * nothing times them. Null for a song without any.
+ * The words being sung, written straight on the page under the song's name, with the next line
+ * waiting under them; a tap opens them all. A song whose words nothing times leaves the place empty,
+ * rather than moving the title from one song to the next.
  */
 @Composable
-internal fun sungWords(
+internal fun SungLine(
     lyrics: LyricsState,
-    /** The line at a moment of the song; null where the lyrics have no timing. */
-    lineAt: ((Long) -> String?)?,
-    playerConnection: PlayerConnection
-): String? {
-    if (lyrics !is LyricsState.Present) return null
-    return if (lineAt == null) stringResource(R.string.player_lyrics) else lineBeingSung(lineAt, playerConnection)
-}
-
-@Composable
-private fun lineBeingSung(lineAt: (Long) -> String?, playerConnection: PlayerConnection): String {
-    val position = rememberPlaybackPosition(playerConnection, intervalMs = LINE_SAMPLE_MS)
-    val line by remember(position, lineAt) { derivedStateOf { lineAt(position.value.positionMs + VOICE_LEAD_MS) } }
-    return line ?: stringResource(R.string.lyrics_rest)
-}
-
-/**
- * The words being sung, under the song's name; a tap opens them all. With no [words] its place stays
- * empty, rather than moving the title from one song to the next.
- */
-@Composable
-internal fun SungLine(words: String?, modifier: Modifier = Modifier, onOpen: () -> Unit) {
-    Box(modifier.fillMaxWidth().padding(horizontal = 24.dp).height(LineHeight)) {
-        if (words != null) LinePill(words, onOpen)
+    /** Asked for only where there are words to time: it keeps up with the song all along. */
+    clock: @Composable () -> LyricsClock,
+    /** False to light a whole line at once, the moment it is sung. */
+    wordByWord: Boolean,
+    modifier: Modifier = Modifier,
+    onOpen: () -> Unit
+) {
+    val place = with(LocalDensity.current) { PlaceHeight.toDp() }
+    BoxWithConstraints(modifier.fillMaxWidth().padding(horizontal = 12.dp).height(place)) {
+        val lines = (lyrics as? LyricsState.Present)?.lyrics?.lines.orEmpty()
+        if (lines.isEmpty() || lyrics.syncType() == LyricsSyncType.NONE) return@BoxWithConstraints
+        val inset = 12.dp
+        val sheet = rememberLyricSheet(
+            lines = lines,
+            style = MaterialTheme.typography.titleLarge.copy(
+                fontSize = 22.sp,
+                lineHeight = 28.sp,
+                fontWeight = FontWeight.ExtraBold,
+                letterSpacing = (-0.2).sp
+            ),
+            width = constraints.maxWidth - with(LocalDensity.current) { (inset * 2).roundToPx() },
+            gap = 0.dp,
+            maxRows = 2
+        )
+        val label = stringResource(R.string.player_lyrics)
+        RollingLines(
+            sheet = sheet,
+            clock = clock(),
+            wordByWord = wordByWord,
+            modifier = Modifier
+                .fillMaxSize()
+                .clip(MaterialTheme.shapes.large)
+                .clickable(role = Role.Button, onClick = onOpen)
+                // Read out at every line it would only talk over the song; this says what it opens.
+                .semantics { contentDescription = label }
+                .padding(horizontal = inset)
+        )
     }
 }
 
+/** Only drawn again as the light crosses a word: a new line is neither composed nor laid out. */
 @Composable
-private fun LinePill(words: String, onOpen: () -> Unit) {
-    val label = stringResource(R.string.player_lyrics)
-    Surface(
-        onClick = onOpen,
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        modifier = Modifier.fillMaxWidth().height(LineHeight).semantics { contentDescription = label }
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            // Read out at every line it would only talk over the song; the button says what it opens.
-            modifier = Modifier.padding(horizontal = 16.dp).clearAndSetSemantics { }
-        ) {
-            Icon(
-                Icons.Rounded.Lyrics,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(20.dp)
-            )
-            RollingWords(words)
+private fun RollingLines(sheet: LyricSheet, clock: LyricsClock, wordByWord: Boolean, modifier: Modifier) {
+    val now by rememberUpdatedState(clock)
+    val sung = remember(sheet) { derivedStateOf { lyricLineIndexAt(sheet.lines, now.lyricTimeMs()) } }
+    val at = rolledTo(sheet.lines, sung)
+    val ink = MaterialTheme.colorScheme.onSurface
+    Canvas(modifier) {
+        drawRollingLines(sheet, at.value, ink) { index ->
+            when {
+                index < sung.value -> LineLight.Whole
+                index > sung.value -> LineLight.ToCome
+                wordByWord -> LineLight.Crossing(now.lyricTimeMs())
+                else -> LineLight.Whole
+            }
         }
     }
 }
 
-/** Each line rolls up into the place of the one before it. */
+/** The line at the top, as a fraction between two while the next one takes its place. */
 @Composable
-private fun RollingWords(words: String) {
-    val comes = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
-    val shows = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
-    val leaves = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+private fun rolledTo(lines: List<LyricLine>, sung: State<Int>): State<Float> {
+    // Before the first line, that is the one waited for.
+    val line = sung.value.coerceAtLeast(0)
+    val at = remember(lines) { Animatable(line.toFloat()) }
+    val spec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
     val still = LocalReducedMotion.current
-    AnimatedContent(
-        targetState = words,
-        transitionSpec = {
-            val change = if (still) {
-                fadeIn(shows) togetherWith fadeOut(leaves)
-            } else {
-                (slideInVertically(comes) { it } + fadeIn(shows)) togetherWith
-                    (slideOutVertically(comes) { -it } + fadeOut(leaves))
-            }
-            change using SizeTransform(clip = false) { _, _ -> snap() }
-        },
-        contentAlignment = Alignment.CenterStart,
-        label = "sungLine",
-        modifier = Modifier.fillMaxWidth()
-    ) { Words(it) }
+    LaunchedEffect(at, line) {
+        // Only the next line rolls in. After a jump in the song there is nothing to follow.
+        val isNext = line - at.value in 0f..FURTHEST_ROLL
+        if (still || !isNext) at.snapTo(line.toFloat()) else at.animateTo(line.toFloat(), spec)
+    }
+    return at.asState()
 }
 
-@Composable
-private fun Words(text: String) = Text(
-    text = text,
-    style = MaterialTheme.typography.bodyLarge,
-    fontWeight = FontWeight.SemiBold,
-    color = MaterialTheme.colorScheme.onSurface,
-    maxLines = 1,
-    overflow = TextOverflow.Ellipsis
-)
+/** In lines: a little over one, for a line that comes while the last is still settling. */
+private const val FURTHEST_ROLL = 1.5f
 
-private val LineHeight = 52.dp
-
-/** Lines last seconds: this is soon enough to change on the word, and cheap to keep up. */
-private const val LINE_SAMPLE_MS = 200L
-
-/** A line shows on the singer's attack rather than just after it. */
-private const val VOICE_LEAD_MS = 120L
+/** A line and the next in small, or a long line on two rows. */
+private val PlaceHeight = 72.sp

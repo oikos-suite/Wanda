@@ -23,18 +23,22 @@ internal val PlayerFaces.lyricsAlpha: Float get() = headerAlpha * (turn * 2f - 1
 /** A face comes up by this much as it shows. */
 internal val FaceRise = 40.dp
 
-/** Dissolves the content at its [top] and [foot] edges, over whatever is behind it. */
-internal fun Modifier.dissolvingEdges(top: Dp, foot: () -> Dp): Modifier = this
+/**
+ * Dissolves the content at its [top] and [foot] edges, over whatever is behind it. Nothing of it is
+ * left in the last [cleared] of its height.
+ */
+internal fun Modifier.dissolvingEdges(top: Dp, cleared: () -> Dp = { 0.dp }, foot: () -> Dp): Modifier = this
     .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
     .drawWithContent {
         drawContent()
         val height = size.height.coerceAtLeast(1f)
+        val end = (1f - cleared().toPx() / height).coerceIn(HALF, 1f)
         drawRect(
             Brush.verticalGradient(
                 0f to Color.Transparent,
                 (top.toPx() / height).coerceIn(0f, HALF) to Color.Black,
-                (1f - foot().toPx() / height).coerceIn(HALF, 1f) to Color.Black,
-                1f to Color.Transparent
+                (end - foot().toPx() / height).coerceIn(HALF, 1f) to Color.Black,
+                end to Color.Transparent
             ),
             blendMode = BlendMode.DstIn
         )

@@ -1,10 +1,18 @@
 package com.wander.android.ui.screens.player.lyrics
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
+import com.wander.android.R
 import com.wander.android.data.model.LyricLine
 import com.wander.android.data.model.LyricWord
 import com.wander.android.data.repository.LrcParser
@@ -23,7 +31,8 @@ internal class LyricSheet(
     private val width: Int,
     private val gap: Float,
     /** What stands for a line with no words, where the music plays on alone. */
-    private val rest: String
+    private val rest: String,
+    private val maxRows: Int
 ) {
     private val laidOut = arrayOfNulls<LaidOutLine>(lines.size)
 
@@ -34,7 +43,13 @@ internal class LyricSheet(
         val text = line.text.trim().ifEmpty { rest }
         val words = LrcParser.resolveWords(line, lines.getOrNull(index + 1)?.timestampMs)
         return LaidOutLine(
-            text = measurer.measure(text, style, constraints = Constraints(maxWidth = width)),
+            text = measurer.measure(
+                text = text,
+                style = style,
+                overflow = TextOverflow.Ellipsis,
+                maxLines = maxRows,
+                constraints = Constraints(maxWidth = width)
+            ),
             words = placeWords(text, words)
         )
     }
@@ -69,6 +84,23 @@ internal class LyricSheet(
         /** How many lines each side of the playhead can be on screen. */
         const val REACH = 7f
         private const val EDGE_GIVE = 0.3f
+    }
+}
+
+/** [lines] laid out [width] pixels wide, on [maxRows] rows each at most. */
+@Composable
+internal fun rememberLyricSheet(
+    lines: List<LyricLine>,
+    style: TextStyle,
+    width: Int,
+    gap: Dp,
+    maxRows: Int = Int.MAX_VALUE
+): LyricSheet {
+    val measurer = rememberTextMeasurer(cacheSize = 0)
+    val rest = stringResource(R.string.lyrics_rest)
+    val density = LocalDensity.current
+    return remember(lines, measurer, style, rest, density, width, gap, maxRows) {
+        LyricSheet(lines, measurer, style, width, with(density) { gap.toPx() }, rest, maxRows)
     }
 }
 

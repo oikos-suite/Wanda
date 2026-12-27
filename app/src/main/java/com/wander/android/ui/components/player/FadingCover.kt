@@ -79,7 +79,7 @@ private val PageFade: List<Pair<Float, Float>> = List(FADE_STEPS + 1) { step ->
 }
 
 private const val FADE_STEPS = 8
-private const val FADE_FROM = 0.7f
+private const val FADE_FROM = 0.6f
 
 /** Under a cover the size of the screen, the words and the controls keep a hint of it behind them. */
 private val ScreenFade = listOf(0.38f to 1f, 0.52f to 0.55f, 0.64f to 0.18f, 1f to 0.12f)

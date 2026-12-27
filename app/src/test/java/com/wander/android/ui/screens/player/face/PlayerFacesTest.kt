@@ -38,7 +38,7 @@ class PlayerFacesTest {
         faces.show(PlayerFace.LYRICS)
         assertEquals(1f, faces.open)
         assertEquals(1f, faces.turn)
-        assertTrue(faces.isLit)
+        assertTrue(faces.isLyricsShown)
         assertFalse(faces.isQueueShown)
     }
 

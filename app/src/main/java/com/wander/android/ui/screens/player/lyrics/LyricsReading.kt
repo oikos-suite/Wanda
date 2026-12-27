@@ -8,14 +8,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.wander.android.data.model.LyricsState
 
-/** Where the lyrics stand against the song, and how to move the song by them. */
-internal class LyricsClock(
-    val positionMs: () -> Long,
-    val offsetMs: Long,
-    val onSeek: (songMs: Long) -> Unit,
-    val onAdjustOffset: (deltaMs: Long) -> Unit
-)
-
 /** How the reader wants this song's words. */
 @Stable
 internal class LyricsReading {

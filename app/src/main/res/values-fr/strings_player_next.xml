@@ -23,7 +23,6 @@
     <!-- Beside the time a finger has the seek bar at, where nothing is sung in a song with lyrics. -->
     <string name="lens_no_words">Sans paroles ici</string>
     <!-- Over the player's cover: the album the song is from, which a tap opens. -->
-    <string name="player_from_album">Extrait de %1$s</string>
     <!-- What a tap on the song beside its small cover does, for a screen reader. -->
     <string name="player_show_cover">Afficher la pochette</string>
 </resources>

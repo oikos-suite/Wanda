@@ -59,6 +59,7 @@ import com.wander.android.ui.navigation.wanderNavGraph
 import com.wander.android.ui.screens.social.JamViewModel
 import com.wander.android.ui.screens.social.ListenersViewModel
 import com.wander.android.ui.screens.social.SocialViewModel
+import com.wander.android.ui.theme.CoverGroundTheme
 import com.wander.android.ui.theme.CoverTintedTheme
 import com.wander.android.ui.theme.LocalDarkTheme
 import com.wander.android.ui.theme.rememberCoverSeedColor
@@ -205,39 +206,41 @@ fun WanderApp(
 
                 WanderAppBar(navController, viewModel, currentRoute, hasRail = useRail, bar, sheetState)
 
-                PlayerSheet(
-                    sheetState = sheetState,
-                    bar = bar,
-                    isVisible = showsMiniPlayer && showChrome,
-                    dockedDismiss = dismissal.gesture
-                ) { progress, rawProgress, expandedHeight ->
-                    PlayerSheetContent(
-                        progress = progress,
-                        rawProgress = rawProgress,
-                        expandedHeight = expandedHeight,
-                        strip = strip,
-                        playback = playback,
-                        playerConnection = playerConnection,
-                        onExpand = { scope.launch { sheetState.expand() } },
-                        onMinimize = { scope.launch { sheetState.collapse() } },
-                        onOpenQueue = {
-                            scope.launch { sheetState.collapse() }
-                            navController.navigate(Routes.QUEUE)
-                        },
-                        onOpenArtist = { artist, artistId ->
-                            scope.launch { sheetState.collapse() }
-                            navController.navigate(Routes.artist(artist, artistId))
-                        },
-                        onOpenAlbum = { albumId ->
-                            scope.launch { sheetState.collapse() }
-                            navController.navigate(Routes.album(albumId))
-                        },
-                        onOpenJam = {
-                            scope.launch { sheetState.collapse() }
-                            navController.navigate(Routes.JAM)
-                        },
-                        immersivePlayer = isImmersivePlayer
-                    )
+                CoverGroundTheme {
+                    PlayerSheet(
+                        sheetState = sheetState,
+                        bar = bar,
+                        isVisible = showsMiniPlayer && showChrome,
+                        dockedDismiss = dismissal.gesture
+                    ) { progress, rawProgress, expandedHeight ->
+                        PlayerSheetContent(
+                            progress = progress,
+                            rawProgress = rawProgress,
+                            expandedHeight = expandedHeight,
+                            strip = strip,
+                            playback = playback,
+                            playerConnection = playerConnection,
+                            onExpand = { scope.launch { sheetState.expand() } },
+                            onMinimize = { scope.launch { sheetState.collapse() } },
+                            onOpenQueue = {
+                                scope.launch { sheetState.collapse() }
+                                navController.navigate(Routes.QUEUE)
+                            },
+                            onOpenArtist = { artist, artistId ->
+                                scope.launch { sheetState.collapse() }
+                                navController.navigate(Routes.artist(artist, artistId))
+                            },
+                            onOpenAlbum = { albumId ->
+                                scope.launch { sheetState.collapse() }
+                                navController.navigate(Routes.album(albumId))
+                            },
+                            onOpenJam = {
+                                scope.launch { sheetState.collapse() }
+                                navController.navigate(Routes.JAM)
+                            },
+                            immersivePlayer = isImmersivePlayer
+                        )
+                    }
                 }
 
                 WanderAppOverlays(

@@ -16,7 +16,7 @@ import org.robolectric.Robolectric
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
-/** The clock is dark over a light player, and white over the lyrics' light. */
+/** The clock is dark over a light page, and white over the shaded top of a cover. */
 @RunWith(KeystoreRobolectricRunner::class)
 @Config(sdk = [35])
 class LitStatusBarTest {
@@ -31,7 +31,7 @@ class LitStatusBarTest {
     }
 
     @Test
-    fun `the icons follow the light in the light theme`() {
+    fun `the icons follow the cover in the light theme`() {
         bars.isAppearanceLightStatusBars = true
         activity.setContent { WanderTheme(darkTheme = false) { LitStatusBar(isLit) { shown } } }
         assertDarkIcons(true)
