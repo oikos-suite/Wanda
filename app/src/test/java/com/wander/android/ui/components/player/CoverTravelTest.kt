@@ -41,11 +41,11 @@ class CoverTravelTest {
     }
 
     @Test
-    fun `it melts into the page only at the top of the open player`() {
-        assertEquals(0f, travel.melt)
+    fun `it fades into the page only at the top of the open player`() {
+        assertEquals(0f, travel.fade)
         progress = 1f
-        assertEquals(1f, travel.melt)
+        assertEquals(1f, travel.fade)
         cornered = 1f
-        assertEquals(0f, travel.melt)
+        assertEquals(0f, travel.fade)
     }
 }

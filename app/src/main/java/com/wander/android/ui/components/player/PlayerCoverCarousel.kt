@@ -68,7 +68,7 @@ internal fun PlayerCoverCarousel(
         val itemHeight = maxHeight + ItemBleed * 2
         // Clipped to the cover's own frame: at rest only the playing cover shows, and a swipe
         // shrinks it while the neighbour slides in from beyond the edge.
-        Box(modifier = Modifier.fillMaxSize().meltsIntoPage(whole = false) { 1f }.clipToBounds()) {
+        Box(modifier = Modifier.fillMaxSize().fadesIntoPage(whole = false) { 1f }.clipToBounds()) {
             HorizontalCenteredHeroCarousel(
                 state = state,
                 userScrollEnabled = !isStill,
@@ -104,7 +104,7 @@ private fun CarouselItemScope.CoverItem(
 ) {
     val shape = remember(itemWidth) { SwipeGapShape(carouselItemDrawInfo, CoverCorner, itemWidth) }
     Box(modifier = Modifier.fillMaxSize().maskClip(shape)) {
-        MeltingCover(track.artworkUrl, track.title, melt = { 1f }, zoom = zoom, Modifier.fillMaxSize())
+        PlayerPicture(track.artworkUrl, track.title, zoom, Modifier.fillMaxSize())
     }
 }
 

@@ -16,6 +16,7 @@ import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.wander.android.ui.screens.player.lens.SeekLens
+import kotlin.math.roundToInt
 
 /** The parts of the player, each drawn where [FacesLayout] puts it. */
 internal class FaceSlots(
@@ -97,7 +98,7 @@ private class FacesPolicy(
         fun part(index: Int, box: Constraints): Placeable? = measurables[index].firstOrNull()?.measure(box)
         val halves = Halves(width, height)
         val side = halves.controlsAt
-        val wide = Constraints(minWidth = width, maxWidth = width, maxHeight = height)
+        val overCover = Constraints(minWidth = halves.faceWidth, maxWidth = halves.faceWidth, maxHeight = height)
         val beside = Constraints(minWidth = width - side, maxWidth = width - side, maxHeight = height)
 
         val controls = part(CONTROLS, beside)
@@ -109,7 +110,7 @@ private class FacesPolicy(
         val roomy = withLine - TitleOverLine.roundToPx() - titleHeight
         val hasLine = sung != null && roomy >= if (halves.isSideways) UnderTopBar.toPx() else width * LEAST_COVER
         val titleTop = if (hasLine) roomy else controlsTop - TitleOverControls.roundToPx() - titleHeight
-        val coverFoot = (titleTop + TitleOnCover.roundToPx()).coerceIn(0, height)
+        val coverFoot = titleTop.coerceIn(0, (width * TALLEST_COVER).roundToInt())
 
         val headerTop = insets.getTop(this) + CornerCoverTop.roundToPx()
         val paneTop = headerTop + (CornerCoverSize + PaneUnderHeader).roundToPx()
@@ -120,7 +121,7 @@ private class FacesPolicy(
         // The cover stays where the whole cover goes while it is away, so that it knows the way back.
         val whole = if (immersive) screen else Constraints.fixed(halves.faceWidth, halves.faceFoot(coverFoot))
         val cover = part(COVER, whole)
-        val topBar = part(TOP_BAR, wide)
+        val topBar = part(TOP_BAR, overCover)
         val header = part(HEADER, Constraints.fixed(halves.faceWidth, CornerCoverSize.roundToPx()))
         val queue = part(QUEUE, pane)
         val lyrics = part(LYRICS, pane)
@@ -166,14 +167,15 @@ private class FacesPolicy(
         val TitleOverLine = 20.dp
         val TitleOverControls = 16.dp
 
-        /** The title starts on the last of the cover, where there is nothing left of it to read over. */
-        val TitleOnCover = 14.dp
         val TitleLeaves = 60.dp
         val PaneUnderHeader = 20.dp
         val PaneOverControls = 8.dp
 
         /** Under this share of the screen's width, the cover needs the sung line's room. */
         const val LEAST_COVER = 0.72f
+
+        /** Over this many times the screen's width, a square picture would lose too much of its sides. */
+        const val TALLEST_COVER = 1.2f
 
         /** What the title leaves to the buttons at the top, on a phone on its side. */
         val UnderTopBar = 72.dp

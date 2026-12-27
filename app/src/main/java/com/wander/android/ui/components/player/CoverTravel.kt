@@ -24,8 +24,8 @@ internal class CoverTravel(
     val raw: () -> Float,
     private val cornered: () -> Float
 ) {
-    /** How much of the cover's foot melts away: only in its place at the top of the player. */
-    val melt: Float get() = smoothStep(progress(), 0.35f, 1f) * (1f - cornered()).coerceIn(0f, 1f)
+    /** How much of the cover's foot fades away: only in its place at the top of the player. */
+    val fade: Float get() = smoothStep(progress(), 0.35f, 1f) * (1f - cornered()).coerceIn(0f, 1f)
 
     /** The way to the corner, 0 to 1. */
     val away: Float get() = cornered().coerceIn(0f, 1f)

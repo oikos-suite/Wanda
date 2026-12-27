@@ -86,7 +86,7 @@ internal fun MorphingArtwork(
     neighbours: CoverNeighbours,
     modifier: Modifier = Modifier,
     alpha: () -> Float = { 1f },
-    /** The picture fills the whole screen rather than melting into the page under it. */
+    /** The picture fills the whole screen rather than fading into the page under it. */
     fill: Boolean = false,
     isPlaying: Boolean = true,
     /** Drawn over the cover inside its shape, so it travels and shrinks with it — the video clip. */
@@ -136,17 +136,15 @@ internal fun MorphingArtwork(
                 scaleY = settle
                 if (neighbours.waitInSight && travel.progress() > 0.8f) tiltWithSwipe(swipe)
             }
-            .meltsIntoPage(whole = fill) { travel.melt }
+            .fadesIntoPage(whole = fill) { travel.fade }
             .clip(travel.shape)
     ) {
-        MeltingCover(
+        PlayerPicture(
             // While a skip is settling this is the cover the gesture already put in the slot;
             // see [TrackSwipeState.pendingArtworkUrl].
             url = swipe.pendingArtworkUrl ?: url,
             contentDescription = contentDescription,
-            melt = { travel.melt },
             zoom = { lerpFloat(1f, playingZoom, travel.progress().coerceIn(0f, 1f) * (1f - travel.away)) },
-            fill = fill,
             modifier = Modifier.fillMaxSize(),
             overlay = overlay
         )

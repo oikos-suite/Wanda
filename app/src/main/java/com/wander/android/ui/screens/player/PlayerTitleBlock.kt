@@ -46,7 +46,7 @@ internal class TitledSong(
 )
 
 /**
- * At the foot of the cover, where it melts into the page: the title, large, the artist under it as
+ * At the foot of the cover, where it fades into the page: the title, large, the artist under it as
  * the way to their page, and the [heart], which always belongs to the playing track, whatever name
  * is up.
  */
