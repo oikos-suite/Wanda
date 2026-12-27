@@ -175,7 +175,7 @@ private fun BoxScope.BarGround(state: HistoryZoom, list: LazyListState, height: 
             if (glass == null) {
                 Modifier.graphicsLayer { alpha = lift() }.background(colour)
             } else {
-                Modifier.glass(glass, colour, lift)
+                Modifier.glass(glass, colour, alpha = lift)
             }
         )
     )

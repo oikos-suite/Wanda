@@ -507,6 +507,7 @@
 
     <!-- Navigation -->
     <string name="nav_clear_search">Clear search</string>
+    <string name="nav_close_search">Close search</string>
     <string name="nav_identify_what_s_playing">Identify what’s playing</string>
     <string name="nav_search">Search</string>
 

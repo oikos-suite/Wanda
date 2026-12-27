@@ -7,7 +7,7 @@ import org.junit.Test
 class CoverTravelTest {
     private var progress = 0f
     private var cornered = 0f
-    private val travel = CoverTravel({ progress.coerceIn(0f, 1f) }, { progress }, { cornered }, { 0f })
+    private val travel = CoverTravel({ progress.coerceIn(0f, 1f) }, { progress }, { cornered })
 
     private val mini = Rect(8f, 8f, 52f, 52f)
     private val full = Rect(0f, 0f, 412f, 520f)

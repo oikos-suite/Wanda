@@ -21,7 +21,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -86,8 +85,7 @@ fun WanderApp(
     val playback = playbackState.value
     val showChrome = remember(currentRoute) { Routes.showsChrome(currentRoute) }
     val isImmersivePlayer by viewModel.isImmersivePlayer.collectAsStateWithLifecycle()
-    val showDockRow = remember(currentRoute) { Routes.showsDock(currentRoute) }
-    val dockAway = rememberDockScrollAway(currentRoute, viewModel.isSearchFocused)
+    val isTyping by viewModel.isSearchFocused.collectAsStateWithLifecycle()
     val hasTrack by remember { derivedStateOf { playbackState.value.currentTrack != null } }
     val isPlayingHere by remember { derivedStateOf { playbackState.value.isPlaying } }
 
@@ -115,22 +113,16 @@ fun WanderApp(
 
     val motionScheme = MaterialTheme.motionScheme
     val pageMotion = rememberPageMotion()
-    val barNeeds = BarNeeds(
-        hasChrome = showChrome,
-        hasTabs = showDockRow,
-        hasMusic = showsMiniPlayer,
-        isReading = dockAway.hidden
-    )
+    val barNeeds = BarNeeds(hasChrome = showChrome, hasMusic = showsMiniPlayer, isTyping = isTyping)
     val bar = rememberBarMotion(barNeeds)
-    // On a spring like the bar itself, so that a page's foot does not jump ahead of it. A page keeps
-    // the room of the whole bar while it is folded: reading down must not move what is being read.
+    // On a spring like the bar itself, so that a page's foot does not jump ahead of it.
     val barRoom = animateDpAsState(
         targetValue = barNeeds.covers(WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()),
         animationSpec = motionScheme.defaultSpatialSpec<Dp>().within(Dp.VisibilityThreshold),
         label = "barRoom"
     )
-    val dockedLook = rememberDockedLook(bar, sheetState)
-    // What floats over the pages stands on the bar as it is, and follows it as it folds.
+    val strip = rememberDockedLook(bar, sheetState)
+    // What floats over the pages stands on the bar as it is, and follows it over the keyboard.
     val aboveBar = remember(bar) { ShellPadding(PaddingValues(0.dp)) { bar.covered + OverBar } }
     // A wide window trades the bar's tabs for a rail at the start edge; see `rememberUseNavRail`.
     val useRail = rememberUseNavRail() && showChrome
@@ -186,7 +178,7 @@ fun WanderApp(
                     val contentPadding = remember(padding, barHeight, railInset, barRoom) {
                         ShellPadding(padding, railInset) { barRoom.value + barHeight + OverBar }
                     }
-                    SharedArtworkLayout(Modifier.fillMaxSize().nestedScroll(dockAway.connection)) {
+                    SharedArtworkLayout(Modifier.fillMaxSize()) {
                         NavHost(
                             navController = navController,
                             startDestination = if (setupDone) {
@@ -223,15 +215,11 @@ fun WanderApp(
                         progress = progress,
                         rawProgress = rawProgress,
                         expandedHeight = expandedHeight,
-                        look = dockedLook,
+                        strip = strip,
                         playback = playback,
                         playerConnection = playerConnection,
                         onExpand = { scope.launch { sheetState.expand() } },
                         onMinimize = { scope.launch { sheetState.collapse() } },
-                        onSearch = {
-                            dockAway.show()
-                            viewModel.search()
-                        },
                         onOpenQueue = {
                             scope.launch { sheetState.collapse() }
                             navController.navigate(Routes.QUEUE)

@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
 import com.wander.android.R
@@ -49,7 +50,7 @@ internal data class BarTab(val item: DockItem?) {
 
     val icon: ImageVector get() = item?.icon ?: Icons.Outlined.Home
 
-    /** Filled in for the page being shown; only the pages with tabs ever are. */
+    /** Filled in for the tab being shown, where the icon has an inside to fill. */
     val shownIcon: ImageVector
         get() = when (item) {
             null -> Icons.Rounded.Home
@@ -87,7 +88,7 @@ internal fun BarTabButton(
         Modifier.holdForShortcuts(held, haptics) { row -> shortcuts.getOrNull(row)?.let(pick) }
     }
     // A Box of the tab's own size, so the shortcuts stand over the tab rather than the row.
-    Box {
+    Box(propagateMinConstraints = true) {
         TabFace(
             tab = tab,
             name = name,
@@ -114,20 +115,23 @@ internal fun BarTabButton(
     }
 }
 
-/** The icon stays where it is; the name comes out from behind the tab's end. */
+/**
+ * The icon, and the name coming out beside it. Asked how wide it would like to be, a tab says what
+ * these two need; [BarTabs] gives it that and its share of what is left of the row.
+ */
 @Composable
 private fun TabFace(tab: BarTab, name: String, amount: () -> Float, modifier: Modifier) {
     val scheme = MaterialTheme.colorScheme
-    // Over the second half of the way, by when the pill is under them: they are the pill's colour's ink.
+    // Over the second half of the way, by when the pill is under them.
     val shown = { ((amount() - HALF_WAY) / HALF_WAY).coerceIn(0f, 1f) }
     Layout(
         content = {
-            // Two icons, one fading into the other: a tint that eased would compose the tab each frame.
+            // Two icons, one fading into the other: the outline, and the same thing filled in.
             Icon(tab.icon, null, Modifier.graphicsLayer { alpha = 1f - shown() }, scheme.onSurface)
-            Icon(tab.shownIcon, null, Modifier.graphicsLayer { alpha = shown() }, scheme.onPrimary)
+            Icon(tab.shownIcon, null, Modifier.graphicsLayer { alpha = shown() }, scheme.onSurface)
             BasicText(
                 text = name,
-                style = MaterialTheme.typography.labelLarge.copy(color = scheme.onPrimary, fontSize = NameSize),
+                style = MaterialTheme.typography.labelLarge.copy(color = scheme.onSurface, fontSize = NameSize),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.clearAndSetSemantics {}.graphicsLayer { alpha = shown() }
@@ -137,18 +141,21 @@ private fun TabFace(tab: BarTab, name: String, amount: () -> Float, modifier: Mo
     ) { measurables, constraints ->
         val edge = TabSize.roundToPx()
         val icon = IconSize.roundToPx()
-        val start = (edge - icon) / 2
-        val textStart = start + icon + IconToName.roundToPx()
+        val top = (edge - icon) / 2
+        val textStart = top + icon + IconToName.roundToPx()
         val end = NameEnd.roundToPx()
         val (still, selected) = measurables.take(2).map { it.measure(Constraints.fixed(icon, icon)) }
         val text = measurables[2].measure(
-            Constraints(maxWidth = (constraints.maxWidth - textStart - end).coerceAtLeast(0))
+            constraints.copy(minWidth = 0, minHeight = 0).offset(horizontal = -(textStart + end))
         )
-        val width = lerp(edge, textStart + text.width + end, amount()).coerceIn(edge, maxOf(edge, constraints.maxWidth))
+        val needed = lerp(edge, textStart + text.width + end, amount())
+        val width = needed.coerceIn(constraints.minWidth, constraints.maxWidth)
+        // In the middle of the room the row gives it.
+        val spare = ((width - needed) / 2).coerceAtLeast(0)
         layout(width, edge) {
-            still.placeRelative(start, start)
-            selected.placeRelative(start, start)
-            text.placeRelative(textStart, (edge - text.height) / 2)
+            still.placeRelative(spare + top, top)
+            selected.placeRelative(spare + top, top)
+            text.placeRelative(spare + textStart, (edge - text.height) / 2)
         }
     }
 }

@@ -94,7 +94,7 @@ private fun BoxScope.BarGround(pageGlass: HazeState?, lift: () -> Float) {
     val ground = if (pageGlass == null) {
         Modifier.drawBehind { drawRect(fill.copy(alpha = fill.alpha * lift())) }
     } else {
-        Modifier.glass(pageGlass, fill, lift)
+        Modifier.glass(pageGlass, fill, alpha = lift)
     }
     Box(
         Modifier

@@ -490,6 +490,7 @@
     <string name="deezer_tier_hifi">Hi-Fi (FLAC sans perte)</string>
     <!-- Navigation -->
     <string name="nav_clear_search">Effacer la recherche</string>
+    <string name="nav_close_search">Fermer la recherche</string>
     <string name="nav_identify_what_s_playing">Identifier la musique</string>
     <string name="nav_search">Rechercher</string>
     <!-- Player and Now Playing -->

@@ -66,9 +66,6 @@ fun Modifier.shellGlassSource(): Modifier = glassSource(LocalGlass.current)
 /** How much of a glass card's own colour covers the blur — enough to keep its text legible. */
 const val GLASS_FILL_ALPHA = 0.6f
 
-/** The same for the search field and buttons sitting on the dock's glass. */
-const val GLASS_CONTROL_ALPHA = 0.55f
-
 /** How much the content is blurred. A touch over Haze's default, so text behind can't be read. */
 private val GlassBlurRadius = 24.dp
 
@@ -84,8 +81,8 @@ const val GLASS_HANDOFF = 0.2f
 fun glassLeft(progress: Float): Float = (1f - progress / GLASS_HANDOFF).coerceIn(0f, 1f)
 
 /**
- * Blurs what [state]'s source draws under this node, tinted by [fill] at [GLASS_FILL_ALPHA] (none
- * when null, for a caller that paints its own colour). The caller clips to its shape first: the
+ * Blurs what [state]'s source draws under this node, tinted by [fill] at [fillAlpha] (none when
+ * null, for a caller that paints its own colour). The caller clips to its shape first: the
  * blur fills the node's bounds. [alpha] is read while drawing, so a fade that changes every frame
  * recomposes nothing, and at 0 the blur isn't drawn at all.
  *
@@ -97,14 +94,19 @@ fun glassLeft(progress: Float): Float = (1f - progress / GLASS_HANDOFF).coerceIn
  * something scrolls under the dock and the mini player.
  */
 @Composable
-fun Modifier.glass(state: HazeState?, fill: Color?, alpha: () -> Float = { 1f }): Modifier {
+fun Modifier.glass(
+    state: HazeState?,
+    fill: Color?,
+    fillAlpha: Float = GLASS_FILL_ALPHA,
+    alpha: () -> Float = { 1f }
+): Modifier {
     if (state == null) return this
     val background = MaterialTheme.colorScheme.background
-    val style = remember(background, fill, alpha) {
+    val style = remember(background, fill, fillAlpha, alpha) {
         HazeBlurStyle {
             blurRadius(GlassBlurRadius)
             backgroundColor(background)
-            colorEffects(fill?.let { listOf(HazeColorEffect.tint(it.copy(alpha = GLASS_FILL_ALPHA))) }.orEmpty())
+            colorEffects(fill?.let { listOf(HazeColorEffect.tint(it.copy(alpha = fillAlpha))) }.orEmpty())
             alpha(alpha())
         }
     }

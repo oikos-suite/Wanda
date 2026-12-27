@@ -4,8 +4,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
@@ -23,8 +25,9 @@ import kotlinx.coroutines.flow.map
  * is on screen to react, so it is dropped rather than replayed onto a screen opened later.
  */
 internal class TabReselection {
-    /** The tab root the current screen was opened from; kept by `TrackTabOwner`. Not state: read on tap. */
-    var owner: String? = null
+    /** The tab root the current screen was opened from; kept by `TrackTabOwner`. */
+    var owner by mutableStateOf<String?>(null)
+
     private val taps = MutableSharedFlow<TopLevelDestination>(
         extraBufferCapacity = 1,
         onBufferOverflow = BufferOverflow.DROP_OLDEST

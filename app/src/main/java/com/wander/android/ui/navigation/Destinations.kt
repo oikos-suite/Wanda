@@ -176,21 +176,11 @@ object Routes {
     private fun String.withoutArgs(): String = substringBefore("?")
 
     /**
-     * Routes that keep the bar's tabs and search field under the docked player.
-     *
-     * Only the roots. The tabs are how you get *between* the three of them and how you search
-     * from the library; on a page reached from one of them it is neither, and it pushed the thing
-     * the page was opened to show further up the screen for nothing. There the bar is folded.
-     */
-    private val withDock: Set<String> = topLevel.map { it.withoutArgs() }.toSet()
-
-    /**
-     * Routes that keep the docked player.
+     * Routes that keep the bar: the tabs, and the docked player over them.
      *
      * Album and artist pages are browsing, not a modal task: hiding the player to show a
      * tracklist would stop the music's controls being reachable from the very screen you opened
-     * *from* the player. On those the strip stands alone — see [showsDock]. The queue and the
-     * login flows still take the screen over.
+     * *from* the player. The queue and the login flows still take the screen over.
      */
     private val withChrome: Set<String> =
         (
@@ -202,9 +192,6 @@ object Routes {
             .map { it.withoutArgs() }
             .toSet()
 
-    /** Whether [route] keeps the docked player. */
+    /** Whether [route] keeps the bar. */
     fun showsChrome(route: String?): Boolean = route?.withoutArgs() in withChrome
-
-    /** Whether [route] keeps the bar's tabs. */
-    fun showsDock(route: String?): Boolean = route?.withoutArgs() in withDock
 }

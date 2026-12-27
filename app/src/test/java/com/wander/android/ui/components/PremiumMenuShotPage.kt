@@ -2,14 +2,11 @@ package com.wander.android.ui.components
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -20,7 +17,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wander.android.data.model.SourceType
 import com.wander.android.data.model.UnifiedPlaylist
@@ -90,8 +86,8 @@ private fun ShotMiniStrip(track: UnifiedTrack, modifier: Modifier) {
             isPlaying = true,
             isBuffering = false,
             progress = { 0.3f },
-            calls = MiniCalls({}, {}, {}),
-            look = remember { MiniLook(fold = { 0f }, content = { 1f }, cover = { 1f }, swipe = { 0f }) }
+            calls = MiniCalls({}, {}),
+            look = remember { MiniLook(content = { 1f }, cover = { 1f }, swipe = { 0f }) }
         )
     }
 }

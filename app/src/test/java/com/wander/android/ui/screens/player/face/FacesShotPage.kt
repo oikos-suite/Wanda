@@ -122,7 +122,7 @@ private fun ShotPlayer(song: ShotSong, track: UnifiedTrack, onBarPlaced: (Rect) 
             url = track.artworkUrl,
             contentDescription = null,
             anchors = anchors,
-            travel = remember(faces) { CoverTravel({ 1f }, { 1f }, { faces.open }, { 0f }) },
+            travel = remember(faces) { CoverTravel({ 1f }, { 1f }, { faces.open }) },
             swipe = rememberTrackSwipeState(),
             neighbours = CoverNeighbours(null, null, waitInSight = false)
         )

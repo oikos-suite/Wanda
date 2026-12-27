@@ -29,7 +29,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wander.android.data.model.UnifiedTrack
-import com.wander.android.ui.components.player.MiniEndSlot
+import com.wander.android.ui.components.player.MiniNextButton
 import com.wander.android.ui.components.player.MiniProgress
 import com.wander.android.ui.components.player.MiniStripCover
 import com.wander.android.ui.components.player.MiniStripSubtitle
@@ -37,11 +37,8 @@ import com.wander.android.ui.components.player.PlayPauseIcon
 import kotlin.math.abs
 
 /**
- * The docked player: a line of cover, title, play and one more button, on the bar's glass.
- *
- * With the bar folded ([look]) the cover is a disc inside a ring of progress, and the last button
- * searches, for the tabs and their field are away; otherwise it skips, and progress is a line
- * along the foot. Everything in [look] changes from frame to frame and is read while drawing.
+ * The docked player: a line of cover, title, play and next, on the bar's glass, with how far the
+ * song is along its foot. Everything in [look] changes from frame to frame and is read while drawing.
  *
  * [progress] is read only as it is drawn: a tick must not compose the line again.
  */
@@ -94,19 +91,17 @@ internal fun MiniPlayer(
                 modifier = Modifier.graphicsLayer { alpha = look.content() }
             ) {
                 MiniPlayButton(isPlaying, isBuffering, calls.onToggle)
-                MiniEndSlot(look.fold, calls.onNext, calls.onSearch)
+                MiniNextButton(calls.onNext)
             }
         }
     }
 }
 
 /** What the docked player's buttons do. */
-internal class MiniCalls(val onToggle: () -> Unit, val onNext: () -> Unit, val onSearch: () -> Unit)
+internal class MiniCalls(val onToggle: () -> Unit, val onNext: () -> Unit)
 
 /** How the docked player looks from frame to frame. */
 internal class MiniLook(
-    /** How far the bar is folded. */
-    val fold: () -> Float,
     /** How much of the text, the buttons and the progress shows. */
     val content: () -> Float,
     /** How much of the cover shows: none once the travelling one has taken over. */

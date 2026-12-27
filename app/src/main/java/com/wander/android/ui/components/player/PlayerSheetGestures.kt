@@ -17,9 +17,9 @@ import androidx.compose.ui.unit.dp
 import com.wander.android.ui.bar.BarMotion
 import com.wander.android.ui.bar.BarStripHeight
 import com.wander.android.ui.components.rememberHaptics
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
-import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * How far a drag can pull the docked strip past its resting position before the rubber band
@@ -29,8 +29,8 @@ import kotlin.coroutines.cancellation.CancellationException
 private val OverdragDistance: Dp = 64.dp
 
 /**
- * Keeps the sheet's travel in step with where its line rests on the [bar], which moves as the bar
- * folds. Collected rather than composed: `updateMaxOffset` takes a docked sheet along with it.
+ * Keeps the sheet's travel in step with where its line rests on the [bar], which rises over the
+ * keyboard. Collected rather than composed: `updateMaxOffset` takes a docked sheet along with it.
  */
 @Composable
 internal fun SheetTravelEffect(sheetState: PlayerSheetState, sheetHeight: Dp, bar: BarMotion) {

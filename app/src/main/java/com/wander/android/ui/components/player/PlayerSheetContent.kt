@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -44,12 +43,12 @@ internal fun PlayerSheetContent(
     progress: () -> Float,
     rawProgress: () -> Float,
     expandedHeight: Dp,
-    look: DockedLook,
+    /** How much of the docked player's line shows. */
+    strip: () -> Float,
     playback: PlaybackState,
     playerConnection: PlayerConnection,
     onExpand: () -> Unit,
     onMinimize: () -> Unit,
-    onSearch: () -> Unit,
     onOpenQueue: () -> Unit,
     onOpenArtist: (String, String?) -> Unit,
     onOpenAlbum: (String) -> Unit,
@@ -130,20 +129,18 @@ internal fun PlayerSheetContent(
         PlayerSheetDockedSection(
             playback = playback,
             playerConnection = playerConnection,
-            look = remember(progress, look, swipe) {
+            look = remember(progress, strip, swipe) {
                 MiniLook(
-                    fold = look.fold,
-                    content = { look.shown() * (1f - smoothStep(progress(), 0f, STRIP_GONE)) },
+                    content = { strip() * (1f - smoothStep(progress(), 0f, STRIP_GONE)) },
                     // The travelling cover is the same picture in the same place: it takes over at once.
-                    cover = { if (progress() > 0f) 0f else look.shown() },
+                    cover = { if (progress() > 0f) 0f else strip() },
                     swipe = { swipe.offsetX.value }
                 )
             },
             docked = docked,
             swipe = swipes.mini,
             anchors = anchors,
-            onExpand = onExpand,
-            onSearch = onSearch
+            onExpand = onExpand
         )
 
         val lights = if (fullPlayerPresent) rememberPlayerLights(currentArtwork) else null
@@ -156,7 +153,7 @@ internal fun PlayerSheetContent(
             url = currentArtwork,
             contentDescription = playback.shownTrack?.title,
             anchors = anchors,
-            travel = remember(faces, look) { CoverTravel(progress, rawProgress, { faces.open }, look.fold) },
+            travel = remember(faces) { CoverTravel(progress, rawProgress, { faces.open }) },
             swipe = swipe,
             neighbours = swipes.neighbours,
             // Stays opaque under the carousel while it fades in, then leaves in one step, so the

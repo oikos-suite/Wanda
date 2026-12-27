@@ -20,7 +20,7 @@ import org.robolectric.Robolectric
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** What a finger reaches on the bar, unfolded and folded. */
+/** What a finger reaches on the bar. */
 @RunWith(KeystoreRobolectricRunner::class)
 @Config(sdk = [35], qualifiers = "fr-w411dp-h914dp-420dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -53,20 +53,24 @@ class ShellBarTest {
     }
 
     @Test
-    fun foldedTabsAreOutOfReach() {
+    fun theTabsStayAsAPageIsRead() {
         film().apply { readDown(); tap(LibraryTab); settle(SETTLE) }
-        assertEquals(TopLevelDestination.HOME.route, shot.route)
+        assertEquals(TopLevelDestination.LIBRARY.route, shot.route)
     }
 
     @Test
-    fun theFoldedBarOpensTheSearchField() {
+    fun searchOpensOverTheTabsAndCloses() {
         film().apply {
-            readDown()
-            assertFalse(shot.isSearching)
-            tap(LastButton)
+            tap(SearchTab)
+            settle(SETTLE)
+            assertTrue(shot.isSearching)
+            tap(LibraryTab)
+            settle(SETTLE)
+            assertEquals(TopLevelDestination.HOME.route, shot.route)
+            tap(CloseSearch)
             settle(SETTLE)
         }
-        assertTrue(shot.isSearching)
+        assertFalse(shot.isSearching)
     }
 
     @Test
@@ -94,8 +98,9 @@ class ShellBarTest {
 }
 
 private val Page = Offset(500f, 1500f)
-private val Line = Offset(450f, 2120f)
-private val LibraryTab = Offset(390f, 2285f)
-private val LastButton = Offset(970f, 2290f)
+private val Line = Offset(450f, 2140f)
+private val LibraryTab = Offset(510f, 2285f)
+private val SearchTab = Offset(930f, 2285f)
+private val CloseSearch = Offset(975f, 2285f)
 private const val PULL = 6
 private const val SETTLE = 20

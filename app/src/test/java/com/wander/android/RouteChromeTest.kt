@@ -17,7 +17,7 @@ import org.junit.Test
 class RouteChromeTest {
 
     @Test
-    fun `a detail page keeps the player`() {
+    fun `a detail page keeps the bar`() {
         assertTrue(Routes.showsChrome(Routes.ARTIST))
         assertTrue(Routes.showsChrome(Routes.ALBUM))
         assertTrue(Routes.showsChrome(Routes.PLAYLIST))
@@ -28,17 +28,9 @@ class RouteChromeTest {
     }
 
     @Test
-    fun `a detail page does not keep the tabs`() {
-        assertFalse(Routes.showsDock(Routes.ARTIST))
-        assertFalse(Routes.showsDock(Routes.ALBUM))
-        assertFalse(Routes.showsDock(Routes.SETTINGS))
-    }
-
-    @Test
-    fun `every root keeps both`() {
+    fun `every root keeps it`() {
         for (destination in TopLevelDestination.entries) {
             assertTrue(destination.route, Routes.showsChrome(destination.route))
-            assertTrue(destination.route, Routes.showsDock(destination.route))
         }
     }
 
@@ -47,7 +39,6 @@ class RouteChromeTest {
     fun `the queue and the login flows take the screen over`() {
         for (route in listOf(Routes.QUEUE, Routes.WELCOME, Routes.NAVIDROME_LOGIN, Routes.YTMUSIC_LOGIN)) {
             assertFalse(route, Routes.showsChrome(route))
-            assertFalse(route, Routes.showsDock(route))
         }
     }
 

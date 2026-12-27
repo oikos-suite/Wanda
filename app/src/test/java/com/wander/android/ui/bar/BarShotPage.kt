@@ -22,10 +22,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wander.android.ui.components.GestureShotTracks
@@ -36,7 +35,6 @@ import com.wander.android.ui.components.MiniPlayer
 import com.wander.android.ui.components.player.CoverNeighbours
 import com.wander.android.ui.components.player.CoverTravel
 import com.wander.android.ui.components.player.DockedDismiss
-import com.wander.android.ui.components.player.DockedLook
 import com.wander.android.ui.components.player.MorphingArtwork
 import com.wander.android.ui.components.player.PlayerArtworkAnchors
 import com.wander.android.ui.components.player.PlayerSheet
@@ -51,19 +49,16 @@ import com.wander.android.ui.navigation.DockShortcut
 import com.wander.android.ui.navigation.SHOT_ROWS
 import com.wander.android.ui.navigation.ShotRow
 import com.wander.android.ui.navigation.TopLevelDestination
-import com.wander.android.ui.rememberDockScrollAway
 import com.wander.android.ui.screens.library.LibraryTab
 import com.wander.android.ui.theme.CoverTintedTheme
 import com.wander.android.ui.theme.WanderTheme
 import com.wander.android.ui.theme.rememberCoverSeedColor
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
 /** What the page under the bar is doing, for a test to set and to look at. */
 @Stable
 internal class BarShot(hasMusic: Boolean = true, val glass: Boolean = true, val dark: Boolean = false) {
     var hasMusic by mutableStateOf(hasMusic)
-    var hasTabs by mutableStateOf(true)
     var route by mutableStateOf<String?>(TopLevelDestination.HOME.route)
     var opened by mutableStateOf<DockShortcut?>(null)
     var isSearching by mutableStateOf(false)
@@ -77,12 +72,11 @@ internal fun BarShotPage(shot: BarShot) {
         val seed = rememberCoverSeedColor(ShotTrack.artworkUrl)
         CoverTintedTheme(seedColor = seed, base = MaterialTheme.colorScheme, dark = shot.dark, amoled = false) {
             CompositionLocalProvider(LocalGlass provides rememberGlass(shot.glass)) {
-                val focused = remember { MutableStateFlow(false) }
-                val away = rememberDockScrollAway(shot.route, focused)
-                val bar = rememberBarMotion(BarNeeds(true, shot.hasTabs, shot.hasMusic, away.hidden))
+                val needs = BarNeeds(hasChrome = shot.route != null, shot.hasMusic, isTyping = shot.isSearching)
+                val bar = rememberBarMotion(needs)
                 Box(Modifier.fillMaxSize()) {
-                    CoverPage(shot, Modifier.fillMaxSize().shellGlassSource().nestedScroll(away.connection))
-                    ShotBar(shot, bar) { away.show() }
+                    CoverPage(shot, Modifier.fillMaxSize().shellGlassSource())
+                    ShotBar(shot, bar)
                 }
             }
         }
@@ -90,48 +84,45 @@ internal fun BarShotPage(shot: BarShot) {
 }
 
 @Composable
-private fun BoxScope.ShotBar(shot: BarShot, bar: BarMotion, onShow: () -> Unit) {
+private fun BoxScope.ShotBar(shot: BarShot, bar: BarMotion) {
     val sheet = rememberPlayerSheetState()
-    var wantsFocus by remember { mutableStateOf(false) }
+    val focus = LocalFocusManager.current
     ShellBar(bar, sheet) {
         BarTabs(
             tabs = remember { (listOf(null) + DockItem.Default).map(::BarTab) },
-            route = shot.route,
+            shownRoute = shot.route,
             isSearching = shot.isSearching,
             calls = BarTabCalls(
                 onOpen = { shot.route = it.route },
                 shortcutsOf = { tab -> tab.item?.let { DockShortcut.of(it, LibraryTab.Default) }.orEmpty() },
                 onOpenShortcut = { shot.opened = it }
             )
-        ) {
+        ) { open ->
             val calls = BarSearchCalls(
                 onQueryChange = { shot.query = it },
                 onListen = {},
+                onClose = focus::clearFocus,
                 onFocusChanged = { shot.isSearching = it },
-                onFocusTaken = { wantsFocus = false }
+                onFocusTaken = {}
             )
-            BarSearch(shot.query, wantsFocus, calls)
+            BarSearch(shot.query, open, wantsFocus = false, calls)
         }
     }
-    val look = rememberDockedLook(bar, sheet)
+    val strip = rememberDockedLook(bar, sheet)
     val dismiss = remember { DockedDismiss({ true }, { shot.hasMusic = false }) }
     PlayerSheet(sheet, bar, isVisible = shot.hasMusic, dockedDismiss = dismiss) { progress, raw, _ ->
         val scope = rememberCoroutineScope()
-        ShotSheet(look, progress, raw, onOpen = { scope.launch { sheet.expand() } }) {
-            onShow()
-            wantsFocus = true
-        }
+        ShotSheet(strip, progress, raw) { scope.launch { sheet.expand() } }
     }
 }
 
 /** The docked line and the cover that travels off it; what the player holds once open is filmed on its own. */
 @Composable
 private fun ShotSheet(
-    look: DockedLook,
+    strip: () -> Float,
     progress: () -> Float,
     raw: () -> Float,
-    onOpen: () -> Unit,
-    onSearch: () -> Unit
+    onOpen: () -> Unit
 ) {
     val anchors = remember { PlayerArtworkAnchors() }
     val swipe = rememberTrackSwipeState()
@@ -142,12 +133,11 @@ private fun ShotSheet(
             isPlaying = isPlaying,
             isBuffering = false,
             progress = { PLAYED },
-            calls = MiniCalls({ isPlaying = !isPlaying }, {}, onSearch),
-            look = remember(look) {
+            calls = MiniCalls({ isPlaying = !isPlaying }, {}),
+            look = remember(strip) {
                 MiniLook(
-                    fold = look.fold,
-                    content = { look.shown() * (1f - smoothStep(progress(), 0f, 0.30f)) },
-                    cover = { if (progress() > 0f) 0f else look.shown() },
+                    content = { strip() * (1f - smoothStep(progress(), 0f, 0.30f)) },
+                    cover = { if (progress() > 0f) 0f else strip() },
                     swipe = { 0f }
                 )
             },
@@ -159,7 +149,7 @@ private fun ShotSheet(
             url = ShotTrack.artworkUrl,
             contentDescription = null,
             anchors = anchors,
-            travel = remember(look) { CoverTravel(progress, raw, { 0f }, look.fold) },
+            travel = remember { CoverTravel(progress, raw, { 0f }) },
             swipe = swipe,
             neighbours = CoverNeighbours(null, null, waitInSight = false),
             alpha = { if (progress() == 0f) 0f else 1f }

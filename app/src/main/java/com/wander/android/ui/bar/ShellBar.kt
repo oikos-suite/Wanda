@@ -33,8 +33,8 @@ import com.wander.android.ui.components.player.PlayerSheetState
 
 /**
  * The one piece of glass under both the [tabs] and the docked player, which is drawn over it by the
- * player's own sheet. It folds with [motion], follows the player as a finger pulls it down out of
- * the way, and is gone a third of the way into opening it.
+ * player's own sheet. Its top follows the player as a finger pulls it down out of the way, and it is
+ * gone a third of the way into opening it.
  *
  * With glass off it is the same shape, solid, with a shadow.
  */
@@ -56,21 +56,21 @@ internal fun BoxScope.ShellBar(motion: BarMotion, sheetState: PlayerSheetState, 
             .align(Alignment.BottomCenter)
             .fillMaxWidth()
             .padding(horizontal = BarSideGap)
-            .offset { IntOffset(0, (motion.sunk - motion.ground).roundToPx() + fallen(motion, sheetState)) }
+            .offset { IntOffset(0, (motion.sunk - motion.ground).roundToPx()) }
             .graphicsLayer {
                 alpha = shown() * motion.present.coerceIn(0f, 1f)
-                shape = RoundedCornerShape(motion.corner)
+                shape = BarShape
                 clip = true
                 shadowElevation = if (glass == null) Lift.toPx() else 0f
             }
             // Nothing is blurred once there is nothing to see.
-            .glass(glass, fill) { if (isCovered) 0f else 1f }
+            .glass(glass, fill, BAR_FILL_ALPHA) { if (isCovered) 0f else 1f }
             .background(if (glass == null) fill else Color.Transparent)
             .drawWithContent {
                 drawContent()
                 if (glass != null) {
                     // Twice as wide as it shows: the clip takes its outer half.
-                    drawRoundRect(edge, cornerRadius = CornerRadius(motion.corner.toPx()), style = Stroke(2.dp.toPx()))
+                    drawRoundRect(edge, cornerRadius = CornerRadius(BarCorner.toPx()), style = Stroke(2.dp.toPx()))
                 }
             }
             // What is under the glass hears none of the touches on it.
@@ -81,31 +81,22 @@ internal fun BoxScope.ShellBar(motion: BarMotion, sheetState: PlayerSheetState, 
         val placeables = measurables.map { it.measure(Constraints.fixed(constraints.maxWidth, row)) }
         layout(constraints.maxWidth, height) {
             // Out of reach as soon as they can't be seen, for a finger and a screen reader alike.
-            if (!isCovered && motion.fold < TABS_GONE) {
-                placeables.forEach { tab ->
-                    tab.placeWithLayer(0, height - row) { alpha = (1f - motion.fold / TABS_GONE).coerceIn(0f, 1f) }
-                }
-            }
+            if (!isCovered) placeables.forEach { tab -> tab.place(0, height - row) }
         }
     }
 }
 
-/** With the tabs out, the bar's top comes down with the player pulled off it, as far as the tabs. */
+/** The bar's top comes down with the player pulled off it, as far as the tabs. */
 private fun Density.barHeight(motion: BarMotion, sheetState: PlayerSheetState): Int {
     val whole = motion.height.toPx()
-    val left = whole - sheetState.pulledDown * (1f - motion.fold)
-    return left.coerceAtLeast(minOf(whole, BarTabsHeight.toPx())).toInt()
+    return (whole - sheetState.pulledDown).coerceAtLeast(minOf(whole, BarTabsHeight.toPx())).toInt()
 }
-
-/** Folded, the whole bar goes down with the player pulled off it. */
-private fun Density.fallen(motion: BarMotion, sheetState: PlayerSheetState): Int =
-    (minOf(sheetState.pulledDown, OutOfSight.toPx()) * motion.fold).toInt()
 
 /** The way into opening the player by which the bar is gone is one over this. */
 private const val GONE_WHEN_OPEN = 3f
 
-/** How far folded the bar is when its tabs have gone. */
-private const val TABS_GONE = 0.55f
+/** Thicker than other glass: the bar lies over every page, and its icons are read against any cover. */
+private const val BAR_FILL_ALPHA = 0.8f
 
+private val BarShape = RoundedCornerShape(BarCorner)
 private val Lift = 6.dp
-private val OutOfSight = 160.dp

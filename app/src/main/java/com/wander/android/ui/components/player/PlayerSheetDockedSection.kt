@@ -36,8 +36,7 @@ internal fun BoxScope.PlayerSheetDockedSection(
     docked: Boolean,
     swipe: Modifier,
     anchors: PlayerArtworkAnchors,
-    onExpand: () -> Unit,
-    onSearch: () -> Unit
+    onExpand: () -> Unit
 ) {
     // Skipping back is otherwise only a swipe, which TalkBack and Switch Access cannot make; both
     // directions are offered as actions on the strip itself.
@@ -56,7 +55,7 @@ internal fun BoxScope.PlayerSheetDockedSection(
         isBuffering = playback.isBuffering,
         // Of the length the player reports: a track's own is missing from some sources.
         progress = { progressOf(position.value.positionMs, playback.durationMs) },
-        calls = MiniCalls(playerConnection::togglePlayPause, playerConnection::next, onSearch),
+        calls = MiniCalls(playerConnection::togglePlayPause, playerConnection::next),
         look = look,
         // Where the travelling cover sets out from.
         coverModifier = Modifier.onGloballyPositioned(anchors::onMiniPositioned),

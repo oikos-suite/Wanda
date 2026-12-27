@@ -115,17 +115,16 @@ class PlayerSheetState(
         val wasAtMax = abs(offset.value - maxOffsetPx) < 10f
         maxOffsetPx = newMaxOffset
         // A settle in flight owns the offset, and `snapTo` *cancels* the running `animateTo`.
-        // The bar folds on a spring, so every frame of it arrives here: tabs
-        // appearing while the sheet was still moving killed the expand partway and left the cover
+        // The bar rises over the keyboard on a spring, so every frame of it arrives here: moving
+        // the sheet along while it was still opening killed that partway and left the cover
         // stranded mid-overshoot. An offset that no longer fits the new travel is the one case
         // that must still be brought back into range, whatever is running.
         val outOfRange = offset.value > newMaxOffset
         if (offset.isRunning && !outOfRange) {
             // A collapse in flight is animating *toward* `maxOffsetPx` itself — `animateTo` below
-            // captures it by value, so when a navigation collapses the sheet and folds the bar
-            // in the same beat, the running animation kept chasing the target it started with and
-            // settled short, leaving the strip resting in the space the tabs used to take
-            // until the row's own (slower) spring finished and snapped it in. Launched rather than
+            // captures it by value, so when the bar moves in the same beat as the sheet collapses,
+            // the running animation kept chasing the target it started with and settled off the
+            // bar until the bar's own (slower) spring finished and snapped it in. Launched rather than
             // awaited so this collector keeps reading every frame of that spring instead of
             // blocking on one retarget at a time — `Animatable` serializes writes through its own
             // mutex, so each new launch simply preempts the last with its current velocity intact,

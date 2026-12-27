@@ -94,7 +94,7 @@ internal fun BoxScope.HeaderGlassBar(pageGlass: HazeState, lift: () -> Float) {
                 val bar = measurable.measure(Constraints.fixed(constraints.maxWidth, constraints.maxHeight + reach))
                 layout(constraints.maxWidth, constraints.maxHeight) { bar.place(0, -reach) }
             }
-            .glass(pageGlass, MaterialTheme.colorScheme.surfaceContainer, lift)
+            .glass(pageGlass, MaterialTheme.colorScheme.surfaceContainer, alpha = lift)
             .drawBehind {
                 val line = 1.dp.toPx()
                 drawRect(

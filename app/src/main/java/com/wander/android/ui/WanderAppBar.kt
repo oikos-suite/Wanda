@@ -28,6 +28,7 @@ import com.wander.android.ui.components.player.PlayerSheetState
 import com.wander.android.ui.navigation.DockShortcut
 import com.wander.android.ui.navigation.LocalTabReselection
 import com.wander.android.ui.navigation.NavLayoutViewModel
+import com.wander.android.ui.navigation.Routes
 import com.wander.android.ui.navigation.ShellRequest
 import com.wander.android.ui.navigation.TopLevelDestination
 
@@ -56,7 +57,7 @@ internal fun BoxScope.WanderAppBar(
     val libraryTabs by navLayout.libraryTabs.collectAsStateWithLifecycle()
     val tabs = remember(items, hasRail) { if (hasRail) emptyList() else (listOf(null) + items).map(::BarTab) }
 
-    var isSearching by remember { mutableStateOf(false) }
+    var isFocused by remember { mutableStateOf(false) }
     val route = currentRoute?.substringBefore("?")
     val focusManager = LocalFocusManager.current
     LaunchedEffect(route) {
@@ -66,8 +67,9 @@ internal fun BoxScope.WanderAppBar(
     ShellBar(motion, sheetState) {
         BarTabs(
             tabs = tabs,
-            route = route,
-            isSearching = isSearching,
+            shownRoute = if (tabs.any { it.route == route }) route else reselection.owner,
+            // Results stay under their words, so the field stays out with the keyboard put away.
+            isSearching = isFocused || (query.isNotBlank() && currentRoute in Routes.topLevel),
             calls = BarTabCalls(
                 onOpen = { tab ->
                     when (val item = tab.item) {
@@ -78,15 +80,17 @@ internal fun BoxScope.WanderAppBar(
                 shortcutsOf = { tab -> tab.item?.let { DockShortcut.of(it, libraryTabs) }.orEmpty() },
                 onOpenShortcut = { navController.openDockShortcut(it, reselection, navLayout::jumpInLibrary) }
             )
-        ) {
+        ) { open ->
             BarSearch(
                 query = query,
+                open = open,
                 wantsFocus = shellRequest == ShellRequest.FOCUS_SEARCH,
                 calls = BarSearchCalls(
                     onQueryChange = viewModel::setSearchQuery,
                     onListen = onListen,
+                    onClose = focusManager::clearFocus,
                     onFocusChanged = { hasFocus ->
-                        isSearching = hasFocus
+                        isFocused = hasFocus
                         viewModel.setSearchFocused(hasFocus)
                         if (hasFocus) navController.switchTab(TopLevelDestination.LIBRARY)
                     },
