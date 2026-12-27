@@ -158,5 +158,5 @@ private const val SHRUNK = 0.72f
 /** A cover's corner as a share of its side, near enough the same at both sizes. */
 private const val CORNER_SHARE = 0.23f
 private val CardCorner = 28.dp
-private val WordsGap = 14.dp
+private val WordsGap = 12.dp
 private val SelectionReach = 6.dp

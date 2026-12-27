@@ -77,7 +77,7 @@ for _ in 1 2; do ui tap "Next" || log "no Next"; sleep 2; done
 ui tap "Start listening" || log "no Start listening"
 sleep 25
 unstick
-ui tap "Don't show again" > /dev/null 2>&1 || true
+ui tap "Don’t show again" > /dev/null 2>&1 || true
 shot 04-home-first 3
 
 # --- Let the server's shelves come in ------------------------------------------------------------
@@ -114,7 +114,7 @@ journey() {
   ui hold "Changes" || log "no Changes to hold"
   shot "$t-hold-menu" 3
   back
-  ui tap "Artist" || log "no Artist row"
+  ui tap "Empire Of The Sun" || log "no artist under the title"
   shot "$t-artist" 5
   back
   ui tap "Cherry Blossom" || log "no Cherry Blossom"

@@ -69,9 +69,11 @@ internal val BestCover = 92.dp
 private val BestInset = 16.dp
 private val CardMargin = 16.dp
 private val BestCorner = 20.dp
-private val RowCover = 48.dp
+
+/** A row has the measures of a `TrackRow`: the other songs found follow it in the same list. */
+private val RowCover = 52.dp
 private val RowCorner = 12.dp
-private val RowGap = 14.dp
+private val RowGap = 16.dp
 private val HeadingGap = 8.dp
 
 /** The lines of text, apart: the system grows small text more than large, so they can't be added up first. */
