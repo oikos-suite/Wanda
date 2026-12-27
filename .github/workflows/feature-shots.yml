@@ -55,6 +55,7 @@ jobs:
             films: >-
               screens.library.history.HistoryScreenshotTest
               screens.library.soundmap.SoundMapScreenshotTest
+              screens.player.face.FacesScreenshotTest
               screens.player.lens.LensScreenshotTest
               screens.player.lyrics.LyricsScreenshotTest
               screens.search.living.LivingScreenshotTest
@@ -62,8 +63,8 @@ jobs:
             films: >-
               components.MenuDetailsScreenshotTest
               components.MotionScreenshotTest
-              navigation.DockShortcutsScreenshotTest
-              navigation.DockGlassScreenshotTest
+              bar.BarScreenshotTest
+              bar.BarShortcutsScreenshotTest
               navigation.HeaderGlassScreenshotTest
               navigation.BackCardScreenshotTest
               navigation.AlbumFlightScreenshotTest

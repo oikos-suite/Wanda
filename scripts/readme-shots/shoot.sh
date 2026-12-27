@@ -146,7 +146,7 @@ journey() {
 
   # Search across sources, from the Library tab, then back Home and into Settings. Never swipe
   # down at the top of Home: that pulls it back in time, to an earlier hour's page.
-  ui tap "Search here" || log "no Search here"
+  ui tap "Search" || log "no Search"
   sleep 2
   search "sun" "$t-search"
   back_to "Quick picks"
@@ -171,7 +171,7 @@ journey dark
 
 # --- A second album in dark: a soundtrack, found by search, and lower down Home -------------------
 ui tap "Library" || log "no Library"
-ui tap "Search here" || log "no Search here"
+ui tap "Search" || log "no Search"
 sleep 2
 search "outer wilds" dark-search-2
 ui tap "Outer Wilds (Original Soundtrack)" || log "no Outer Wilds album"

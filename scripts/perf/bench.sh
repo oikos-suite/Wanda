@@ -104,8 +104,8 @@ scroll_test() {
   gfx_record "$name"
 }
 
-# The mini player sits just above the dock, at about 83% of the screen's height.
-tap_mini() { adb shell input tap $((width / 3)) $((height * 83 / 100)); sleep 3; }
+# The mini player is the top line of the bar, at about 85% of the screen's height.
+tap_mini() { adb shell input tap $((width / 3)) $((height * 85 / 100)); sleep 3; }
 
 back_home() {
   local _
