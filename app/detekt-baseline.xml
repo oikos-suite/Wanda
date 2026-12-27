@@ -18,7 +18,7 @@
     <ID>CyclomaticComplexMethod:AgroRelayClient.kt:AgroRelayClient$fun handleRelayRequest</ID>
     <ID>CyclomaticComplexMethod:AgroSessionViewModel.kt:AgroSessionViewModel$suspend fun observeLiveUpdates</ID>
     <ID>CyclomaticComplexMethod:AgroUploader.kt:AgroUploader$private fun begin: Result&lt;Begin&gt;</ID>
-    <ID>CyclomaticComplexMethod:AlbumScreen.kt:@Composable fun AlbumScreen</ID>
+    <ID>CyclomaticComplexMethod:AlbumScreen.kt:@Composable private fun AlbumPage</ID>
     <ID>CyclomaticComplexMethod:AppIntentHandler.kt:AppIntentHandler$private fun openLink</ID>
     <ID>CyclomaticComplexMethod:CalendarGestures.kt:internal fun Modifier.zoomsHistory: Modifier</ID>
     <ID>CyclomaticComplexMethod:CarouselPlaybackSync.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable internal fun CarouselPlaybackSync</ID>
@@ -26,8 +26,7 @@
     <ID>CyclomaticComplexMethod:DownloadWorker.kt:DownloadWorker$override suspend fun doWork: Result</ID>
     <ID>CyclomaticComplexMethod:ElasticSwipeBox.kt:@Composable fun ElasticSwipeBox</ID>
     <ID>CyclomaticComplexMethod:EmbeddingMatcher.kt:EmbeddingMatcher$suspend fun match: EmbeddingRepository.Match?</ID>
-    <ID>CyclomaticComplexMethod:HomeScreen.kt:@Composable fun HomeScreen</ID>
-    <ID>CyclomaticComplexMethod:HomeScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun HomeScreen</ID>
+    <ID>CyclomaticComplexMethod:HomeScreen.kt:@Composable private fun HomePage</ID>
     <ID>CyclomaticComplexMethod:Id3Lyrics.kt:Id3Lyrics$fun read: FileLyrics?</ID>
     <ID>CyclomaticComplexMethod:Id3Lyrics.kt:Id3Lyrics$internal fun decodeSylt: List&lt;LyricLine&gt;</ID>
     <ID>CyclomaticComplexMethod:InboxDropBubble.kt:@Composable internal fun ConversationDropMessage</ID>
@@ -52,7 +51,7 @@
     <ID>CyclomaticComplexMethod:PlayerSheetContent.kt:@Composable internal fun PlayerSheetContent</ID>
     <ID>CyclomaticComplexMethod:PlayerSheetGestures.kt:@Composable internal fun Modifier.sheetDraggable: Modifier</ID>
     <ID>CyclomaticComplexMethod:PlaylistImportScreen.kt:@Composable fun PlaylistImportScreen</ID>
-    <ID>CyclomaticComplexMethod:PlaylistScreen.kt:@Composable fun PlaylistScreen</ID>
+    <ID>CyclomaticComplexMethod:PlaylistScreen.kt:@Composable private fun PlaylistPage</ID>
     <ID>CyclomaticComplexMethod:QueueOpenGesture.kt:@Composable internal fun Modifier.swipeUpToOpenQueue: Modifier</ID>
     <ID>CyclomaticComplexMethod:RankRow.kt:@Composable internal fun RankRow</ID>
     <ID>CyclomaticComplexMethod:ReplayPalette.kt:@Composable @ReadOnlyComposable internal fun replayPaletteFor: ReplayPalette</ID>
@@ -647,12 +646,12 @@
     <ID>LongMethod:AgroPairingDialog.kt:@Composable internal fun AgroPairingDialog</ID>
     <ID>LongMethod:AgroPairingForm.kt:@Composable internal fun AgroPairingForm</ID>
     <ID>LongMethod:AlbumHero.kt:@Composable internal fun AlbumHero</ID>
-    <ID>LongMethod:AlbumScreen.kt:@Composable fun AlbumScreen</ID>
+    <ID>LongMethod:AlbumScreen.kt:@Composable private fun AlbumPage</ID>
     <ID>LongMethod:AppEvents.kt:@Composable internal fun AppEvents</ID>
     <ID>LongMethod:AppearanceTab.kt:internal fun LazyListScope.appearanceTab</ID>
     <ID>LongMethod:ArtistHero.kt:@Composable internal fun ArtistHero</ID>
     <ID>LongMethod:ArtistPageSections.kt:internal fun LazyListScope.artistPageSections</ID>
-    <ID>LongMethod:ArtistScreen.kt:@Composable internal fun ArtistScreen</ID>
+    <ID>LongMethod:ArtistScreen.kt:@Composable private fun ArtistPageContent</ID>
     <ID>LongMethod:BackupPassphraseDialog.kt:@Composable internal fun BackupPassphraseDialog</ID>
     <ID>LongMethod:BackupSection.kt:@Composable internal fun BackupSection</ID>
     <ID>LongMethod:BlendBanner.kt:@Composable internal fun BlendBanner</ID>
@@ -675,8 +674,7 @@
     <ID>LongMethod:HistoryStage.kt:@Composable internal fun HistoryStage</ID>
     <ID>LongMethod:HomeEditBar.kt:@Composable internal fun HomeEditBar</ID>
     <ID>LongMethod:HomeFeed.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun HomeFeed</ID>
-    <ID>LongMethod:HomeScreen.kt:@Composable fun HomeScreen</ID>
-    <ID>LongMethod:HomeScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun HomeScreen</ID>
+    <ID>LongMethod:HomeScreen.kt:@Composable private fun HomePage</ID>
     <ID>LongMethod:HomeShelves.kt:internal fun LazyListScope.homeSection</ID>
     <ID>LongMethod:ImportTrackSelector.kt:@Composable fun ImportTrackSelector</ID>
     <ID>LongMethod:InboxDropBubble.kt:@Composable internal fun ConversationDropMessage</ID>
@@ -719,7 +717,7 @@
     <ID>LongMethod:PlaylistActionsSheet.kt:@Composable fun PlaylistActionsSheet</ID>
     <ID>LongMethod:PlaylistImportHeroCard.kt:@Composable internal fun PlaylistImportHeroCard</ID>
     <ID>LongMethod:PlaylistImportScreen.kt:@Composable fun PlaylistImportScreen</ID>
-    <ID>LongMethod:PlaylistScreen.kt:@Composable fun PlaylistScreen</ID>
+    <ID>LongMethod:PlaylistScreen.kt:@Composable private fun PlaylistPage</ID>
     <ID>LongMethod:PlaylistShareHost.kt:@Composable internal fun PlaylistShareHost: PlaylistShareActions</ID>
     <ID>LongMethod:PlaylistShareSheet.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun PlaylistShareSheet</ID>
     <ID>LongMethod:PlaylistSheetOption.kt:@Composable internal fun SheetOption</ID>

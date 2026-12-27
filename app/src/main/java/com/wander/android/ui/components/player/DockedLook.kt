@@ -1,26 +1,22 @@
 package com.wander.android.ui.components.player
 
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.dp
 import com.wander.android.ui.bar.BarMotion
+import com.wander.android.ui.components.MiniLook
 
 /**
- * How much of the docked player's line shows. It fades as a finger pulls it down onto the tabs, and
- * comes back once it has risen clear of them.
+ * How the docked player shows as the player opens [progress] of the way over it. It comes and goes
+ * with its card on the [bar]. Its cover holds on until the travelling one is whole over it: the two
+ * are one picture in one place, so the cover's fade seems to fill in.
  */
-@Composable
-internal fun rememberDockedLook(bar: BarMotion, sheetState: PlayerSheetState): () -> Float {
-    val way = with(LocalDensity.current) { PulledAway.toPx() }
-    return remember(bar, sheetState, way) {
-        {
-            val pulled = sheetState.pulledDown / way
-            val sunk = (1f - bar.music) * 2f
-            (1f - maxOf(pulled, sunk)).coerceIn(0f, 1f)
-        }
-    }
-}
+internal fun dockedLook(bar: BarMotion, progress: () -> Float, swipe: () -> Float) = MiniLook(
+    content = { bar.strip * (1f - smoothStep(progress(), 0f, STRIP_GONE)) },
+    cover = { bar.strip * (1f - smoothStep(progress(), COVER_TAKEN_OVER, COVER_GONE)) },
+    swipe = swipe
+)
 
-/** About where the line is when letting go of it puts the player away. */
-private val PulledAway = 40.dp
+/** How much of the travelling cover shows: none at rest, where the strip draws its own. */
+internal fun travellingCoverAlpha(progress: Float): Float = smoothStep(progress, 0f, COVER_TAKEN_OVER)
+
+private const val COVER_TAKEN_OVER = 0.08f
+private const val COVER_GONE = 0.25f
+private const val STRIP_GONE = 0.30f

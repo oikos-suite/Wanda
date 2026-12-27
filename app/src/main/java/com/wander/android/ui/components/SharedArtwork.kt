@@ -11,7 +11,6 @@ import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.material3.MaterialTheme
@@ -29,7 +28,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import com.wander.android.ui.theme.within
@@ -61,8 +59,8 @@ fun albumArtKey(albumId: String): String = "art:album:$albumId"
 /** The same, for a playlist's cover. */
 fun playlistArtKey(playlistId: String): String = "art:playlist:$playlistId"
 
-/** A card's corner, as a share of its shorter side: close to `MaterialShapes.Square` at rest. */
-const val CARD_ARTWORK_CORNER = 0.15f
+/** A card's corner, as a share of its shorter side. */
+const val CARD_ARTWORK_CORNER = 0.11f
 
 /** A hero runs edge to edge: square corners. */
 const val HERO_ARTWORK_CORNER = 0f
@@ -78,11 +76,6 @@ const val HERO_ARTWORK_CORNER = 0f
  *   end's) to [travelCorner] (the other end's) with the page's own transition, so both ends draw
  *   the same corner at every frame. Clipping to the card's own shape instead flew its press morph,
  *   half way to a circle at the moment of the tap, and grew it to the hero's size.
- * - Where one end is a hero ([HERO_ARTWORK_CORNER]), the hero's title sheet rises over its foot.
- *   The cover flies over the whole page, so a sheet drawn under it vanished as the cover landed,
- *   and one drawn over it hid the cover for most of its trip. Instead the flight cuts the sheet's
- *   rounded top out of its own foot, growing as it nears the hero ([CornerClip]): it lands
- *   exactly into the frame the sheet leaves for it, with the sheet fading in with its page.
  * - Both ends are laid out at the moving size, not scaled, so a card's corners are not blown up
  *   with it; each picture fades quickly to the other.
  * - The bounds move on the scheme's own springs, flying home faster than out ([flightTransform]).
@@ -114,10 +107,6 @@ fun Modifier.sharedArtwork(key: String?, restingCorner: Float, travelCorner: Flo
     }
     val clip = remember { CornerClip() }
     clip.fraction = { corner }
-    // How far toward the hero the flight is, where one end is a hero: 0 at the other end, 1 there.
-    val widest = maxOf(restingCorner, travelCorner)
-    val heroEnd = minOf(restingCorner, travelCorner) == HERO_ARTWORK_CORNER && widest > 0f
-    clip.heroness = if (heroEnd) ({ 1f - corner / widest }) else ({ 0f })
     val effects = motion.fastEffectsSpec<Float>()
     val flight = remember(motion) { flightTransform(motion) }
     return if (!claimed) {
@@ -151,17 +140,11 @@ private fun flightTransform(motion: MotionScheme): BoundsTransform {
     return BoundsTransform { initial, target -> if (target.width < initial.width) home else out }
 }
 
-/**
- * A rounded rectangle over the moving bounds, its corner a share of their shorter side, less the
- * hero sheet's rounded top across its foot, [heroness] of the way to the sheet's full rise.
- */
+/** A rounded rectangle over the moving bounds, its corner a share of their shorter side. */
 @OptIn(ExperimentalSharedTransitionApi::class)
 private class CornerClip : SharedTransitionScope.OverlayClip {
     var fraction: () -> Float = { 0f }
-    var heroness: () -> Float = { 0f }
     private val card = Path()
-    private val sheet = Path()
-    private val path = Path()
 
     override fun getClipPath(
         sharedContentState: SharedTransitionScope.SharedContentState,
@@ -172,31 +155,28 @@ private class CornerClip : SharedTransitionScope.OverlayClip {
         val radius = bounds.minDimension * fraction().coerceIn(0f, 0.5f)
         card.reset()
         card.addRoundRect(RoundRect(bounds, CornerRadius(radius)))
-        // Cubed: only the last stretch toward the hero cuts anything, so a cover still card-sized
-        // is never eaten by a sheet's worth of rise.
-        val share = heroness().coerceIn(0f, 1f).let { it * it * it }
-        if (share <= 0f) return card
-        val rise = minOf(with(density) { HeroSheetOverlap.toPx() }, bounds.height * MAX_CUT) * share
-        val top = with(density) { HeroSheetCorner.toPx() } * share
-        sheet.reset()
-        sheet.addRoundRect(
-            RoundRect(
-                left = bounds.left,
-                top = bounds.bottom - rise,
-                right = bounds.right,
-                bottom = bounds.bottom + top,
-                topLeftCornerRadius = CornerRadius(top),
-                topRightCornerRadius = CornerRadius(top)
-            )
-        )
-        path.reset()
-        path.op(card, sheet, PathOperation.Difference)
-        return path
+        return card
     }
 }
 
-/** The most of a flying cover's height the sheet's cut may take: a sheet's rise over a hero. */
-private const val MAX_CUT = 0.12f
+/**
+ * How far a hero has landed on its page, 0 to 1, read as it draws: what makes it part of the page
+ * (its foot melting into it) comes as the cover does, not on a card still in the air.
+ */
+@Composable
+internal fun rememberHeroLanding(): () -> Float {
+    val destination = LocalDestinationScope.current ?: return { 1f }
+    val carried = rememberBackSwipe().carries(destination.transition)
+    val motion = MaterialTheme.motionScheme
+    val landed = destination.transition.animateFloat(
+        transitionSpec = { motion.defaultEffectsSpec() },
+        label = "heroLanding"
+    ) { state ->
+        // On a back swipe the page is a card, and the cover stays part of it.
+        if (state == EnterExitState.Visible || carried) 1f else 0f
+    }
+    return remember(landed) { { landed.value } }
+}
 
 /**
  * Keeps this above a travelling cover: the top bar's back button, which a cover landing in the

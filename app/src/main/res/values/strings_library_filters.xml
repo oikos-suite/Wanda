@@ -9,8 +9,6 @@
     <string name="library_filter_recent">Recent</string>
     <!-- Artists: only the ones this account follows. -->
     <string name="library_filter_followed">Followed</string>
-    <!-- The other half of the Artists pair: every artist in the library, against those followed -->
-    <string name="library_filter_all_artists">Library</string>
     <string name="library_followed_new">New</string>
     <plurals name="library_followed_count">
         <item quantity="one">%d artist followed</item>
@@ -24,8 +22,6 @@
     <string name="library_filter_in_progress">In progress</string>
     <string name="library_filter_unplayed">Unplayed</string>
 
-    <!-- The source chip leading the filter row, and its menu's first item. -->
-    <string name="library_source_chip_all">All</string>
     <string name="library_source_all">All sources</string>
 
     <!-- The Artists sort button's alphabetical order. -->

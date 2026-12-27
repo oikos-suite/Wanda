@@ -32,7 +32,7 @@ import com.wander.android.ui.components.ScrollToTopOnReselect
 import com.wander.android.ui.components.SkeletonRow
 import com.wander.android.ui.components.arrives
 import com.wander.android.ui.components.fastScrollLetter
-import com.wander.android.ui.components.groupedListItem
+import com.wander.android.ui.components.flatListItem
 import com.wander.android.ui.components.nestedListInset
 import com.wander.android.ui.components.selection.SelectedTrack
 import com.wander.android.ui.components.selection.TrackSelectionState
@@ -98,7 +98,7 @@ internal fun PagedTrackList(
                 key = tracks.itemKey { it.id },
                 contentType = tracks.itemContentType { "track" }
             ) { index ->
-                val position = Modifier.groupedListItem(index, tracks.itemCount)
+                val position = Modifier.flatListItem()
                 // A placeholder: this row's page is still loading, typically right after a jump.
                 val track = tracks[index]
                 if (track == null) {
@@ -157,7 +157,7 @@ internal fun trackLetter(sort: LibrarySort?): ((UnifiedTrack) -> String?)? = whe
 
 /**
  * The Tracks section: the whole library paged from the database — or, with Liked or Offline on,
- * that slice of it read whole into a [TrackList] in the same order. Under its count and order.
+ * that slice of it read whole into a [TrackList] in the same order.
  */
 @Composable
 internal fun AllTracksPage(
@@ -174,10 +174,9 @@ internal fun AllTracksPage(
     val sort = sorts[LibraryTab.TRACKS]
     Column(modifier = Modifier.fillMaxSize()) {
         if (views[LibraryTab.TRACKS] == LibraryView.MAP) {
-            SoundMapSection(contentPadding, browse)
+            SoundMapSection(contentPadding)
         } else if (LibraryFilter.LIKED in filters || LibraryFilter.OFFLINE in filters) {
             val filtered by browse.filteredTracks.collectAsStateWithLifecycle()
-            LibraryListHeader(LibraryTab.TRACKS, trackCount(filtered.size), browse)
             TrackList(
                 filtered, EmptyText.filtered(filters), isSyncing, contentPadding, viewModel, onLongPress, selection,
                 letterFor = trackLetter(sort),
@@ -186,8 +185,6 @@ internal fun AllTracksPage(
             )
         } else {
             val tracks = browse.tracks.collectAsLazyPagingItems()
-            val count by browse.trackCount.collectAsStateWithLifecycle()
-            LibraryListHeader(LibraryTab.TRACKS, trackCount(count), browse)
             PagedTrackList(
                 tracks, isSyncing, contentPadding,
                 onPlay = browse::playFromLibrary,
@@ -202,7 +199,7 @@ internal fun AllTracksPage(
 
 /** The map, under a count of the songs on it and of those still waiting to be measured. */
 @Composable
-private fun SoundMapSection(contentPadding: PaddingValues, browse: LibraryBrowseViewModel) {
+private fun SoundMapSection(contentPadding: PaddingValues) {
     val map: SoundMapViewModel = hiltViewModel()
     val state by map.state.collectAsStateWithLifecycle()
     val placed = pluralStringResource(R.plurals.soundmap_count, state.points.size, state.points.size)
@@ -211,9 +208,6 @@ private fun SoundMapSection(contentPadding: PaddingValues, browse: LibraryBrowse
     } else {
         placed
     }
-    LibraryListHeader(LibraryTab.TRACKS, count.takeUnless { state.isLoading }, browse, sortable = false)
+    LibraryListNote(count.takeUnless { state.isLoading })
     SoundMapPage(contentPadding, map)
 }
-
-@Composable
-private fun trackCount(count: Int): String = pluralStringResource(R.plurals.library_track_count, count, count)

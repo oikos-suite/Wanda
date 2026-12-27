@@ -33,7 +33,6 @@ import com.wander.android.ui.components.addressKeyboard
 import com.wander.android.ui.components.identifierKeyboard
 import com.wander.android.ui.components.secretKeyboard
 import com.wander.android.ui.components.secretTransformation
-import com.wander.android.ui.components.staticPageGlow
 import com.wander.android.ui.components.text
 
 @Composable
@@ -47,7 +46,7 @@ fun NavidromeLoginScreen(
         if (state.isSignedIn) onDone()
     }
 
-    Column(modifier = Modifier.fillMaxSize().staticPageGlow().safeDrawingPadding().padding(bottom = 12.dp)) {
+    Column(modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(bottom = 12.dp)) {
         Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             LoginHeader(
                 icon = Icons.Rounded.Cloud,

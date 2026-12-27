@@ -11,12 +11,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,7 +24,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.lerp
@@ -69,13 +67,13 @@ internal fun SubPageHeader(
         if (glass != null) HeaderGlassBar(glass) { lift }
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
             modifier = Modifier
                 .fillMaxWidth()
                 .then(if (glass == null) Modifier.solidBar { lift } else Modifier)
-                .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp)
+                .padding(start = 8.dp, end = 16.dp, top = 12.dp, bottom = 8.dp)
         ) {
-            RoundBackButton(onClick = onBack, icon = backIcon, label = backLabel)
+            PageBackButton(onClick = onBack, icon = backIcon, label = backLabel)
             Column(modifier = Modifier.weight(1f)) {
                 FittedText(
                     text = title,
@@ -124,24 +122,16 @@ private fun Modifier.solidBar(lift: () -> Float): Modifier {
     }
 }
 
-/** Back, or close, as a 48 dp tonal circle: the menus' round button, used on every pushed page. */
+/** Back, or close, on every pushed page: a plain arrow, whose glyph lines up with the page's text. */
 @Composable
-internal fun RoundBackButton(
+internal fun PageBackButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     icon: ImageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-    label: String = stringResource(R.string.common_back),
-    container: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
-    content: Color = MaterialTheme.colorScheme.onSurface
+    label: String = stringResource(R.string.common_back)
 ) {
-    Surface(
-        onClick = onClick,
-        shape = CircleShape,
-        color = container,
-        contentColor = content,
-        modifier = modifier.size(48.dp)
-    ) {
-        Icon(icon, contentDescription = label, modifier = Modifier.padding(12.dp))
+    IconButton(onClick = onClick, modifier = modifier) {
+        Icon(icon, contentDescription = label)
     }
 }
 

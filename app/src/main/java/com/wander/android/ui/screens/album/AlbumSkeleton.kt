@@ -43,7 +43,7 @@ internal fun AlbumSkeleton(contentPadding: PaddingValues, modifier: Modifier = M
 @Composable
 private fun HeaderSkeleton() {
     Column(modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
-        ImmersiveHeroSkeleton(aspect = CoverAspect)
+        ImmersiveHeroSkeleton()
         HeroConnectedSkeleton(count = ALBUM_ACTION_COUNT)
     }
 }

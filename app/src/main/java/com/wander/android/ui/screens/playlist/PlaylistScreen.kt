@@ -22,6 +22,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wander.android.R
 import com.wander.android.data.model.SourceType
+import com.wander.android.data.model.UnifiedPlaylist
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.data.repository.sharedplaylist.SharedSyncState
 import com.wander.android.ui.components.AddToPlaylistHost
@@ -35,14 +36,14 @@ import com.wander.android.ui.components.glassSource
 import com.wander.android.ui.components.listInset
 import com.wander.android.ui.components.playlistArtKey
 import com.wander.android.ui.components.rememberCollapsingTitleState
-import com.wander.android.ui.components.rememberScrollFromTop
 import com.wander.android.ui.components.selection.TrackSelectionBar
 import com.wander.android.ui.components.selection.rememberTrackSelectionState
 import com.wander.android.ui.screens.album.AlbumSkeleton
 import com.wander.android.ui.screens.album.DetailRefreshBox
-import com.wander.android.ui.screens.album.HeroTitleMaxLines
+import com.wander.android.ui.screens.album.HERO_TITLE_MAX_LINES
 import com.wander.android.ui.screens.playlist.blend.BlendBanner
-import com.wander.android.ui.theme.heroTitle
+import com.wander.android.ui.theme.CoverPageTheme
+import com.wander.android.ui.theme.pageTitle
 
 @Composable
 fun PlaylistScreen(
@@ -55,6 +56,32 @@ fun PlaylistScreen(
 ) {
     val playlist by viewModel.playlist.collectAsStateWithLifecycle()
     val tracks by viewModel.tracks.collectAsStateWithLifecycle()
+    val artwork = playlist?.coverArtUrl ?: tracks.firstNotNullOfOrNull { it.artworkUrl }
+    CoverPageTheme(artwork) {
+        PlaylistPage(
+            playlist, tracks, artwork, contentPadding,
+            PlaylistRoutes(onBack, onOpenArtist, onOpenAlbum, onOpenPlaylist), viewModel
+        )
+    }
+}
+
+/** Where the playlist's page leads. */
+private class PlaylistRoutes(
+    val onBack: () -> Unit,
+    val onOpenArtist: (String, String?) -> Unit,
+    val onOpenAlbum: (String) -> Unit,
+    val onOpenPlaylist: (String) -> Unit
+)
+
+@Composable
+private fun PlaylistPage(
+    playlist: UnifiedPlaylist?,
+    tracks: List<UnifiedTrack>,
+    artwork: String?,
+    contentPadding: PaddingValues,
+    routes: PlaylistRoutes,
+    viewModel: PlaylistViewModel
+) {
     val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
     val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
     val loadError by viewModel.loadError.collectAsStateWithLifecycle()
@@ -62,10 +89,12 @@ fun PlaylistScreen(
     val sharedViewModel: SharedPlaylistViewModel = hiltViewModel()
     val shared by sharedViewModel.state.collectAsStateWithLifecycle()
     var actionsFor by remember { mutableStateOf<IndexedValue<UnifiedTrack>?>(null) }
+    var showsMore by remember { mutableStateOf(false) }
+    var isReordering by rememberSaveable { mutableStateOf(false) }
     var editingDetails by remember { mutableStateOf(false) }
     var filter by rememberSaveable { mutableStateOf("") }
 
-    LaunchedEffect(sharedViewModel) { sharedViewModel.left.collect { onBack() } }
+    LaunchedEffect(sharedViewModel) { sharedViewModel.left.collect { routes.onBack() } }
 
     val listState = rememberLazyListState()
     val titleState = rememberCollapsingTitleState(listState)
@@ -73,7 +102,7 @@ fun PlaylistScreen(
     val addToPlaylist = AddToPlaylistHost()
     val selection = rememberTrackSelectionState()
 
-    val shareActions = PlaylistShareHost(playlist, tracks, onOpenPlaylist)
+    val shareActions = PlaylistShareHost(playlist, tracks, routes.onOpenPlaylist)
 
     val reorder = rememberPlaylistReorder(listState, tracks) { from, to ->
         val current = playlist ?: return@rememberPlaylistReorder false
@@ -82,6 +111,24 @@ fun PlaylistScreen(
         }
     }
     val canMove = playlist?.let(sharedViewModel::canMove) == true && filter.isBlank()
+
+    val title = playlist?.name ?: stringResource(R.string.playlist_fallback_title)
+
+    if (showsMore) {
+        PlaylistMoreSheet(
+            title = title,
+            subtitle = playlistFacts(playlist, tracks),
+            artworkUrl = artwork,
+            actions = PlaylistMoreActions(
+                onPlayNext = viewModel::playAllNext,
+                onQueue = viewModel::queueAll,
+                share = shareActions,
+                onEditDetails = { editingDetails = true }.takeIf { viewModel.canEditDetails() },
+                onReorder = { isReordering = true }.takeIf { canMove && !isReordering && tracks.size > 1 }
+            ),
+            onDismiss = { showsMore = false }
+        )
+    }
 
     playlist?.takeIf { editingDetails }?.let { current ->
         PlaylistDetailsDialog(
@@ -102,9 +149,9 @@ fun PlaylistScreen(
             viewModel = viewModel,
             sharedViewModel = sharedViewModel,
             addToPlaylist = addToPlaylist,
-            onOpenArtist = onOpenArtist,
+            onOpenArtist = routes.onOpenArtist,
             onDismiss = { actionsFor = null },
-            onOpenAlbum = onOpenAlbum,
+            onOpenAlbum = routes.onOpenAlbum,
             onSelect = { playlistEntries(tracks).getOrNull(index)?.let { selection.toggle(it.selectionItem()) } }
         )
     }
@@ -112,9 +159,7 @@ fun PlaylistScreen(
     DetailRefreshBox(
         isRefreshing = isRefreshing,
         onRefresh = viewModel::pullToRefresh,
-        topInset = contentPadding.calculateTopPadding(),
-        artworkUrl = playlist?.coverArtUrl ?: tracks.firstNotNullOfOrNull { it.artworkUrl },
-        scrolled = rememberScrollFromTop(listState)
+        topInset = contentPadding.calculateTopPadding()
     ) {
         val phase = when {
             playlist != null || tracks.isNotEmpty() -> PagePhase.PAGE
@@ -152,9 +197,11 @@ fun PlaylistScreen(
                                     playlist = playlist,
                                     tracks = tracks,
                                     shareActions = shareActions,
+                                    artworkUrl = artwork,
                                     titleState = titleState,
                                     onPlay = viewModel::playAll,
                                     onShuffle = viewModel::shuffle,
+                                    onMore = { showsMore = true },
                                     sharedKey = playlistArtKey(viewModel.playlistId)
                                 )
                             }
@@ -173,7 +220,7 @@ fun PlaylistScreen(
 
                             shared?.takeIf { it.isBlend }?.let { state ->
                                 item(key = "blend", contentType = "blend") {
-                                    BlendBanner(agroId = state.agroId, onLeft = onBack)
+                                    BlendBanner(agroId = state.agroId, onLeft = routes.onBack)
                                 }
                             }
 
@@ -210,8 +257,14 @@ fun PlaylistScreen(
                                 }
                             }
 
+                            if (isReordering) {
+                                item(key = "reorder", contentType = "reorder") {
+                                    PlaylistReorderBar(onDone = { isReordering = false }, Modifier.animateItem())
+                                }
+                            }
+
                             playlistTrackRows(
-                                rows, playlist, reorder, canMove, importWork.isRunning,
+                                rows, playlist, reorder, canMove && isReordering, importWork.isRunning,
                                 viewModel, sharedViewModel, selection
                             ) { actionsFor = it }
                         }
@@ -222,16 +275,15 @@ fun PlaylistScreen(
 
         CompactHeroTopBar(
             titleState = titleState,
-            onBack = onBack,
-            title = playlist?.name ?: stringResource(R.string.playlist_fallback_title),
+            onBack = routes.onBack,
+            title = title,
+            hasPicture = artwork != null,
             onPlay = viewModel::playAll,
-            heroTitleStyle = MaterialTheme.typography.heroTitle,
-            heroTitleMaxLines = HeroTitleMaxLines,
+            heroTitleStyle = MaterialTheme.typography.pageTitle(title),
+            heroTitleMaxLines = HERO_TITLE_MAX_LINES,
             topInset = contentPadding.calculateTopPadding(),
             modifier = Modifier.align(Alignment.TopStart)
-        ) {
-            PlaylistOverflow(onEditDetails = { editingDetails = true }.takeIf { viewModel.canEditDetails() })
-        }
+        )
         TrackSelectionBar(
             selection = selection,
             addToPlaylist = addToPlaylist,

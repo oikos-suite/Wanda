@@ -1,12 +1,12 @@
 package com.wander.android.ui.screens.player.face
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -14,10 +14,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -36,11 +39,13 @@ import com.wander.android.ui.screens.player.lyrics.LyricSheet
 import com.wander.android.ui.screens.player.lyrics.LyricsClock
 import com.wander.android.ui.screens.player.lyrics.rememberLyricSheet
 import com.wander.android.ui.theme.LocalReducedMotion
+import com.wander.android.ui.theme.within
+import kotlin.math.roundToInt
 
 /**
  * The words being sung, written straight on the page under the song's name, with the next line
- * waiting under them; a tap opens them all. A song whose words nothing times leaves the place empty,
- * rather than moving the title from one song to the next.
+ * waiting under them; a tap opens them all. A song whose words nothing times has no such place at
+ * all: the cover takes that room, on a spring, once it is known.
  */
 @Composable
 internal fun SungLine(
@@ -52,10 +57,28 @@ internal fun SungLine(
     modifier: Modifier = Modifier,
     onOpen: () -> Unit
 ) {
-    val place = with(LocalDensity.current) { PlaceHeight.toDp() }
-    BoxWithConstraints(modifier.fillMaxWidth().padding(horizontal = 12.dp).height(place)) {
+    val place = with(LocalDensity.current) { PlaceHeight.toDp() } + UnderTitle
+    val isTimed = lyrics.syncType() != LyricsSyncType.NONE
+    // From one song to the next, the place stays what it was until the words have been looked for.
+    var hasPlace by remember { mutableStateOf(isTimed) }
+    if (lyrics != LyricsState.Loading) hasPlace = isTimed
+    val room = animateFloatAsState(
+        if (hasPlace) 1f else 0f,
+        MaterialTheme.motionScheme.defaultSpatialSpec<Float>().within(HALF_A_PIXEL),
+        label = "sungLinePlace"
+    )
+    BoxWithConstraints(
+        modifier
+            .fillMaxWidth()
+            .layout { measurable, constraints ->
+                val whole = place.roundToPx()
+                val line = measurable.measure(constraints.copy(minHeight = whole, maxHeight = whole))
+                layout(line.width, (whole * room.value.coerceAtLeast(0f)).roundToInt()) { line.place(0, 0) }
+            }
+            .padding(start = 12.dp, top = UnderTitle, end = 12.dp)
+    ) {
         val lines = (lyrics as? LyricsState.Present)?.lyrics?.lines.orEmpty()
-        if (lines.isEmpty() || lyrics.syncType() == LyricsSyncType.NONE) return@BoxWithConstraints
+        if (lines.isEmpty() || !isTimed) return@BoxWithConstraints
         val inset = 12.dp
         val sheet = rememberLyricSheet(
             lines = lines,
@@ -125,3 +148,9 @@ private const val FURTHEST_ROLL = 1.5f
 
 /** A line and the next in small, or a long line on two rows. */
 private val PlaceHeight = 72.sp
+
+/** Between the song's name and the words. */
+private val UnderTitle = 18.dp
+
+/** Of that place's height. */
+private const val HALF_A_PIXEL = 0.002f

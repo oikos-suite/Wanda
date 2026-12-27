@@ -23,7 +23,7 @@ import com.wander.android.data.sources.agro.AgroSharedListing
 import com.wander.android.data.sources.agro.PlaylistRole
 import com.wander.android.ui.components.ConfirmRequest
 import com.wander.android.ui.components.SkeletonRow
-import com.wander.android.ui.components.groupedListItem
+import com.wander.android.ui.components.flatListItem
 import com.wander.android.ui.components.text
 
 /** Which playlists the tab is showing. */
@@ -69,7 +69,7 @@ internal fun LazyListScope.sharedWithMeItems(
                     onClick = { onOpen(listing) },
                     // Long press to leave a blend, end one of your own, or unfollow.
                     onLongPress = { onRemove(listing) }.takeIf { listing.isRemovable },
-                    modifier = Modifier.animateItem().groupedListItem(index, state.items.size)
+                    modifier = Modifier.animateItem().flatListItem()
                 )
             }
         }

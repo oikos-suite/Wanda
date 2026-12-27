@@ -95,7 +95,13 @@ private const val PALETTE_SIZE = 128
 // ---------------------------------------------------------------------------
 
 /** What the outermost [CoverTintedTheme] started from, for the ones nested inside it. */
-internal class TintRoot(val untinted: ColorScheme, val seed: Color?, val amoled: Boolean)
+internal class TintRoot(
+    val untinted: ColorScheme,
+    val seed: Color?,
+    val amoled: Boolean,
+    /** Covers colour the app at all: the user's own setting. */
+    val followsCovers: Boolean
+)
 
 internal val LocalTintRoot = staticCompositionLocalOf<TintRoot?> { null }
 
@@ -118,17 +124,19 @@ fun CoverTintedTheme(
     base: ColorScheme,
     dark: Boolean,
     amoled: Boolean,
+    followsCovers: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val root = LocalTintRoot.current
     val untinted = root?.untinted ?: base
     val seed = seedColor ?: root?.seed
     val black = amoled || root?.amoled == true
+    val follows = root?.followsCovers ?: followsCovers
     val scheme = remember(untinted, seed, black, dark) {
         val tinted = seed?.let { untinted.tintedByCover(it, dark) } ?: untinted
         if (black && dark) tinted.toAmoled() else tinted
     }
-    val tintRoot = remember(untinted, seed, black) { TintRoot(untinted, seed, black) }
+    val tintRoot = remember(untinted, seed, black, follows) { TintRoot(untinted, seed, black, follows) }
 
     MaterialExpressiveTheme(
         colorScheme = scheme,

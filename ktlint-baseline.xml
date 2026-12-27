@@ -1092,10 +1092,6 @@
     <file name="app/src/main/java/com/wander/android/ui/components/SyncOfferSheet.kt">
         <error line="87" column="121" source="standard:max-line-length" />
     </file>
-    <file name="app/src/main/java/com/wander/android/ui/components/TrackRow.kt">
-        <error line="221" column="121" source="standard:max-line-length" />
-        <error line="229" column="19" source="standard:property-naming" />
-    </file>
     <file name="app/src/main/java/com/wander/android/ui/components/TrackSheetPageIndicator.kt">
         <error line="23" column="20" source="standard:property-naming" />
         <error line="24" column="20" source="standard:property-naming" />
@@ -1204,33 +1200,17 @@
     <file name="app/src/main/java/com/wander/android/ui/navigation/SettingsNavGraph.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
-    <file name="app/src/main/java/com/wander/android/ui/screens/album/AlbumHero.kt">
-        <error line="150" column="20" source="standard:property-naming" />
-        <error line="153" column="20" source="standard:property-naming" />
-    </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/artist/ArtistBio.kt">
         <error line="70" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/artist/ArtistCatalogLoader.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
-    <file name="app/src/main/java/com/wander/android/ui/screens/artist/ArtistHero.kt">
-        <error line="150" column="20" source="standard:property-naming" />
-        <error line="153" column="20" source="standard:property-naming" />
-    </file>
-    <file name="app/src/main/java/com/wander/android/ui/screens/artist/ArtistPageSections.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-        <error line="34" column="20" source="standard:property-naming" />
-    </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/artist/ArtistPlaybackCoordinator.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/artist/ArtistViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-    </file>
-    <file name="app/src/main/java/com/wander/android/ui/screens/home/DiscoverMasonryShelf.kt">
-        <error line="134" column="19" source="standard:property-naming" />
-        <error line="137" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/home/ExtraShelves.kt">
         <error line="31" column="121" source="standard:max-line-length" />
@@ -1242,10 +1222,6 @@
         <error line="37" column="121" source="standard:max-line-length" />
         <error line="38" column="121" source="standard:max-line-length" />
         <error line="112" column="121" source="standard:max-line-length" />
-    </file>
-    <file name="app/src/main/java/com/wander/android/ui/screens/home/FeaturedHeroShelf.kt">
-        <error line="207" column="19" source="standard:property-naming" />
-        <error line="210" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/home/HomeSection.kt">
         <error line="12" column="5" source="standard:spacing-between-declarations-with-comments" />
@@ -1278,19 +1254,6 @@
     <file name="app/src/main/java/com/wander/android/ui/screens/home/HomeUiState.kt">
         <error line="36" column="19" source="standard:wrapping" />
     </file>
-    <file name="app/src/main/java/com/wander/android/ui/screens/home/HomeViewModel.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-        <error line="85" column="121" source="standard:max-line-length" />
-        <error line="87" column="121" source="standard:max-line-length" />
-        <error line="153" column="121" source="standard:max-line-length" />
-    </file>
-    <file name="app/src/main/java/com/wander/android/ui/screens/home/HorizontalTrackCard.kt">
-        <error line="114" column="19" source="standard:property-naming" />
-    </file>
-    <file name="app/src/main/java/com/wander/android/ui/screens/home/LargeCardShelf.kt">
-        <error line="136" column="19" source="standard:property-naming" />
-        <error line="139" column="19" source="standard:property-naming" />
-    </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/home/QuickPicksHeader.kt">
         <error line="229" column="19" source="standard:property-naming" />
     </file>
@@ -1298,9 +1261,6 @@
         <error line="107" column="19" source="standard:property-naming" />
         <error line="108" column="19" source="standard:property-naming" />
         <error line="109" column="19" source="standard:property-naming" />
-    </file>
-    <file name="app/src/main/java/com/wander/android/ui/screens/home/TrackPagerShelf.kt">
-        <error line="21" column="11" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/home/customize/AddShelfSheet.kt">
         <error line="65" column="121" source="standard:max-line-length" />
@@ -1856,14 +1816,6 @@
     </file>
     <file name="app/src/main/java/com/wander/android/ui/theme/Color.kt">
         <error line="112" column="1" source="standard:no-consecutive-blank-lines" />
-    </file>
-    <file name="app/src/main/java/com/wander/android/ui/theme/ExpressiveType.kt">
-        <error line="19" column="121" source="standard:max-line-length" />
-        <error line="23" column="121" source="standard:max-line-length" />
-        <error line="34" column="121" source="standard:max-line-length" />
-        <error line="38" column="121" source="standard:max-line-length" />
-        <error line="68" column="121" source="standard:max-line-length" />
-        <error line="71" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/test/java/com/wander/android/AgroPlaylistTest.kt">
         <error line="72" column="121" source="standard:max-line-length" />

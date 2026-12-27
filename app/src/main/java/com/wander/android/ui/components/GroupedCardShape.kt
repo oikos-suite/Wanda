@@ -51,3 +51,6 @@ fun Modifier.groupedListItem(index: Int, count: Int, horizontalInset: Dp = 16.dp
         .clip(morph.shape(index, count))
         .background(MaterialTheme.colorScheme.surfaceContainer)
 }
+
+/** One row of a list that lies flat on its page: its cover lines up with the page's title. */
+internal fun Modifier.flatListItem(): Modifier = padding(horizontal = 4.dp)

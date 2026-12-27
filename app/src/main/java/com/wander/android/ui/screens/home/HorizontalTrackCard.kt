@@ -28,14 +28,14 @@ import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.Artwork
 import com.wander.android.ui.components.arrives
 import com.wander.android.ui.components.isPlayableNow
+import com.wander.android.ui.components.rememberCardArtworkShape
 import com.wander.android.ui.components.rememberPressScale
-import com.wander.android.ui.components.rememberShelfArtworkShape
 import com.wander.android.ui.components.scrollingTitle
 
 /**
  * Spotify-style horizontal media card for carousels (Heavy Rotation, Recently Played) — except
  * the corners aren't a rectangle. Each card's artwork rests in a shape drawn from a small rotating
- * set ([rememberShelfArtworkShape]) and relaxes into a circle while held, and the card pops in
+ * set ([rememberCardArtworkShape]) and relaxes into a circle while held, and the card pops in
  * with a short stagger as it scrolls into view ([arrives]).
  */
 @OptIn(ExperimentalFoundationApi::class)
@@ -55,13 +55,13 @@ fun HorizontalTrackCard(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val scale by rememberPressScale(interactionSource, label = "trackCardPress")
-    val artworkShape = rememberShelfArtworkShape(isPressed)
+    val artworkShape = rememberCardArtworkShape(isPressed)
 
     Column(
         modifier = modifier
             .width(140.dp)
             .arrives(index).scale(scale)
-            .graphicsLayer { alpha = if (enabled) 1f else DisabledAlpha }
+            .graphicsLayer { alpha = if (enabled) 1f else DISABLED_ALPHA }
             // Deliberately no clip on the card: rounding the whole Column cropped the corners off
             // the title and artist underneath. The artwork rounds itself via its own shape.
             .combinedClickable(
@@ -111,4 +111,4 @@ fun HorizontalTrackCard(
 }
 
 /** Material's disabled-content opacity, matching `TrackRow`. */
-private const val DisabledAlpha = 0.38f
+private const val DISABLED_ALPHA = 0.38f

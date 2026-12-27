@@ -19,12 +19,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.ui.components.arrives
-import com.wander.android.ui.components.groupedListItem
+import com.wander.android.ui.components.flatListItem
 import com.wander.android.ui.components.rememberHaptics
 import sh.calvin.reorderable.ReorderableItem
 
 /**
- * One playlist row in its grouped cell, with a trailing reorder grip when [draggable] — trailing,
+ * One playlist row, with a trailing reorder grip when [draggable] — trailing,
  * as in the queue, because the leading edge is where the system back gesture lives. Move up and
  * Move down stay in the row's actions sheet for anyone who cannot drag.
  */
@@ -33,7 +33,6 @@ internal fun LazyItemScope.PlaylistTrackItem(
     reorder: PlaylistReorder,
     entry: PlaylistEntry,
     position: Int,
-    count: Int,
     draggable: Boolean,
     row: @Composable RowScope.(Modifier) -> Unit
 ) {
@@ -43,10 +42,13 @@ internal fun LazyItemScope.PlaylistTrackItem(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .arrives(position)
-                .groupedListItem(position, count)
+                .flatListItem()
                 .then(
                     if (isDragging) {
-                        Modifier.background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                        Modifier.background(
+                            MaterialTheme.colorScheme.surfaceContainerHighest,
+                            MaterialTheme.shapes.large
+                        )
                     } else {
                         Modifier
                     }

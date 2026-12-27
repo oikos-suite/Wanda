@@ -10,7 +10,7 @@ import androidx.compose.ui.res.stringResource
  *
  * The bodies are the same `LazyListScope` extensions they always were, unchanged: a tab and a page
  * are the same list of rows, and the only thing that differs is how you arrive at it. The frame
- * around them, bar, glow and insets, is [SettingsPageFrame]'s, with the glow in the page's tone.
+ * around them, bar and insets, is [SettingsPageFrame]'s.
  */
 @Composable
 internal fun SettingsCategoryScreen(
@@ -46,7 +46,6 @@ internal fun SettingsCategoryScreen(
 
     SettingsPageFrame(
         title = stringResource(category.label),
-        glow = category.tone,
         contentPadding = contentPadding,
         onBack = onBack,
         listState = listState

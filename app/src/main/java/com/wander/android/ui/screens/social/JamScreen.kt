@@ -34,7 +34,6 @@ import com.wander.android.ui.components.SubPageHeader
 import com.wander.android.ui.components.SubPageLayout
 import com.wander.android.ui.components.nestedListInset
 import com.wander.android.ui.components.rememberConfirmState
-import com.wander.android.ui.components.staticPageGlow
 import com.wander.android.ui.theme.CoverTintedTheme
 import com.wander.android.ui.theme.rememberCoverSeedColor
 
@@ -73,7 +72,7 @@ internal fun JamScreen(
             val listState = rememberLazyListState()
             SubPageLayout(
                 insets = contentPadding,
-                modifier = Modifier.fillMaxSize().staticPageGlow(),
+                modifier = Modifier.fillMaxSize(),
                 header = { JamTopBar(state.jam, listState.canScrollBackward, onBack, viewModel::leave) }
             ) { top ->
                 if (!state.isPaired) {

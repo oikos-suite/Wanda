@@ -21,11 +21,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.wander.android.R
 import com.wander.android.ui.components.FittedText
-import com.wander.android.ui.components.RoundBackButton
+import com.wander.android.ui.components.PageBackButton
 import com.wander.android.ui.components.SmallestTitle
 import com.wander.android.ui.components.glass
 import com.wander.android.ui.components.glassEdgeColor
@@ -39,7 +37,7 @@ import dev.chrisbanes.haze.HazeState
  * not, with a hairline at its foot.
  *
  * [insets] is the shell's padding: the bar takes its top, so its ground runs up under the status
- * bar, and its sides. No back arrow when [onBack] is null, as on the hub, which is a tab.
+ * bar, and its sides.
  */
 @Composable
 internal fun SettingsPageBar(
@@ -48,7 +46,7 @@ internal fun SettingsPageBar(
     scrollBehavior: TopAppBarScrollBehavior,
     pageGlass: HazeState?,
     insets: PaddingValues,
-    onBack: (() -> Unit)?
+    onBack: () -> Unit
 ) {
     val lift by animateFloatAsState(
         targetValue = if (listState.canScrollBackward) 1f else 0f,
@@ -63,14 +61,7 @@ internal fun SettingsPageBar(
                 FittedText(title, LocalTextStyle.current, smallest = SmallestTitle)
             },
             navigationIcon = {
-                if (onBack != null) {
-                    RoundBackButton(
-                        onClick = onBack,
-                        label = stringResource(R.string.settings_back_settings),
-                        // With the slot's own 4 dp, on the 16 dp edge every other page's back sits on.
-                        modifier = Modifier.padding(start = 12.dp, end = 4.dp)
-                    )
-                }
+                PageBackButton(onClick = onBack, modifier = Modifier.padding(start = 4.dp))
             },
             windowInsets = WindowInsets(
                 left = insets.calculateLeftPadding(direction),

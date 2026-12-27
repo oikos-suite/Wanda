@@ -86,6 +86,10 @@ class AlbumViewModel @Inject constructor(
     fun shuffle() = tracks.value.takeIf { it.isNotEmpty() }
         ?.let { playerConnection.play(it.shuffled()) }
 
+    fun playAllNext() = playerConnection.playNext(tracks.value)
+
+    fun queueAll() = playerConnection.addToQueue(tracks.value)
+
     fun play(index: Int) = playerConnection.play(tracks.value, index)
 
     fun playNext(track: UnifiedTrack) = playerConnection.playNext(listOf(track))

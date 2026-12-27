@@ -26,7 +26,6 @@ import com.wander.android.ui.components.SubPageHeader
 import com.wander.android.ui.components.headerInset
 import com.wander.android.ui.components.listInset
 import com.wander.android.ui.components.nestedListInset
-import com.wander.android.ui.components.staticPageGlow
 
 private val PERIODS = listOf("WEEK", "MONTH", "YEAR", "ALL")
 
@@ -43,7 +42,7 @@ internal fun CircleScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
 
-    Column(modifier = Modifier.fillMaxSize().staticPageGlow()) {
+    Column(modifier = Modifier.fillMaxSize()) {
         CircleTopBar(
             contentPadding,
             members = state.recap?.members.orEmpty(),

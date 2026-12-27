@@ -15,9 +15,10 @@ internal class ShotSong(
     val cover: Int,
     val startMs: Long,
     /** Its loudness is known from the start, or arrives a moment after the lens first opens. */
-    val isMeasured: Boolean = true
+    val isMeasured: Boolean = true,
+    val isSung: Boolean = true
 ) {
-    val lyrics: LyricsState get() = ShotLyrics
+    val lyrics: LyricsState get() = if (isSung) ShotLyrics else LyricsState.Absent
     val lens = LensSong(SONG_MS, ShotRefrains) { ms ->
         ShotLyrics.lyrics.lines.lastOrNull { it.timestampMs <= ms }?.text?.takeIf { it.isNotEmpty() }
     }

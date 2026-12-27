@@ -2,17 +2,11 @@ package com.wander.android.ui.screens.library
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,9 +16,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.data.model.LibrarySort
+import com.wander.android.ui.components.FlatChip
 import com.wander.android.ui.components.WandaMenu
 
 private val TrackSorts = listOf(
@@ -79,7 +73,7 @@ private val LibrarySort.label: Int
     }
 
 /**
- * A sort button naming the current order, opening the orders [tab] offers with the current one
+ * A chip naming the current order, opening the orders [tab] offers with the current one
  * checked. An order chip that is on is the current order, so the button names it.
  *
  * A menu rather than a button that cycles: the lists offer six orders, and stepping through all of
@@ -97,16 +91,13 @@ internal fun LibrarySortMenu(
     Box(modifier = modifier) {
         val label = stringResource(tab.sortLabel(selected))
         val description = stringResource(R.string.library_sort_by, label)
-        TextButton(
+        FlatChip(
+            label = label,
+            selected = false,
             onClick = { expanded = true },
-            shapes = ButtonDefaults.shapes(),
-            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-            contentPadding = PaddingValues(start = 12.dp, end = 6.dp),
+            opensMenu = true,
             modifier = Modifier.semantics { contentDescription = description }
-        ) {
-            Text(text = label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
-            Icon(Icons.Rounded.ArrowDropDown, contentDescription = null, modifier = Modifier.size(20.dp))
-        }
+        )
         WandaMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             tab.sortOptions.forEach { option ->
                 DropdownMenuItem(

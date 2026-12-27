@@ -33,8 +33,8 @@ import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.Artwork
 import com.wander.android.ui.components.arrives
 import com.wander.android.ui.components.isPlayableNow
+import com.wander.android.ui.components.rememberCardArtworkShape
 import com.wander.android.ui.components.rememberPressScale
-import com.wander.android.ui.components.rememberShelfArtworkShape
 import com.wander.android.ui.components.scrollingTitle
 
 /**
@@ -54,13 +54,13 @@ internal fun LargeCardShelf(
     modifier: Modifier = Modifier
 ) {
     LazyHorizontalGrid(
-        rows = GridCells.Fixed(GridRows),
+        rows = GridCells.Fixed(GRID_ROWS),
         state = gridState,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
         contentPadding = PaddingValues(horizontal = 20.dp),
         // The grid has no intrinsic height, so it has to be told: two cells plus the gap between.
-        modifier = modifier.height(CardHeight * GridRows + 16.dp)
+        modifier = modifier.height(CardHeight * GRID_ROWS + 16.dp)
     ) {
         itemsIndexed(
             items = tracks,
@@ -89,13 +89,13 @@ private fun LargeTrackCard(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val scale by rememberPressScale(interactionSource, label = "largeCardPress")
-    val artworkShape = rememberShelfArtworkShape(isPressed)
+    val artworkShape = rememberCardArtworkShape(isPressed)
 
     Column(
         modifier = Modifier
             .width(CardWidth)
             .arrives(index).scale(scale)
-            .graphicsLayer { alpha = if (enabled) 1f else DisabledAlpha }
+            .graphicsLayer { alpha = if (enabled) 1f else DISABLED_ALPHA }
             .combinedClickable(
                 role = Role.Button,
                 interactionSource = interactionSource,
@@ -133,10 +133,10 @@ private fun LargeTrackCard(
     }
 }
 
-private const val GridRows = 2
+private const val GRID_ROWS = 2
 
 /** Material's disabled-content opacity, matching `TrackRow`. */
-private const val DisabledAlpha = 0.38f
+private const val DISABLED_ALPHA = 0.38f
 
 private val CardWidth = 168.dp
 

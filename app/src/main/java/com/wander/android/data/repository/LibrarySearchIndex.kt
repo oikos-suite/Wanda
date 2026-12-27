@@ -3,6 +3,7 @@ package com.wander.android.data.repository
 import android.database.sqlite.SQLiteException
 import android.util.Log
 import com.wander.android.core.database.WanderDatabase
+import com.wander.android.core.database.dao.ArtistSearchRow
 import com.wander.android.core.database.dao.getTracksByIdsChunked
 import com.wander.android.core.database.entity.AlbumEntity
 import com.wander.android.core.database.entity.TrackEntity
@@ -11,6 +12,7 @@ import com.wander.android.core.search.SearchEntry
 import com.wander.android.core.search.SearchField
 import com.wander.android.core.search.SearchQuery
 import com.wander.android.core.search.SearchText
+import com.wander.android.data.model.InstantMatch
 import com.wander.android.data.model.SourceType
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
@@ -56,6 +58,9 @@ class LibrarySearchIndex internal constructor(
         val tracks: List<SearchEntry>,
         val sources: Map<String, SourceType>,
         val albums: List<SearchEntry>,
+        val artists: List<SearchEntry>,
+        /** Each artist's rows, one a source, by the name in lower case, which is their entry's id. */
+        val artistRows: Map<String, List<ArtistSearchRow>>,
         /** Every text of this build, folded: the next build reuses them rather than refolding. */
         val folds: Map<String, String>,
         val at: Long
@@ -88,6 +93,20 @@ class LibrarySearchIndex internal constructor(
         if (parsed.isEmpty) return emptyList()
         val ids = withContext(Dispatchers.Default) { LibraryMatcher.search(current().albums, parsed, limit) }
         return inOrder(ids, dao.albumsByIds(ids), AlbumEntity::id)
+    }
+
+    /** The library artists matching [query], best first, with the songs they have there from [sources]. */
+    internal suspend fun artists(query: String, sources: Set<SourceType>, limit: Int): List<InstantMatch.Artist> {
+        val parsed = SearchQuery(query)
+        if (parsed.isEmpty) return emptyList()
+        val index = current()
+        val names = withContext(Dispatchers.Default) { LibraryMatcher.search(index.artists, parsed, limit) }
+        return names.mapNotNull { name ->
+            val rows = index.artistRows.getValue(name).filter { it.source in sources }
+            rows.firstOrNull()?.let { first ->
+                InstantMatch.Artist(first.name, rows.firstNotNullOfOrNull { it.artistId }, rows.sumOf { it.trackCount })
+            }
+        }
     }
 
     private suspend fun current(): Built {
@@ -154,7 +173,18 @@ class LibrarySearchIndex internal constructor(
                 )
             )
         }
-        Built(tracks, trackRows.associate { it.id to it.source }, albums, folds, System.currentTimeMillis())
+        val artistRows = dao.artistRows(SourceType.entries).groupBy { it.name.lowercase() }
+        val artists = artistRows.map { (id, rows) ->
+            SearchEntry(
+                id = id,
+                rank = rows.sumOf { it.plays },
+                fields = listOf(SearchField(rows.first().name, LibraryMatcher.NAME_WEIGHT, fold))
+            )
+        }
+        Built(
+            tracks, trackRows.associate { it.id to it.source }, albums, artists, artistRows, folds,
+            System.currentTimeMillis()
+        )
     }
 
     private fun <T> inOrder(ids: List<String>, rows: List<T>, id: (T) -> String): List<T> {

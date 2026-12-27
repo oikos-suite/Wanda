@@ -9,9 +9,10 @@ class LivingPlacesTest {
     private val places = LivingPlaces(Density(2f), width = 700f)
 
     @Test
-    fun onlyTheBestMatchIsLargeAndItTakesTheWholeWidth() {
+    fun onlyTheBestMatchStandsOnACardWithALargerCover() {
         assertTrue(places[0].isBest)
-        assertEquals(700f, places[0].cover.width, 0f)
+        assertTrue(places[0].cover.width > places[1].cover.width)
+        assertEquals(0f, places[0].cover.top + places.cardAround(places[0].cover).top, 0.5f)
         assertTrue((1..3).none { places[it].isBest })
     }
 
@@ -20,6 +21,8 @@ class LivingPlacesTest {
         val covers = (0..3).map { places[it].cover }
 
         assertTrue(covers.zipWithNext().all { (above, below) -> below.top > above.bottom })
+        assertTrue(places.headingTop > places.heightOf(1))
+        assertTrue(places.headingTop < covers[1].top)
         assertEquals(covers[3].bottom, places.heightOf(4), 0.5f)
         assertEquals(0f, places.heightOf(0), 0f)
     }

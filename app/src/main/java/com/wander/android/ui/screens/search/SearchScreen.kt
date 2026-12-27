@@ -1,5 +1,6 @@
 package com.wander.android.ui.screens.search
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -28,8 +29,6 @@ import com.wander.android.data.repository.MoodPresets
 import com.wander.android.ui.components.AddToPlaylistHost
 import com.wander.android.ui.components.CoverSpots
 import com.wander.android.ui.components.EmptyState
-import com.wander.android.ui.components.SearchKindToggle
-import com.wander.android.ui.components.SourceToggleChips
 import com.wander.android.ui.components.headerInset
 import com.wander.android.ui.components.nestedListInset
 import com.wander.android.ui.components.selection.SelectedTrack
@@ -55,7 +54,8 @@ fun SearchScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val availableSources by viewModel.availableSources.collectAsStateWithLifecycle()
     val selectedSources by viewModel.selectedSources.collectAsStateWithLifecycle()
-    val kind by viewModel.kind.collectAsStateWithLifecycle()
+    val focus by viewModel.focus.collectAsStateWithLifecycle()
+    val found = remember(instant, state) { SearchFound(instant, state) }
     var actionsFor by remember { mutableStateOf<UnifiedTrack?>(null) }
     var albumActionsFor by remember { mutableStateOf<UnifiedAlbum?>(null) }
 
@@ -64,6 +64,9 @@ fun SearchScreen(
     val selection = rememberTrackSelectionState()
     // A new search is a new list; whatever was selected in the last one is not in it.
     LaunchedEffect(query) { selection.clear() }
+
+    // Back leaves the part opened from its heading before it leaves the search.
+    BackHandler(enabled = query.isNotBlank() && focus != SearchFocus.ALL) { viewModel.focusOn(SearchFocus.ALL) }
 
     actionsFor?.let { track ->
         SearchTrackActions(
@@ -94,21 +97,14 @@ fun SearchScreen(
             // The field itself is in the dock at the bottom of the app — one search box, always in the
             // same place, whether or not you are on this screen. What stays here is everything that
             // shapes the search rather than states it.
-            SearchKindToggle(
-                selected = kind,
-                onSelect = viewModel::selectKind,
-                modifier = Modifier.padding(horizontal = 20.dp).padding(bottom = 12.dp)
+            SearchFilterRow(
+                focus = focus,
+                onFocus = viewModel::focusOn,
+                sources = availableSources,
+                selected = selectedSources,
+                onToggleSource = viewModel::toggleSource,
+                onSelectAll = viewModel::selectAllSources
             )
-
-            if (availableSources.size > 1) {
-                SourceToggleChips(
-                    sources = availableSources,
-                    selected = selectedSources,
-                    onToggle = viewModel::toggleSource,
-                    onSelectAll = viewModel::selectAllSources,
-                    modifier = Modifier.padding(bottom = 12.dp)
-                )
-            }
 
             if (!state.isSearching && !state.isFailure && state.unansweredSources.isNotEmpty()) {
                 UnansweredSourcesNote(
@@ -131,6 +127,8 @@ fun SearchScreen(
                 // in a space that runs underneath them, and reads as sitting too low.
                 val centred = Modifier.padding(contentPadding.nestedListInset())
 
+                val isEmpty = found.isEmptyIn(focus)
+
                 when {
                     // The field, not `hasQuery`: the state trails typing by the debounce, and the
                     // history must not flash up under a query that is already there.
@@ -149,15 +147,15 @@ fun SearchScreen(
                     )
 
                     // The library answers at every letter; the rest is waited for under it.
-                    instant.matches.isEmpty() && state.isSearching -> LoadingIndicator(modifier = centred)
+                    isEmpty && state.isSearching -> LoadingIndicator(modifier = centred)
 
-                    instant.matches.isEmpty() && !state.hasQuery -> EmptyState(
+                    isEmpty && !state.hasQuery -> EmptyState(
                         title = R.string.search_search_everything_once,
                         message = R.string.search_navidrome_youtube_music_music_device,
                         modifier = centred
                     )
 
-                    instant.matches.isEmpty() && state.isFailure -> EmptyState(
+                    isEmpty && state.isFailure -> EmptyState(
                         title = R.string.search_failed_title,
                         message = R.string.search_failed_message,
                         icon = Icons.Rounded.CloudOff,
@@ -166,15 +164,15 @@ fun SearchScreen(
                         modifier = centred
                     )
 
-                    instant.matches.isEmpty() && state.isEmpty -> EmptyState(
+                    isEmpty -> EmptyState(
                         title = stringResource(R.string.search_no_matches),
                         message = stringResource(R.string.search_nothing_found_connected_sources, query),
                         modifier = centred
                     )
 
                     else -> SearchResults(
-                        state = state,
-                        instant = instant,
+                        focus = focus,
+                        found = found,
                         query = query,
                         spots = spots,
                         selection = selection,
@@ -194,7 +192,8 @@ fun SearchScreen(
                             onPlay = viewModel::startRadio,
                             onPlayFrom = viewModel::playTrackAtTimestamp,
                             onTrackMenu = { actionsFor = it },
-                            onAlbumMenu = { albumActionsFor = it }
+                            onAlbumMenu = { albumActionsFor = it },
+                            onFocus = viewModel::focusOn
                         ),
                         contentPadding = contentPadding.nestedListInset()
                     )

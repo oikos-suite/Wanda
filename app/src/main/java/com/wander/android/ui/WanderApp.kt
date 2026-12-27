@@ -21,6 +21,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -36,9 +37,12 @@ import com.wander.android.ui.components.BackdropBlurController
 import com.wander.android.ui.components.LocalBackBlurEnabled
 import com.wander.android.ui.components.LocalBackdropBlur
 import com.wander.android.ui.components.LocalDownloadMarks
+import com.wander.android.ui.components.LocalIsPageCovered
 import com.wander.android.ui.components.LocalMenuCoverTint
 import com.wander.android.ui.components.LocalOfflinePlayback
+import com.wander.android.ui.components.LocalSounding
 import com.wander.android.ui.components.SharedArtworkLayout
+import com.wander.android.ui.components.Sounding
 import com.wander.android.ui.components.TrackDownloadViewModel
 import com.wander.android.ui.components.attachedBarOf
 import com.wander.android.ui.components.backdropBlur
@@ -46,7 +50,6 @@ import com.wander.android.ui.components.easingBackground
 import com.wander.android.ui.components.height
 import com.wander.android.ui.components.player.PlayerSheet
 import com.wander.android.ui.components.player.PlayerSheetContent
-import com.wander.android.ui.components.player.rememberDockedLook
 import com.wander.android.ui.components.player.rememberPlayerSheetState
 import com.wander.android.ui.components.shellGlassSource
 import com.wander.android.ui.navigation.LocalTabReselection
@@ -88,10 +91,12 @@ fun WanderApp(
     val isImmersivePlayer by viewModel.isImmersivePlayer.collectAsStateWithLifecycle()
     val isTyping by viewModel.isSearchFocused.collectAsStateWithLifecycle()
     val hasTrack by remember { derivedStateOf { playbackState.value.currentTrack != null } }
+    val sounding = remember(playbackState) { Sounding(playbackState) }
     val isPlayingHere by remember { derivedStateOf { playbackState.value.isPlaying } }
 
     val scope = rememberCoroutineScope()
     val sheetState = rememberPlayerSheetState()
+    val isPageCovered = remember(sheetState) { { sheetState.progress >= HALF_OPEN } }
     val socialViewModel: SocialViewModel = hiltViewModel()
     val listenAlongSession = socialViewModel.state.collectAsStateWithLifecycle().value.session
 
@@ -114,7 +119,14 @@ fun WanderApp(
 
     val motionScheme = MaterialTheme.motionScheme
     val pageMotion = rememberPageMotion()
-    val barNeeds = BarNeeds(hasChrome = showChrome, hasMusic = showsMiniPlayer, isTyping = isTyping)
+    val dockAway = rememberDockScrollAway(currentRoute, viewModel.isSearchFocused)
+    val barNeeds = BarNeeds(
+        hasChrome = showChrome,
+        hasDock = Routes.showsDock(currentRoute),
+        isDockAway = dockAway.hidden,
+        hasMusic = showsMiniPlayer,
+        isTyping = isTyping
+    )
     val bar = rememberBarMotion(barNeeds)
     // On a spring like the bar itself, so that a page's foot does not jump ahead of it.
     val barRoom = animateDpAsState(
@@ -122,10 +134,9 @@ fun WanderApp(
         animationSpec = motionScheme.defaultSpatialSpec<Dp>().within(Dp.VisibilityThreshold),
         label = "barRoom"
     )
-    val strip = rememberDockedLook(bar, sheetState)
     // What floats over the pages stands on the bar as it is, and follows it over the keyboard.
     val aboveBar = remember(bar) { ShellPadding(PaddingValues(0.dp)) { bar.covered + OverBar } }
-    // A wide window trades the bar's tabs for a rail at the start edge; see `rememberUseNavRail`.
+    // A wide window trades the dock's buttons for a rail at the start edge; see `rememberUseNavRail`.
     val useRail = rememberUseNavRail() && showChrome
     var railWidth by remember { mutableStateOf(0.dp) }
     val railInset = if (useRail) railWidth else 0.dp
@@ -144,10 +155,13 @@ fun WanderApp(
         seedColor = shellCoverSeed,
         base = MaterialTheme.colorScheme,
         dark = LocalDarkTheme.current,
-        amoled = isAmoledBlack
+        amoled = isAmoledBlack,
+        followsCovers = isCoverArtThemeEnabled
     ) {
         CompositionLocalProvider(
             LocalOfflinePlayback provides offlinePlayback,
+            LocalSounding provides sounding,
+            LocalIsPageCovered provides isPageCovered,
             LocalDownloadMarks provides downloadMarks,
             LocalBackBlurEnabled provides isBackBlurEnabled,
             LocalBackdropBlur provides backdropBlur,
@@ -179,7 +193,7 @@ fun WanderApp(
                     val contentPadding = remember(padding, barHeight, railInset, barRoom) {
                         ShellPadding(padding, railInset) { barRoom.value + barHeight + OverBar }
                     }
-                    SharedArtworkLayout(Modifier.fillMaxSize()) {
+                    SharedArtworkLayout(Modifier.fillMaxSize().nestedScroll(dockAway.connection)) {
                         NavHost(
                             navController = navController,
                             startDestination = if (setupDone) {
@@ -204,7 +218,7 @@ fun WanderApp(
                     ShellNavRail(navController, currentRoute, bottomClearance = aboveBar) { railWidth = it }
                 }
 
-                WanderAppBar(navController, viewModel, currentRoute, hasRail = useRail, bar, sheetState)
+                WanderAppBar(navController, viewModel, currentRoute, railInset, bar, sheetState)
 
                 CoverGroundTheme {
                     PlayerSheet(
@@ -217,7 +231,7 @@ fun WanderApp(
                             progress = progress,
                             rawProgress = rawProgress,
                             expandedHeight = expandedHeight,
-                            strip = strip,
+                            bar = bar,
                             playback = playback,
                             playerConnection = playerConnection,
                             onExpand = { scope.launch { sheetState.expand() } },
@@ -268,3 +282,5 @@ fun WanderApp(
 
 /** Between the bar and what stands over it, its shadow included. */
 private val OverBar = 8.dp
+
+private const val HALF_OPEN = 0.5f

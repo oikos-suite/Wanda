@@ -6,7 +6,6 @@ import com.wander.android.core.database.KeystoreRobolectricRunner
 import com.wander.android.ui.components.GestureFilm
 import com.wander.android.ui.components.forgetShotCovers
 import com.wander.android.ui.components.setFilmedContent
-import com.wander.android.ui.navigation.TopLevelDestination
 import java.io.File
 import org.junit.After
 import org.junit.Assume.assumeTrue
@@ -28,22 +27,25 @@ class BarScreenshotTest {
     fun forgetCovers() = forgetShotCovers()
 
     @Test
-    fun staysAsThePageIsRead() = film("barre", BarShot()) {
-        down(Page)
-        slide(Page - Offset(0f, 900f), PULL)
-        up()
-        frame(SETTLE)
-        tap(LibraryTab)
-        frame(SETTLE)
-        tap(Line)
-        frame(SETTLE)
+    fun stepsAsideForAPageBeingRead() {
+        val shot = BarShot()
+        film("barre", shot) {
+            shot.isRead = true
+            frame(SETTLE)
+            shot.isRead = false
+            frame(SETTLE)
+            tap(LibraryButton)
+            frame(SETTLE)
+            shot.route = ALBUM_PAGE
+            frame(SETTLE)
+            tap(LineAlone)
+            frame(SETTLE)
+        }
     }
 
     @Test
-    fun searchOpensOverTheTabs() = film("barre-recherche", BarShot(dark = true)) {
-        tap(SearchTab)
-        frame(SETTLE)
-        tap(CloseSearch)
+    fun searchTakesTheWholeDock() = film("barre-recherche", BarShot(dark = true)) {
+        tap(SearchField)
         frame(SETTLE)
     }
 
@@ -62,15 +64,6 @@ class BarScreenshotTest {
         }
     }
 
-    @Test
-    fun oneTabToAnother() {
-        val shot = BarShot(hasMusic = false)
-        film("barre-onglets", shot) {
-            shot.route = TopLevelDestination.FRIENDS.route
-            frame(SETTLE)
-        }
-    }
-
     private fun film(name: String, shot: BarShot, take: GestureFilm.() -> Unit) {
         assumeTrue(System.getenv("FEATURE_SHOTS") != null)
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
@@ -83,10 +76,9 @@ class BarScreenshotTest {
     }
 }
 
-private val Page = Offset(500f, 1500f)
-private val Line = Offset(450f, 2140f)
-private val LibraryTab = Offset(510f, 2285f)
-private val SearchTab = Offset(930f, 2285f)
-private val CloseSearch = Offset(975f, 2285f)
+private val Line = Offset(450f, 2060f)
+private val LineAlone = Offset(450f, 2300f)
+private val SearchField = Offset(300f, 2280f)
+private val LibraryButton = Offset(770f, 2280f)
 private const val PULL = 8
 private const val SETTLE = 20

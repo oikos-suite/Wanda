@@ -22,8 +22,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.TrackRow
+import com.wander.android.ui.components.flatListItem
 import com.wander.android.ui.components.selection.TrackSwipeBox
 import com.wander.android.ui.screens.home.bridge.bridgeEnd
+import com.wander.android.ui.theme.sectionTitle
 
 /**
  * Every scroll position Home hangs on to, held above the `LazyColumn`.
@@ -75,18 +77,7 @@ internal fun LazyListScope.homeSection(
     }
     item(key = "${section.id}-title", contentType = "section-title") {
         if (section.style == HomeSectionStyle.TRACK_PAGER) {
-            // The lead shelf is the one worth starting from a tap, and the one worth a header
-            // that reads as more than a list label — see `QuickPicksHeader`.
-            QuickPicksHeader(
-                title = section.title,
-                tracks = section.tracks,
-                onPlay = { index -> play(index) },
-                onShuffle = {
-                    viewModel.shelfUsage.record(section.id)
-                    viewModel.playShuffled(section.tracks)
-                },
-                onLongPress = onLongPress
-            )
+            QuickPicksHeader(title = section.title, onPlay = { play(0) })
         } else {
             SectionTitle(section.title)
         }
@@ -216,7 +207,7 @@ internal fun LazyListScope.homeSection(
                     track = track,
                     onPlay = { play(index) },
                     onLongPress = { onLongPress(track) },
-                    modifier = Modifier.bridgeEnd(track, MaterialTheme.shapes.medium)
+                    modifier = Modifier.flatListItem().bridgeEnd(track, MaterialTheme.shapes.medium)
                 )
             }
         }
@@ -233,7 +224,7 @@ internal fun SectionTitle(text: String, action: (@Composable () -> Unit)? = null
     ) {
         Text(
             text = text,
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.sectionTitle,
             modifier = Modifier.weight(1f)
         )
         action?.invoke()

@@ -2,11 +2,15 @@ package com.wander.android.ui.screens.social
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Diversity3
 import androidx.compose.material3.MaterialTheme
@@ -14,26 +18,19 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.wander.android.R
 import com.wander.android.ui.components.ConnectedToggleGroup
-import com.wander.android.ui.components.ImmersiveHero
-import com.wander.android.ui.components.RoundBackButton
-
-/** A band, not a page opener — there is a list under this and it is the point of the screen. */
-private const val ACTIVITY_ASPECT = 1.56f
+import com.wander.android.ui.components.PageBackButton
+import com.wander.android.ui.components.PageInset
+import com.wander.android.ui.theme.pageTitle
 
 /**
- * The top of the screen, on the shape the rest of the app opens on: back and the circle's recap as
- * round buttons over a colour wash, then how many things are new over a large "Activity".
+ * The top of the screen: back and the circle's recap as round buttons, then how many things are new
+ * over a large "Activity".
  */
 @Composable
 internal fun ActivityHero(
@@ -41,49 +38,33 @@ internal fun ActivityHero(
     onBack: () -> Unit,
     onOpenCircleRecap: () -> Unit
 ) {
-    val scheme = MaterialTheme.colorScheme
-    val wash = listOf(scheme.primaryContainer, scheme.surfaceContainerHigh, scheme.surface)
-    ImmersiveHero(
-        aspect = ACTIVITY_ASPECT,
-        backdrop = {
-            Spacer(
-                modifier = Modifier.fillMaxSize().drawBehind {
-                    val centre = Offset(size.width * 0.3f, size.height * 0.2f)
-                    drawRect(Brush.radialGradient(wash, center = centre, radius = size.width))
-                }
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.SpaceBetween,
+            modifier = Modifier.fillMaxWidth().padding(8.dp)
+        ) {
+            PageBackButton(onClick = onBack)
+            PageBackButton(
+                onClick = onOpenCircleRecap,
+                icon = Icons.Rounded.Diversity3,
+                label = stringResource(R.string.social_circle_recap)
             )
-        },
-        overlay = {
-            Row(
-                horizontalArrangement = Arrangement.SpaceBetween,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
-            ) {
-                RoundBackButton(onClick = onBack)
-                RoundBackButton(
-                    onClick = onOpenCircleRecap,
-                    icon = Icons.Rounded.Diversity3,
-                    label = stringResource(R.string.social_circle_recap)
-                )
-            }
-        },
-        caption = {
+        }
+        Column(Modifier.padding(start = PageInset, end = PageInset, top = 20.dp)) {
             if (unread > 0) {
                 Text(
                     text = pluralStringResource(R.plurals.activity_new_count, unread, unread),
-                    style = MaterialTheme.typography.labelMedium.copy(
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.2.sp
-                    ),
-                    color = scheme.primary
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
-            Text(
-                text = stringResource(R.string.common_activity),
-                style = MaterialTheme.typography.displaySmall,
-                fontWeight = FontWeight.ExtraBold
-            )
+            Text(stringResource(R.string.common_activity), style = MaterialTheme.typography.pageTitle())
         }
-    )
+    }
 }
 
 /** The four slices of the feed as one connected group. */

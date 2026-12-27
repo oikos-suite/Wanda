@@ -39,38 +39,24 @@ class ShellBarTest {
         return GestureFilm(activity, clock, File(folder.root, "frames")).apply { settle(SETTLE) }
     }
 
-    private fun GestureFilm.readDown() {
-        down(Page)
-        slide(Page - Offset(0f, 900f), PULL)
-        up()
-        settle(SETTLE)
-    }
-
     @Test
-    fun aTabOpensItsPage() {
-        film().apply { tap(LibraryTab); settle(SETTLE) }
+    fun aButtonOpensItsPage() {
+        film().apply { tap(LibraryButton); settle(SETTLE) }
         assertEquals(TopLevelDestination.LIBRARY.route, shot.route)
     }
 
     @Test
-    fun theTabsStayAsAPageIsRead() {
-        film().apply { readDown(); tap(LibraryTab); settle(SETTLE) }
-        assertEquals(TopLevelDestination.LIBRARY.route, shot.route)
+    fun aTapOnTheFieldIsEnoughToType() {
+        film().apply { tap(SearchField); settle(SETTLE) }
+        assertTrue(shot.isSearching)
     }
 
     @Test
-    fun searchOpensOverTheTabsAndCloses() {
-        film().apply {
-            tap(SearchTab)
-            settle(SETTLE)
-            assertTrue(shot.isSearching)
-            tap(LibraryTab)
-            settle(SETTLE)
-            assertEquals(TopLevelDestination.HOME.route, shot.route)
-            tap(CloseSearch)
-            settle(SETTLE)
-        }
-        assertFalse(shot.isSearching)
+    fun nothingIsLeftToPressWhereTheDockSteppedAside() {
+        shot.isRead = true
+        shot.hasMusic = false
+        film().apply { tap(LibraryButton); settle(SETTLE) }
+        assertEquals(TopLevelDestination.HOME.route, shot.route)
     }
 
     @Test
@@ -97,10 +83,8 @@ class ShellBarTest {
     }
 }
 
-private val Page = Offset(500f, 1500f)
-private val Line = Offset(450f, 2140f)
-private val LibraryTab = Offset(510f, 2285f)
-private val SearchTab = Offset(930f, 2285f)
-private val CloseSearch = Offset(975f, 2285f)
+private val Line = Offset(450f, 2060f)
+private val SearchField = Offset(300f, 2280f)
+private val LibraryButton = Offset(770f, 2280f)
 private const val PULL = 6
 private const val SETTLE = 20

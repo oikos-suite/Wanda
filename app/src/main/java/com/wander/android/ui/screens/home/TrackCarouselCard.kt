@@ -53,7 +53,7 @@ internal fun CarouselItemScope.TrackCarouselCard(
                 onLongClickLabel = stringResource(R.string.common_more_options),
                 onLongClick = onLongPress
             )
-            .graphicsLayer { alpha = if (enabled) 1f else DisabledAlpha }
+            .graphicsLayer { alpha = if (enabled) 1f else DISABLED_ALPHA }
     ) {
         Artwork(
             url = track.artworkUrl,
@@ -104,6 +104,6 @@ internal fun CarouselItemScope.TrackCarouselCard(
 }
 
 /** Material's disabled-content opacity, matching `TrackRow`. */
-private const val DisabledAlpha = 0.38f
+private const val DISABLED_ALPHA = 0.38f
 private const val ScrimAlpha = 0.65f
 private const val ArtistAlpha = 0.8f

@@ -87,7 +87,6 @@ internal fun QueueTrackTile(
         ) {
             TrackRow(
                 track = entry.track,
-                showBackground = false,
                 onPlay = onPlay,
                 onLongPress = onLongPress,
                 modifier = Modifier.weight(1f).alpha(if (played) PLAYED_ALPHA else 1f)

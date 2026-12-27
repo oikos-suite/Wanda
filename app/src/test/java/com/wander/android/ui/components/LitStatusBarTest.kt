@@ -1,4 +1,4 @@
-package com.wander.android.ui.screens.player.lyrics
+package com.wander.android.ui.components
 
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent

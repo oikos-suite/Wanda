@@ -12,9 +12,11 @@ import com.wander.android.R
 import com.wander.android.data.model.RelatedArtist
 import com.wander.android.data.model.UnifiedAlbum
 import com.wander.android.data.model.UnifiedArtist
+import com.wander.android.ui.components.PageInset
 import com.wander.android.ui.components.albumArtKey
 import com.wander.android.ui.screens.artist.RelatedArtistCard
 import com.wander.android.ui.screens.library.AlbumCard
+import com.wander.android.ui.screens.library.AlbumCardRoom
 
 /**
  * The artists a search matched, as one row of round portraits.
@@ -31,7 +33,7 @@ internal fun LazyListScope.artistResultsSection(
     item(key = "row_artists", contentType = "artist_row") {
         LazyRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            contentPadding = PaddingValues(horizontal = 16.dp),
+            contentPadding = PaddingValues(horizontal = PageInset - 8.dp),
             modifier = Modifier.animateItem()
         ) {
             itemsIndexed(artists, key = { _, artist -> artist.id }, contentType = { _, _ -> "artist" }) { _, artist ->
@@ -44,31 +46,37 @@ internal fun LazyListScope.artistResultsSection(
     }
 }
 
-/** The records a search matched — your library's first — as one row of covers. */
-internal fun LazyListScope.albumResultsSection(
-    albums: List<UnifiedAlbum>,
-    onLongPressAlbum: (UnifiedAlbum) -> Unit,
-    onOpenAlbum: (String) -> Unit
-) {
+/** The records a search matched, your library's first, as one row of covers; the heading opens them all. */
+internal fun LazyListScope.albumResultsSection(albums: List<UnifiedAlbum>, calls: SearchResultCalls) {
     if (albums.isEmpty()) return
-    searchSectionHeader(key = "header_albums", title = R.string.search_section_albums)
+    searchSectionHeader(
+        key = "header_albums",
+        title = R.string.search_section_albums,
+        count = albums.size,
+        shown = ALBUMS_IN_SIGHT,
+        onAll = { calls.onFocus(SearchFocus.ALBUMS) }
+    )
     item(key = "row_albums", contentType = "album_row") {
         LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            contentPadding = PaddingValues(horizontal = 12.dp),
+            contentPadding = PaddingValues(horizontal = PageInset - AlbumCardRoom),
             modifier = Modifier.animateItem()
         ) {
             itemsIndexed(albums, key = { _, album -> album.id }, contentType = { _, _ -> "album" }) { index, album ->
                 AlbumCard(
                     album = album,
                     index = index,
-                    onClick = { onOpenAlbum(album.id) },
-                    onLongClick = { onLongPressAlbum(album) },
-                    artworkSize = 132.dp,
+                    onClick = { calls.onOpenAlbum(album.id) },
+                    onLongClick = { calls.onAlbumMenu(album) },
+                    artworkSize = RowCover,
                     sharedKey = albumArtKey(album.id),
-                    modifier = Modifier.width(148.dp)
+                    modifier = Modifier.width(RowCover + AlbumCardRoom * 2)
                 )
             }
         }
     }
 }
+
+private val RowCover = 132.dp
+
+/** Past this, the row runs off the screen. */
+private const val ALBUMS_IN_SIGHT = 3

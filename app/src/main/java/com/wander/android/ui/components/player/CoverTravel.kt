@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.lerp
 
 /**
  * The one cover's way between its three places: the docked strip, the top of the player, and the
@@ -44,18 +45,16 @@ internal class CoverTravel(
     }
 
     /**
-     * The cover's corners on the way: soft in the strip, square at the top of the player and
-     * soft again in the corner. A share of the cover's width, so they grow and shrink with it.
+     * The cover's corners: square on its way up from the strip, whose card rounds it, and at the top
+     * of the player, soft in the corner. A share of the cover's width, so they grow and shrink with it.
      */
     val shape: Shape = object : Shape {
         override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
-            val open = progress()
-            val share = lerpFloat(STRIP_CORNER, CORNERED_CORNER * away, open)
+            val share = CORNERED_CORNER * away * progress()
             return RoundedCornerShape(size.width * share).createOutline(size, layoutDirection, density)
         }
     }
 }
 
-/** The strip's cover, 14 dp of 44, and the one in the player's corner, 18 of 64. */
-internal const val STRIP_CORNER = 0.32f
+/** The cover in the player's corner: 18 dp of 64. */
 private const val CORNERED_CORNER = 0.28f

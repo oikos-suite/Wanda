@@ -7,8 +7,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.wander.android.core.network.loggableMessage
 import com.wander.android.core.playback.PlayerConnection
+import com.wander.android.data.model.InstantMatch
 import com.wander.android.data.model.UnifiedAlbum
 import com.wander.android.data.model.UnifiedTrack
+import com.wander.android.data.repository.CatalogRepository
 import com.wander.android.data.repository.MusicRepository
 import com.wander.android.data.repository.ShareRepository
 import com.wander.android.ui.components.AlbumActionsSheet
@@ -47,11 +49,19 @@ internal fun SearchAlbumActions(
 @HiltViewModel
 internal class SearchAlbumActionsViewModel @Inject constructor(
     private val musicRepository: MusicRepository,
+    private val catalogRepository: CatalogRepository,
     private val shareRepository: ShareRepository,
     private val player: PlayerConnection
 ) : ViewModel() {
 
     fun play(album: UnifiedAlbum) = withTracks(album) { player.play(it) }
+
+    /** The artist's songs, the ones played most first, as on their page. */
+    fun play(artist: InstantMatch.Artist) {
+        viewModelScope.launch {
+            player.play(catalogRepository.tracksByArtist(artist.name).sortedByDescending { it.playCount })
+        }
+    }
 
     fun playNext(album: UnifiedAlbum) = withTracks(album) { player.playNext(it) }
 

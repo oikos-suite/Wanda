@@ -22,6 +22,7 @@ import com.wander.android.core.playback.playPosition
 import com.wander.android.data.model.LyricsSyncType
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.data.model.syncType
+import com.wander.android.ui.components.LitStatusBar
 import com.wander.android.ui.screens.player.face.FaceControls
 import com.wander.android.ui.screens.player.face.FaceHeader
 import com.wander.android.ui.screens.player.face.FaceSlots
@@ -35,7 +36,6 @@ import com.wander.android.ui.screens.player.face.lyricsAlpha
 import com.wander.android.ui.screens.player.lens.LensReadout
 import com.wander.android.ui.screens.player.lens.LensSong
 import com.wander.android.ui.screens.player.lens.rememberSeekLens
-import com.wander.android.ui.screens.player.lyrics.LitStatusBar
 import com.wander.android.ui.screens.player.lyrics.LyricsFace
 import com.wander.android.ui.screens.player.lyrics.TuneButton
 import com.wander.android.ui.screens.player.lyrics.rememberLyricsClock

@@ -106,10 +106,11 @@ private class FacesPolicy(
         val title = part(TITLE, beside)
         val sung = part(SUNG, beside)
         val titleHeight = title?.height ?: 0
-        val withLine = controlsTop - LineOverControls.roundToPx() - (sung?.height ?: 0)
-        val roomy = withLine - TitleOverLine.roundToPx() - titleHeight
-        val hasLine = sung != null && roomy >= if (halves.isSideways) UnderTopBar.toPx() else width * LEAST_COVER
-        val titleTop = if (hasLine) roomy else controlsTop - TitleOverControls.roundToPx() - titleHeight
+        // Right over the controls whether or not a line is sung: what is left over is all the cover's.
+        val words = controlsTop - WordsOverControls.roundToPx()
+        val withLine = words - (sung?.height ?: 0) - titleHeight
+        val hasLine = sung != null && withLine >= if (halves.isSideways) UnderTopBar.toPx() else width * LEAST_COVER
+        val titleTop = if (hasLine) withLine else words - titleHeight
         val coverFoot = titleTop.coerceIn(0, (width * TALLEST_COVER).roundToInt())
 
         val headerTop = insets.getTop(this) + CornerCoverTop.roundToPx()
@@ -131,7 +132,7 @@ private class FacesPolicy(
             cover?.place(0, 0)
             topBar?.placeWithLayer(0, 0) { alpha = shown() * faces.coverFaceAlpha * clearOfLens() }
             title?.placeWithLayer(side, titleTop) { leaveUpwards() }
-            if (hasLine) sung.placeWithLayer(side, withLine) { leaveUpwards() }
+            if (hasLine) sung.placeWithLayer(side, words - sung.height) { leaveUpwards() }
             queue?.placeWithLayer(0, paneTop) { comeUp(faces.queueAlpha) }
             lyrics?.placeWithLayer(0, paneTop) { comeUp(faces.lyricsAlpha) }
             header?.placeWithLayer(0, headerTop) { alpha = shown() * faces.headerAlpha * clearOfLens() }
@@ -163,10 +164,7 @@ private class FacesPolicy(
         const val READOUT = 7
         const val CONTROLS = 8
 
-        val LineOverControls = 14.dp
-        val TitleOverLine = 20.dp
-        val TitleOverControls = 16.dp
-
+        val WordsOverControls = 16.dp
         val TitleLeaves = 60.dp
         val PaneUnderHeader = 20.dp
         val PaneOverControls = 8.dp
@@ -174,8 +172,11 @@ private class FacesPolicy(
         /** Under this share of the screen's width, the cover needs the sung line's room. */
         const val LEAST_COVER = 0.72f
 
-        /** Over this many times the screen's width, a square picture would lose too much of its sides. */
-        const val TALLEST_COVER = 1.2f
+        /**
+         * In widths: over this a square picture would lose too much of its sides. Only a phone taller
+         * than any sold today, with nothing sung, has room left over.
+         */
+        const val TALLEST_COVER = 1.5f
 
         /** What the title leaves to the buttons at the top, on a phone on its side. */
         val UnderTopBar = 72.dp

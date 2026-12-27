@@ -21,8 +21,8 @@ import androidx.compose.ui.unit.Dp
 import com.wander.android.ui.bar.BarMotion
 
 /**
- * The player as one continuously draggable surface, from its line on the bar ([BarMotion]) to the
- * whole screen. Docked it has no ground of its own: the bar's glass is under it.
+ * The player as one continuously draggable surface, from its card at the foot of the app ([BarMotion]) to the
+ * whole screen. Docked it has no ground of its own: the card's glass is under it (`ShellBar`).
  *
  * **Nothing here reads `sheetState.progress` or the bar's motion during composition.** They change
  * every frame, and the whole player hangs below. Every use is inside a layout or draw lambda, and
@@ -43,7 +43,7 @@ internal fun PlayerSheet(
     content: @Composable (progress: () -> Float, rawProgress: () -> Float, expandedHeight: Dp) -> Unit
 ) {
     val motion = MaterialTheme.motionScheme
-    // It only fades: the bar it stands on does the moving, and it goes with it (`dockedTop`).
+    // It only fades: the card it stands on does the moving, and it goes with it (`stripSunk`).
     AnimatedVisibility(
         visible = isVisible,
         enter = fadeIn(motion.defaultEffectsSpec()),
@@ -76,7 +76,7 @@ internal fun PlayerSheet(
                     .graphicsLayer {
                         translationY = sheetTop(sheetState, sheetHeight, bar) + sheetState.pulledDown +
                             bar.stripSunk.toPx() * (1f - sheetState.progress)
-                        applySheetChrome(sheetState)
+                        applySheetChrome(sheetState, bar)
                     }
                     .drawBehind {
                         val alpha = (sheetState.progress / GROUND_WHOLE).coerceAtMost(1f)

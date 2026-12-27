@@ -14,6 +14,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -43,15 +47,10 @@ fun TrackRow(
     track: UnifiedTrack,
     onPlay: () -> Unit,
     modifier: Modifier = Modifier,
-    isPlaying: Boolean = false,
+    isPlaying: Boolean = isSounding(track.id),
     /** Whether the player is sounding, so the equalizer on the [isPlaying] row rests while paused. */
-    isAudible: Boolean = true,
+    isAudible: Boolean = isPlaying && LocalSounding.current?.isPlaying != false,
     onToggleLike: (() -> Unit)? = null,
-    /**
-     * Whether this row paints its own "now playing" background. False in the queue, where the
-     * whole grouped cell changes colour instead — see `QueueUpNext`.
-     */
-    showBackground: Boolean = true,
     /** Long press. Null leaves the row without a context menu, as in the queue's reorder mode. */
     onLongPress: (() -> Unit)? = null,
     /**
@@ -88,11 +87,13 @@ fun TrackRow(
     /** Why the row stands where it does in its list's order, leading its second line; see [reasonedLine]. */
     reason: String? = null,
     /** Off on an album's own page, where every row would repeat the title above them. */
-    showAlbum: Boolean = true
+    showAlbum: Boolean = true,
+    /** The row's menu on a button of its own, at its end. Null where a long press is the way to it. */
+    onMore: (() -> Unit)? = null
 ) {
     // Dimming the whole row rather than each piece: the row is one object, and fading the parts
     // separately made the artwork and the text disagree about how unavailable the track was.
-    val rowAlpha = if (enabled) 1f else DisabledAlpha
+    val rowAlpha = if (enabled) 1f else DISABLED_ALPHA
 
     // The whole row answers a press, the way a playlist row does: it shrinks under the finger,
     // text and all, while its cover relaxes into a circle. Every list in the app is built from
@@ -104,8 +105,6 @@ fun TrackRow(
     val rowBackground by animateColorAsState(
         targetValue = if (selected == true) {
             MaterialTheme.colorScheme.secondaryContainer
-        } else if (isPlaying && showBackground) {
-            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.30f)
         } else {
             Color.Transparent
         },
@@ -218,15 +217,29 @@ fun TrackRow(
                     text = it,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 2.dp, end = if (onToggleLike == null && !isPlaying) 4.dp else 0.dp)
+                    modifier = Modifier.padding(
+                        top = 2.dp,
+                        end = if (onToggleLike == null && !isPlaying) 4.dp else 0.dp
+                    )
+                )
+            }
+        }
+        if (onMore != null) {
+            IconButton(onClick = onMore, modifier = Modifier.padding(start = 4.dp).size(MoreSize)) {
+                Icon(
+                    Icons.Rounded.MoreVert,
+                    contentDescription = stringResource(R.string.common_more_options),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
     }
 }
 
+private val MoreSize = 40.dp
+
 /** Material's disabled-content opacity. */
-private const val DisabledAlpha = 0.38f
+private const val DISABLED_ALPHA = 0.38f
 
 /** "Artist · Album · 3:41", skipping whatever the source did not provide. */
 private fun UnifiedTrack.subtitle(showAlbum: Boolean): String = listOfNotNull(

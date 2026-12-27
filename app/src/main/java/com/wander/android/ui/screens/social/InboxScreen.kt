@@ -29,7 +29,6 @@ import com.wander.android.ui.components.WandaNoticeHost
 import com.wander.android.ui.components.headerInset
 import com.wander.android.ui.components.nestedListInset
 import com.wander.android.ui.components.rememberLastLive
-import com.wander.android.ui.components.staticPageGlow
 import kotlinx.coroutines.launch
 
 /**
@@ -83,7 +82,7 @@ internal fun InboxScreen(
     val scope = rememberCoroutineScope()
 
     Box(modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.fillMaxSize().staticPageGlow()) {
+        Column(modifier = Modifier.fillMaxSize()) {
             InboxHeader(
                 state = state,
                 // Back closes the open thread first. Leaving the screen from inside one would make

@@ -31,7 +31,6 @@ import com.wander.android.ui.components.SkeletonBox
 import com.wander.android.ui.components.SubPageHeader
 import com.wander.android.ui.components.SubPageLayout
 import com.wander.android.ui.components.nestedListInset
-import com.wander.android.ui.components.pageGlow
 
 /**
  * What the recording migration would do to *this* library, before it does any of it.
@@ -62,7 +61,7 @@ internal fun MergePreviewScreen(
 
     SubPageLayout(
         insets = contentPadding,
-        modifier = Modifier.fillMaxSize().pageGlow(listState),
+        modifier = Modifier.fillMaxSize(),
         header = {
             SubPageHeader(
                 title = stringResource(R.string.common_duplicate_recordings),

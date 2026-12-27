@@ -73,7 +73,7 @@ internal fun Modifier.fadesIntoPage(whole: Boolean, amount: () -> Float): Modifi
  * Whole down to [FADE_FROM] and gone at the foot, down a curve that starts and ends level: a
  * straight one leaves a line across the cover where it begins.
  */
-private val PageFade: List<Pair<Float, Float>> = List(FADE_STEPS + 1) { step ->
+internal val PageFade: List<Pair<Float, Float>> = List(FADE_STEPS + 1) { step ->
     val at = step / FADE_STEPS.toFloat()
     lerp(FADE_FROM, 1f, at) to 1f - smoothStep(at, 0f, 1f)
 }

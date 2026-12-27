@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -35,7 +35,6 @@ import com.wander.android.ui.components.BackLayers
 import com.wander.android.ui.components.EmptyPage
 import com.wander.android.ui.components.EmptyState
 import com.wander.android.ui.components.ScrollToTopOnReselect
-import com.wander.android.ui.components.groupedListItem
 import com.wander.android.ui.components.nestedListInset
 import com.wander.android.ui.components.rememberLastLive
 import com.wander.android.ui.components.selection.TrackSelectionState
@@ -104,20 +103,14 @@ private fun GenreList(contentPadding: PaddingValues, browse: LibraryBrowseViewMo
     val listState = rememberLazyListState()
     ScrollToTopOnReselect(listState)
     Column(modifier = Modifier.fillMaxSize()) {
-        LibraryListHeader(
-            tab = LibraryTab.GENRES,
-            count = pluralStringResource(R.plurals.library_count_genres, genres.size, genres.size),
-            browse = browse
-        )
         LazyColumn(
             state = listState,
             contentPadding = contentPadding.nestedListInset(),
             modifier = Modifier.fillMaxSize()
         ) {
-            itemsIndexed(genres, key = { _, genre -> genre.name }) { index, genre ->
+            items(genres, key = { it.name }) { genre ->
                 Column(
                     modifier = Modifier
-                        .groupedListItem(index, genres.size)
                         .fillMaxWidth()
                         .clickable(role = Role.Button) { browse.openGenre(genre.name) }
                         .padding(horizontal = 20.dp, vertical = 14.dp)

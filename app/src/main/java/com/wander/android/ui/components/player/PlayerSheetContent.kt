@@ -23,7 +23,7 @@ import com.wander.android.core.playback.PlaybackState
 import com.wander.android.core.playback.PlayerConnection
 import com.wander.android.core.playback.orderedIndices
 import com.wander.android.core.playback.playPosition
-import com.wander.android.ui.components.MiniLook
+import com.wander.android.ui.bar.BarMotion
 import com.wander.android.ui.components.PulledPageBack
 import com.wander.android.ui.screens.player.CoverPlace
 import com.wander.android.ui.screens.player.NowPlayingScreen
@@ -41,8 +41,7 @@ internal fun PlayerSheetContent(
     progress: () -> Float,
     rawProgress: () -> Float,
     expandedHeight: Dp,
-    /** How much of the docked player's line shows. */
-    strip: () -> Float,
+    bar: BarMotion,
     playback: PlaybackState,
     playerConnection: PlayerConnection,
     onExpand: () -> Unit,
@@ -127,14 +126,7 @@ internal fun PlayerSheetContent(
         PlayerSheetDockedSection(
             playback = playback,
             playerConnection = playerConnection,
-            look = remember(progress, strip, swipe) {
-                MiniLook(
-                    content = { strip() * (1f - smoothStep(progress(), 0f, STRIP_GONE)) },
-                    // The travelling cover is the same picture in the same place: it takes over at once.
-                    cover = { if (progress() > 0f) 0f else strip() },
-                    swipe = { swipe.offsetX.value }
-                )
-            },
+            look = remember(bar, progress, swipe) { dockedLook(bar, progress) { swipe.offsetX.value } },
             docked = docked,
             swipe = swipes.mini,
             anchors = anchors,
@@ -149,8 +141,8 @@ internal fun PlayerSheetContent(
             swipe = swipe,
             neighbours = swipes.neighbours,
             // Stays opaque under the carousel while it fades in, then leaves in one step, so the
-            // two never cross-fade into a dip. Docked, the line draws the cover itself.
-            alpha = { if (carouselTookOver || progress() == 0f) 0f else 1f },
+            // two never cross-fade into a dip.
+            alpha = { if (carouselTookOver) 0f else travellingCoverAlpha(progress()) },
             fill = immersivePlayer,
             isPlaying = playback.isPlaying,
             // Out of composition once docked, so the clip stops there and plays while it shrinks.
@@ -202,7 +194,6 @@ internal fun PlayerSheetContent(
     }
 }
 
-/** How far open the player is when the docked strip has gone, and when its own controls start and finish arriving. */
-private const val STRIP_GONE = 0.30f
+/** How far open the player is when its own controls start and finish arriving. */
 private const val PLAYER_COMING = 0.20f
 private const val PLAYER_THERE = 0.55f

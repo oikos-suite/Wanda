@@ -24,13 +24,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wander.android.ui.components.GestureShotTracks
 import com.wander.android.ui.components.LocalGlass
 import com.wander.android.ui.components.MiniCalls
-import com.wander.android.ui.components.MiniLook
 import com.wander.android.ui.components.MiniPlayer
 import com.wander.android.ui.components.player.CoverNeighbours
 import com.wander.android.ui.components.player.CoverTravel
@@ -38,10 +36,10 @@ import com.wander.android.ui.components.player.DockedDismiss
 import com.wander.android.ui.components.player.MorphingArtwork
 import com.wander.android.ui.components.player.PlayerArtworkAnchors
 import com.wander.android.ui.components.player.PlayerSheet
-import com.wander.android.ui.components.player.rememberDockedLook
+import com.wander.android.ui.components.player.dockedLook
 import com.wander.android.ui.components.player.rememberPlayerSheetState
 import com.wander.android.ui.components.player.rememberTrackSwipeState
-import com.wander.android.ui.components.player.smoothStep
+import com.wander.android.ui.components.player.travellingCoverAlpha
 import com.wander.android.ui.components.rememberGlass
 import com.wander.android.ui.components.shellGlassSource
 import com.wander.android.ui.navigation.DockItem
@@ -49,6 +47,7 @@ import com.wander.android.ui.navigation.DockShortcut
 import com.wander.android.ui.navigation.SHOT_ROWS
 import com.wander.android.ui.navigation.ShotRow
 import com.wander.android.ui.navigation.TopLevelDestination
+import com.wander.android.ui.navigation.WanderDockRow
 import com.wander.android.ui.screens.library.LibraryTab
 import com.wander.android.ui.theme.CoverTintedTheme
 import com.wander.android.ui.theme.WanderTheme
@@ -61,6 +60,9 @@ internal class BarShot(hasMusic: Boolean = true, val glass: Boolean = true, val 
     var hasMusic by mutableStateOf(hasMusic)
     var route by mutableStateOf<String?>(TopLevelDestination.HOME.route)
     var opened by mutableStateOf<DockShortcut?>(null)
+
+    /** The page has been scrolled down. */
+    var isRead by mutableStateOf(false)
     var isSearching by mutableStateOf(false)
     var query by mutableStateOf("")
 }
@@ -72,7 +74,13 @@ internal fun BarShotPage(shot: BarShot) {
         val seed = rememberCoverSeedColor(ShotTrack.artworkUrl)
         CoverTintedTheme(seedColor = seed, base = MaterialTheme.colorScheme, dark = shot.dark, amoled = false) {
             CompositionLocalProvider(LocalGlass provides rememberGlass(shot.glass)) {
-                val needs = BarNeeds(hasChrome = shot.route != null, shot.hasMusic, isTyping = shot.isSearching)
+                val needs = BarNeeds(
+                    hasChrome = shot.route != null,
+                    hasDock = shot.route != ALBUM_PAGE,
+                    isDockAway = shot.isRead,
+                    hasMusic = shot.hasMusic,
+                    isTyping = shot.isSearching
+                )
                 val bar = rememberBarMotion(needs)
                 Box(Modifier.fillMaxSize()) {
                     CoverPage(shot, Modifier.fillMaxSize().shellGlassSource())
@@ -86,40 +94,31 @@ internal fun BarShotPage(shot: BarShot) {
 @Composable
 private fun BoxScope.ShotBar(shot: BarShot, bar: BarMotion) {
     val sheet = rememberPlayerSheetState()
-    val focus = LocalFocusManager.current
     ShellBar(bar, sheet) {
-        BarTabs(
-            tabs = remember { (listOf(null) + DockItem.Default).map(::BarTab) },
-            shownRoute = shot.route,
-            isSearching = shot.isSearching,
-            calls = BarTabCalls(
-                onOpen = { shot.route = it.route },
-                shortcutsOf = { tab -> tab.item?.let { DockShortcut.of(it, LibraryTab.Default) }.orEmpty() },
-                onOpenShortcut = { shot.opened = it }
-            )
-        ) { open ->
-            val calls = BarSearchCalls(
-                onQueryChange = { shot.query = it },
-                onListen = {},
-                onClose = focus::clearFocus,
-                onFocusChanged = { shot.isSearching = it },
-                onFocusTaken = {}
-            )
-            BarSearch(shot.query, open, wantsFocus = false, calls)
-        }
+        WanderDockRow(
+            currentRoute = shot.route,
+            query = shot.query,
+            items = DockItem.Default,
+            onOpenItem = { shot.route = it.route },
+            onOpenLibrary = {},
+            onQueryChange = { shot.query = it },
+            onListen = {},
+            onSearchFocusChanged = { shot.isSearching = it },
+            shortcutsOf = { DockShortcut.of(it, LibraryTab.Default) },
+            onOpenShortcut = { shot.opened = it }
+        )
     }
-    val strip = rememberDockedLook(bar, sheet)
     val dismiss = remember { DockedDismiss({ true }, { shot.hasMusic = false }) }
     PlayerSheet(sheet, bar, isVisible = shot.hasMusic, dockedDismiss = dismiss) { progress, raw, _ ->
         val scope = rememberCoroutineScope()
-        ShotSheet(strip, progress, raw) { scope.launch { sheet.expand() } }
+        ShotSheet(bar, progress, raw) { scope.launch { sheet.expand() } }
     }
 }
 
 /** The docked line and the cover that travels off it; what the player holds once open is filmed on its own. */
 @Composable
 private fun ShotSheet(
-    strip: () -> Float,
+    bar: BarMotion,
     progress: () -> Float,
     raw: () -> Float,
     onOpen: () -> Unit
@@ -134,13 +133,7 @@ private fun ShotSheet(
             isBuffering = false,
             progress = { PLAYED },
             calls = MiniCalls({ isPlaying = !isPlaying }, {}),
-            look = remember(strip) {
-                MiniLook(
-                    content = { strip() * (1f - smoothStep(progress(), 0f, 0.30f)) },
-                    cover = { if (progress() > 0f) 0f else strip() },
-                    swipe = { 0f }
-                )
-            },
+            look = remember(bar) { dockedLook(bar, progress) { 0f } },
             modifier = Modifier.padding(horizontal = BarSideGap).height(BarStripHeight).clickable(onClick = onOpen),
             coverModifier = Modifier.onGloballyPositioned(anchors::onMiniPositioned)
         )
@@ -152,7 +145,7 @@ private fun ShotSheet(
             travel = remember { CoverTravel(progress, raw, { 0f }) },
             swipe = swipe,
             neighbours = CoverNeighbours(null, null, waitInSight = false),
-            alpha = { if (progress() == 0f) 0f else 1f }
+            alpha = { travellingCoverAlpha(progress()) }
         )
     }
 }
@@ -179,4 +172,8 @@ private fun CoverPage(shot: BarShot, modifier: Modifier) {
 }
 
 private val ShotTrack = GestureShotTracks[1].copy(title = "Rouge vif", artist = "Léo")
+
+/** A page under a tab, which keeps the docked player and not the dock. */
+internal const val ALBUM_PAGE = "album"
+
 private const val PLAYED = 0.38f

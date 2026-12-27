@@ -185,18 +185,6 @@ class LibraryBrowseViewModel @Inject constructor(
             }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    /** The Recent row, drawn from [albums] so it honours the same source filter. */
-    val recentAlbums: StateFlow<List<UnifiedAlbum>> = combine(
-        albums,
-        musicRepository.getRecentlyAddedAlbumIdsFlow()
-    ) { albums, recentIds ->
-        val byId = albums.associateBy { it.id }
-        recentIds.mapNotNull(byId::get)
-    }
-        .flowOn(Dispatchers.Default)
-        .distinctUntilChanged()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-
     val artists: StateFlow<List<LibraryArtistRow>> = combine(sortOf(LibraryTab.ARTISTS), sources, ::Pair)
         .flatMapLatest { (sort, filter) -> browse.artists(sort, filter) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())

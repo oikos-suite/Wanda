@@ -39,7 +39,7 @@ internal fun LazyListScope.settingsSearchResults(
                         title = stringResource(entry.label),
                         subtitle = stringResource(entry.category.label),
                         onClick = { onOpen(entry) },
-                        icon = entry.category.icon
+                        leading = { CategoryIcon(entry.category) }
                     )
                 }
             }

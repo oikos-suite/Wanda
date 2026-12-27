@@ -53,6 +53,7 @@ internal fun NavGraphBuilder.settingsNavGraph(
     tabDestination(motion, Routes.SETTINGS) {
         SettingsScreen(
             contentPadding = contentPadding,
+            onBack = navController::popBackStack,
             onOpenCategory = { category, focus ->
                 navController.navigateSettled(Routes.settingsCategory(category.name, focus))
             }

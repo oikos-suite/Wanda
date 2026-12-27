@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -30,21 +33,20 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wander.android.R
 import com.wander.android.data.model.UnifiedAlbum
 import com.wander.android.data.model.UnifiedTrack
-import com.wander.android.ui.components.AddToPlaylistController
 import com.wander.android.ui.components.AddToPlaylistHost
-import com.wander.android.ui.components.AlbumActionsSheet
 import com.wander.android.ui.components.CompactHeroTopBar
 import com.wander.android.ui.components.ContentSwap
 import com.wander.android.ui.components.EmptyPage
 import com.wander.android.ui.components.EmptyState
+import com.wander.android.ui.components.MenuAction
+import com.wander.android.ui.components.PageActionsSheet
 import com.wander.android.ui.components.PagePhase
-import com.wander.android.ui.components.TrackActionsSheet
 import com.wander.android.ui.components.collapsingTitleSource
 import com.wander.android.ui.components.glassSource
 import com.wander.android.ui.components.listInset
-import com.wander.android.ui.components.rememberAlbumDownload
 import com.wander.android.ui.components.rememberCollapsingTitleState
-import com.wander.android.ui.theme.heroTitle
+import com.wander.android.ui.theme.CoverPageTheme
+import com.wander.android.ui.theme.pageTitle
 
 /**
  * An artist: what they are known for, what they released, and who they sound like — gathered
@@ -61,6 +63,22 @@ internal fun ArtistScreen(
     viewModel: ArtistViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    CoverPageTheme(state.heroImage) {
+        ArtistPageContent(state, contentPadding, onBack, onOpenAlbum, onOpenArtist, viewModel)
+    }
+}
+
+@Composable
+private fun ArtistPageContent(
+    state: ArtistUiState,
+    contentPadding: PaddingValues,
+    onBack: () -> Unit,
+    onOpenAlbum: (String) -> Unit,
+    onOpenArtist: (String, String?) -> Unit,
+    viewModel: ArtistViewModel
+) {
+    var showsMore by remember { mutableStateOf(false) }
+    val facts = artistFacts(state.albumCount, state.trackCount)
     var actionsFor by remember { mutableStateOf<UnifiedTrack?>(null) }
     var albumActionsFor by remember { mutableStateOf<UnifiedAlbum?>(null) }
     // Survives rotation but not the back stack: "show all" is a decision about this visit to this
@@ -79,6 +97,24 @@ internal fun ArtistScreen(
 
     albumActionsFor?.let { album ->
         ArtistAlbumActions(album, viewModel, addToPlaylist) { albumActionsFor = null }
+    }
+
+    if (showsMore) {
+        PageActionsSheet(
+            artworkUrl = state.heroImage,
+            title = state.artist,
+            subtitle = facts,
+            onDismiss = { showsMore = false },
+            actions = listOfNotNull(
+                MenuAction(
+                    Icons.Rounded.Shuffle,
+                    stringResource(R.string.action_shuffle),
+                    onClick = viewModel::shuffle
+                ),
+                MenuAction(Icons.Rounded.Share, stringResource(R.string.action_share), onClick = viewModel::shareArtist)
+                    .takeIf { state.canShare }
+            )
+        )
     }
 
     // A single Box rather than a header above a list: the portrait runs to the top of the window,
@@ -117,26 +153,17 @@ internal fun ArtistScreen(
                     item(key = "header", contentType = "header") {
                         ArtistHero(
                             name = state.artist,
-                            subtitle = artistSubtitle(state.albumCount, state.trackCount),
+                            facts = facts,
                             imageUrl = state.heroImage,
-                            onPlay = viewModel::playTop,
-                            onRadio = viewModel::startArtistRadio,
-                            onShuffle = viewModel::shuffle,
-                            onShare = viewModel::shareArtist.takeIf { state.canShare },
-                            isFollowing = state.isFollowing,
-                            onToggleFollow = viewModel::toggleFollow,
-                            modifier = Modifier
-                                .padding(bottom = 8.dp),
+                            actions = ArtistActions(
+                                onPlay = viewModel::playTop,
+                                onRadio = viewModel::startArtistRadio,
+                                isFollowing = state.isFollowing,
+                                onToggleFollow = viewModel::toggleFollow,
+                                onMore = { showsMore = true }
+                            ),
                             titleModifier = Modifier.collapsingTitleSource(titleState)
                         )
-                    }
-
-                    if (state.page.bio != null || state.page.genres.isNotEmpty()) {
-                        item(key = "bio", contentType = "bio") {
-                            Box(modifier = Modifier.padding(bottom = 8.dp)) {
-                                ArtistBio(bio = state.page.bio, genres = state.page.genres)
-                            }
-                        }
                     }
 
                     // Only for a genuine fetch failure, never for "this artist has no backend page" —
@@ -164,16 +191,25 @@ internal fun ArtistScreen(
                         }
                     }
 
-                    artistLibrarySection(
-                        likedTracks = state.likedTracks,
-                        showAll = showAllLiked,
-                        onToggleShowAll = { showAllLiked = !showAllLiked },
-                        onPlay = viewModel::playLiked,
-                        onLongPress = { actionsFor = it }
-                    )
-
                     artistPageSections(
                         page = state.page,
+                        about = {
+                            if (state.page.bio != null || state.page.genres.isNotEmpty()) {
+                                item(key = "bio", contentType = "bio") {
+                                    Box(modifier = Modifier.padding(bottom = 8.dp)) {
+                                        ArtistBio(bio = state.page.bio, genres = state.page.genres)
+                                    }
+                                }
+                            }
+
+                            artistLibrarySection(
+                                likedTracks = state.likedTracks,
+                                showAll = showAllLiked,
+                                onToggleShowAll = { showAllLiked = !showAllLiked },
+                                onPlay = viewModel::playLiked,
+                                onLongPress = { actionsFor = it }
+                            )
+                        },
                         showAllSongs = showAllSongs,
                         expandedShelves = state.expandedShelves,
                         loadingShelf = state.loadingShelf,
@@ -197,8 +233,9 @@ internal fun ArtistScreen(
             titleState = titleState,
             onBack = onBack,
             title = state.artist,
-            heroTitleStyle = MaterialTheme.typography.heroTitle,
-            heroTitleMaxLines = ArtistNameMaxLines,
+            hasPicture = !state.heroImage.isNullOrBlank(),
+            heroTitleStyle = MaterialTheme.typography.pageTitle(state.artist),
+            heroTitleMaxLines = ARTIST_NAME_MAX_LINES,
             topInset = contentPadding.calculateTopPadding(),
             modifier = Modifier.align(Alignment.TopStart)
         )
@@ -206,70 +243,7 @@ internal fun ArtistScreen(
 }
 
 @Composable
-private fun artistSubtitle(albumCount: Int, trackCount: Int): String = listOfNotNull(
+private fun artistFacts(albumCount: Int, trackCount: Int): String = listOfNotNull(
     albumCount.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.collection_album_count, it, it) },
     trackCount.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.collection_track_count, it, it) }
-).joinToString(" · ")
-
-@Composable
-private fun ArtistTrackActions(
-    track: UnifiedTrack,
-    viewModel: ArtistViewModel,
-    addToPlaylist: AddToPlaylistController,
-    onDismiss: () -> Unit
-) {
-    TrackActionsSheet(
-        track = track,
-        isLiked = track.isLiked,
-        onPlayNext = { viewModel.playNext(track) },
-        onAddToQueue = { viewModel.addToQueue(track) },
-        onStartRadio = { viewModel.startRadio(track) },
-        onToggleLike = { viewModel.toggleLike(track) },
-        onRemove = null,
-        onDismiss = onDismiss,
-        onShare = if (viewModel.canShare(track)) {
-            { viewModel.share(track) }
-        } else {
-            null
-        },
-        onAddToPlaylist = if (addToPlaylist.canAdd(track)) {
-            { addToPlaylist.open(track) }
-        } else {
-            null
-        }
-    )
-}
-
-@Composable
-private fun ArtistAlbumActions(
-    album: UnifiedAlbum,
-    viewModel: ArtistViewModel,
-    addToPlaylist: AddToPlaylistController,
-    onDismiss: () -> Unit
-) {
-    AlbumActionsSheet(
-        album = album,
-        onPlay = {
-            viewModel.playAlbum(album)
-            onDismiss()
-        },
-        onPlayNext = {
-            viewModel.playAlbumNext(album)
-            onDismiss()
-        },
-        onAddToQueue = {
-            viewModel.addAlbumToQueue(album)
-            onDismiss()
-        },
-        onDismiss = onDismiss,
-        // No `canShare` gate: an album link describes the record rather than naming a server.
-        onShare = { viewModel.shareAlbum(album) },
-        onDownload = rememberAlbumDownload(album),
-        onAddToPlaylist = {
-            viewModel.getAlbumTracks(album) { tracks ->
-                addToPlaylist.openForTracks(tracks, album.source)
-            }
-            onDismiss()
-        }
-    )
-}
+).joinToString()

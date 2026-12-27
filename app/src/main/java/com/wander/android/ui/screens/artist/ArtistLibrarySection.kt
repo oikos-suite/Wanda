@@ -21,11 +21,11 @@ internal fun LazyListScope.artistLibrarySection(
     onLongPress: (UnifiedTrack) -> Unit
 ) {
     if (likedTracks.isEmpty()) return
-    val shown = if (showAll) likedTracks else likedTracks.take(TopSongsPreview)
+    val shown = if (showAll) likedTracks else likedTracks.take(TOP_SONGS_PREVIEW)
     item(key = "liked-title", contentType = "section-title") {
         ArtistSectionTitle(
             text = stringResource(R.string.artist_in_your_library),
-            action = if (likedTracks.size > TopSongsPreview) {
+            action = if (likedTracks.size > TOP_SONGS_PREVIEW) {
                 stringResource(if (showAll) R.string.artist_show_less else R.string.artist_show_all)
             } else {
                 null
@@ -40,6 +40,6 @@ internal fun LazyListScope.artistLibrarySection(
         key = { _, track -> "liked-${track.id}" },
         contentType = { _, _ -> "track" }
     ) { index, track ->
-        ArtistTrackRow(track, index, shown.size, onPlay = { onPlay(index) }, onLongPress = { onLongPress(track) })
+        ArtistTrackRow(track, index, onPlay = { onPlay(index) }, onLongPress = { onLongPress(track) })
     }
 }

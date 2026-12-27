@@ -1,12 +1,7 @@
 package com.wander.android.ui.screens.library
 
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.TrackRow
 
@@ -27,16 +22,14 @@ internal fun LibraryTrackRow(
     modifier: Modifier = Modifier,
     reason: String? = null
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier.fillMaxWidth()) {
-        TrackRow(
-            track = track,
-            onPlay = onPlay,
-            onLongPress = onLongPress,
-            selected = selected,
-            reason = reason,
-            modifier = Modifier.weight(1f)
-        )
+    TrackRow(
+        track = track,
+        onPlay = onPlay,
+        onLongPress = onLongPress,
+        selected = selected,
+        reason = reason,
         // Mid-selection a second target on the row would do something other than select it.
-        if (selected == null) LibraryMoreButton(onMore, Modifier.padding(end = 4.dp))
-    }
+        onMore = onMore.takeIf { selected == null },
+        modifier = modifier
+    )
 }

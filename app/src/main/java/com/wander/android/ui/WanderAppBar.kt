@@ -4,44 +4,48 @@ import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.wander.android.core.permissions.hasPermission
 import com.wander.android.ui.bar.BarMotion
-import com.wander.android.ui.bar.BarSearch
-import com.wander.android.ui.bar.BarSearchCalls
-import com.wander.android.ui.bar.BarTab
-import com.wander.android.ui.bar.BarTabCalls
-import com.wander.android.ui.bar.BarTabs
 import com.wander.android.ui.bar.ShellBar
 import com.wander.android.ui.components.listen.ListenSheet
 import com.wander.android.ui.components.player.PlayerSheetState
 import com.wander.android.ui.navigation.DockShortcut
 import com.wander.android.ui.navigation.LocalTabReselection
 import com.wander.android.ui.navigation.NavLayoutViewModel
-import com.wander.android.ui.navigation.Routes
 import com.wander.android.ui.navigation.ShellRequest
 import com.wander.android.ui.navigation.TopLevelDestination
+import com.wander.android.ui.navigation.WanderDockRow
 
 /**
- * The bar with the app's own tabs and search in it. Beside a rail, which has the tabs already
- * ([hasRail]), it is the search field alone.
+ * The dock: search beside the buttons the user keeps in it. Beside a rail ([railInset] wide), which
+ * has those buttons already, it is the search field alone.
  */
 @Composable
 internal fun BoxScope.WanderAppBar(
     navController: NavHostController,
     viewModel: WanderAppViewModel,
     currentRoute: String?,
-    hasRail: Boolean,
+    railInset: Dp,
     motion: BarMotion,
     sheetState: PlayerSheetState
 ) {
@@ -55,49 +59,34 @@ internal fun BoxScope.WanderAppBar(
     val navLayout = hiltViewModel<NavLayoutViewModel>()
     val items by navLayout.dockItems.collectAsStateWithLifecycle()
     val libraryTabs by navLayout.libraryTabs.collectAsStateWithLifecycle()
-    val tabs = remember(items, hasRail) { if (hasRail) emptyList() else (listOf(null) + items).map(::BarTab) }
+    val hasRail = railInset > 0.dp
 
-    var isFocused by remember { mutableStateOf(false) }
-    val route = currentRoute?.substringBefore("?")
-    val focusManager = LocalFocusManager.current
-    LaunchedEffect(route) {
-        if (route != TopLevelDestination.LIBRARY.route) focusManager.clearFocus()
-    }
-
-    ShellBar(motion, sheetState) {
-        BarTabs(
-            tabs = tabs,
-            shownRoute = if (tabs.any { it.route == route }) route else reselection.owner,
-            // Results stay under their words, so the field stays out with the keyboard put away.
-            isSearching = isFocused || (query.isNotBlank() && currentRoute in Routes.topLevel),
-            calls = BarTabCalls(
-                onOpen = { tab ->
-                    when (val item = tab.item) {
-                        null -> navController.selectTab(TopLevelDestination.HOME, reselection)
-                        else -> navController.openDockItem(item, reselection)
-                    }
-                },
-                shortcutsOf = { tab -> tab.item?.let { DockShortcut.of(it, libraryTabs) }.orEmpty() },
-                onOpenShortcut = { navController.openDockShortcut(it, reselection, navLayout::jumpInLibrary) }
+    ShellBar(
+        motion = motion,
+        sheetState = sheetState,
+        modifier = Modifier
+            .windowInsetsPadding(
+                WindowInsets.safeDrawing.only(if (hasRail) WindowInsetsSides.End else WindowInsetsSides.Horizontal)
             )
-        ) { open ->
-            BarSearch(
-                query = query,
-                open = open,
-                wantsFocus = shellRequest == ShellRequest.FOCUS_SEARCH,
-                calls = BarSearchCalls(
-                    onQueryChange = viewModel::setSearchQuery,
-                    onListen = onListen,
-                    onClose = focusManager::clearFocus,
-                    onFocusChanged = { hasFocus ->
-                        isFocused = hasFocus
-                        viewModel.setSearchFocused(hasFocus)
-                        if (hasFocus) navController.switchTab(TopLevelDestination.LIBRARY)
-                    },
-                    onFocusTaken = { viewModel.consumeShellRequest(ShellRequest.FOCUS_SEARCH) }
-                )
-            )
-        }
+            .padding(start = railInset)
+            .widthIn(max = if (hasRail) BesideRailMaxWidth else Dp.Unspecified)
+    ) {
+        WanderDockRow(
+            currentRoute = currentRoute?.substringBefore("?"),
+            query = query,
+            items = if (hasRail) emptyList() else items,
+            onOpenItem = { navController.openDockItem(it, reselection) },
+            onOpenLibrary = { navController.switchTab(TopLevelDestination.LIBRARY) },
+            // Typing searches over whichever tab is showing (`SearchLayer`), so that ending the
+            // search leaves you where you started.
+            onQueryChange = viewModel::setSearchQuery,
+            onListen = onListen,
+            onSearchFocusChanged = viewModel::setSearchFocused,
+            focusSearch = shellRequest == ShellRequest.FOCUS_SEARCH,
+            onSearchFocusRequested = { viewModel.consumeShellRequest(ShellRequest.FOCUS_SEARCH) },
+            shortcutsOf = { DockShortcut.of(it, libraryTabs) },
+            onOpenShortcut = { navController.openDockShortcut(it, reselection, navLayout::jumpInLibrary) }
+        )
     }
 }
 
@@ -126,3 +115,6 @@ private fun rememberListening(isAsked: Boolean, onAnswered: () -> Unit): () -> U
     if (isOpen) ListenSheet(onDismiss = { isOpen = false }, onOpenTrack = { isOpen = false })
     return listen
 }
+
+/** Past this the search field beside a rail is wider than anything typed into it. */
+private val BesideRailMaxWidth = 640.dp

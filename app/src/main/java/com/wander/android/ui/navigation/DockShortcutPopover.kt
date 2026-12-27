@@ -43,7 +43,7 @@ import com.wander.android.ui.components.GlassSurface
 import com.wander.android.ui.components.LocalGlass
 
 /**
- * A tab's shortcuts, floating just above it from its start edge on, so the finger that
+ * A dock button's shortcuts, floating just above it and aligned to its end, so the finger that
  * held the button only has to slide up. The row under the finger fills in as it crosses; see
  * [holdForShortcuts] for how the finger picks one without lifting.
  */
@@ -74,7 +74,7 @@ internal fun DockShortcutPopover(
             enter = fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()) + scaleIn(
                 animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
                 initialScale = 0.8f,
-                transformOrigin = TransformOrigin(0f, 1f)
+                transformOrigin = TransformOrigin(1f, 1f)
             )
         ) {
             GlassSurface(
@@ -129,7 +129,7 @@ private fun ShortcutRow(shortcut: DockShortcut, hovered: Boolean, onClick: () ->
     }
 }
 
-/** Just above the tab, its start edge on the tab's, kept inside the window. */
+/** Just above the button, its end edge on the button's, kept inside the window. */
 private class AboveButton(private val state: DockShortcutsState, private val gap: Int) : PopupPositionProvider {
     override fun calculatePosition(
         anchorBounds: IntRect,
@@ -138,9 +138,9 @@ private class AboveButton(private val state: DockShortcutsState, private val gap
         popupContentSize: IntSize
     ): IntOffset {
         val start = if (layoutDirection == LayoutDirection.Ltr) {
-            anchorBounds.left
-        } else {
             anchorBounds.right - popupContentSize.width
+        } else {
+            anchorBounds.left
         }
         val x = start.coerceIn(0, (windowSize.width - popupContentSize.width).coerceAtLeast(0))
         val y = (anchorBounds.top - gap - popupContentSize.height).coerceAtLeast(0)

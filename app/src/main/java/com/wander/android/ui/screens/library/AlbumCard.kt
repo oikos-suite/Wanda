@@ -26,8 +26,8 @@ import com.wander.android.ui.components.Artwork
 import com.wander.android.ui.components.CARD_ARTWORK_CORNER
 import com.wander.android.ui.components.HERO_ARTWORK_CORNER
 import com.wander.android.ui.components.arrives
+import com.wander.android.ui.components.rememberCardArtworkShape
 import com.wander.android.ui.components.rememberPressScale
-import com.wander.android.ui.components.rememberShelfArtworkShape
 import com.wander.android.ui.components.scrollingTitle
 import com.wander.android.ui.components.sharedArtwork
 
@@ -53,7 +53,7 @@ fun AlbumCard(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val scale by rememberPressScale(interactionSource, label = "albumCardPress")
-    val artworkShape = rememberShelfArtworkShape(isPressed)
+    val artworkShape = rememberCardArtworkShape(isPressed)
 
     Column(
         modifier = modifier
@@ -66,7 +66,7 @@ fun AlbumCard(
                 onLongClickLabel = stringResource(R.string.common_more_options),
                 onLongClick = onLongClick
             )
-            .padding(8.dp)
+            .padding(horizontal = AlbumCardRoom, vertical = 8.dp)
     ) {
         Artwork(
             url = album.coverArtUrl,
@@ -98,3 +98,6 @@ fun AlbumCard(
         }
     }
 }
+
+/** The room either side of a card, half of what separates two of them. */
+internal val AlbumCardRoom = 6.dp

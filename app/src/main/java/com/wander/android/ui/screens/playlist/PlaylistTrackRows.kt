@@ -68,15 +68,15 @@ internal fun LazyListScope.playlistTrackRows(
             reorder = reorder,
             entry = entry,
             position = position,
-            count = rows.size,
             draggable = canMove && !selection.isActive && !sharedViewModel.isPending(index)
         ) { rowModifier ->
+            val openMenu = { onLongPress(IndexedValue(index, track)) }.takeUnless { unmatched && !removable }
             TrackSwipeBox(track, enabled = !selection.isActive, modifier = rowModifier) {
                 TrackRow(
                     track = track,
                     onPlay = selection.onTap(item) { viewModel.play(index) },
-                    onLongPress = selection.onLongPress(item) { onLongPress(IndexedValue(index, track)) }
-                        ?.takeUnless { unmatched && !removable },
+                    onLongPress = selection.onLongPress(item, openMenu),
+                    onMore = openMenu.takeUnless { canMove || selection.isActive },
                     trailingLabel = sharedViewModel.addedBy(index)
                         ?.let { stringResource(R.string.shared_playlist_added_by, it) },
                     matchStatus = when {

@@ -2,18 +2,21 @@ package com.wander.android.ui.components.player
 
 import androidx.activity.BackEventCompat
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.GraphicsLayerScope
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.lerp
+import androidx.compose.ui.util.lerp
+import com.wander.android.ui.bar.BarInnerCorner
 import com.wander.android.ui.bar.BarMotion
+import com.wander.android.ui.bar.BarOuterCorner
 import com.wander.android.ui.bar.BarSideGap
 import com.wander.android.ui.bar.BarStripHeight
-import androidx.compose.ui.util.lerp
 import kotlin.math.roundToInt
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.layout
-import androidx.compose.ui.unit.Constraints
 
 /** How much the sheet shrinks at the very end of a predictive-back gesture. */
 private const val PREDICTIVE_BACK_MIN_SCALE = 0.9f
@@ -28,14 +31,15 @@ private val PredictiveBackCorner: Dp = 28.dp
  * Corners, shadow and predictive-back pose of the player, applied inside the sheet's
  * `graphicsLayer` so every read of [sheetState] stays out of composition.
  *
- * Docked, the bar's glass under it has the shape and the shadow; these grow in as the sheet leaves it.
+ * Docked, its card's glass under it has the shape and the shadow (`ShellBar`); these grow in as the sheet leaves it.
  */
-internal fun GraphicsLayerScope.applySheetChrome(sheetState: PlayerSheetState) {
+internal fun GraphicsLayerScope.applySheetChrome(sheetState: PlayerSheetState, bar: BarMotion) {
     val progress = sheetState.progress
     val backVisual = sheetState.predictiveBackVisual
-    shape = RoundedCornerShape(
-        maxOf((BarStripHeight / 2).toPx() * (1f - progress), PredictiveBackCorner.toPx() * backVisual)
-    )
+    val back = PredictiveBackCorner.toPx() * backVisual
+    val top = maxOf(BarOuterCorner.toPx() * (1f - progress), back)
+    val foot = maxOf(lerp(BarOuterCorner, BarInnerCorner, bar.dock).toPx() * (1f - progress), back)
+    shape = RoundedCornerShape(top, top, foot, foot)
     clip = true
     shadowElevation = (8.dp * progress).toPx()
 

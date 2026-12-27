@@ -19,13 +19,11 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.wander.android.ui.components.NoIndication
 import com.wander.android.ui.components.glassSource
 import com.wander.android.ui.components.listInset
-import com.wander.android.ui.components.pageGlow
 import com.wander.android.ui.components.rememberPageGlass
 
 /**
  * A settings screen, the hub or a page, in the Oikos design system's frame: the [SettingsPageBar]
- * with [title], a [glow] at the top of the page that scrolls away with it, and the list, which runs
- * on under the bar so the rows scrolling away show through its glass.
+ * with [title], and the list, which runs on under the bar so the rows scrolling away show through its glass.
  *
  * The bar takes the top inset and the list takes the bottom, as on every other screen with a bar
  * over a scroll — see `ScreenInsets`. Doing it here rather than in each page body is the point: a
@@ -35,9 +33,8 @@ import com.wander.android.ui.components.rememberPageGlass
 @Composable
 internal fun SettingsPageFrame(
     title: String,
-    glow: Color,
     contentPadding: PaddingValues,
-    onBack: (() -> Unit)?,
+    onBack: () -> Unit,
     listState: LazyListState = rememberLazyListState(),
     content: LazyListScope.() -> Unit
 ) {
@@ -49,10 +46,10 @@ internal fun SettingsPageFrame(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = { SettingsPageBar(title, listState, scrollBehavior, pageGlass, contentPadding, onBack) }
     ) { bar ->
-        // No ripple on the settings rows and tiles: they already sink and round off under the
+        // No ripple on the settings rows: they already sink and round off under the
         // finger, and the water-drop wave on top of that was one effect too many.
         CompositionLocalProvider(LocalIndication provides NoIndication) {
-            Box(Modifier.fillMaxSize().pageGlow(listState, glow).glassSource(pageGlass)) {
+            Box(Modifier.fillMaxSize().glassSource(pageGlass)) {
                 LazyColumn(
                     state = listState,
                     contentPadding = contentPadding.listInset(top = bar.calculateTopPadding()),

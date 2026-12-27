@@ -6,29 +6,24 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.data.repository.TopSong
 import com.wander.android.data.sources.agro.StatsPeriod
-import com.wander.android.ui.components.Artwork
-import com.wander.android.ui.components.HeroOverline
-import com.wander.android.ui.components.HeroSheetOverlap
-import com.wander.android.ui.components.HeroSheetShape
-import com.wander.android.ui.components.RoundBackButton
-import com.wander.android.ui.components.riseBy
+import com.wander.android.ui.components.HeroArtwork
+import com.wander.android.ui.components.HeroMeta
+import com.wander.android.ui.components.ImmersiveHero
+import com.wander.android.ui.components.PageBackButton
 import com.wander.android.ui.theme.heroTitle
+import com.wander.android.ui.theme.pageTitle
 
 /**
  * The top of the statistics screen: the one song the window was mostly about, full-bleed, with its
@@ -63,42 +58,19 @@ internal fun StatsHero(
         return
     }
 
-    Column {
-        Box(modifier = Modifier.fillMaxWidth().height(ArtHeight)) {
-            Artwork(
-                url = topSong.artworkUrl,
-                contentDescription = topSong.title,
-                sizeDp = ArtHeight,
-                shape = RectangleShape,
-                modifier = Modifier.fillMaxWidth().height(ArtHeight)
-            )
-            HeroControls(controls, onBack, topInset)
-        }
-        Surface(
-            shape = HeroSheetShape,
-            color = MaterialTheme.colorScheme.surface,
-            modifier = Modifier.fillMaxWidth().riseBy(HeroSheetOverlap)
+    Box {
+        ImmersiveHero(
+            picture = { HeroArtwork(url = topSong.artworkUrl, contentDescription = topSong.title, modifier = it) }
         ) {
-            Column(modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp)) {
-                HeroOverline(R.string.stats_top_song)
-                Text(
-                    text = topSong.title,
-                    style = MaterialTheme.typography.heroTitle,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-                if (topSong.artist.isNotBlank()) {
-                    Text(
-                        text = topSong.artist,
-                        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(top = 6.dp)
-                    )
-                }
-            }
+            Text(
+                text = topSong.title,
+                style = MaterialTheme.typography.pageTitle(topSong.title),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            HeroMeta(facts = stringResource(R.string.stats_top_song), by = topSong.artist)
         }
+        HeroControls(controls, onBack, topInset)
     }
 }
 
@@ -120,9 +92,9 @@ private fun HeroControls(controls: StatsHeroControls, onBack: () -> Unit, topIns
         modifier = Modifier
             .fillMaxWidth()
             .padding(topInset)
-            .padding(start = 16.dp, end = 16.dp, top = 8.dp)
+            .padding(start = 8.dp, end = 16.dp, top = 8.dp)
     ) {
-        RoundBackButton(onClick = onBack)
+        PageBackButton(onClick = onBack)
         StatsPeriodStepper(
             period = controls.period,
             onPeriod = controls.onPeriod,
@@ -133,5 +105,3 @@ private fun HeroControls(controls: StatsHeroControls, onBack: () -> Unit, topIns
         )
     }
 }
-
-private val ArtHeight = 340.dp

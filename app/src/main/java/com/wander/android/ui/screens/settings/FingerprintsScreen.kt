@@ -37,7 +37,6 @@ import com.wander.android.ui.components.SubPageHeader
 import com.wander.android.ui.components.SubPageLayout
 import com.wander.android.ui.components.TrackRow
 import com.wander.android.ui.components.nestedListInset
-import com.wander.android.ui.components.pageGlow
 
 /**
  * What the fingerprint indexer has measured, for someone asking why a hum did not find their song.
@@ -61,7 +60,7 @@ internal fun FingerprintsScreen(
 
     SubPageLayout(
         insets = contentPadding,
-        modifier = Modifier.fillMaxSize().pageGlow(listState),
+        modifier = Modifier.fillMaxSize(),
         header = {
             SubPageHeader(
                 title = stringResource(R.string.settings_what_has_been_measured),

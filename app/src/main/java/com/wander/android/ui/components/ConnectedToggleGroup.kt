@@ -54,13 +54,7 @@ internal fun <T> ConnectedToggleButtons(
     modifier: Modifier = Modifier,
     uncheckedContainer: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
     equalWidth: Boolean = true,
-    enabled: Boolean = true,
-    /**
-     * Drawn before the label in place of the check, told whether the option is chosen — for a row
-     * whose options carry their own mark, like the sources' badges. It brings its own gap to the
-     * label, so a mark that is hidden leaves none behind.
-     */
-    leadingIcon: (@Composable (option: T, checked: Boolean) -> Unit)? = null
+    enabled: Boolean = true
 ) {
     val labels = options.map { label(it) }
     val style = MaterialTheme.typography.segmentLabel
@@ -80,10 +74,7 @@ internal fun <T> ConnectedToggleButtons(
                     padding = if (equalWidth) SharedPadding else ScrolledPadding,
                     modifier = (if (equalWidth) Modifier.weight(1f) else Modifier).semantics { this.role = role }
                 ) {
-                    when {
-                        leadingIcon != null -> leadingIcon(option, checked)
-                        fit.showsCheck -> ToggleCheck(checked, Modifier.padding(end = CheckGap))
-                    }
+                    if (fit.showsCheck) ToggleCheck(checked, Modifier.padding(end = CheckGap))
                     Text(
                         text = labels[index],
                         style = fit.style,
@@ -165,11 +156,10 @@ internal fun <T> ConnectedToggleGroup(
     modifier: Modifier = Modifier,
     uncheckedContainer: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
     equalWidth: Boolean = true,
-    enabled: Boolean = true,
-    leadingIcon: (@Composable (option: T, checked: Boolean) -> Unit)? = null
+    enabled: Boolean = true
 ) = ConnectedToggleButtons(
     options, { it == selected }, Role.RadioButton, label, onSelect, modifier,
-    uncheckedContainer, equalWidth, enabled, leadingIcon
+    uncheckedContainer, equalWidth, enabled
 )
 
 /** The check a chosen toggle grows, animating in and out with the choice. */

@@ -11,13 +11,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -73,12 +70,20 @@ fun CompactHeroTopBar(
     modifier: Modifier = Modifier,
     onPlay: (() -> Unit)? = null,
     heroTitleMaxLines: Int = 3,
+    /** Whether the page opens on a picture, which the bar then has to read over. */
+    hasPicture: Boolean = false,
     actions: @Composable RowScope.() -> Unit = {}
 ) {
     val collapseDistancePx = with(LocalDensity.current) { CollapseDistance.toPx() }
     SideEffect { titleState.collapseDistancePx = collapseDistancePx }
+    val isCovered = LocalIsPageCovered.current
+    val overPicture = remember(titleState, isCovered, hasPicture) {
+        { if (hasPicture && titleState.isOverPicture && !isCovered()) 1f else 0f }
+    }
+    LitStatusBar(hasPicture, overPicture)
     // Over a cover flying into the hero below it, so the back arrow never disappears under it.
     Box(modifier = modifier.aboveSharedArtwork(layer = 2f).fillMaxWidth()) {
+        if (hasPicture) PictureShade({ titleState.isOverPicture }, topInset + CompactHeroBarHeight)
         HeroBarBackground(titleState, Modifier.fillMaxWidth().height(topInset + CompactHeroBarHeight))
 
         Row(
@@ -91,23 +96,7 @@ fun CompactHeroTopBar(
                 // and the play button 16 dp from their edges — the same inset as the lists below.
                 .padding(horizontal = 12.dp)
         ) {
-            // Round at rest — a back control reads as "back" by being the round button in the
-            // corner everywhere else in Android, and only deviates from that (toward a squarer
-            // shape) while actually held.
-            val backInteraction = remember { MutableInteractionSource() }
-            val backPressed by backInteraction.collectIsPressedAsState()
-            val backShape = rememberPressMorphShape(MaterialShapes.Circle, MaterialShapes.Square, backPressed)
-            FilledTonalIconButton(
-                onClick = onBack,
-                shape = backShape,
-                interactionSource = backInteraction,
-                modifier = Modifier.size(BarButtonSize)
-            ) {
-                Icon(
-                    Icons.AutoMirrored.Rounded.ArrowBack,
-                    contentDescription = stringResource(R.string.common_back)
-                )
-            }
+            HeroBackButton(onBack, isOverPicture = hasPicture && titleState.isOverPicture)
 
             Box(
                 modifier = Modifier
@@ -253,9 +242,6 @@ private fun crossFade(t: Float): Float = ((t - 0.3f) / 0.4f).coerceIn(0f, 1f)
 
 /** The bar's own height, below the status bar — what a page without a full-bleed hero leaves room for. */
 val CompactHeroBarHeight = 56.dp
-
-/** The back button's size — M3 Expressive's own Small icon-button-adjacent scale for a bar. */
-private val BarButtonSize = 48.dp
 
 /**
  * Bigger than the bar itself on purpose — see the `requiredSize` note where it's used. Close to

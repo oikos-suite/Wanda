@@ -7,16 +7,22 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,22 +31,29 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.wander.android.R
 import com.wander.android.data.model.UnifiedTrack
-import com.wander.android.ui.components.player.MiniNextButton
-import com.wander.android.ui.components.player.MiniProgress
-import com.wander.android.ui.components.player.MiniStripCover
+import com.wander.android.ui.components.FixedHeightText
+import com.wander.android.ui.components.player.CookiePlayButton
+import com.wander.android.ui.components.player.MiniBleedingCover
+import com.wander.android.ui.components.player.MiniCoverBleedWidth
+import com.wander.android.ui.components.player.MiniProgressHairline
+import com.wander.android.ui.components.player.MiniProgressHeight
 import com.wander.android.ui.components.player.MiniStripSubtitle
-import com.wander.android.ui.components.player.PlayPauseIcon
 import kotlin.math.abs
 
 /**
- * The docked player: a line of cover, title, play and next, on the bar's glass, with how far the
- * song is along its foot. Everything in [look] changes from frame to frame and is read while drawing.
+ * The docked player, on its card's glass (`ShellBar`): the cover bleeds in from the leading edge and
+ * fades into the card, with the title starting over the fade, then play and next; how far the song
+ * is runs along the foot. [coverModifier] goes on the cover, where the travelling one sets out from.
  *
- * [progress] is read only as it is drawn: a tick must not compose the line again.
+ * Everything in [look] and [progress] changes from frame to frame and is read only while drawing: a
+ * tick must not compose the strip again.
  */
 @Composable
 internal fun MiniPlayer(
@@ -56,44 +69,46 @@ internal fun MiniPlayer(
     if (track == null) return
     DisposableEffect(Unit) { onDispose { QueueAnswer.miniCover = null } }
 
-    Box(
-        modifier
-            .fillMaxSize()
-            // In landscape a navigation bar or a cutout can stand on a side edge.
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
-    ) {
-        MiniProgress(progress, look)
-        MiniStripCover(
+    Box(modifier.fillMaxSize()) {
+        // Edge to edge, under any side inset: stopping short of the card's edge would leave a strip
+        // of card between the two.
+        MiniBleedingCover(
             url = track.artworkUrl,
-            look = look,
+            alpha = look.cover,
             modifier = coverModifier
-                .align(Alignment.CenterStart)
-                .offset(x = MiniCoverInset)
-                // A queued track's cover lands on this one.
+                // A queued track's cover lands on the square at the strip's start.
                 .reportsScreenBounds {
-                    QueueAnswer.miniCover = it
+                    QueueAnswer.miniCover = Rect(it.left, it.top, it.left + it.height, it.bottom)
                     QueueAnswer.miniShown = { look.cover() > MINI_SHOWN_ALPHA }
                 }
-                .size(MiniCoverSize)
+                .width(MiniCoverBleedWidth)
+                .fillMaxHeight()
         )
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxSize()
-                .padding(start = MiniCoverInset + MiniCoverSize + 12.dp, end = MiniCoverInset)
+                // In landscape a navigation bar or a cutout can stand on a side edge.
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                .padding(start = MiniTextInset, end = 8.dp)
         ) {
             FixedHeightText {
                 MiniStripText(track, look, Modifier.weight(1f).padding(end = 8.dp))
             }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
                 modifier = Modifier.graphicsLayer { alpha = look.content() }
             ) {
-                MiniPlayButton(isPlaying, isBuffering, calls.onToggle)
+                CookiePlayButton(isPlaying, isBuffering, calls.onToggle)
                 MiniNextButton(calls.onNext)
             }
         }
+        MiniProgressHairline(
+            progress = progress,
+            alpha = look.content,
+            modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth().height(MiniProgressHeight)
+        )
     }
 }
 
@@ -126,7 +141,7 @@ private fun MiniStripText(track: UnifiedTrack, look: MiniLook, modifier: Modifie
     ) {
         Text(
             text = track.title,
-            style = MaterialTheme.typography.titleSmallEmphasized,
+            style = MaterialTheme.typography.titleMediumEmphasized,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Clip,
@@ -136,23 +151,23 @@ private fun MiniStripText(track: UnifiedTrack, look: MiniLook, modifier: Modifie
     }
 }
 
-/** Play or pause; the icon names itself. */
+/** The next song, one tap away on every page. */
 @Composable
-private fun MiniPlayButton(isPlaying: Boolean, isBuffering: Boolean, onToggle: () -> Unit) {
+private fun MiniNextButton(onNext: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val scale by rememberPressScale(interaction)
     IconButton(
-        onClick = onToggle,
+        onClick = onNext,
         interactionSource = interaction,
-        modifier = Modifier.size(48.dp).graphicsLayer { scaleX = scale; scaleY = scale }
+        colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
+        modifier = Modifier.graphicsLayer { scaleX = scale; scaleY = scale }
     ) {
-        PlayPauseIcon(isPlaying = isPlaying, isBuffering = isBuffering, iconSize = 28.dp)
+        Icon(Icons.Rounded.SkipNext, contentDescription = stringResource(R.string.action_next))
     }
 }
 
-/** The cover, and the gap between it and the line's edges. */
-internal val MiniCoverSize = 44.dp
-internal val MiniCoverInset = 8.dp
+/** Where the title starts: halfway across the cover's fade, so it reads on the art. */
+private val MiniTextInset = 64.dp
 
 /** The swipe's own commit distance (see `TrackSwipe.kt`). */
 private const val SWIPE_FADE_DISTANCE_PX = 120f

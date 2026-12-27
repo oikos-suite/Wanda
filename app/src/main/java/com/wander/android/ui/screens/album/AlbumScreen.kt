@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -23,33 +21,33 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wander.android.R
+import com.wander.android.data.model.UnifiedAlbum
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.data.repository.artistIdFor
 import com.wander.android.ui.components.AddToPlaylistHost
+import com.wander.android.ui.components.AlbumActionsSheet
 import com.wander.android.ui.components.CompactHeroTopBar
 import com.wander.android.ui.components.ContentSwap
 import com.wander.android.ui.components.EmptyPage
 import com.wander.android.ui.components.EmptyState
-import com.wander.android.ui.components.MenuAction
-import com.wander.android.ui.components.MenuLinkGroup
+import com.wander.android.ui.components.HeroMeta
+import com.wander.android.ui.components.NumberedTrackRow
 import com.wander.android.ui.components.PagePhase
 import com.wander.android.ui.components.TrackActionsSheet
 import com.wander.android.ui.components.TrackDetailsHost
-import com.wander.android.ui.components.TrackRow
 import com.wander.android.ui.components.albumArtKey
 import com.wander.android.ui.components.arrives
 import com.wander.android.ui.components.collapsingTitleSource
 import com.wander.android.ui.components.glassSource
-import com.wander.android.ui.components.groupedListItem
 import com.wander.android.ui.components.listInset
 import com.wander.android.ui.components.rememberCollapsingTitleState
 import com.wander.android.ui.components.rememberDownloadAll
-import com.wander.android.ui.components.rememberScrollFromTop
 import com.wander.android.ui.components.selection.SelectedTrack
 import com.wander.android.ui.components.selection.TrackSelectionBar
 import com.wander.android.ui.components.selection.TrackSwipeBox
 import com.wander.android.ui.components.selection.rememberTrackSelectionState
-import com.wander.android.ui.theme.heroTitle
+import com.wander.android.ui.theme.CoverPageTheme
+import com.wander.android.ui.theme.pageTitle
 
 /**
  * One record, with its actual tracklist — reached by tapping the album name in the player, which
@@ -64,10 +62,28 @@ fun AlbumScreen(
 ) {
     val album by viewModel.album.collectAsStateWithLifecycle()
     val tracks by viewModel.tracks.collectAsStateWithLifecycle()
+    val artwork = album?.coverArtUrl ?: tracks.firstNotNullOfOrNull { it.artworkUrl }
+    CoverPageTheme(artwork) {
+        AlbumPage(album, tracks, artwork, contentPadding, onBack, onOpenArtist, viewModel)
+    }
+}
+
+@Composable
+private fun AlbumPage(
+    album: UnifiedAlbum?,
+    tracks: List<UnifiedTrack>,
+    artwork: String?,
+    contentPadding: PaddingValues,
+    onBack: () -> Unit,
+    onOpenArtist: (String, String?) -> Unit,
+    viewModel: AlbumViewModel
+) {
     val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
     val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
     val loadError by viewModel.loadError.collectAsStateWithLifecycle()
     var actionsFor by remember { mutableStateOf<UnifiedTrack?>(null) }
+    var showsMore by remember { mutableStateOf(false) }
+    val title = album?.title ?: tracks.firstOrNull()?.album.orEmpty()
 
     val listState = rememberLazyListState()
     val titleState = rememberCollapsingTitleState(listState)
@@ -103,12 +119,25 @@ fun AlbumScreen(
         )
     }
 
+    album?.takeIf { showsMore }?.let { current ->
+        AlbumActionsSheet(
+            album = current.copy(songCount = tracks.size),
+            onPlay = viewModel::playAll,
+            onPlayNext = viewModel::playAllNext,
+            onAddToQueue = viewModel::queueAll,
+            onDismiss = { showsMore = false },
+            onAddToPlaylist = { addToPlaylist.openForTracks(tracks, current.source) }.takeIf { tracks.isNotEmpty() },
+            onGoToArtist = { onOpenArtist(current.artist, current.artistId) }.takeIf { current.artist.isNotBlank() },
+            // No `canShare` gate: an album link describes the record rather than naming a server,
+            // so it works from every source.
+            onShare = viewModel::shareAlbum
+        )
+    }
+
     DetailRefreshBox(
         isRefreshing = isRefreshing,
         onRefresh = viewModel::pullToRefresh,
-        topInset = contentPadding.calculateTopPadding(),
-        artworkUrl = album?.coverArtUrl ?: tracks.firstNotNullOfOrNull { it.artworkUrl },
-        scrolled = rememberScrollFromTop(listState)
+        topInset = contentPadding.calculateTopPadding()
     ) {
         val phase = when {
             album != null || tracks.isNotEmpty() -> PagePhase.PAGE
@@ -142,27 +171,26 @@ fun AlbumScreen(
                                 .consumeWindowInsets(contentPadding.listInset())
                         ) {
                             item(key = "header", contentType = "header") {
-                                val current = album
                                 AlbumHero(
-                                    title = current?.title ?: tracks.firstOrNull()?.album.orEmpty(),
-                                    subtitle = albumSubtitle(
-                                        artist = current?.artist ?: tracks.firstOrNull()?.artist.orEmpty(),
-                                        year = current?.year,
-                                        trackCount = tracks.size
-                                    ),
-                                    artworkUrl = current?.coverArtUrl
-                                        ?: tracks.firstNotNullOfOrNull { it.artworkUrl },
+                                    title = title,
+                                    artworkUrl = artwork,
                                     sharedKey = albumArtKey(viewModel.albumId),
-                                    onPlay = viewModel::playAll,
-                                    onShuffle = viewModel::shuffle,
-                                    // No `canShare` gate: an album link describes the record rather than
-                                    // naming a server, so it works from every source.
-                                    onShare = viewModel::shareAlbum.takeIf { current != null },
-                                    onDownload = downloadAlbum,
-                                    modifier = Modifier
-                                        .padding(bottom = 16.dp),
+                                    actions = CollectionActions(
+                                        onPlay = viewModel::playAll,
+                                        onShuffle = viewModel::shuffle,
+                                        onDownload = downloadAlbum,
+                                        downloadLabel = R.string.album_download_all,
+                                        onMore = { showsMore = true }
+                                    ),
                                     titleModifier = Modifier.collapsingTitleSource(titleState)
-                                )
+                                ) {
+                                    val by = album?.artist ?: tracks.firstOrNull()?.artist
+                                    HeroMeta(
+                                        facts = albumFacts(album?.year, tracks.size),
+                                        by = by,
+                                        onOpenBy = { onOpenArtist(by.orEmpty(), album?.artistId) }
+                                    )
+                                }
                             }
 
                             loadError?.let { error ->
@@ -177,25 +205,6 @@ fun AlbumScreen(
                                 }
                             }
 
-                            // The artist is a way *out* of this page, into the rest of their work: the
-                            // long-press menu's link row, "Artist" over their name.
-                            item(key = "artist-link", contentType = "artist-link") {
-                                val artist = album?.artist ?: tracks.firstOrNull()?.artist
-                                if (!artist.isNullOrBlank()) {
-                                    MenuLinkGroup(
-                                        actions = listOf(
-                                            MenuAction(
-                                                icon = Icons.Rounded.Person,
-                                                label = stringResource(R.string.hero_overline_artist),
-                                                detail = artist,
-                                                onClick = { onOpenArtist(artist, album?.artistId) }
-                                            )
-                                        ),
-                                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
-                                    )
-                                }
-                            }
-
                             itemsIndexed(
                                 items = tracks,
                                 key = { _, track -> track.id },
@@ -205,17 +214,15 @@ fun AlbumScreen(
                                 TrackSwipeBox(
                                     track = track,
                                     enabled = !selection.isActive,
-                                    modifier = Modifier
-                                        .animateItem()
-                                        .arrives(index)
-                                        .groupedListItem(index, tracks.size)
+                                    modifier = Modifier.animateItem().arrives(index)
                                 ) {
-                                    TrackRow(
+                                    NumberedTrackRow(
                                         track = track,
+                                        number = index + 1,
+                                        artist = track.artist.takeIf { it != (album?.artist ?: tracks.first().artist) },
                                         onPlay = selection.onTap(item) { viewModel.play(index) },
                                         onLongPress = selection.onLongPress(item) { actionsFor = track },
-                                        selected = selection.stateOf(item.key),
-                                        showAlbum = false
+                                        selected = selection.stateOf(item.key)
                                     )
                                 }
                             }
@@ -228,10 +235,11 @@ fun AlbumScreen(
         CompactHeroTopBar(
             titleState = titleState,
             onBack = onBack,
-            title = album?.title ?: tracks.firstOrNull()?.album.orEmpty(),
+            title = title,
+            hasPicture = artwork != null,
             onPlay = viewModel::playAll,
-            heroTitleStyle = MaterialTheme.typography.heroTitle,
-            heroTitleMaxLines = HeroTitleMaxLines,
+            heroTitleStyle = MaterialTheme.typography.pageTitle(title),
+            heroTitleMaxLines = HERO_TITLE_MAX_LINES,
             topInset = contentPadding.calculateTopPadding(),
             modifier = Modifier.align(Alignment.TopStart)
         )
@@ -244,10 +252,9 @@ fun AlbumScreen(
     }
 }
 
-/** "Nirvana · 1991 · 13 tracks", skipping whatever is unknown. */
+/** "1991, 13 tracks", skipping whatever is unknown. */
 @Composable
-private fun albumSubtitle(artist: String, year: Int?, trackCount: Int): String = listOfNotNull(
-    artist.takeIf { it.isNotBlank() },
-    year?.toString(),
+private fun albumFacts(year: Int?, trackCount: Int): String = listOfNotNull(
+    year?.takeIf { it > 0 }?.toString(),
     trackCount.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.collection_track_count, it, it) }
-).joinToString(" · ")
+).joinToString()

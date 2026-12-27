@@ -35,7 +35,7 @@ import com.wander.android.ui.components.EmptyState
 import com.wander.android.ui.components.ScrollToTopOnReselect
 import com.wander.android.ui.components.TrackRow
 import com.wander.android.ui.components.arrives
-import com.wander.android.ui.components.groupedListItem
+import com.wander.android.ui.components.flatListItem
 import com.wander.android.ui.components.nestedListInset
 import com.wander.android.ui.screens.home.HorizontalTrackCard
 import com.wander.android.ui.screens.home.SectionTitle
@@ -111,7 +111,7 @@ internal fun LibraryPodcastsPage(
                     modifier = Modifier
                         .animateItem()
                         .arrives(index)
-                        .groupedListItem(index, show.episodes.size)
+                        .flatListItem()
                 )
             }
         }
@@ -152,7 +152,7 @@ private fun LazyListScope.inboxSection(
             onPlay = { onPlay(track) },
             onToggleLike = { onToggleLike(track) },
             onLongPress = { onLongPress(track) },
-            modifier = Modifier.animateItem().groupedListItem(index, inbox.size)
+            modifier = Modifier.animateItem().flatListItem()
         )
     }
 }
