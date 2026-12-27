@@ -59,6 +59,7 @@ jobs:
               screens.player.lens.LensScreenshotTest
               screens.player.lyrics.LyricsScreenshotTest
               screens.search.living.LivingScreenshotTest
+              screens.PagesScreenshotTest
           - part: details
             films: >-
               components.MenuDetailsScreenshotTest
@@ -88,15 +89,16 @@ jobs:
           FEATURE_SHOTS: '1'
         run: |
           chmod +x gradlew
-          films=()
-          for film in ${{ matrix.films }}; do films+=(--tests "com.wander.android.ui.$film"); done
-          ./gradlew :app:testDebugUnitTest "${films[@]}"
-
-      - name: Print what failed
-        if: failure()
-        run: |
-          grep -l '<failure' app/build/test-results/testDebugUnitTest/*.xml \
-            | xargs -r sed -n '/<failure/,/<\/failure>/p' | head -300
+          # One at a time: the renderer keeps every frame's memory until its process ends, up to 3 GB a
+          # film, and all of them in one process outgrow the machine.
+          status=0
+          for film in ${{ matrix.films }}; do
+            ./gradlew :app:testDebugUnitTest --tests "com.wander.android.ui.$film" && continue
+            status=1
+            grep -l '<failure' app/build/test-results/testDebugUnitTest/*.xml \
+              | xargs -r sed -n '/<failure/,/<\/failure>/p' | head -300
+          done
+          exit $status
 
       # Also when a take failed: its frames show how far it got.
       - name: Make a video of each feature

@@ -48,12 +48,6 @@ class PagesScreenshotTest {
 
     @Test
     @Config(qualifiers = "fr-w411dp-h960dp-420dpi")
-    fun playerWithoutLyrics() = shoot("page-lecteur-sans-paroles") { dark ->
-        FacesShotPage(ShotSong(cover = 4, startMs = 60_000L, isSung = false), dark)
-    }
-
-    @Test
-    @Config(qualifiers = "fr-w411dp-h960dp-420dpi")
     fun player() = shoot("page-lecteur") { dark ->
         FacesShotPage(ShotSong(cover = 0, startMs = 60_000L), dark)
     }

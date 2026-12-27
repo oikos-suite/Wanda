@@ -31,14 +31,12 @@ import com.wander.android.ui.screens.player.face.PlayerFace
 import com.wander.android.ui.screens.player.face.PlayerFaces
 import com.wander.android.ui.screens.player.face.PlayerSeek
 import com.wander.android.ui.screens.player.face.SeekSong
-import com.wander.android.ui.screens.player.face.SungLine
 import com.wander.android.ui.screens.player.face.lyricsAlpha
 import com.wander.android.ui.screens.player.lens.LensReadout
 import com.wander.android.ui.screens.player.lens.LensSong
 import com.wander.android.ui.screens.player.lens.rememberSeekLens
 import com.wander.android.ui.screens.player.lyrics.LyricsFace
 import com.wander.android.ui.screens.player.lyrics.TuneButton
-import com.wander.android.ui.screens.player.lyrics.rememberLyricsClock
 import com.wander.android.ui.screens.player.lyrics.rememberLyricsReading
 import com.wander.android.ui.screens.player.relief.rememberTrackSound
 import com.wander.android.ui.screens.queue.QueueFace
@@ -135,11 +133,6 @@ internal fun NowPlayingScreen(
                 )
             },
             title = { PlayerTitleBlock(song) { PlayerHeart(track, isLiked, viewModel::toggleLike, 28.dp) } },
-            sungLine = {
-                SungLine(lyrics, { rememberLyricsClock(playerConnection, track.id, wordByWord) }, wordByWord) {
-                    faces.show(PlayerFace.LYRICS)
-                }
-            },
             header = {
                 FaceHeader(faces, song.shown, song.position, Modifier.windowInsetsPadding(sides)) {
                     if (faces.isLyricsShown && lyrics.syncType() != LyricsSyncType.NONE) {

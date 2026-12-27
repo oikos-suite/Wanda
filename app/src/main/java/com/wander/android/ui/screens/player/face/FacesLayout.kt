@@ -22,10 +22,9 @@ import kotlin.math.roundToInt
 internal class FaceSlots(
     /** The whole cover's place, at the top. */
     val cover: @Composable () -> Unit,
-    /** Over the cover: the buttons at its top, the song's name at its foot, the line being sung. */
+    /** Over the cover: the buttons at its top, the song's name at its foot. */
     val topBar: @Composable () -> Unit,
     val title: @Composable () -> Unit,
-    val sungLine: @Composable () -> Unit,
     /** The song's name beside the cover once that is in the corner. */
     val header: @Composable () -> Unit,
     val queue: @Composable () -> Unit,
@@ -37,13 +36,12 @@ internal class FaceSlots(
 )
 
 /**
- * The player's one layout. The controls take the height they need at the foot; the cover, its title
- * and the line being sung share the rest, and the queue or the lyrics take that same room instead.
+ * The player's one layout. The controls take the height they need at the foot; the cover and its
+ * title share the rest, and the queue or the lyrics take that same room instead.
  *
  * Measured rather than proportioned: a fixed share would leave a gap over the controls on a tall
- * phone or bury the title on a short one. A phone too short for a cover worth its name gives up the
- * sung line first. On its side it has no height to share: the cover, the queue and the lyrics take
- * the left half, the title and the controls the right one.
+ * phone or bury the title on a short one. On its side it has no height to share: the cover, the
+ * queue and the lyrics take the left half, the title and the controls the right one.
  */
 @Composable
 internal fun FacesLayout(
@@ -61,7 +59,6 @@ internal fun FacesLayout(
             slots.cover,
             { if (!faces.isWhole) slots.topBar() },
             { if (!faces.isWhole) slots.title() },
-            { if (!faces.isWhole) slots.sungLine() },
             { if (faces.isOut) slots.header() },
             { if (faces.isQueueShown) slots.queue() },
             { if (faces.isLyricsShown) slots.lyrics() },
@@ -104,13 +101,8 @@ private class FacesPolicy(
         val controls = part(CONTROLS, beside)
         val controlsTop = height - (controls?.height ?: 0)
         val title = part(TITLE, beside)
-        val sung = part(SUNG, beside)
-        val titleHeight = title?.height ?: 0
-        // Right over the controls whether or not a line is sung: what is left over is all the cover's.
-        val words = controlsTop - WordsOverControls.roundToPx()
-        val withLine = words - (sung?.height ?: 0) - titleHeight
-        val hasLine = sung != null && withLine >= if (halves.isSideways) UnderTopBar.toPx() else width * LEAST_COVER
-        val titleTop = if (hasLine) withLine else words - titleHeight
+        // Right over the controls: what is left over is all the cover's.
+        val titleTop = controlsTop - TitleOverControls.roundToPx() - (title?.height ?: 0)
         val coverFoot = titleTop.coerceIn(0, (width * TALLEST_COVER).roundToInt())
 
         val headerTop = insets.getTop(this) + CornerCoverTop.roundToPx()
@@ -132,7 +124,6 @@ private class FacesPolicy(
             cover?.place(0, 0)
             topBar?.placeWithLayer(0, 0) { alpha = shown() * faces.coverFaceAlpha * clearOfLens() }
             title?.placeWithLayer(side, titleTop) { leaveUpwards() }
-            if (hasLine) sung.placeWithLayer(side, words - sung.height) { leaveUpwards() }
             queue?.placeWithLayer(0, paneTop) { comeUp(faces.queueAlpha) }
             lyrics?.placeWithLayer(0, paneTop) { comeUp(faces.lyricsAlpha) }
             header?.placeWithLayer(0, headerTop) { alpha = shown() * faces.headerAlpha * clearOfLens() }
@@ -157,29 +148,22 @@ private class FacesPolicy(
         const val COVER = 0
         const val TOP_BAR = 1
         const val TITLE = 2
-        const val SUNG = 3
-        const val HEADER = 4
-        const val QUEUE = 5
-        const val LYRICS = 6
-        const val READOUT = 7
-        const val CONTROLS = 8
+        const val HEADER = 3
+        const val QUEUE = 4
+        const val LYRICS = 5
+        const val READOUT = 6
+        const val CONTROLS = 7
 
-        val WordsOverControls = 16.dp
+        val TitleOverControls = 16.dp
         val TitleLeaves = 60.dp
         val PaneUnderHeader = 20.dp
         val PaneOverControls = 8.dp
 
-        /** Under this share of the screen's width, the cover needs the sung line's room. */
-        const val LEAST_COVER = 0.72f
-
         /**
          * In widths: over this a square picture would lose too much of its sides. Only a phone taller
-         * than any sold today, with nothing sung, has room left over.
+         * than any sold today has room left over.
          */
         const val TALLEST_COVER = 1.5f
-
-        /** What the title leaves to the buttons at the top, on a phone on its side. */
-        val UnderTopBar = 72.dp
 
         /** How far open the lens is when nothing is left of what it covers. */
         const val GONE_FOR_LENS = 0.3f

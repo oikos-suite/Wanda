@@ -132,9 +132,6 @@ private fun ShotPlayer(song: ShotSong, track: UnifiedTrack, onBarPlaced: (Rect) 
                     PlayerTopBar(status, onMinimize = {}, onOpenMenu = {})
                 },
                 title = { PlayerTitleBlock(titled) { PlayerHeart(track, isLiked, like, 28.dp) } },
-                sungLine = {
-                    SungLine(song.lyrics, { clock }, wordByWord = true) { faces.show(PlayerFace.LYRICS) }
-                },
                 header = {
                     FaceHeader(faces, track, 0) {
                         if (faces.isLyricsShown) TuneButton(reading)
