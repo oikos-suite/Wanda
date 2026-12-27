@@ -130,7 +130,7 @@ private class FacesPolicy(
             cover?.place(0, 0)
             topBar?.placeWithLayer(0, 0) { alpha = shown() * faces.coverFaceAlpha * clearOfLens() }
             title?.placeWithLayer(side, titleTop) { leaveUpwards() }
-            if (hasLine) sung?.placeWithLayer(side, withLine) { leaveUpwards() }
+            if (hasLine) sung.placeWithLayer(side, withLine) { leaveUpwards() }
             queue?.placeWithLayer(0, paneTop) { comeUp(faces.queueAlpha) }
             lyrics?.placeWithLayer(0, paneTop) { comeUp(faces.lyricsAlpha) }
             header?.placeWithLayer(0, headerTop) { alpha = shown() * faces.headerAlpha * clearOfLens() }

@@ -36,6 +36,7 @@ import com.wander.android.ui.screens.player.face.sungWords
 import com.wander.android.ui.screens.player.lens.LensReadout
 import com.wander.android.ui.screens.player.lens.LensSong
 import com.wander.android.ui.screens.player.lens.rememberSeekLens
+import com.wander.android.ui.screens.player.lyrics.LitStatusBar
 import com.wander.android.ui.screens.player.lyrics.LitTheme
 import com.wander.android.ui.screens.player.lyrics.LyricsFace
 import com.wander.android.ui.screens.player.lyrics.TuneButton
@@ -108,6 +109,7 @@ internal fun NowPlayingScreen(
     val reading = rememberLyricsReading(lyrics)
     val sides = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
 
+    LitStatusBar(faces.isLit, shown)
     LitTheme(faces.isLit, ground) {
         FacesLayout(
             faces = faces,
