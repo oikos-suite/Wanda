@@ -58,16 +58,33 @@ internal fun HeroBackButton(onBack: () -> Unit, isOverPicture: Boolean) {
     }
 }
 
-/** A round button standing on a picture; [isLit] fills it, for one whose choice narrows the page. */
+/**
+ * A round button standing on a picture, or a plain icon where [there is none][isOnPicture]. [isLit]
+ * fills it, for one whose choice narrows the page.
+ */
 @Composable
-internal fun PictureButton(icon: ImageVector, label: String, isLit: Boolean = false, onClick: () -> Unit) {
+internal fun PictureButton(
+    icon: ImageVector,
+    label: String,
+    isLit: Boolean = false,
+    isOnPicture: Boolean = true,
+    onClick: () -> Unit
+) {
     val scheme = MaterialTheme.colorScheme
     FilledIconButton(
         onClick = onClick,
         shapes = IconButtonDefaults.shapes(),
         colors = IconButtonDefaults.filledIconButtonColors(
-            containerColor = if (isLit) scheme.primary else OnPicture,
-            contentColor = if (isLit) scheme.onPrimary else Color.White
+            containerColor = when {
+                isLit -> scheme.primary
+                isOnPicture -> OnPicture
+                else -> Color.Transparent
+            },
+            contentColor = when {
+                isLit -> scheme.onPrimary
+                isOnPicture -> Color.White
+                else -> scheme.onSurface
+            }
         ),
         modifier = Modifier.size(OnPictureSize)
     ) {

@@ -69,7 +69,9 @@ internal fun HomeFeed(
         LazyColumn(
             state = listState,
             contentPadding = contentPadding.listInset(),
-            verticalArrangement = Arrangement.spacedBy(SectionGap),
+            // Only the shelves being arranged stand apart by themselves; otherwise each title brings
+            // its own air, so that it stays close to the shelf it names.
+            verticalArrangement = if (state.editing) Arrangement.spacedBy(SectionGap) else Arrangement.Top,
             // The list carries the side insets; what is inside it must not add them again.
             modifier = Modifier.fillMaxSize().consumeWindowInsets(contentPadding.listInset()).then(
                 if (state.editing) Modifier.secondFingerScroll(listState) else Modifier
@@ -85,7 +87,7 @@ internal fun HomeFeed(
                 item(key = "filtered_empty", contentType = "empty") { FilteredEmpty(state.selectedSource) }
             } else {
                 state.sections.forEach { section ->
-                    homeSection(section, viewModel, shelfStates, onLongPress)
+                    homeSection(section, viewModel, shelfStates, gapAbove = SectionGap, onLongPress = onLongPress)
                 }
             }
         }

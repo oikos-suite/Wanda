@@ -6,9 +6,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 /**
- * A top-level screen's own buttons beside its title — Home's devices and settings, the Library's
- * search and history — as a small connected group of icons, like the menus' buttons, rather than
- * loose icons floating at the edge. Each segment is a fixed width, so the group sizes to its count.
+ * A page's own buttons beside its title as a small connected group of icons, like the menus'
+ * buttons, rather than loose icons floating at the edge. Each segment is a fixed width, so the
+ * group sizes to its count.
  */
 @Composable
 internal fun HeaderActions(actions: List<MenuAction>, modifier: Modifier = Modifier) {

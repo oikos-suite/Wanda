@@ -1,6 +1,7 @@
 package com.wander.android.ui.screens.home
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,6 +20,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.TrackRow
@@ -64,6 +66,8 @@ internal fun LazyListScope.homeSection(
     section: HomeSection,
     viewModel: HomeViewModel,
     states: HomeShelfStates,
+    /** The air over the title, which sets this shelf apart from the one before. */
+    gapAbove: Dp = 0.dp,
     onLongPress: (UnifiedTrack) -> Unit
 ) {
     // Starting a song from a shelf is counted per shelf, on this device, so the customizer can
@@ -76,10 +80,12 @@ internal fun LazyListScope.homeSection(
         }
     }
     item(key = "${section.id}-title", contentType = "section-title") {
-        if (section.style == HomeSectionStyle.TRACK_PAGER) {
-            QuickPicksHeader(title = section.title, onPlay = { play(0) })
-        } else {
-            SectionTitle(section.title)
+        Box(Modifier.padding(top = gapAbove)) {
+            if (section.style == HomeSectionStyle.TRACK_PAGER) {
+                QuickPicksHeader(title = section.title, onPlay = { play(0) })
+            } else {
+                SectionTitle(section.title)
+            }
         }
     }
 
@@ -220,7 +226,7 @@ internal fun SectionTitle(text: String, action: (@Composable () -> Unit)? = null
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 4.dp)
+            .padding(start = 20.dp, end = 20.dp, bottom = 12.dp)
     ) {
         Text(
             text = text,

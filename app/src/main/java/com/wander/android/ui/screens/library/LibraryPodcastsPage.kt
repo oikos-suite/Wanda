@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
@@ -144,9 +145,7 @@ private fun LazyListScope.inboxSection(
             )
         }
     }
-    itemsIndexed(items = inbox, key = { _, track ->
-        "inbox-${track.id}"
-    }, contentType = { _, _ -> "inbox-episode" }) { index, track ->
+    items(inbox, key = { "inbox-${it.id}" }, contentType = { "inbox-episode" }) { track ->
         TrackRow(
             track = track,
             onPlay = { onPlay(track) },

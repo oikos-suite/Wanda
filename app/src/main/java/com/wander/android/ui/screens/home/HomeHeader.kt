@@ -58,7 +58,7 @@ internal fun HomeHeader(
                     .padding(start = PageInset, end = 16.dp, top = topInset + 12.dp)
             ) {
                 Text(greeting, style = MaterialTheme.typography.pageTitle(greeting), modifier = Modifier.weight(1f))
-                HomeButtons(top)
+                HomeButtons(top, isOnPicture = false)
             }
         }
         SourceStatusLine()
@@ -67,14 +67,15 @@ internal fun HomeHeader(
 
 /** The sources and the way to rearrange Home, a session elsewhere while there is one, and settings. */
 @Composable
-internal fun HomeButtons(top: HomeTopActions, modifier: Modifier = Modifier) {
+internal fun HomeButtons(top: HomeTopActions, modifier: Modifier = Modifier, isOnPicture: Boolean = true) {
     var choosing by remember { mutableStateOf(false) }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = modifier) {
         Box {
             PictureButton(
                 Icons.Rounded.Tune,
                 stringResource(R.string.home_sources_and_shelves),
-                isLit = top.source != null
+                isLit = top.source != null,
+                isOnPicture = isOnPicture
             ) { choosing = true }
             SourceMenu(
                 expanded = choosing,
@@ -98,8 +99,18 @@ internal fun HomeButtons(top: HomeTopActions, modifier: Modifier = Modifier) {
             }
         }
         top.onOpenSessions?.let {
-            PictureButton(Icons.Rounded.Devices, stringResource(R.string.home_sessions_other_devices), onClick = it)
+            PictureButton(
+                Icons.Rounded.Devices,
+                stringResource(R.string.home_sessions_other_devices),
+                isOnPicture = isOnPicture,
+                onClick = it
+            )
         }
-        PictureButton(Icons.Rounded.Settings, stringResource(R.string.nav_settings), onClick = top.onOpenSettings)
+        PictureButton(
+            Icons.Rounded.Settings,
+            stringResource(R.string.nav_settings),
+            isOnPicture = isOnPicture,
+            onClick = top.onOpenSettings
+        )
     }
 }

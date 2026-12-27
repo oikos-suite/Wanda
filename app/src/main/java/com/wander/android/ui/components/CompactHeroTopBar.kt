@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -129,11 +128,8 @@ fun CompactHeroTopBar(
                     colors = IconButtonDefaults.filledIconButtonColors(
                         containerColor = MaterialTheme.colorScheme.primary
                     ),
-                    // `requiredSize`, not `size`: the bar's own height is fixed at `CompactHeroBarHeight`, and
-                    // the button reading as the biggest thing on the page matters more than staying
-                    // inside it — it overflows top and bottom rather than getting squeezed to fit.
                     modifier = Modifier
-                        .requiredSize(PlayButtonSize)
+                        .size(PlayButtonSize)
                         .graphicsLayer {
                             val t = titleState.fraction
                             alpha = t
@@ -243,13 +239,9 @@ private fun crossFade(t: Float): Float = ((t - 0.3f) / 0.4f).coerceIn(0f, 1f)
 /** The bar's own height, below the status bar — what a page without a full-bleed hero leaves room for. */
 val CompactHeroBarHeight = 56.dp
 
-/**
- * Bigger than the bar itself on purpose — see the `requiredSize` note where it's used. Close to
- * the hero's own play button: this is the same control handed off from the same page, and a
- * noticeably smaller copy read as a lesser, secondary version of it rather than a continuation.
- */
-private val PlayButtonSize = 88.dp
-private val PlayIconSize = 40.dp
+/** As tall as the hero's own play button, whose place it takes, and inside the bar at any text size. */
+private val PlayButtonSize = 52.dp
+private val PlayIconSize = 28.dp
 
 /** How far above the bar the title starts sliding into it. */
 private val CollapseDistance = 120.dp
