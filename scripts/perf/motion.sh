@@ -196,6 +196,7 @@ turn() {
     log "fresh: $(state)"
     pass=fresh; journeys
   fi
+  [[ "$passes" == *profiled* ]] || return 0
   # Its own profile alone, without what the journeys above have just taught Android about it.
   adb shell am force-stop "$pkg"
   adb shell pm art clear-app-profiles "$pkg"
