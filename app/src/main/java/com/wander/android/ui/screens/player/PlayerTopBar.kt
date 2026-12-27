@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -84,9 +85,11 @@ internal fun PlayerTopBar(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun OverlayButton(icon: ImageVector, description: String, onClick: () -> Unit) = FilledTonalIconButton(
     onClick = onClick,
+    shapes = IconButtonDefaults.shapes(),
     colors = playerOverlayButtonColors(),
     modifier = Modifier.size(OverlayButtonSize)
 ) {

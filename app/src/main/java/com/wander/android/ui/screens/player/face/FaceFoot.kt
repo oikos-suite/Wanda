@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Lyrics
@@ -78,7 +77,7 @@ private fun FaceButton(icon: ImageVector, label: String, isUp: Boolean, onToggle
     FilledIconToggleButton(
         checked = isUp,
         onCheckedChange = { onToggle() },
-        shapes = IconButtonDefaults.toggleableShapes(checkedShape = CircleShape),
+        shapes = IconButtonDefaults.toggleableShapes(),
         colors = IconButtonDefaults.filledIconToggleButtonColors(
             containerColor = Color.Transparent,
             contentColor = scheme.onSurfaceVariant,

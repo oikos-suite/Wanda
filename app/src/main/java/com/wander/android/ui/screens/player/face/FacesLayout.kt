@@ -74,6 +74,16 @@ internal fun FacesLayout(
     )
 }
 
+/** How a [width] by [height] player is shared: on its side, the faces on the left and the controls on the right. */
+private class Halves(width: Int, private val height: Int) {
+    val isSideways = width > height
+    val controlsAt = if (isSideways) width / 2 else 0
+    val faceWidth = if (isSideways) controlsAt else width
+
+    /** Where a face ends: over the title or the controls, at [over], unless those are beside it. */
+    fun faceFoot(over: Int) = if (isSideways) height else over
+}
+
 private class FacesPolicy(
     private val faces: PlayerFaces,
     private val lens: SeekLens,
@@ -85,9 +95,8 @@ private class FacesPolicy(
         val width = constraints.maxWidth
         val height = constraints.maxHeight
         fun part(index: Int, box: Constraints): Placeable? = measurables[index].firstOrNull()?.measure(box)
-        val isSideways = width > height
-        val side = if (isSideways) width / 2 else 0
-        val faceWidth = if (isSideways) side else width
+        val halves = Halves(width, height)
+        val side = halves.controlsAt
         val wide = Constraints(minWidth = width, maxWidth = width, maxHeight = height)
         val beside = Constraints(minWidth = width - side, maxWidth = width - side, maxHeight = height)
 
@@ -98,22 +107,21 @@ private class FacesPolicy(
         val titleHeight = title?.height ?: 0
         val withLine = controlsTop - LineOverControls.roundToPx() - (sung?.height ?: 0)
         val roomy = withLine - TitleOverLine.roundToPx() - titleHeight
-        val leastOver = if (isSideways) UnderTopBar.toPx() else width * LEAST_COVER
-        val hasLine = sung != null && roomy >= leastOver
+        val hasLine = sung != null && roomy >= if (halves.isSideways) UnderTopBar.toPx() else width * LEAST_COVER
         val titleTop = if (hasLine) roomy else controlsTop - TitleOverControls.roundToPx() - titleHeight
-        val coverHeight =
-            if (immersive || isSideways) height else (titleTop + TitleOnCover.roundToPx()).coerceIn(0, height)
+        val coverFoot = (titleTop + TitleOnCover.roundToPx()).coerceIn(0, height)
 
         val headerTop = insets.getTop(this) + CornerCoverTop.roundToPx()
         val paneTop = headerTop + (CornerCoverSize + PaneUnderHeader).roundToPx()
-        val paneFoot = if (isSideways) height else controlsTop - PaneOverControls.roundToPx()
-        val pane = Constraints.fixed(faceWidth, (paneFoot - paneTop).coerceAtLeast(0))
+        val paneFoot = halves.faceFoot(controlsTop - PaneOverControls.roundToPx())
+        val pane = Constraints.fixed(halves.faceWidth, (paneFoot - paneTop).coerceAtLeast(0))
         val screen = Constraints.fixed(width, height)
 
         // The cover stays where the whole cover goes while it is away, so that it knows the way back.
-        val cover = part(COVER, Constraints.fixed(if (immersive) width else faceWidth, coverHeight))
+        val whole = if (immersive) screen else Constraints.fixed(halves.faceWidth, halves.faceFoot(coverFoot))
+        val cover = part(COVER, whole)
         val topBar = part(TOP_BAR, wide)
-        val header = part(HEADER, Constraints.fixed(faceWidth, CornerCoverSize.roundToPx()))
+        val header = part(HEADER, Constraints.fixed(halves.faceWidth, CornerCoverSize.roundToPx()))
         val queue = part(QUEUE, pane)
         val lyrics = part(LYRICS, pane)
         val readout = part(READOUT, screen)

@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.toIntSize
+import androidx.compose.ui.util.lerp
 import com.wander.android.ui.components.Artwork
 import com.wander.android.ui.theme.rememberSoftCover
 
@@ -89,13 +90,25 @@ private fun Modifier.melting(stops: List<Pair<Float, Float>>, melt: () -> Float)
         drawContent()
         val amount = melt().coerceIn(0f, 1f)
         if (amount > 0f) {
-            val left = stops.map { (at, kept) -> at to Color.Black.copy(alpha = 1f - amount * (1f - kept)) }
+            // It starts as a sliver at the foot and climbs: faded all at once, the picture's edge would
+            // show through all the way there.
+            val left = stops.map { (at, kept) -> lerp(1f, at, amount) to Color.Black.copy(alpha = kept) }
             drawRect(Brush.verticalGradient(colorStops = left.toTypedArray()), blendMode = BlendMode.DstIn)
         }
     }
 
-private val PictureMelt = listOf(0.76f to 1f, 0.85f to 0.62f, 0.94f to 0.2f, 1f to 0f)
-private val PageMelt = listOf(0.72f to 1f, 0.82f to 0.7f, 0.92f to 0.28f, 1f to 0f)
+/**
+ * From whole at [from] to gone at [to], down a curve that starts and ends level: straight steps
+ * leave a line across the cover where each one begins.
+ */
+private fun meltBetween(from: Float, to: Float): List<Pair<Float, Float>> = List(MELT_STEPS + 1) { step ->
+    val at = step / MELT_STEPS.toFloat()
+    lerp(from, to, at) to 1f - smoothStep(smoothStep(at, 0f, 1f), 0f, 1f)
+}
+
+private const val MELT_STEPS = 12
+private val PictureMelt = meltBetween(0.52f, 0.96f)
+private val PageMelt = meltBetween(0.64f, 1f)
 
 /** Under a cover the size of the screen, the words and the controls keep a hint of it behind them. */
 private val ScreenMelt = listOf(0.38f to 1f, 0.52f to 0.55f, 0.64f to 0.18f, 1f to 0.12f)
