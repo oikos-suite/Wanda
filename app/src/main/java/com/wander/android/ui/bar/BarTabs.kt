@@ -66,7 +66,12 @@ internal fun BarTabs(
         ) { (pills, buttons, fields), constraints ->
             val edge = TabSize.roundToPx()
             val cells = cellsOf(buttons.map { it.maxIntrinsicWidth(edge) }, constraints.maxWidth)
-            val placed = buttons.mapIndexed { i, button -> button.measure(Constraints.fixed(cells.widths[i], edge)) }
+            val placed = buttons.mapIndexed { i, button ->
+                // A name that fits is given the row to be laid out in, whatever its tab's width is on
+                // the way there: a width of its own would have it laid out again every frame.
+                val most = if (cells.isTight) cells.widths[i] else constraints.maxWidth
+                button.measure(Constraints(cells.widths[i], most, edge, edge))
+            }
             val inset = RowInset.roundToPx()
             val fieldStart = lerp(cells.starts.last(), inset, open())
             val field = fields.single().measure(Constraints.fixed(constraints.maxWidth - inset - fieldStart, edge))
@@ -94,7 +99,12 @@ internal fun BarTabs(
 }
 
 /** Where each of the row's cells starts and how wide it is; the last is for search, closed. */
-private class Cells(val starts: List<Int>, val widths: List<Int>)
+private class Cells(
+    val starts: List<Int>,
+    val widths: List<Int>,
+    /** Some name is longer than there is room for. */
+    val isTight: Boolean
+)
 
 /** Gives every tab the width it [needed], search a tab's, and each the same share of what is left. */
 private fun Density.cellsOf(needed: List<Int>, width: Int): Cells {
@@ -107,7 +117,7 @@ private fun Density.cellsOf(needed: List<Int>, width: Int): Cells {
     val share = ((room - kept.sum()) / kept.size).coerceAtLeast(0)
     val widths = kept.map { it + share }
     val starts = widths.runningFold(RowInset.roundToPx()) { start, cell -> start + cell + gap }
-    return Cells(starts.dropLast(1), widths)
+    return Cells(starts.dropLast(1), widths, isTight = needed.any { it > widest })
 }
 
 @Composable
