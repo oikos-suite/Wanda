@@ -7,7 +7,6 @@ import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
@@ -15,6 +14,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.wander.android.ui.bar.BarMotion
+import com.wander.android.ui.bar.BarStripHeight
 import com.wander.android.ui.components.rememberHaptics
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
@@ -28,30 +29,17 @@ import kotlin.coroutines.cancellation.CancellationException
 private val OverdragDistance: Dp = 64.dp
 
 /**
- * Keeps the sheet's travel distance in step with the animated resting height.
- *
- * Collected rather than computed in composition, for the reason given at `dockedHeightState`:
- * `updateMaxOffset` snaps a collapsed sheet onto the new anchor, so following the spring here is what
- * carries the docked strip down to its new resting place.
+ * Keeps the sheet's travel in step with where its line rests on the [bar], which moves as the bar
+ * folds. Collected rather than composed: `updateMaxOffset` takes a docked sheet along with it.
  */
 @Composable
-internal fun SheetTravelEffect(
-    sheetState: PlayerSheetState,
-    sheetHeight: Dp,
-    dockedHeightState: State<Dp>,
-    bottomInsetState: State<Dp>
-) {
+internal fun SheetTravelEffect(sheetState: PlayerSheetState, sheetHeight: Dp, bar: BarMotion) {
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
-    LaunchedEffect(sheetHeight, density) {
-        snapshotFlow { dockedHeightState.value to bottomInsetState.value }
+    LaunchedEffect(sheetHeight, density, bar) {
+        snapshotFlow { sheetHeight - BarStripHeight - bar.stripGround }
             .distinctUntilChanged()
-            .collect { (docked, inset) ->
-                val travel = with(density) {
-                    (sheetHeight - docked - inset - MiniPlayerGap).toPx()
-                }
-                sheetState.updateMaxOffset(travel, scope)
-            }
+            .collect { travel -> sheetState.updateMaxOffset(with(density) { travel.toPx() }, scope) }
     }
 }
 

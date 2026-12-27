@@ -30,7 +30,7 @@ import kotlin.math.abs
 
 /**
  * A small, obviously-fake player with a fingertip demonstrating one gesture on a loop, *and* the
- * result that gesture actually has — the queue drawer rising, the frame settling into the mini
+ * result that gesture actually has — the queue rising, the frame settling into the mini
  * player, lyrics fading in, the cover swapping, the speed/pitch popup scaling up — layered over the
  * same [PhoneMock] the finger is dragging across.
  *

@@ -508,11 +508,10 @@
     <!-- Navigation -->
     <string name="nav_clear_search">Clear search</string>
     <string name="nav_identify_what_s_playing">Identify what’s playing</string>
-    <string name="nav_search_here">Search here</string>
+    <string name="nav_search">Search</string>
 
     <!-- Player and Now Playing -->
     <string name="player_applies_every_source_default">Applies to every source by default</string>
-    <string name="player_close_lyrics">Close lyrics</string>
     <string name="player_currently_playing">Currently playing</string>
     <string name="player_device">On this device</string>
     <string name="player_looking_other_sources">Looking on your other sources…</string>
@@ -851,8 +850,6 @@
 
     <!-- Strings that take values at runtime -->
     <string name="artist_nothing_by">Nothing by %1$s</string>
-    <string name="common_container">%1$sContainer</string>
-    <string name="common_content">%1$sContent</string>
     <string name="common_listening_along_with">Listening along with %1$s</string>
     <string name="common_play_from">Play from %1$s</string>
     <string name="common_send">Send “%1$s”</string>
@@ -869,7 +866,6 @@
     <string name="queue_removed">Removed %1$s</string>
     <string name="player_dismissed">Playback paused</string>
     <string name="queue_reorder">Reorder %1$s</string>
-    <string name="queue_now_playing">Now playing</string>
     <string name="queue_section_up_next">Up next</string>
     <string name="queue_tracks">%1$s of %2$s tracks</string>
     <string name="queue_voted">Voted (%1$s)</string>

@@ -39,7 +39,7 @@ internal class HoldToSeek {
 @Composable
 internal fun rememberHoldToSeek(
     interaction: InteractionSource,
-    connection: PlayerConnection,
+    calls: TransportCalls,
     direction: Int,
     enabled: Boolean
 ): HoldToSeek {
@@ -48,7 +48,9 @@ internal fun rememberHoldToSeek(
     val timeoutMs = LocalViewConfiguration.current.longPressTimeoutMillis
     val currentEnabled by rememberUpdatedState(enabled)
 
-    LaunchedEffect(interaction, connection, direction) {
+    val current by rememberUpdatedState(calls)
+
+    LaunchedEffect(interaction, direction) {
         var stepping: Job? = null
         interaction.interactions.collect { event ->
             when (event) {
@@ -57,13 +59,13 @@ internal fun rememberHoldToSeek(
                     // click cannot leave the next ordinary tap swallowed.
                     hold.held = false
                     stepping?.cancel()
-                    if (currentEnabled && !connection.isFollowing) {
+                    if (currentEnabled) {
                         stepping = launch {
                             delay(timeoutMs)
                             hold.held = true
                             haptics.heldDown()
                             var tick = 0
-                            while (connection.holdSeekStep(direction * HoldSeekSteps.stepMs(tick++))) {
+                            while (current.onHoldSeek(direction * HoldSeekSteps.stepMs(tick++))) {
                                 delay(HoldSeekSteps.INTERVAL_MS)
                             }
                         }
@@ -87,7 +89,7 @@ internal fun rememberHoldToSeek(
  * last frame ends the track, the player moves on, and a finger still down would go on scanning the
  * *next* song — a hold that turned into a skip.
  */
-private fun PlayerConnection.holdSeekStep(deltaMs: Long): Boolean {
+internal fun PlayerConnection.holdSeekStep(deltaMs: Long): Boolean {
     val position = currentPositionMs() ?: return false
     val durationMs = state.value.durationMs
     val end = if (durationMs > 0L) (durationMs - HoldSeekSteps.END_MARGIN_MS).coerceAtLeast(0L) else Long.MAX_VALUE

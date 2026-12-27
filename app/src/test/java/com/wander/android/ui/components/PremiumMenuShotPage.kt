@@ -25,9 +25,7 @@ import androidx.compose.ui.unit.dp
 import com.wander.android.data.model.SourceType
 import com.wander.android.data.model.UnifiedPlaylist
 import com.wander.android.data.model.UnifiedTrack
-import com.wander.android.ui.components.player.MiniBleedingCover
-import com.wander.android.ui.components.player.MiniCoverBleedWidth
-import com.wander.android.ui.components.player.MiniStripHeight
+import com.wander.android.ui.bar.BarStripHeight
 import com.wander.android.ui.components.player.MiniStripSubtitle
 import com.wander.android.ui.theme.WanderTheme
 
@@ -79,38 +77,22 @@ internal fun PremiumMenuShotPage(
     }
 }
 
-/** The strip's cover and two lines, where the real strip has them, reporting where its cover is. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+/** The docked player, on a card that stands in for the bar's glass. */
 @Composable
 private fun ShotMiniStrip(track: UnifiedTrack, modifier: Modifier) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        modifier = modifier.fillMaxWidth().height(MiniStripHeight + 32.dp)
+        shape = RoundedCornerShape(28.dp),
+        modifier = modifier.padding(horizontal = 12.dp, vertical = 24.dp).fillMaxWidth().height(BarStripHeight)
     ) {
-        Box(Modifier.padding(bottom = 32.dp)) {
-            MiniBleedingCover(
-                url = track.artworkUrl,
-                alpha = { 1f },
-                modifier = Modifier
-                    .reportsScreenBounds {
-                        QueueAnswer.miniCover = Rect(it.left, it.top, it.left + it.height, it.bottom)
-                        QueueAnswer.miniShown = { true }
-                    }
-                    .width(MiniCoverBleedWidth)
-                    .fillMaxHeight()
-            )
-            Column(Modifier.align(Alignment.CenterStart).padding(start = 64.dp, end = 16.dp)) {
-                Text(
-                    text = track.title,
-                    style = MaterialTheme.typography.titleMediumEmphasized,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Clip
-                )
-                MiniStripSubtitle(track.artist)
-            }
-        }
+        MiniPlayer(
+            track = track,
+            isPlaying = true,
+            isBuffering = false,
+            progress = { 0.3f },
+            calls = MiniCalls({}, {}, {}),
+            look = remember { MiniLook(fold = { 0f }, content = { 1f }, cover = { 1f }, swipe = { 0f }) }
+        )
     }
 }
 

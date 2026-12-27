@@ -47,7 +47,7 @@ object Routes {
     /**
      * The queue as a screen.
      *
-     * The local queue is a drawer over the player now — see `QueueDrawer`. This route is what a
+     * The local queue is one of the player's faces — see `QueueFace`. This route is what a
      * *shared* order still opens: a jam carries proposals and vote counts, and a listen-along has
      * an order this device does not own, neither of which is a sheet's worth of content.
      */
@@ -176,11 +176,11 @@ object Routes {
     private fun String.withoutArgs(): String = substringBefore("?")
 
     /**
-     * Routes that keep the dock row — the search field and the Friends button — under the player.
+     * Routes that keep the bar's tabs and search field under the docked player.
      *
-     * Only the roots. The dock row is how you get *between* the three of them and how you search
+     * Only the roots. The tabs are how you get *between* the three of them and how you search
      * from the library; on a page reached from one of them it is neither, and it pushed the thing
-     * the page was opened to show a dock row further up the screen for nothing.
+     * the page was opened to show further up the screen for nothing. There the bar is folded.
      */
     private val withDock: Set<String> = topLevel.map { it.withoutArgs() }.toSet()
 
@@ -205,6 +205,6 @@ object Routes {
     /** Whether [route] keeps the docked player. */
     fun showsChrome(route: String?): Boolean = route?.withoutArgs() in withChrome
 
-    /** Whether [route] keeps the dock row under the player. */
+    /** Whether [route] keeps the bar's tabs. */
     fun showsDock(route: String?): Boolean = route?.withoutArgs() in withDock
 }

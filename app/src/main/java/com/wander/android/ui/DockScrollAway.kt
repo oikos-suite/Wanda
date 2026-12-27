@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * Lets the dock row step aside while a page is read downwards and come back as soon as it is
+ * Lets the bar's tabs step aside while a page is read downwards and come back as soon as it is
  * scrolled up, the way a browser's address bar does: the reading gets the room, and the way out is
  * one small flick away. The mini player drops into the row's place on the spring it already uses
  * for its resting inset, so the two read as one motion.

@@ -26,8 +26,8 @@ import kotlinx.coroutines.flow.filter
  *
  * - **Carousel → player:** only a *settled* item is acted on, so nothing plays or buffers while a
  *   swipe is still moving.
- * - **Player → carousel:** a change nobody here asked for (skip button, a song ending, the queue
- *   drawer) animates the carousel to it.
+ * - **Player → carousel:** a change nobody here asked for (skip button, a song ending, the
+ *   queue) animates the carousel to it.
  *
  * The player reports back every seek this file issues. Those echoes are recognised and ignored;
  * without that, sliding again before the first echo landed would treat it as an outside change and

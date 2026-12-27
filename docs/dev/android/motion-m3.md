@@ -20,7 +20,8 @@
 
 ## 2. Screen Transitions & Navigation
 
-- Employ shared-element transitions for Mini-Player → Now Playing transitions.
+- The player is one cover, travelling (`CoverTravel`) between the docked line, the top of the player and the corner it stands in under the queue and the lyrics. These three faces (`screens/player/face`) share one set of controls, which never moves.
+- The bar at the foot of the app is one piece of glass (`ui/bar`). `BarMotion` is the only place that knows how far it is folded: the glass, the tabs and the docked player all take their place from it, while laying out and drawing. Never give one of them a spring of its own.
 - Support predictive back navigation across all application screens.
 
 ## 3. Expressive Components

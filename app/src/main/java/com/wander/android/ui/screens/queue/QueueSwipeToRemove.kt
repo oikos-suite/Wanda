@@ -19,7 +19,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -36,12 +35,11 @@ import kotlinx.coroutines.flow.drop
  * screen. It also settles, animates out and exposes the dismiss actions to accessibility itself.
  *
  * Both directions, because a rightward swipe begins near the left edge, where Android's back
- * gesture lives — right-only removal kept pulling the drawer down instead of taking the row.
+ * gesture lives — right-only removal kept going back instead of taking the row.
  */
 @Composable
 internal fun QueueSwipeToRemove(
     enabled: Boolean,
-    shape: Shape,
     onRemove: () -> Unit,
     content: @Composable RowScope.() -> Unit
 ) {
@@ -66,7 +64,7 @@ internal fun QueueSwipeToRemove(
         },
         // Clipped to the row's own frame so a swipe reveals "Remove" inside that frame rather
         // than as a full-width strip across the group.
-        modifier = Modifier.clip(shape),
+        modifier = Modifier.clip(QueueTileShape),
         content = content
     )
 }

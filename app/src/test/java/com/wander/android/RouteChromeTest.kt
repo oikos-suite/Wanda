@@ -28,7 +28,7 @@ class RouteChromeTest {
     }
 
     @Test
-    fun `a detail page does not keep the dock row`() {
+    fun `a detail page does not keep the tabs`() {
         assertFalse(Routes.showsDock(Routes.ARTIST))
         assertFalse(Routes.showsDock(Routes.ALBUM))
         assertFalse(Routes.showsDock(Routes.SETTINGS))

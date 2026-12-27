@@ -13,7 +13,7 @@ import androidx.compose.ui.input.pointer.util.VelocityTracker
 import kotlin.math.abs
 
 /**
- * Pulls the queue up on an upward drag, from anywhere on the player — the drawer follows the finger.
+ * Pulls the queue up on an upward drag, from anywhere on the player — it follows the finger.
  *
  * The queue used to have a handle at the foot of the player to pull on. A handle is one small
  * target for a gesture the whole surface can afford, so the surface affords it instead: anywhere
@@ -37,8 +37,8 @@ import kotlin.math.abs
 internal fun Modifier.swipeUpToOpenQueue(
     enabled: Boolean,
     /**
-     * Checked at touch-down. False once the drawer is up: from then on the drawer's own drag and
-     * its list's nested scroll own the gesture, and claiming it here too would move it twice.
+     * Checked at touch-down. False once the queue is up: from then on its
+     * list's nested scroll owns the gesture, and claiming it here too would move it twice.
      */
     canStart: () -> Boolean,
     /** Each movement once the gesture is claimed, in px, screen direction (negative is up). */
@@ -47,8 +47,8 @@ internal fun Modifier.swipeUpToOpenQueue(
     onRelease: (velocityY: Float) -> Unit
 ): Modifier {
     // Keyed on nothing that changes per frame: the caller's lambdas are new on every
-    // recomposition, and the drawer appearing recomposes the caller at the very start of this
-    // drag — a pointerInput keyed on them restarted mid-gesture and left the drawer stranded.
+    // recomposition, and the queue appearing recomposes the caller at the very start of this
+    // drag — a pointerInput keyed on them restarted mid-gesture and left the queue stranded.
     val currentCanStart by rememberUpdatedState(canStart)
     val currentDrag by rememberUpdatedState(onDrag)
     val currentRelease by rememberUpdatedState(onRelease)
@@ -90,7 +90,7 @@ internal fun Modifier.swipeUpToOpenQueue(
                 if (travelY > 0f) break
 
                 // Claimed at touch slop, so a tap still reaches the controls underneath — and from
-                // then on every pixel of movement goes to the drawer, which follows the finger.
+                // then on every pixel of movement goes to the queue, which follows the finger.
                 if (-travelY >= slop) {
                     claimed = true
                     change.consume()

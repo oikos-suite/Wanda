@@ -1,6 +1,5 @@
 package com.wander.android.ui.screens.queue
 
-import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -9,11 +8,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -25,7 +20,6 @@ import com.wander.android.R
 import com.wander.android.core.playback.SleepTimerState
 import com.wander.android.core.playback.rememberPlaybackPosition
 import com.wander.android.ui.components.EmptyState
-import kotlinx.coroutines.launch
 
 /**
  * The Up next tab, as [list] or as the evening's timeline. Pinching the list draws it together
@@ -34,37 +28,20 @@ import kotlinx.coroutines.launch
  * A screen reader gets the same switch as an action on the pane.
  */
 @Composable
-internal fun QueueUpNextPane(input: TimelineInput, list: @Composable () -> Unit) {
-    var timeline by rememberSaveable { mutableStateOf(false) }
-    val progress = remember { Animatable(if (timeline) 1f else 0f) }
-    val scope = rememberCoroutineScope()
-    val spec = MaterialTheme.motionScheme.slowSpatialSpec<Float>()
-    val show: () -> Unit = {
-        timeline = true
-        scope.launch { progress.animateTo(1f, spec) }
-    }
-    val hide: () -> Unit = {
-        scope.launch {
-            progress.animateTo(0f, spec)
-            timeline = false
-        }
-    }
-    val action = stringResource(if (timeline) R.string.queue_timeline_hide else R.string.queue_timeline_show)
-
+internal fun QueueUpNextPane(input: TimelineInput, evening: EveningView, list: @Composable () -> Unit) {
+    val action = stringResource(if (evening.isShown) R.string.queue_timeline_hide else R.string.queue_timeline_show)
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .pinchToggle(onPinchIn = { if (!timeline) show() }, onPinchOut = { if (timeline) hide() })
+            .pinchToggle(
+                onPinchIn = { if (!evening.isShown) evening.show() },
+                onPinchOut = { if (evening.isShown) evening.hide() }
+            )
             .semantics {
-                customActions = listOf(
-                    CustomAccessibilityAction(action) {
-                        if (timeline) hide() else show()
-                        true
-                    }
-                )
+                customActions = listOf(CustomAccessibilityAction(action) { evening.toggle(); true })
             }
     ) {
-        if (timeline) TimelineContent(input, progress.value) else list()
+        if (evening.isShown) TimelineContent(input, evening.progress) else list()
     }
 }
 

@@ -56,7 +56,7 @@ internal class StopLineFrame(val spans: List<TimelineSpan>, val scale: TimelineS
 /**
  * The stop line's vertical drag: it starts from wherever the line is drawn, follows the finger in
  * time rather than pixels, ticks on every track end it crosses, and hands [onStop] the count kept
- * when the finger lifts. The drag is consumed, so neither the timeline's scroll nor the drawer
+ * when the finger lifts. The drag is consumed, so neither the timeline's scroll nor the page
  * moves under it.
  */
 internal fun Modifier.stopLineDrag(

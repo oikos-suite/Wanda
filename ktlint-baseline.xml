@@ -990,9 +990,6 @@
         <error line="44" column="17" source="standard:backing-property-naming" />
         <error line="146" column="17" source="standard:backing-property-naming" />
     </file>
-    <file name="app/src/main/java/com/wander/android/ui/WanderApp.kt">
-        <error line="284" column="121" source="standard:max-line-length" />
-    </file>
     <file name="app/src/main/java/com/wander/android/ui/WanderAppViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
@@ -1150,21 +1147,16 @@
     <file name="app/src/main/java/com/wander/android/ui/components/player/PlayerCoverCarousel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
-    <file name="app/src/main/java/com/wander/android/ui/components/player/PlayerSheet.kt">
-        <error line="54" column="1" source="standard:kdoc" />
-    </file>
     <file name="app/src/main/java/com/wander/android/ui/components/player/PlayerSheetChrome.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="35" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/components/player/PlayerSheetGestures.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/components/player/PlayerSheetHelpers.kt">
-        <error line="21" column="20" source="standard:property-naming" />
-        <error line="24" column="20" source="standard:property-naming" />
-        <error line="25" column="20" source="standard:property-naming" />
-        <error line="27" column="20" source="standard:property-naming" />
+        <error line="14" column="20" source="standard:property-naming" />
+        <error line="17" column="20" source="standard:property-naming" />
+        <error line="18" column="20" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/components/player/QueueOpenGesture.kt">
         <error line="55" column="26" source="standard:multiline-if-else" />
@@ -1489,7 +1481,7 @@
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/player/EpisodePanels.kt">
-        <error line="181" column="121" source="standard:max-line-length" />
+        <error line="180" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/player/LyricsControls.kt">
         <error line="120" column="19" source="standard:property-naming" />
@@ -1499,9 +1491,6 @@
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="175" column="121" source="standard:max-line-length" />
     </file>
-    <file name="app/src/main/java/com/wander/android/ui/screens/player/NowPlayingScreen.kt">
-        <error line="117" column="1" source="standard:indent" />
-    </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/player/NowPlayingViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
@@ -1510,11 +1499,11 @@
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/player/PlayerSeekBar.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="261" column="19" source="standard:property-naming" />
-        <error line="264" column="19" source="standard:property-naming" />
+        <error line="234" column="19" source="standard:property-naming" />
+        <error line="237" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/player/PlayerSeekBarTrack.kt">
-        <error line="46" column="19" source="standard:property-naming" />
+        <error line="47" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/player/QueueRadioButton.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -1594,13 +1583,6 @@
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/queue/JamQueueContent.kt">
         <error line="234" column="1" source="standard:no-consecutive-blank-lines" />
-    </file>
-    <file name="app/src/main/java/com/wander/android/ui/screens/queue/QueueDrawerState.kt">
-        <error line="103" column="19" source="standard:property-naming" />
-        <error line="104" column="19" source="standard:property-naming" />
-        <error line="146" column="20" source="standard:property-naming" />
-        <error line="149" column="20" source="standard:property-naming" />
-        <error line="152" column="20" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/queue/QueueScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />

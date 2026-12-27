@@ -23,11 +23,11 @@ import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
 /**
- * The Up next tab: what comes after the playing track, dragged into order or swiped away, and —
+ * What comes after the playing track, dragged into order or swiped away, and —
  * after the last of it — [footer], which says what happens once it runs out.
  *
- * The playing track is not a row here: it is written on the drawer's cover, above the tabs. What
- * has already played is the other tab, `QueueHistory`.
+ * The playing track is not a row here: it heads the face. What has already played is
+ * `QueueHistory`, behind the queue's menu.
  */
 @Composable
 internal fun QueueUpNext(
@@ -75,27 +75,20 @@ internal fun QueueUpNext(
 
     LazyColumn(
         state = listState,
-        verticalArrangement = Arrangement.spacedBy(GroupedItemGap),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
-        // Rubber band at the bottom, the drawer at the top. The band only gets what the drawer's
-        // `drawerNestedScroll` leaves: its post-scroll takes every downward pull past the top, so
-        // the top edge still drags the drawer closed and never stretches; upward pulls past the
-        // bottom of an open drawer are left alone, so those stretch. A fling into the top edge can
-        // still bounce the band — the drawer only takes flings while it is partly open.
+        contentPadding = QueueListPadding,
+        // Rubber band at the bottom only: past the top, the player's page pull takes the drag and
+        // gives the cover its place back.
         overscrollEffect = rememberRubberBandOverscroll(),
         modifier = modifier.fillMaxWidth()
     ) {
         itemsIndexed(shown, key = { _, entry -> entry.key }, contentType = { _, _ -> "queue-track" }) { index, entry ->
             ReorderableItem(reorderState, key = entry.key, enabled = canReorder) { isDragging ->
-                val shape = groupedItemShape(index, shown.size)
                 QueueSwipeToRemove(
                     enabled = !isDragging,
-                    shape = shape,
                     onRemove = { onRemove(entry) }
                 ) {
                     QueueTrackTile(
                         entry = entry,
-                        shape = shape,
                         isDragging = isDragging,
                         onPlay = { onPlay(entry.queueIndex) },
                         onLongPress = { onLongPress(entry) },

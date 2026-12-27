@@ -36,6 +36,7 @@ import androidx.compose.ui.util.lerp
 import com.wander.android.R
 import com.wander.android.data.model.LyricLine
 import com.wander.android.ui.components.rememberHaptics
+import com.wander.android.ui.screens.player.face.PlayerFaces
 import kotlin.math.abs
 import kotlin.math.min
 
@@ -50,7 +51,7 @@ import kotlin.math.min
 internal fun LyricLines(
     lines: List<LyricLine>,
     roll: LyricsRoll,
-    opening: LyricsOpening,
+    faces: PlayerFaces,
     /** The line being sung, or -1 before the first. */
     sung: State<Int>,
     /** The moment the voice is at, in the lyrics' own time. */
@@ -73,7 +74,7 @@ internal fun LyricLines(
                 .draggable(
                     state = rememberDraggableState { roll.dragBy(sheet, -it) },
                     orientation = Orientation.Vertical,
-                    enabled = opening.isUp,
+                    enabled = faces.isUp,
                     onDragStarted = { roll.grab() },
                     onDragStopped = { velocity -> roll.release(sheet, -velocity) }
                 )
@@ -89,7 +90,7 @@ internal fun LyricLines(
                 val line = sheet.line(index)
                 Canvas(
                     Modifier
-                        .graphicsLayer { stand(sheet, index, roll.at, middle, opening.amount, loose.value) }
+                        .graphicsLayer { stand(sheet, index, roll.at, middle, faces.lyrics, loose.value) }
                         .size(line.width(), line.height())
                         .semantics {
                             text = line.text.layoutInput.text
@@ -97,7 +98,9 @@ internal fun LyricLines(
                         }
                 ) {
                     when {
-                        index < sung.value -> drawLitLine(line, 1f)
+                        // Its light goes with it as it rolls away: only the line being sung is lit.
+                        index < sung.value ->
+                            drawLitLine(line, maxOf(loose.value, 1f - (roll.at - index).coerceIn(0f, 1f)))
                         index > sung.value -> drawLitLine(line, loose.value)
                         wordByWord -> drawSungLine(line, line.sungAt(lyricTimeMs()), loose.value)
                         else -> drawLitLine(line, 1f)
@@ -162,9 +165,9 @@ private fun GraphicsLayerScope.stand(
 private val LineStart = TransformOrigin(pivotFractionX = 0f, pivotFractionY = 0.5f)
 
 /** Where the line being sung stands, down the page. */
-private const val SUNG_LINE_AT = 0.38f
-private val LineInset = 28.dp
-private val LineGap = 26.dp
+private const val SUNG_LINE_AT = 0.42f
+private val LineInset = 24.dp
+private val LineGap = 18.dp
 private const val SMALLER = 0.07f
 private const val FAINTER = 0.16f
 private const val FAINTER_LOOSE = 0.08f
@@ -173,9 +176,9 @@ private const val BLURREST_AT = 3.5f
 private const val LEAST_BLUR = 0.3f
 private val BlurEach = 1.1.dp
 
-/** Lines come up from below as the lyrics open, the furthest last. */
-private val RISE = 180.dp
-private val RISE_EACH = 60.dp
+/** Lines come up from below as the lyrics show, the furthest last. */
+private val RISE = 90.dp
+private val RISE_EACH = 40.dp
 private const val ARRIVES_FAST = 1.8f
 private const val ARRIVES_LATE = 0.6f
 private const val ARRIVES_IN_TURN = 0.04f

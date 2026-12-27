@@ -32,7 +32,7 @@ import kotlin.math.sign
  *
  * Only what nothing else wanted reaches the band. The scrollable hands [applyToScroll] a
  * `performScroll` that already includes nested-scroll pre- and post-dispatch, so a parent that
- * takes the leftover (the queue drawer pulling itself down at the top of its list) gets it first,
+ * takes the leftover (the player's queue pulled down off its cover at the top of its list) gets it first,
  * and the band only ever sees what the parent left.
  */
 @Composable

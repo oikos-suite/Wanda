@@ -8,6 +8,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
 import com.wander.android.ui.components.Artwork
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -19,21 +20,17 @@ import kotlin.math.roundToInt
  */
 @Composable
 internal fun PeekArtwork(
-    url: String?,
-    anchors: PlayerArtworkAnchors,
-    mini: Rect,
-    progress: () -> Float,
-    rawProgress: () -> Float,
+    url: String,
+    place: Density.() -> Rect,
+    travel: CoverTravel,
     swipe: TrackSwipeState,
     side: Int,
-    carouselEnabled: Boolean = true
+    waitsInSight: Boolean
 ) {
-    if (url == null) return
-
     Box(
         modifier = Modifier
             .layout { measurable, _ ->
-                val rect = anchors.currentRect(mini, rawProgress)
+                val rect = place()
                 val width = rect.width.roundToInt().coerceAtLeast(0)
                 val height = rect.height.roundToInt().coerceAtLeast(0)
                 val placeable = measurable.measure(Constraints.fixed(width, height))
@@ -50,7 +47,7 @@ internal fun PeekArtwork(
                 val offset = swipe.shift
                 val reach = abs(offset) / DistanceThreshold
 
-                if (carouselEnabled) {
+                if (waitsInSight) {
                     val currentX = offset + side * step
                     val distRatio = (abs(currentX) / step).coerceIn(0f, 1f)
                     val centerProximity = (1f - distRatio).coerceIn(0f, 1f)
@@ -62,9 +59,9 @@ internal fun PeekArtwork(
                     cameraDistance = 12f * density
 
                     val baseAlpha = lerpFloat(0.5f, 1f, centerProximity)
-                    alpha = smoothStep(progress(), 0.82f, 0.98f) * baseAlpha
+                    alpha = smoothStep(travel.progress(), 0.82f, 0.98f) * baseAlpha * (1f - travel.away)
                 } else {
-                    alpha = smoothStep(progress(), 0.5f, 0.9f) * reach.coerceIn(0f, 1f)
+                    alpha = smoothStep(travel.progress(), 0.5f, 0.9f) * reach.coerceIn(0f, 1f) * (1f - travel.away)
                 }
             }
     ) {

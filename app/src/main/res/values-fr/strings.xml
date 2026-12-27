@@ -491,10 +491,9 @@
     <!-- Navigation -->
     <string name="nav_clear_search">Effacer la recherche</string>
     <string name="nav_identify_what_s_playing">Identifier la musique</string>
-    <string name="nav_search_here">Rechercher ici</string>
+    <string name="nav_search">Rechercher</string>
     <!-- Player and Now Playing -->
     <string name="player_applies_every_source_default">S’applique par défaut à toutes les sources</string>
-    <string name="player_close_lyrics">Fermer les paroles</string>
     <string name="player_currently_playing">En cours de lecture</string>
     <string name="player_device">Sur cet appareil</string>
     <string name="player_looking_other_sources">Recherche dans vos autres sources…</string>
@@ -825,8 +824,6 @@
     <string name="welcome_welcome_wanda">Bienvenue sur Wanda</string>
     <!-- Strings that take values at runtime -->
     <string name="artist_nothing_by">Rien de %1$s</string>
-    <string name="common_container">%1$sConteneur</string>
-    <string name="common_content">%1$sContenu</string>
     <string name="common_listening_along_with">Écoute avec %1$s</string>
     <string name="common_play_from">Lire depuis %1$s</string>
     <string name="common_send">Envoyer « %1$s »</string>
@@ -843,7 +840,6 @@
     <string name="queue_removed">%1$s retiré</string>
     <string name="player_dismissed">Lecture mise en pause</string>
     <string name="queue_reorder">Déplacer %1$s</string>
-    <string name="queue_now_playing">En cours de lecture</string>
     <string name="queue_section_up_next">À suivre</string>
     <string name="queue_tracks">%1$s titres sur %2$s</string>
     <string name="queue_voted">Voté (%1$s)</string>

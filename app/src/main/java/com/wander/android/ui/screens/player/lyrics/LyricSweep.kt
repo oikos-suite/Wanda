@@ -35,7 +35,8 @@ internal fun DrawScope.drawSungLine(line: LaidOutLine, sung: Sung?, loose: Float
     val lift = LIFT.toPx() * sin(sung.amount * PI.toFloat()) * (1f - loose)
     translate(top = -lift) {
         clipPath(text.getPathForRange(word.start, word.end)) {
-            drawText(text, brush = line.lightAcross(word, lerp(sung.amount, 1f, loose)))
+            // Whole: left out, the text keeps the see-through of whatever was drawn with it last.
+            drawText(text, brush = line.lightAcross(word, lerp(sung.amount, 1f, loose)), alpha = 1f)
         }
     }
 }

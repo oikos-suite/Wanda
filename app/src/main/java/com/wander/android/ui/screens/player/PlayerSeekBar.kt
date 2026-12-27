@@ -54,8 +54,7 @@ fun PlayerSeekBar(
     modifier: Modifier = Modifier,
     isLive: Boolean = false,
     isPlaying: Boolean = true,
-    isSeekable: Boolean = true,
-    inlineLabels: Boolean = false
+    isSeekable: Boolean = true
 ) {
     val position by rememberPlaybackPosition(playerConnection, intervalMs = 250L)
     PlayerSeekBarInternal(
@@ -65,8 +64,7 @@ fun PlayerSeekBar(
         modifier = modifier,
         isLive = isLive,
         isPlaying = isPlaying,
-        isSeekable = isSeekable,
-        inlineLabels = inlineLabels
+        isSeekable = isSeekable
     )
 }
 
@@ -78,11 +76,10 @@ fun PlayerSeekBar(
     modifier: Modifier = Modifier,
     isLive: Boolean = false,
     isPlaying: Boolean = true,
-    isSeekable: Boolean = true,
-    inlineLabels: Boolean = false
+    isSeekable: Boolean = true
 ) {
     PlayerSeekBarInternal(
-        positionMs, durationMs, onSeek, modifier, isLive, isPlaying, isSeekable, inlineLabels
+        positionMs, durationMs, onSeek, modifier, isLive, isPlaying, isSeekable
     )
 }
 
@@ -95,14 +92,7 @@ private fun PlayerSeekBarInternal(
     modifier: Modifier = Modifier,
     isLive: Boolean = false,
     isPlaying: Boolean = true,
-    isSeekable: Boolean = true,
-    /**
-     * Put the two times either side of the track instead of under it.
-     *
-     * What the lyrics screen's pill wants: one short row rather than a two-line block, which keeps
-     * the bar clear of the words behind it. The track gives up the width the labels take.
-     */
-    inlineLabels: Boolean = false
+    isSeekable: Boolean = true
 ) {
     var scrubbing by remember { mutableFloatStateOf(-1f) }
     var lastTickInterval by remember { mutableIntStateOf(-1) }
@@ -155,17 +145,13 @@ private fun PlayerSeekBarInternal(
     val showWavy = isPlaying || amplitude.value > 0f
 
     val isScrubbing = scrubbing >= 0f
-    // A dot at rest; while a finger holds it, it morphs into a short vertical bar — the same
-    // `RoundedCornerShape(50)` in both states (a square with fully-rounded corners already reads
-    // as a circle), so only the width and height need to animate, independently, to trace the
-    // morph rather than just growing in place.
     val thumbWidth by animateDpAsState(
-        targetValue = if (isScrubbing) ScrubbingThumbWidth else RestingThumbSize,
+        targetValue = if (isScrubbing) ScrubbingThumbWidth else RestingThumbWidth,
         animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
         label = "thumbWidth"
     )
     val thumbHeight by animateDpAsState(
-        targetValue = if (isScrubbing) ScrubbingThumbHeight else RestingThumbSize,
+        targetValue = if (isScrubbing) ScrubbingThumbHeight else RestingThumbHeight,
         animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
         label = "thumbHeight"
     )
@@ -223,19 +209,6 @@ private fun PlayerSeekBarInternal(
                 )
             }
         )
-    }
-
-    if (inlineLabels) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = modifier.fillMaxWidth()
-        ) {
-            val inlineColor = LocalContentColor.current
-            TimeLabel(positionLabel, color = inlineColor)
-            Box(modifier = Modifier.weight(1f).padding(horizontal = 4.dp)) { slider() }
-            TimeLabel(durationLabel, color = inlineColor)
-        }
-        return
     }
 
     Column(modifier = modifier.fillMaxWidth()) {

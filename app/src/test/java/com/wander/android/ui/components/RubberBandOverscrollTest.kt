@@ -44,7 +44,7 @@ class RubberBandOverscrollTest {
 
     @Test
     fun `whatever a parent takes in post-scroll never reaches the band`() {
-        // The queue drawer: a downward pull past the top is all consumed by the drawer.
+        // The player's queue: a downward pull past the top is all consumed by the way back to the cover.
         val consumed = drag(40f) { delta -> delta }
         assertEquals(40f, consumed.y, 0f)
         assertEquals(0f, effect.displacement, 0f)

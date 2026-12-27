@@ -2,6 +2,7 @@ package com.wander.android.ui.screens.queue
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -28,9 +29,8 @@ import com.wander.android.R
 import com.wander.android.ui.components.TrackRow
 
 /**
- * One track of the queue, on its own rounded tile in a group, Settings-style: tight corners where
- * it meets a neighbour, full ones where it does not, so each track reads as its own thing rather
- * than a line in one long list.
+ * One track of the queue, straight on the player's page; only the one a finger carries is lifted
+ * off it.
  *
  * [dragHandle] is the reorder grip, drawn trailing as Material lists do — the leading edge is
  * where the system back gesture lives. It is null for a track that cannot be moved: one already
@@ -39,17 +39,16 @@ import com.wander.android.ui.components.TrackRow
  * Moving a track without dragging is [onMoveUp] and [onMoveDown], offered as accessibility actions
  * on the row and as entries in its long-press sheet.
  *
- * [onPlayAgain] is the trailing replay button of a played track in the History tab. The track
+ * [onPlayAgain] is the trailing replay button of a played track in the history. The track
  * steps back from what is coming, dimmed; the button does not, so it still reads as something to
  * press.
  *
- * The tile is opaque because `SwipeToDismissBox` keeps the "Remove" backdrop stacked behind it at
- * full size the whole time; a translucent tile let the label show through every track.
+ * The tile is opaque, in the page's own colour, because `SwipeToDismissBox` keeps the "Remove"
+ * backdrop stacked behind it at full size the whole time; see-through, it let the label show.
  */
 @Composable
 internal fun QueueTrackTile(
     entry: QueueEntry,
-    shape: RoundedCornerShape,
     isDragging: Boolean,
     onPlay: () -> Unit,
     onLongPress: () -> Unit,
@@ -62,14 +61,14 @@ internal fun QueueTrackTile(
     val moveUp = stringResource(R.string.action_move_up)
     val moveDown = stringResource(R.string.action_move_down)
     Surface(
-        shape = shape,
+        shape = QueueTileShape,
         tonalElevation = if (isDragging) DraggingElevation else 0.dp,
         shadowElevation = if (isDragging) DraggingElevation else 0.dp,
         color = animateColorAsState(
             targetValue = if (isDragging) {
                 MaterialTheme.colorScheme.surfaceContainerHighest
             } else {
-                MaterialTheme.colorScheme.surfaceContainerHigh
+                MaterialTheme.colorScheme.background
             },
             animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
             label = "queueTileColor"
@@ -99,7 +98,7 @@ internal fun QueueTrackTile(
     }
 }
 
-/** The History tab's trailing replay button, at full strength on a dimmed row. */
+/** The history's trailing replay button, at full strength on a dimmed row. */
 @Composable
 private fun PlayAgainButton(title: String, onClick: () -> Unit) {
     IconButton(
@@ -133,6 +132,12 @@ private fun ReorderGrip(title: String, handle: Modifier.() -> Modifier) {
         )
     }
 }
+
+/** What a lifted row, and what a swipe uncovers, are cut to. */
+internal val QueueTileShape = RoundedCornerShape(20.dp)
+
+/** Rows put their covers in line with the player's own margin. */
+internal val QueueListPadding = PaddingValues(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 40.dp)
 
 private val DraggingElevation = 6.dp
 

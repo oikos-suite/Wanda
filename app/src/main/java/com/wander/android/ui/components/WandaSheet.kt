@@ -55,7 +55,7 @@ fun WandaSheet(
     modifier: Modifier = Modifier,
     sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     /**
-     * Matches `QueueDrawer`'s own surface color by default, so the contextual menu opened from the
+     * Matches the player's own ground by default, so the contextual menu opened from the
      * player doesn't read as a different, mismatched layer over the same screen.
      */
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,

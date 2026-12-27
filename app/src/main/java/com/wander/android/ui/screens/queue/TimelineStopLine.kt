@@ -37,7 +37,7 @@ import java.util.Date
  * The line under the last track that plays tonight. It starts at the end of the queue, labelled
  * with the time the queue runs out; dragged up, it snaps from one track's end to the next and says
  * when playback will stop and after what. Letting go calls [onStop] with how many blocks keep
- * playing, which the drawer turns into the sleep timer's "after this track".
+ * playing, which the player turns into the sleep timer's "after this track".
  */
 @Composable
 internal fun TimelineStopLine(

@@ -27,7 +27,7 @@ import kotlinx.coroutines.delay
 
 /**
  * Teaches the player's gestures, one at a time, by showing each one being performed *and* its
- * result — the queue drawer, the speed/pitch popup, lyrics, the skip carousel, the mini player —
+ * result — the queue, the speed/pitch popup, lyrics, the skip carousel, the mini player —
  * against a small mock of the real screen.
  *
  * Moves on its own, with nothing to tap: an earlier version let a chip row jump straight to a

@@ -82,6 +82,9 @@ class WanderAppViewModel @Inject constructor(
     /** What a launcher shortcut asked the dock to do — see `ShellRequests`. */
     val shellRequest: StateFlow<ShellRequest?> = shellRequests.pending
 
+    /** Puts the cursor in the bar's search field, wherever the app is. */
+    fun search() = shellRequests.request(ShellRequest.FOCUS_SEARCH)
+
     fun consumeShellRequest(request: ShellRequest) = shellRequests.consume(request)
 
     fun consumeDeepLink() = deepLinkRouter.consume()

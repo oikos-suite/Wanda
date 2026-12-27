@@ -23,8 +23,6 @@
     <ID>CyclomaticComplexMethod:CalendarGestures.kt:internal fun Modifier.zoomsHistory: Modifier</ID>
     <ID>CyclomaticComplexMethod:CarouselPlaybackSync.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable internal fun CarouselPlaybackSync</ID>
     <ID>CyclomaticComplexMethod:ConnectionsTab.kt:internal fun LazyListScope.connectionsTab</ID>
-    <ID>CyclomaticComplexMethod:DeckCard.kt:@Composable internal fun DeckCard</ID>
-    <ID>CyclomaticComplexMethod:DeckWords.kt:@Composable internal fun deckWords: DeckWords</ID>
     <ID>CyclomaticComplexMethod:DownloadWorker.kt:DownloadWorker$override suspend fun doWork: Result</ID>
     <ID>CyclomaticComplexMethod:ElasticSwipeBox.kt:@Composable fun ElasticSwipeBox</ID>
     <ID>CyclomaticComplexMethod:EmbeddingMatcher.kt:EmbeddingMatcher$suspend fun match: EmbeddingRepository.Match?</ID>
@@ -40,7 +38,6 @@
     <ID>CyclomaticComplexMethod:LibrarySyncSection.kt:internal fun LazyListScope.librarySyncSection</ID>
     <ID>CyclomaticComplexMethod:LibrarySyncWorker.kt:LibrarySyncWorker$override suspend fun doWork: Result</ID>
     <ID>CyclomaticComplexMethod:ListenAlongResolver.kt:ListenAlongResolver$suspend fun resolve: ResolvedTrack?</ID>
-    <ID>CyclomaticComplexMethod:LyricLineItem.kt:@Composable fun LyricLineItem</ID>
     <ID>CyclomaticComplexMethod:LyricsRepository.kt:LyricsRepository$suspend fun getLyrics: LyricsState</ID>
     <ID>CyclomaticComplexMethod:MediaStoreScanner.kt:MediaStoreScanner$suspend fun scan: MediaStoreScan</ID>
     <ID>CyclomaticComplexMethod:MediaStoreWriter.kt:MediaStoreWriter$suspend fun write: WriteResult</ID>
@@ -52,7 +49,7 @@
     <ID>CyclomaticComplexMethod:PermissionGate.kt:@Composable fun rememberPermissionGate: PermissionGate</ID>
     <ID>CyclomaticComplexMethod:PlayerControls.kt:@Composable fun PlayerControls</ID>
     <ID>CyclomaticComplexMethod:PlayerSeekBar.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable private fun PlayerSeekBarInternal</ID>
-    <ID>CyclomaticComplexMethod:PlayerSheetContent.kt:@Composable fun PlayerSheetContent</ID>
+    <ID>CyclomaticComplexMethod:PlayerSheetContent.kt:@Composable internal fun PlayerSheetContent</ID>
     <ID>CyclomaticComplexMethod:PlayerSheetGestures.kt:@Composable internal fun Modifier.sheetDraggable: Modifier</ID>
     <ID>CyclomaticComplexMethod:PlaylistImportScreen.kt:@Composable fun PlaylistImportScreen</ID>
     <ID>CyclomaticComplexMethod:PlaylistScreen.kt:@Composable fun PlaylistScreen</ID>
@@ -65,7 +62,6 @@
     <ID>CyclomaticComplexMethod:SearchScreen.kt:@Composable fun SearchScreen</ID>
     <ID>CyclomaticComplexMethod:SocialScreen.kt:@Composable internal fun SocialScreen</ID>
     <ID>CyclomaticComplexMethod:SyncOfferSheet.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun SyncOfferSheet</ID>
-    <ID>CyclomaticComplexMethod:SyncedLyricsView.kt:@Composable fun SyncedLyricsView</ID>
     <ID>CyclomaticComplexMethod:TrackActionsBuilder.kt:internal fun buildTrackActionsList: List&lt;MenuAction&gt;</ID>
     <ID>CyclomaticComplexMethod:TrackMatcher.kt:internal fun findBestMatch: UnifiedTrack?</ID>
     <ID>CyclomaticComplexMethod:TrackRow.kt:@OptIn(ExperimentalFoundationApi::class) @Composable fun TrackRow</ID>
@@ -74,7 +70,6 @@
     <ID>CyclomaticComplexMethod:WanderApp.kt:@Composable fun WanderApp</ID>
     <ID>CyclomaticComplexMethod:WanderAppOverlays.kt:@Composable internal fun BoxScope.WanderAppOverlays</ID>
     <ID>CyclomaticComplexMethod:YouTubeEntityLinks.kt:internal fun youTubeEntity: YouTubeEntity?</ID>
-    <ID>DestructuringDeclarationWithTooManyEntries:DeckCard.kt:val (scenes, pages, texts, buttons, progress) = slots</ID>
     <ID>EmptyFunctionBlock:EmbeddingRecordingIdentityTest.kt:EmbeddingRecordingIdentityTest.FakeTrackDao${ }</ID>
     <ID>EmptyFunctionBlock:EmbeddingRecordingIdentityTest.kt:EmbeddingRecordingIdentityTest.FakeTrackDao${}</ID>
     <ID>EmptyFunctionBlock:EmbeddingRecordingIdentityTest.kt:EmbeddingRecordingIdentityTest.FakeTrackEmbeddingDao${}</ID>
@@ -114,7 +109,6 @@
     <ID>FunctionNaming:AppEvents.kt:@Composable internal fun AppEvents</ID>
     <ID>FunctionNaming:ArtistBio.kt:@Composable internal fun ArtistBio</ID>
     <ID>FunctionNaming:ArtistHero.kt:@Composable internal fun ArtistHero</ID>
-    <ID>FunctionNaming:ArtistLinkRow.kt:@Composable internal fun ArtistLinkRow</ID>
     <ID>FunctionNaming:ArtistMonogram.kt:@Composable fun ArtistMonogram</ID>
     <ID>FunctionNaming:ArtistPageSections.kt:@Composable private fun AlbumRow</ID>
     <ID>FunctionNaming:ArtistScreen.kt:@Composable internal fun ArtistScreen</ID>
@@ -153,7 +147,6 @@
     <ID>FunctionNaming:CircleScreen.kt:@Composable internal fun CircleScreen</ID>
     <ID>FunctionNaming:CircleScreen.kt:@Composable private fun CircleTopBar</ID>
     <ID>FunctionNaming:CircleTrendsetterCard.kt:@OptIn(ExperimentalLayoutApi::class) @Composable internal fun TrendsetterCard</ID>
-    <ID>FunctionNaming:CircularProgressRing.kt:@Composable internal fun CircularProgressRing</ID>
     <ID>FunctionNaming:ClearQueueButton.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable fun ClearQueueButton</ID>
     <ID>FunctionNaming:CloudBackupSection.kt:@Composable internal fun CloudBackupSection</ID>
     <ID>FunctionNaming:CloudBackupSection.kt:@Composable private fun VaultLocked</ID>
@@ -187,7 +180,6 @@
     <ID>FunctionNaming:DiscoveredPlaylistsGrid.kt:@Composable private fun DiscoveredPlaylistCard</ID>
     <ID>FunctionNaming:DiscoveredPlaylistsGrid.kt:@Composable private fun ExpressiveConnectedBanner</ID>
     <ID>FunctionNaming:DiscoveredPlaylistsGrid.kt:@Composable private fun M3MorphingButton</ID>
-    <ID>FunctionNaming:DockSearchField.kt:@Composable internal fun DockSearchField</ID>
     <ID>FunctionNaming:DownloadSettingsCard.kt:@Composable internal fun DownloadSettingsCard</ID>
     <ID>FunctionNaming:DownloadSettingsCard.kt:@Composable internal fun StreamCacheSizeRow</ID>
     <ID>FunctionNaming:DownloadSettingsCard.kt:@Composable private fun StorageFullNotice</ID>
@@ -198,7 +190,6 @@
     <ID>FunctionNaming:EmptyState.kt:@Composable fun EmptyState</ID>
     <ID>FunctionNaming:EncryptionBoundary.kt:@Composable internal fun EncryptedThreadLock</ID>
     <ID>FunctionNaming:EncryptionBoundary.kt:@Composable internal fun EncryptionBoundary</ID>
-    <ID>FunctionNaming:EpisodeFilterChips.kt:@Composable internal fun EpisodeFilterChips</ID>
     <ID>FunctionNaming:EpisodePanels.kt:@Composable internal fun EpisodePanels</ID>
     <ID>FunctionNaming:EpisodePanels.kt:@Composable private fun &lt;T&gt; PanelBody</ID>
     <ID>FunctionNaming:EpisodePanels.kt:@Composable private fun ChaptersSheet</ID>
@@ -224,8 +215,6 @@
     <ID>FunctionNaming:FriendCodePanel.kt:@Composable internal fun FriendCodePanel</ID>
     <ID>FunctionNaming:FriendRow.kt:@Composable internal fun Avatar</ID>
     <ID>FunctionNaming:FriendRow.kt:@Composable internal fun FriendRow</ID>
-    <ID>FunctionNaming:FullScreenLyrics.kt:@Composable private fun LyricsScaffold</ID>
-    <ID>FunctionNaming:FullScreenLyrics.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun FullScreenLyrics</ID>
     <ID>FunctionNaming:GesturePreview.kt:@Composable internal fun GesturePreview</ID>
     <ID>FunctionNaming:GesturePreview.kt:@Composable private fun Cursor</ID>
     <ID>FunctionNaming:GesturesStep.kt:@Composable internal fun GesturesStep</ID>
@@ -241,8 +230,6 @@
     <ID>FunctionNaming:HeroCarouselShelf.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable internal fun HeroCarouselShelf</ID>
     <ID>FunctionNaming:HistoryActions.kt:@Composable internal fun HistoryClearButton</ID>
     <ID>FunctionNaming:HistoryActions.kt:@Composable internal fun HistoryTrackActions</ID>
-    <ID>FunctionNaming:HistoryDateDivider.kt:@Composable internal fun HistoryDateDivider</ID>
-    <ID>FunctionNaming:HistoryDateDivider.kt:@Composable private fun WavyRule</ID>
     <ID>FunctionNaming:HistoryRow.kt:@Composable internal fun HistoryRow</ID>
     <ID>FunctionNaming:HistoryScreen.kt:@Composable internal fun HistoryScreen</ID>
     <ID>FunctionNaming:HistoryScreen.kt:@Composable private fun HistoryEntry</ID>
@@ -257,7 +244,6 @@
     <ID>FunctionNaming:ImmersiveHero.kt:@Composable fun HeroOverline</ID>
     <ID>FunctionNaming:ImmersiveHero.kt:@Composable fun ImmersiveHero</ID>
     <ID>FunctionNaming:ImmersiveHeroSkeleton.kt:@Composable internal fun ImmersiveHeroSkeleton</ID>
-    <ID>FunctionNaming:ImmersivePlayerLayout.kt:@Composable internal fun ImmersivePlayerLayout</ID>
     <ID>FunctionNaming:ImportBackupAction.kt:@Composable internal fun ImportBackupAction</ID>
     <ID>FunctionNaming:ImportDirectLinkContent.kt:@Composable fun ImportDirectLinkContent</ID>
     <ID>FunctionNaming:ImportProgressContent.kt:@Composable internal fun ImportProgressContent</ID>
@@ -319,7 +305,6 @@
     <ID>FunctionNaming:LibraryGenresPage.kt:@Composable private fun GenreList</ID>
     <ID>FunctionNaming:LibraryHeader.kt:@Composable internal fun LibraryTabRow</ID>
     <ID>FunctionNaming:LibraryHeader.kt:@Composable internal fun LibraryTitleRow</ID>
-    <ID>FunctionNaming:LibraryListToolbar.kt:@Composable internal fun LibraryListToolbar</ID>
     <ID>FunctionNaming:LibraryPagedTracks.kt:@Composable internal fun AllTracksPage</ID>
     <ID>FunctionNaming:LibraryPagedTracks.kt:@Composable internal fun PagedTrackList</ID>
     <ID>FunctionNaming:LibraryPages.kt:@Composable internal fun LibraryPage</ID>
@@ -330,7 +315,6 @@
     <ID>FunctionNaming:LibraryPodcastsPage.kt:@Composable private fun EpisodeRow</ID>
     <ID>FunctionNaming:LibraryScreen.kt:@Composable fun LibraryScreen</ID>
     <ID>FunctionNaming:LibrarySortMenu.kt:@Composable internal fun LibrarySortMenu</ID>
-    <ID>FunctionNaming:LibrarySurface.kt:@Composable fun LibrarySurface</ID>
     <ID>FunctionNaming:LibrarySyncSection.kt:@Composable private fun SyncStatus</ID>
     <ID>FunctionNaming:LibraryTrackList.kt:@Composable internal fun TrackList</ID>
     <ID>FunctionNaming:LibraryTrackList.kt:@Composable private fun Centered</ID>
@@ -354,7 +338,6 @@
     <ID>FunctionNaming:LocalQueueContent.kt:@Composable internal fun LocalQueueContent</ID>
     <ID>FunctionNaming:LoudnessSection.kt:@Composable internal fun LoudnessSection</ID>
     <ID>FunctionNaming:LoudnessSection.kt:@Composable private fun PreampSlider</ID>
-    <ID>FunctionNaming:LyricLineItem.kt:@Composable fun LyricLineItem</ID>
     <ID>FunctionNaming:LyricMatchRow.kt:@OptIn(ExperimentalFoundationApi::class) @Composable fun LyricMatchRow</ID>
     <ID>FunctionNaming:LyricsControls.kt:@Composable internal fun LyricsOffsetControl</ID>
     <ID>FunctionNaming:LyricsControls.kt:@Composable internal fun LyricsTransport</ID>
@@ -369,7 +352,6 @@
     <ID>FunctionNaming:MergePreviewRows.kt:@Composable internal fun KeptApartRow</ID>
     <ID>FunctionNaming:MergePreviewRows.kt:@Composable internal fun MergeGroupRow</ID>
     <ID>FunctionNaming:MergePreviewScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun MergePreviewScreen</ID>
-    <ID>FunctionNaming:MiniPlayButton.kt:@Composable internal fun MiniPlayButton</ID>
     <ID>FunctionNaming:MiniPlayer.kt:@Composable fun MiniPlayer</ID>
     <ID>FunctionNaming:MorphingActionButton.kt:@Composable fun MorphingActionButton</ID>
     <ID>FunctionNaming:MorphingArtwork.kt:@Composable internal fun MorphingArtwork</ID>
@@ -404,20 +386,16 @@
     <ID>FunctionNaming:PlatformPickerStep.kt:@Composable private fun PlatformCard</ID>
     <ID>FunctionNaming:PlayPauseIcon.kt:@Composable internal fun PlayPauseIcon</ID>
     <ID>FunctionNaming:PlaybackDebugOverlay.kt:@Composable internal fun PlaybackDebugOverlay</ID>
-    <ID>FunctionNaming:PlayerActionBar.kt:@Composable internal fun PlayerActionBar</ID>
-    <ID>FunctionNaming:PlayerActionBar.kt:@Composable private fun RowScope.Segment</ID>
     <ID>FunctionNaming:PlayerAttachedBar.kt:@Composable internal fun PlayerAttachedBarSlot</ID>
     <ID>FunctionNaming:PlayerControls.kt:@Composable fun PlayerControls</ID>
     <ID>FunctionNaming:PlayerControls.kt:@Composable private fun SkipButton</ID>
     <ID>FunctionNaming:PlayerCoverCarousel.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable internal fun PlayerCoverCarousel</ID>
     <ID>FunctionNaming:PlayerCoverCarousel.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable private fun CarouselItemScope.CoverItem</ID>
-    <ID>FunctionNaming:PlayerOverlayButtons.kt:@Composable internal fun BoxScope.PlayerOverlayButtons</ID>
     <ID>FunctionNaming:PlayerSeekBar.kt:@Composable fun PlayerSeekBar</ID>
     <ID>FunctionNaming:PlayerSeekBar.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable private fun PlayerSeekBarInternal</ID>
     <ID>FunctionNaming:PlayerSeekBarTrack.kt:@Composable internal fun SeekBarThumb</ID>
     <ID>FunctionNaming:PlayerSeekBarTrack.kt:@Composable internal fun SeekBarTrack</ID>
     <ID>FunctionNaming:PlayerSheet.kt:@Composable fun PlayerSheet</ID>
-    <ID>FunctionNaming:PlayerSheetContent.kt:@Composable fun PlayerSheetContent</ID>
     <ID>FunctionNaming:PlayerSheetDockedSection.kt:@Composable internal fun BoxScope.PlayerSheetDockedSection</ID>
     <ID>FunctionNaming:PlayerSheetGestures.kt:@Composable internal fun SheetBackHandler</ID>
     <ID>FunctionNaming:PlayerSheetGestures.kt:@Composable internal fun SheetTravelEffect</ID>
@@ -470,16 +448,10 @@
     <ID>FunctionNaming:ProfileTasteMatch.kt:@Composable private fun Explanation</ID>
     <ID>FunctionNaming:PulsingMic.kt:@Composable internal fun PulsingMic</ID>
     <ID>FunctionNaming:QrCode.kt:@Composable internal fun QrCode</ID>
-    <ID>FunctionNaming:QueueDrawer.kt:@SuppressLint("LocalContextGetResourceValueCall") @Composable internal fun QueueDrawer</ID>
-    <ID>FunctionNaming:QueueDrawerHeader.kt:@Composable internal fun QueueDrawerHeader</ID>
-    <ID>FunctionNaming:QueueNowPlayingCard.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable internal fun QueueNowPlayingCard</ID>
     <ID>FunctionNaming:QueueOverlay.kt:@Composable internal fun QueueOverlay</ID>
     <ID>FunctionNaming:QueueOverlay.kt:@Composable private fun QueueRow</ID>
     <ID>FunctionNaming:QueueRadioButton.kt:@Composable internal fun QueueRadioButton</ID>
     <ID>FunctionNaming:QueueScreen.kt:@Composable internal fun QueueScreen</ID>
-    <ID>FunctionNaming:QueueSectionTitle.kt:@Composable internal fun QueuePlayedToggle</ID>
-    <ID>FunctionNaming:QueueSectionTitle.kt:@Composable internal fun QueueSectionTitle</ID>
-    <ID>FunctionNaming:QueueSectionTitle.kt:@Composable private fun CountBadge</ID>
     <ID>FunctionNaming:QueueSwipeToRemove.kt:@Composable internal fun QueueSwipeToRemove</ID>
     <ID>FunctionNaming:QueueSwipeToRemove.kt:@Composable private fun RemoveBackdrop</ID>
     <ID>FunctionNaming:QueueTrackActions.kt:@Composable internal fun QueueTrackActions</ID>
@@ -489,14 +461,10 @@
     <ID>FunctionNaming:QuickPicksHeader.kt:@Composable private fun ClusterCover</ID>
     <ID>FunctionNaming:QuickPicksHeader.kt:@Composable private fun QuickPicksTitle</ID>
     <ID>FunctionNaming:QuickPicksHeader.kt:@OptIn(ExperimentalFoundationApi::class) @Composable private fun CoverCluster</ID>
-    <ID>FunctionNaming:RadioMoodFab.kt:@Composable internal fun RadioMoodFab</ID>
-    <ID>FunctionNaming:RadioMoodFab.kt:@Composable private fun FloatingActionButtonMenuScope.MoodMenuItem</ID>
-    <ID>FunctionNaming:RadioMoodFab.kt:@Composable private fun RadioTrigger</ID>
     <ID>FunctionNaming:RankRow.kt:@Composable internal fun RankRow</ID>
     <ID>FunctionNaming:RankRow.kt:@Composable internal fun RankedList</ID>
     <ID>FunctionNaming:RateSection.kt:@Composable private fun RollingRate</ID>
     <ID>FunctionNaming:RateSection.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class) @Composable internal fun RateSection</ID>
-    <ID>FunctionNaming:RecentSearchesList.kt:@Composable internal fun RecentSearchesList</ID>
     <ID>FunctionNaming:RecognitionActivity.kt:@Composable fun RecognitionScreen</ID>
     <ID>FunctionNaming:RecognitionActivity.kt:@Composable private fun FailedView</ID>
     <ID>FunctionNaming:RecognitionActivity.kt:@Composable private fun IdentifyingView</ID>
@@ -512,11 +480,6 @@
     <ID>FunctionNaming:ReplayArtCards.kt:@Composable internal fun ReplayTopArtistsCard</ID>
     <ID>FunctionNaming:ReplayArtCards.kt:@Composable internal fun ReplayTopSongCard</ID>
     <ID>FunctionNaming:ReplayCardFrame.kt:@Composable internal fun ReplayCardFrame</ID>
-    <ID>FunctionNaming:ReplayListCards.kt:@Composable internal fun CircleLine</ID>
-    <ID>FunctionNaming:ReplayListCards.kt:@Composable internal fun RankedRow</ID>
-    <ID>FunctionNaming:ReplayListCards.kt:@Composable internal fun ReplayDevicesCard</ID>
-    <ID>FunctionNaming:ReplayListCards.kt:@Composable internal fun ReplayGenresCard</ID>
-    <ID>FunctionNaming:ReplayListCards.kt:@Composable private fun EntryList</ID>
     <ID>FunctionNaming:ReplayNumberCards.kt:@Composable internal fun ReplayChartsCard</ID>
     <ID>FunctionNaming:ReplayNumberCards.kt:@Composable internal fun ReplayHoursCard</ID>
     <ID>FunctionNaming:ReplayNumberCards.kt:@Composable internal fun ReplayMinutesCard</ID>
@@ -533,9 +496,9 @@
     <ID>FunctionNaming:ReplayProgressRail.kt:@Composable internal fun ReplayProgressRail</ID>
     <ID>FunctionNaming:ReplayStoryControls.kt:@Composable internal fun ReplayStoryControls</ID>
     <ID>FunctionNaming:ReplayStoryScaffold.kt:@Composable internal fun ReplayStoryScaffold</ID>
+    <ID>FunctionNaming:ReplayStoryScreen.kt:@Composable internal fun ReplayCardContent</ID>
     <ID>FunctionNaming:ReplayStoryScreen.kt:@Composable internal fun ReplayStoryScreen</ID>
     <ID>FunctionNaming:ReplayStoryScreen.kt:@Composable private fun Centred</ID>
-    <ID>FunctionNaming:ReplayStoryScreen.kt:@Composable internal fun ReplayCardContent</ID>
     <ID>FunctionNaming:ReplayStoryScreen.kt:@Composable private fun ReplayIntroCard</ID>
     <ID>FunctionNaming:ReplayStoryScreen.kt:@Composable private fun ReplaySilenceCard</ID>
     <ID>FunctionNaming:ReplayStoryScreen.kt:@Composable private fun ReplayStoryBody</ID>
@@ -545,7 +508,6 @@
     <ID>FunctionNaming:ReplayYearPicker.kt:@Composable internal fun ReplayYearPicker</ID>
     <ID>FunctionNaming:RestoreFromAgroDialog.kt:@Composable internal fun RestoreFromAgroDialog</ID>
     <ID>FunctionNaming:ResumeHandoffCard.kt:@Composable internal fun ResumeHandoffCard</ID>
-    <ID>FunctionNaming:SaveAsPlaylistButton.kt:@Composable internal fun SaveAsPlaylistButton</ID>
     <ID>FunctionNaming:ScrobblingDialogs.kt:@Composable internal fun LastFmApproveDialog</ID>
     <ID>FunctionNaming:ScrobblingDialogs.kt:@Composable internal fun LastFmKeyDialog</ID>
     <ID>FunctionNaming:ScrobblingDialogs.kt:@Composable internal fun ListenBrainzTokenDialog</ID>
@@ -555,7 +517,6 @@
     <ID>FunctionNaming:ScrobblingSection.kt:@Composable internal fun ScrobblingSection</ID>
     <ID>FunctionNaming:ScrollToItemOnce.kt:@Composable internal fun ScrollToItemOnce</ID>
     <ID>FunctionNaming:ScrollToTopOnReselect.kt:@Composable internal fun ScrollToTopOnReselect</ID>
-    <ID>FunctionNaming:ScrubBubble.kt:@Composable internal fun ScrubTooltip</ID>
     <ID>FunctionNaming:SearchAlbumActions.kt:@Composable internal fun SearchAlbumActions</ID>
     <ID>FunctionNaming:SearchKindToggle.kt:@Composable fun SearchKindToggle</ID>
     <ID>FunctionNaming:SearchScreen.kt:@Composable fun SearchScreen</ID>
@@ -619,7 +580,6 @@
     <ID>FunctionNaming:SpeedPitchOverlay.kt:@Composable private fun SliderTrack</ID>
     <ID>FunctionNaming:SpeedPitchPopup.kt:@Composable private fun SpeedPitchHeader</ID>
     <ID>FunctionNaming:SpeedPitchPopup.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable internal fun SpeedPitchPopup</ID>
-    <ID>FunctionNaming:StandardPlayerLayout.kt:@Composable internal fun StandardPlayerLayout</ID>
     <ID>FunctionNaming:StatsCharts.kt:@Composable internal fun ChartCard</ID>
     <ID>FunctionNaming:StatsCharts.kt:@Composable internal fun DayBars</ID>
     <ID>FunctionNaming:StatsCharts.kt:@Composable internal fun HourBars</ID>
@@ -642,7 +602,6 @@
     <ID>FunctionNaming:StorageButlerSection.kt:@Composable private fun StorageBar</ID>
     <ID>FunctionNaming:SyncOfferCard.kt:@Composable internal fun SyncOfferCard</ID>
     <ID>FunctionNaming:SyncOfferSheet.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun SyncOfferSheet</ID>
-    <ID>FunctionNaming:SyncedLyricsView.kt:@Composable fun SyncedLyricsView</ID>
     <ID>FunctionNaming:TabReselection.kt:@Composable internal fun InterceptReselect</ID>
     <ID>FunctionNaming:TabReselection.kt:@Composable internal fun ProvideTabReselect</ID>
     <ID>FunctionNaming:TabReselection.kt:@Composable internal fun ReselectEffect</ID>
@@ -674,9 +633,6 @@
     <ID>FunctionNaming:WanderAppOverlays.kt:@Composable internal fun BoxScope.WanderAppOverlays</ID>
     <ID>FunctionNaming:WanderAppRail.kt:@Composable internal fun BoxScope.ShellNavRail</ID>
     <ID>FunctionNaming:WanderAppRouteEffects.kt:@Composable internal fun ShellRouteEffects</ID>
-    <ID>FunctionNaming:WanderDock.kt:@Composable fun WanderDock</ID>
-    <ID>FunctionNaming:WanderDockRow.kt:@Composable fun WanderDockRow</ID>
-    <ID>FunctionNaming:WanderDockRow.kt:@Composable private fun DockIconButton</ID>
     <ID>FunctionNaming:WanderNavRail.kt:@Composable fun WanderNavRail</ID>
     <ID>FunctionNaming:WanderNavRail.kt:@Composable private fun RailItem</ID>
     <ID>FunctionNaming:WebViewLifecycle.kt:@Composable internal fun WebViewLifecycle</ID>
@@ -708,16 +664,13 @@
     <ID>LongMethod:CuteAvatarFeatures.kt:internal fun DrawScope.drawEyes</ID>
     <ID>LongMethod:DatabaseTooOldScreen.kt:@Composable internal fun DatabaseTooOldScreen</ID>
     <ID>LongMethod:DayCard.kt:@Composable internal fun DayCard</ID>
-    <ID>LongMethod:DeckCard.kt:@Composable internal fun DeckCard</ID>
-    <ID>LongMethod:DeckCards.kt:@Composable internal fun DeckCards</ID>
     <ID>LongMethod:DiscoveredPlaylistsGrid.kt:@Composable private fun ExpressiveConnectedBanner</ID>
-    <ID>LongMethod:DockSearchField.kt:@Composable internal fun DockSearchField</ID>
     <ID>LongMethod:DownloadSettingsCard.kt:@Composable internal fun DownloadSettingsCard</ID>
     <ID>LongMethod:DropActionsSheet.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun DropActionsSheet</ID>
     <ID>LongMethod:DropToFriendSheet.kt:@Composable internal fun DropToFriendSheet</ID>
+    <ID>LongMethod:FacesShotPage.kt:@Composable private fun ShotPlayer</ID>
     <ID>LongMethod:FastScroller.kt:@Composable fun FastScroller</ID>
     <ID>LongMethod:FingerprintsScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun FingerprintsScreen</ID>
-    <ID>LongMethod:FullScreenLyrics.kt:@Composable private fun LyricsScaffold</ID>
     <ID>LongMethod:GesturePreview.kt:@Composable internal fun GesturePreview</ID>
     <ID>LongMethod:HistoryStage.kt:@Composable internal fun HistoryStage</ID>
     <ID>LongMethod:HomeEditBar.kt:@Composable internal fun HomeEditBar</ID>
@@ -725,7 +678,6 @@
     <ID>LongMethod:HomeScreen.kt:@Composable fun HomeScreen</ID>
     <ID>LongMethod:HomeScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun HomeScreen</ID>
     <ID>LongMethod:HomeShelves.kt:internal fun LazyListScope.homeSection</ID>
-    <ID>LongMethod:ImmersivePlayerLayout.kt:@Composable internal fun ImmersivePlayerLayout</ID>
     <ID>LongMethod:ImportTrackSelector.kt:@Composable fun ImportTrackSelector</ID>
     <ID>LongMethod:InboxDropBubble.kt:@Composable internal fun ConversationDropMessage</ID>
     <ID>LongMethod:InboxDropBubble.kt:@Composable private fun DropTrackCard</ID>
@@ -744,7 +696,6 @@
     <ID>LongMethod:LibrarySyncSection.kt:internal fun LazyListScope.librarySyncSection</ID>
     <ID>LongMethod:ListenAlongBar.kt:@Composable internal fun JamBar</ID>
     <ID>LongMethod:ListeningNowSection.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable private fun CarouselItemScope.PresenceCard</ID>
-    <ID>LongMethod:LyricLineItem.kt:@Composable fun LyricLineItem</ID>
     <ID>LongMethod:LyricMatchRow.kt:@OptIn(ExperimentalFoundationApi::class) @Composable fun LyricMatchRow</ID>
     <ID>LongMethod:LyricsRepository.kt:LyricsRepository$suspend fun getLyrics: LyricsState</ID>
     <ID>LongMethod:MediaStoreScanner.kt:MediaStoreScanner$suspend fun scan: MediaStoreScan</ID>
@@ -761,12 +712,10 @@
     <ID>LongMethod:PcmDecoder.kt:PcmDecoder$private fun decodeTrack: FloatArray?</ID>
     <ID>LongMethod:PlaybackSnapshotBuilder.kt:PlaybackSnapshotBuilder$fun buildSnapshot: PlaybackState</ID>
     <ID>LongMethod:PlaybackStorageTab.kt:internal fun LazyListScope.playbackStorageTab</ID>
-    <ID>LongMethod:PlayerActionBar.kt:@Composable internal fun PlayerActionBar</ID>
-    <ID>LongMethod:PlayerActionBar.kt:@Composable private fun RowScope.Segment</ID>
     <ID>LongMethod:PlayerControls.kt:@Composable fun PlayerControls</ID>
     <ID>LongMethod:PlayerSeekBar.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable private fun PlayerSeekBarInternal</ID>
     <ID>LongMethod:PlayerSheet.kt:@Composable fun PlayerSheet</ID>
-    <ID>LongMethod:PlayerSheetContent.kt:@Composable fun PlayerSheetContent</ID>
+    <ID>LongMethod:PlayerSheetContent.kt:@Composable internal fun PlayerSheetContent</ID>
     <ID>LongMethod:PlaylistActionsSheet.kt:@Composable fun PlaylistActionsSheet</ID>
     <ID>LongMethod:PlaylistImportHeroCard.kt:@Composable internal fun PlaylistImportHeroCard</ID>
     <ID>LongMethod:PlaylistImportScreen.kt:@Composable fun PlaylistImportScreen</ID>
@@ -778,8 +727,6 @@
     <ID>LongMethod:PrivacyTab.kt:internal fun LazyListScope.privacyTab</ID>
     <ID>LongMethod:ProfileScreen.kt:@Composable internal fun ProfileScreen</ID>
     <ID>LongMethod:PulsingMic.kt:@Composable internal fun PulsingMic</ID>
-    <ID>LongMethod:QueueDrawer.kt:@SuppressLint("LocalContextGetResourceValueCall") @Composable internal fun QueueDrawer</ID>
-    <ID>LongMethod:QueueNowPlayingCard.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable internal fun QueueNowPlayingCard</ID>
     <ID>LongMethod:QueueRadioButton.kt:@Composable internal fun QueueRadioButton</ID>
     <ID>LongMethod:QueueScreen.kt:@Composable internal fun QueueScreen</ID>
     <ID>LongMethod:QueueUpNext.kt:@Composable internal fun QueueUpNext</ID>
@@ -800,16 +747,13 @@
     <ID>LongMethod:ShelfEditFrame.kt:@Composable internal fun ShelfEditFrame</ID>
     <ID>LongMethod:SocialNavGraph.kt:internal fun NavGraphBuilder.socialNavGraph</ID>
     <ID>LongMethod:SocialScreen.kt:@Composable internal fun SocialScreen</ID>
-    <ID>LongMethod:StandardPlayerLayout.kt:@Composable internal fun StandardPlayerLayout</ID>
     <ID>LongMethod:SyncOfferCard.kt:@Composable internal fun SyncOfferCard</ID>
     <ID>LongMethod:SyncOfferSheet.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun SyncOfferSheet</ID>
     <ID>LongMethod:SyncTab.kt:internal fun LazyListScope.syncTab</ID>
-    <ID>LongMethod:SyncedLyricsView.kt:@Composable fun SyncedLyricsView</ID>
     <ID>LongMethod:TrackActionsSheet.kt:@Composable fun TrackActionsSheet</ID>
     <ID>LongMethod:TrackRow.kt:@OptIn(ExperimentalFoundationApi::class) @Composable fun TrackRow</ID>
     <ID>LongMethod:UserSearchSheet.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun UserSearchSheet</ID>
     <ID>LongMethod:WanderApp.kt:@Composable fun WanderApp</ID>
-    <ID>LongMethod:WanderAppDock.kt:@OptIn(ExperimentalMaterial3ExpressiveApi::class) @Composable internal fun rememberWanderDockState: WanderDockState</ID>
     <ID>LongMethod:WanderAppOverlays.kt:@Composable internal fun BoxScope.WanderAppOverlays</ID>
     <ID>LongMethod:WanderNavGraph.kt:fun NavGraphBuilder.wanderNavGraph</ID>
     <ID>LongMethod:WelcomeScreen.kt:@Composable fun WelcomeScreen</ID>
@@ -868,7 +812,6 @@
     <ID>MagicNumber:CatalogVectorCodec.kt:CatalogVectorCodec$4</ID>
     <ID>MagicNumber:CircleAnthemCard.kt:0.02f</ID>
     <ID>MagicNumber:CircleScreen.kt:6</ID>
-    <ID>MagicNumber:CircularProgressRing.kt:CookieMorphShape$0.001f</ID>
     <ID>MagicNumber:CompactHeroTopBar.kt:0.3f</ID>
     <ID>MagicNumber:CompactHeroTopBar.kt:0.4f</ID>
     <ID>MagicNumber:CompactHeroTopBar.kt:0.6f</ID>
@@ -920,22 +863,6 @@
     <ID>MagicNumber:DaySummary.kt:18</ID>
     <ID>MagicNumber:DaySummary.kt:23</ID>
     <ID>MagicNumber:DaySummary.kt:5</ID>
-    <ID>MagicNumber:DeckCard.kt:0.01f</ID>
-    <ID>MagicNumber:DeckCard.kt:0.5f</ID>
-    <ID>MagicNumber:DeckCard.kt:0.67f</ID>
-    <ID>MagicNumber:DeckCard.kt:2.4f</ID>
-    <ID>MagicNumber:DeckCard.kt:3f</ID>
-    <ID>MagicNumber:DeckCards.kt:0.5f</ID>
-    <ID>MagicNumber:DeckScenes.kt:0.016f</ID>
-    <ID>MagicNumber:DeckScenes.kt:0.02f</ID>
-    <ID>MagicNumber:DeckScenes.kt:0.17f</ID>
-    <ID>MagicNumber:DeckScenes.kt:0.5f</ID>
-    <ID>MagicNumber:DeckScenes.kt:0.84f</ID>
-    <ID>MagicNumber:DeckWords.kt:11</ID>
-    <ID>MagicNumber:DeckWords.kt:12</ID>
-    <ID>MagicNumber:DeckWords.kt:17</ID>
-    <ID>MagicNumber:DeckWords.kt:5</ID>
-    <ID>MagicNumber:DeckWords.kt:60</ID>
     <ID>MagicNumber:DecryptingRelayStream.kt:DecryptingRelayStream$0xFF</ID>
     <ID>MagicNumber:DeezerAccountTier.kt:DeezerAccountTier.FREE$128</ID>
     <ID>MagicNumber:DeezerAccountTier.kt:DeezerAccountTier.HIFI$1411</ID>
@@ -979,7 +906,6 @@
     <ID>MagicNumber:IdentityKeyManager.kt:IdentityKeyManager$16</ID>
     <ID>MagicNumber:IdentityKeyManager.kt:IdentityKeyManager$32</ID>
     <ID>MagicNumber:IdentityKeyManager.kt:IdentityKeyManager$44</ID>
-    <ID>MagicNumber:ImmersivePlayerLayout.kt:0.45f</ID>
     <ID>MagicNumber:InboxThreadList.kt:99</ID>
     <ID>MagicNumber:InnerTubeParsing.kt:1000L</ID>
     <ID>MagicNumber:InnerTubeParsing.kt:60</ID>
@@ -1008,10 +934,6 @@
     <ID>MagicNumber:LoginWebViewSupport.kt:204</ID>
     <ID>MagicNumber:LrcParser.kt:LrcParser$1000L</ID>
     <ID>MagicNumber:LrcParser.kt:LrcParser$60L</ID>
-    <ID>MagicNumber:LyricLineItem.kt:1.4f</ID>
-    <ID>MagicNumber:LyricLineItem.kt:1.6f</ID>
-    <ID>MagicNumber:LyricLineItem.kt:2.2f</ID>
-    <ID>MagicNumber:LyricLineItem.kt:2.6f</ID>
     <ID>MagicNumber:MediaStoreScanner.kt:MediaStoreScanner$8</ID>
     <ID>MagicNumber:MergePreviewRows.kt:1000</ID>
     <ID>MagicNumber:MergePreviewRows.kt:60_000</ID>
@@ -1081,12 +1003,8 @@
     <ID>MagicNumber:PlaybackStorageTab.kt:5</ID>
     <ID>MagicNumber:PlaybackStorageTab.kt:6</ID>
     <ID>MagicNumber:PlaybackStorageTab.kt:7</ID>
-    <ID>MagicNumber:PlayerActionBar.kt:180f</ID>
     <ID>MagicNumber:PlayerAttachedBar.kt:0.08f</ID>
     <ID>MagicNumber:PlayerSeekBarTrack.kt:50</ID>
-    <ID>MagicNumber:PlayerSheetBackground.kt:0.35f</ID>
-    <ID>MagicNumber:PlayerSheetBackground.kt:0.55f</ID>
-    <ID>MagicNumber:PlayerSheetContent.kt:0.20f</ID>
     <ID>MagicNumber:PlayerSheetContent.kt:0.55f</ID>
     <ID>MagicNumber:PlayerSheetContent.kt:0.85f</ID>
     <ID>MagicNumber:PlayerSheetDockedSection.kt:0.30f</ID>
@@ -1160,8 +1078,8 @@
     <ID>MagicNumber:TagBytes.kt:16</ID>
     <ID>MagicNumber:TagBytes.kt:21</ID>
     <ID>MagicNumber:TagBytes.kt:24</ID>
-    <ID>MagicNumber:TagBytes.kt:3</ID>
     <ID>MagicNumber:TagBytes.kt:32</ID>
+    <ID>MagicNumber:TagBytes.kt:3</ID>
     <ID>MagicNumber:TagBytes.kt:4</ID>
     <ID>MagicNumber:TagBytes.kt:7</ID>
     <ID>MagicNumber:TagBytes.kt:8</ID>
@@ -1184,12 +1102,16 @@
     <ID>MatchingDeclarationName:AccessStep.kt:AccessStepActions</ID>
     <ID>MatchingDeclarationName:AddToPlaylistHost.kt:AddToPlaylistController</ID>
     <ID>MatchingDeclarationName:AgroPairingDialog.kt:AgroPairingMode</ID>
+    <ID>MatchingDeclarationName:BarSearch.kt:BarSearchCalls</ID>
+    <ID>MatchingDeclarationName:BarShotPage.kt:BarShot</ID>
+    <ID>MatchingDeclarationName:BarTabs.kt:BarTabCalls</ID>
     <ID>MatchingDeclarationName:CollapsingHeaderState.kt:CollapsingTitleState</ID>
     <ID>MatchingDeclarationName:DayPage.kt:DayPageActions</ID>
     <ID>MatchingDeclarationName:DaySummary.kt:DayPart</ID>
     <ID>MatchingDeclarationName:DeezerQualityRow.kt:DeezerQualityChoice</ID>
     <ID>MatchingDeclarationName:ElasticSwipeBox.kt:SwipeSide</ID>
     <ID>MatchingDeclarationName:EpisodePanels.kt:EpisodePanel</ID>
+    <ID>MatchingDeclarationName:FacesLayout.kt:FaceSlots</ID>
     <ID>MatchingDeclarationName:HeroActionButton.kt:HeroActionTint</ID>
     <ID>MatchingDeclarationName:HistoryActions.kt:HistoryPress</ID>
     <ID>MatchingDeclarationName:HistoryStage.kt:HistoryView</ID>
@@ -1199,7 +1121,10 @@
     <ID>MatchingDeclarationName:MediaTypeToggle.kt:MediaToggleState</ID>
     <ID>MatchingDeclarationName:OrderedChoiceSheet.kt:Choice&lt;T&gt;</ID>
     <ID>MatchingDeclarationName:PlayerAttachedBar.kt:AttachedBar</ID>
+    <ID>MatchingDeclarationName:PlayerControls.kt:TransportCalls</ID>
+    <ID>MatchingDeclarationName:PlayerSeek.kt:SeekSong</ID>
     <ID>MatchingDeclarationName:PlayerSheetDockedSection.kt:DockedSwipe</ID>
+    <ID>MatchingDeclarationName:PlayerTitleBlock.kt:TitledSong</ID>
     <ID>MatchingDeclarationName:PlayerTopBar.kt:PlayerSourceChip</ID>
     <ID>MatchingDeclarationName:PlaylistShareHost.kt:PlaylistShareActions</ID>
     <ID>MatchingDeclarationName:PlaylistShareSheet.kt:PlaylistShareChoices</ID>
@@ -1234,7 +1159,6 @@
     <ID>MaxLineLength:AgroVaultApi.kt:AgroVaultApi$sections = b.objects("sections").map { VaultSection(it.str("name").orEmpty(), it.long("count").toInt()) }</ID>
     <ID>MaxLineLength:AgroVaultApi.kt:AgroVaultApi$secureStorage.agroVaultKey == null &amp;&amp; !graphQl.serverSupports(KEY_CAPABILITY) -&gt; VaultAccess.KEYLESS_SERVER_TOO_OLD</ID>
     <ID>MaxLineLength:AlbumHero.kt:contentDescription = stringResource(if (isShared) R.string.playlist_shared_on_agro else R.string.action_share)</ID>
-    <ID>MaxLineLength:AppModule.kt:AppModule$@Provides</ID>
     <ID>MaxLineLength:AppModule.kt:AppModule$@Provides fun provideAnnouncedReleaseDao: com.wander.android.core.database.dao.AnnouncedReleaseDao</ID>
     <ID>MaxLineLength:AppModule.kt:AppModule$@Provides fun provideCanonicalMetadataDao: com.wander.android.core.database.dao.CanonicalMetadataDao</ID>
     <ID>MaxLineLength:AppModule.kt:AppModule$@Provides fun provideCatalogRecordingDao: com.wander.android.core.database.dao.CatalogRecordingDao</ID>
@@ -1246,6 +1170,7 @@
     <ID>MaxLineLength:AppModule.kt:AppModule$@Provides fun provideTrackEmbeddingDao: com.wander.android.core.database.dao.TrackEmbeddingDao</ID>
     <ID>MaxLineLength:AppModule.kt:AppModule$@Provides fun provideTrackFeatureDao: com.wander.android.core.database.dao.TrackFeatureDao</ID>
     <ID>MaxLineLength:AppModule.kt:AppModule$@Provides fun provideTrackLyricsDao: com.wander.android.core.database.dao.TrackLyricsDao</ID>
+    <ID>MaxLineLength:AppModule.kt:AppModule$@Provides</ID>
     <ID>MaxLineLength:AppleMusicPlaylistParser.kt:AppleMusicPlaylistParser.Companion$val JSON_LD_REGEX = Regex("""&lt;script\s+type=["']application/ld\+json["']&gt;(.*?)&lt;/script&gt;""", RegexOption.DOT_MATCHES_ALL)</ID>
     <ID>MaxLineLength:AudioEmbedder.kt:AudioEmbedder.Companion$/** Identifies which model produced a stored vector; see [com.wander.android.data.repository.EmbeddingRepository]. */</ID>
     <ID>MaxLineLength:BackupCodec.kt:BackupCodec$private fun gunzip: ByteArray</ID>
@@ -1285,7 +1210,6 @@
     <ID>MaxLineLength:CircleTrendsetterCard.kt:style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, fontWeight = FontWeight.Medium)</ID>
     <ID>MaxLineLength:CircleTrendsetterCard.kt:style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)</ID>
     <ID>MaxLineLength:CircleTrendsetterCard.kt:style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, fontWeight = FontWeight.Bold)</ID>
-    <ID>MaxLineLength:CircularProgressRing.kt:drawPath(cookiePath(size, baseRadius, amplitudePx, sweepFraction = sweep), colors.progress, style = style)</ID>
     <ID>MaxLineLength:CloudBackupSection.kt:onCheckedChange = { on -&gt; if (on) confirm.ask(includeAccounts) else viewModel.setIncludeAccounts(false) }</ID>
     <ID>MaxLineLength:CloudBackupSection.kt:private</ID>
     <ID>MaxLineLength:CloudBackupSection.kt:subtitle</ID>
@@ -1331,7 +1255,6 @@
     <ID>MaxLineLength:EmbeddingRecordingIdentityTest.kt:EmbeddingRecordingIdentityTest.FakeTrackDao$override fun observeGenres: kotlinx.coroutines.flow.Flow&lt;List&lt;String&gt;&gt;</ID>
     <ID>MaxLineLength:EmbeddingRecordingIdentityTest.kt:EmbeddingRecordingIdentityTest.FakeTrackDao$override fun observeLikedTracks: kotlinx.coroutines.flow.Flow&lt;List&lt;com.wander.android.core.database.entity.TrackEntity&gt;&gt;</ID>
     <ID>MaxLineLength:EmbeddingRecordingIdentityTest.kt:EmbeddingRecordingIdentityTest.FakeTrackDao$override fun observeRecentlyAddedAlbumIds: kotlinx.coroutines.flow.Flow&lt;List&lt;String&gt;&gt;</ID>
-    <ID>MaxLineLength:EmbeddingRecordingIdentityTest.kt:EmbeddingRecordingIdentityTest.FakeTrackDao$override suspend</ID>
     <ID>MaxLineLength:EmbeddingRecordingIdentityTest.kt:EmbeddingRecordingIdentityTest.FakeTrackDao$override suspend fun findByContentHash: com.wander.android.core.database.entity.TrackEntity?</ID>
     <ID>MaxLineLength:EmbeddingRecordingIdentityTest.kt:EmbeddingRecordingIdentityTest.FakeTrackDao$override suspend fun findLocalOrDownloadedCandidates: List&lt;com.wander.android.core.database.entity.TrackEntity&gt;</ID>
     <ID>MaxLineLength:EmbeddingRecordingIdentityTest.kt:EmbeddingRecordingIdentityTest.FakeTrackDao$override suspend fun findNavidromeCandidates: List&lt;com.wander.android.core.database.entity.TrackEntity&gt;</ID>
@@ -1368,6 +1291,7 @@
     <ID>MaxLineLength:EmbeddingRecordingIdentityTest.kt:EmbeddingRecordingIdentityTest.FakeTrackDao$override suspend fun setDownloaded</ID>
     <ID>MaxLineLength:EmbeddingRecordingIdentityTest.kt:EmbeddingRecordingIdentityTest.FakeTrackDao$override suspend fun tracksWithUserState: List&lt;com.wander.android.core.database.entity.TrackEntity&gt;</ID>
     <ID>MaxLineLength:EmbeddingRecordingIdentityTest.kt:EmbeddingRecordingIdentityTest.FakeTrackDao$override suspend fun updateSourceFields</ID>
+    <ID>MaxLineLength:EmbeddingRecordingIdentityTest.kt:EmbeddingRecordingIdentityTest.FakeTrackDao$override suspend</ID>
     <ID>MaxLineLength:EmbeddingRecordingIdentityTest.kt:EmbeddingRecordingIdentityTest.FakeTrackEmbeddingDao$override fun indexedTrackIdsFlow</ID>
     <ID>MaxLineLength:EmbeddingRecordingIdentityTest.kt:EmbeddingRecordingIdentityTest.FakeTrackEmbeddingDao$override fun publishedCountFlow</ID>
     <ID>MaxLineLength:EmbeddingRecordingIdentityTest.kt:EmbeddingRecordingIdentityTest.FakeTrackEmbeddingDao$override suspend fun centroids</ID>
@@ -1442,8 +1366,8 @@
     <ID>MaxLineLength:JamRows.kt:Text(stringResource(R.string.social_s_jam, open.host), style = MaterialTheme.typography.titleMedium)</ID>
     <ID>MaxLineLength:JamSettingsGroup.kt:subtitle = stringResource(if (openToFriends) R.string.jam_open_to_friends_on else R.string.jam_open_to_friends_off)</ID>
     <ID>MaxLineLength:JamSettingsGroup.kt:{ Icon(Icons.Rounded.Check, contentDescription = null, tint = colors.primary, modifier = Modifier.size(16.dp)) }</ID>
-    <ID>MaxLineLength:LastFmClient.kt:LastFmClient$val</ID>
     <ID>MaxLineLength:LastFmClient.kt:LastFmClient$val name = session["name"]?.jsonPrimitive?.contentOrNull ?: throw IOException("Last.fm sent no account name")</ID>
+    <ID>MaxLineLength:LastFmClient.kt:LastFmClient$val</ID>
     <ID>MaxLineLength:LastFmSignature.kt:LastFmSignature$return</ID>
     <ID>MaxLineLength:LibraryBrowseDaoRoomTest.kt:LibraryBrowseDaoRoomTest$track("local:4", "delta", artist = "A", album = "D", added = 4, plays = 0, played = null, genre = "Rock")</ID>
     <ID>MaxLineLength:LibraryHeader.kt:style = if (isSelected) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium</ID>
@@ -1464,10 +1388,9 @@
     <ID>MaxLineLength:ListenBrainzClientTest.kt:ListenBrainzClientTest$assertTrue("no release for a play without one", "release_name" !in body["payload"]!!.jsonArray[1].jsonObject["track_metadata"]!!.jsonObject)</ID>
     <ID>MaxLineLength:ListenSheet.kt:TextButton(onClick = onRetry, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.common_listen_again)) }</ID>
     <ID>MaxLineLength:LocalLyricsReader.kt:LocalLyricsReader$if (!c.moveToFirst() || c.getLong(1) &gt; MAX_LRC_BYTES) null else ContentUris.withAppendedId(files, c.getLong(0))</ID>
-    <ID>MaxLineLength:LyricLineItem.kt:// Word is actively being sung: progress letter by letter with speed adjusted for spaces and commas</ID>
     <ID>MaxLineLength:LyricsParserTest.kt:LyricsParserTest$val repo = LyricsRepository(emptySet(), cachedDao, noCatalogue, HttpClientFactory.ktorClient, fakeSecureStorage())</ID>
-    <ID>MaxLineLength:LyricsParserTest.kt:LyricsParserTest.&lt;no name provided&gt;$override suspend</ID>
     <ID>MaxLineLength:LyricsParserTest.kt:LyricsParserTest.&lt;no name provided&gt;$override suspend fun vectors: List&lt;CatalogVector&gt;</ID>
+    <ID>MaxLineLength:LyricsParserTest.kt:LyricsParserTest.&lt;no name provided&gt;$override suspend</ID>
     <ID>MaxLineLength:LyricsRepository.kt:LyricsRepository$val (line, ts) = findMatchingLine(hit.recording.plainLyrics.orEmpty(), hit.recording.syncedLyrics, query)</ID>
     <ID>MaxLineLength:ManualDownloadRulesTest.kt:ManualDownloadRulesTest$private</ID>
     <ID>MaxLineLength:MediaTypeToggle.kt:text = stringResource(if (type == PlaybackMediaType.SONG) R.string.media_type_song else R.string.media_type_video)</ID>
@@ -1479,9 +1402,9 @@
     <ID>MaxLineLength:MorphingArtwork.kt:PeekArtwork(nextUrl, anchors, mini, progress, rawProgress, swipe, side = 1, carouselEnabled = carouselEnabled)</ID>
     <ID>MaxLineLength:MorphingArtwork.kt:PeekArtwork(previousUrl, anchors, mini, progress, rawProgress, swipe, side = -1, carouselEnabled = carouselEnabled)</ID>
     <ID>MaxLineLength:MusicRepository.kt:MusicRepository$fun</ID>
-    <ID>MaxLineLength:MusicRepository.kt:MusicRepository$suspend</ID>
     <ID>MaxLineLength:MusicRepository.kt:MusicRepository$suspend fun importMissingAlbumTracks</ID>
     <ID>MaxLineLength:MusicRepository.kt:MusicRepository$suspend fun refreshAlbums</ID>
+    <ID>MaxLineLength:MusicRepository.kt:MusicRepository$suspend</ID>
     <ID>MaxLineLength:NavidromeHomeFeed.kt:NavidromeHomeFeed$RecommendedShelf(SHELF_TOP_ARTISTS, context.getString(R.string.navidrome_shelf_top_artists), songs.unified())</ID>
     <ID>MaxLineLength:NavidromeLyrics.kt:NavidromeLyrics$is SubsonicServerException, is ContentConvertException, is NoTransformationFoundException -&gt; emptySet()</ID>
     <ID>MaxLineLength:OfflinePredictor.kt:OfflinePredictor$scores.merge(it.id, RECENTLY_ADDED_BONUS * decay(now - it.addedTimestamp, ADDED_HALF_LIFE_DAYS), Double::plus)</ID>
@@ -1509,7 +1432,6 @@
     <ID>MaxLineLength:PlaybackStreamResolver.kt:PlaybackStreamResolver$if (cached == null || cached.effectiveSource == SourceType.LOCAL || cached.effectiveSource == SourceType.PODCAST) return null</ID>
     <ID>MaxLineLength:PlaybackStreamResolver.kt:PlaybackStreamResolver$if (cached == null || cached.effectiveSource == SourceType.NAVIDROME || cached.effectiveSource == SourceType.PODCAST) return null</ID>
     <ID>MaxLineLength:PlaybackStreamResolver.kt:PlaybackStreamResolver$return Result.success(StreamInfo(uri = uri, format = cached.format ?: MimeTypes.AUDIO_MPEG, route = StreamRoute.PODCAST))</ID>
-    <ID>MaxLineLength:PlayerActionBar.kt:val contentDescription = if (availability.enabled) description else availability.disabledDescription ?: description</ID>
     <ID>MaxLineLength:PlayerConnection.kt:PlayerConnection$fun setFollowing</ID>
     <ID>MaxLineLength:PlayerConnection.kt:PlayerConnection$fun setJamProposal</ID>
     <ID>MaxLineLength:PlaylistCollaborationSheet.kt:CollaborationChoice(EditAccess.FRIENDS, Icons.Rounded.Group, R.string.playlist_collab_friends, R.string.playlist_collab_friends_desc)</ID>
@@ -1546,7 +1468,6 @@
     <ID>MaxLineLength:PodcastSubscriptionsViewModel.kt:PodcastSubscriptionsViewModel$if (summary.failed == 0) say(R.string.podcasts_refreshed) else say(R.string.podcasts_refresh_failed, summary.failed)</ID>
     <ID>MaxLineLength:PressMorph.kt:internal</ID>
     <ID>MaxLineLength:ProfileStats.kt:StatFigure(plays.toString(), stringResource(R.string.social_plays), MaterialTheme.colorScheme.onPrimaryContainer)</ID>
-    <ID>MaxLineLength:QueueDrawer.kt:itemGenerations = itemGenerations + (entry.track.id to (itemGenerations[entry.track.id] ?: 0) + 1)</ID>
     <ID>MaxLineLength:QueueUpNext.kt:QueuePlayedToggle(count = played.size, expanded = expanded, onToggle = onToggle, modifier = Modifier.animateItem())</ID>
     <ID>MaxLineLength:RankRow.kt:style = type.listTitle.copy(fontSize = if (compact) 14.sp else 16.sp, fontWeight = FontWeight.ExtraBold)</ID>
     <ID>MaxLineLength:RankRow.kt:withStyle</ID>
@@ -1709,7 +1630,6 @@
     <ID>ReturnCount:FileLyrics.kt:FileLyrics$fun toLyricsData: LyricsData?</ID>
     <ID>ReturnCount:FingerprintBatchPlanner.kt:FingerprintBatchPlanner$fun isBackedOff: Boolean</ID>
     <ID>ReturnCount:FingerprintTrackProcessor.kt:FingerprintTrackProcessor$private suspend fun audioSourceFor: Pair&lt;String, Map&lt;String, String&gt;&gt;?</ID>
-    <ID>ReturnCount:FreshAlbum.kt:internal fun freshAlbumOf: FreshAlbum?</ID>
     <ID>ReturnCount:FriendKeyDirectory.kt:FriendKeyDirectory$suspend fun keysFor: Map&lt;String, String&gt;</ID>
     <ID>ReturnCount:GrantBinding.kt:GrantBinding$fun sealingKey: String?</ID>
     <ID>ReturnCount:HomeSectionOps.kt:internal fun List&lt;HomeSection&gt;.withSection: List&lt;HomeSection&gt;</ID>
@@ -1832,7 +1752,6 @@
     <ID>ReturnCount:SocialRepository.kt:SocialRepository$suspend fun refresh: Result&lt;Unit&gt;</ID>
     <ID>ReturnCount:SourceReachability.kt:SourceReachability$fun isReachable: Boolean</ID>
     <ID>ReturnCount:SourceScrobbleOutbox.kt:SourceScrobbleOutbox$private suspend fun drain: Boolean</ID>
-    <ID>ReturnCount:SyncedLyricsView.kt:@Composable fun SyncedLyricsView</ID>
     <ID>ReturnCount:TrackActionsSheet.kt:@Composable fun TrackActionsSheet</ID>
     <ID>ReturnCount:TrackDeduplicator.kt:TrackDeduplicator$fun deduplicate: List&lt;UnifiedTrack&gt;</ID>
     <ID>ReturnCount:TrackDeduplicator.kt:TrackDeduplicator$fun isSameRecording: Boolean</ID>
@@ -1976,8 +1895,6 @@
     <ID>TopLevelPropertyNaming:CarouselPlaybackSync.kt:private const val HealDelayMs = 120L</ID>
     <ID>TopLevelPropertyNaming:CarouselPlaybackSync.kt:private const val NotSettled = -1</ID>
     <ID>TopLevelPropertyNaming:CarouselPlaybackSync.kt:private const val OwnSlideGraceMs = 300L</ID>
-    <ID>TopLevelPropertyNaming:CircularProgressRing.kt:/** * How many soft bumps the ring and the button's own outline share while playing — see * [rememberCookieMorphShape]. Low and shallow on purpose: this sits at icon size, and a tight, * deep scallop at that scale reads as a jagged gear rather than a soft, rounded cookie. */ private const val CookieLobes = 6</ID>
-    <ID>TopLevelPropertyNaming:CircularProgressRing.kt:private const val LobeDepthFraction = 0.05f</ID>
     <ID>TopLevelPropertyNaming:CoverPalette.kt:/** Long enough to read as a crossfade, short enough to have finished before the cover settles. */ private const val SeedTweenMs = 450</ID>
     <ID>TopLevelPropertyNaming:DiscoverMasonryShelf.kt:/** Material's disabled-content opacity, matching `TrackRow`. */ private const val DisabledAlpha = 0.38f</ID>
     <ID>TopLevelPropertyNaming:DiscoverMasonryShelf.kt:private const val GridRows = 2</ID>
@@ -1986,8 +1903,6 @@
     <ID>TopLevelPropertyNaming:ElasticSwipeBox.kt:/** How far the rubber band lets a row travel, as a fraction of its width. */ private const val StretchLimit = 0.55f</ID>
     <ID>TopLevelPropertyNaming:FeaturedHeroShelf.kt:/** Material's disabled-content opacity, matching `TrackRow`. */ private const val DisabledAlpha = 0.38f</ID>
     <ID>TopLevelPropertyNaming:FeaturedHeroShelf.kt:private const val StripSize = 4</ID>
-    <ID>TopLevelPropertyNaming:FullScreenLyrics.kt:/** How far the screen shrinks and dims at a fully-dragged predictive back. */ private const val BackScaleFloor = 0.88f</ID>
-    <ID>TopLevelPropertyNaming:FullScreenLyrics.kt:private const val BackFadeDepth = 0.35f</ID>
     <ID>TopLevelPropertyNaming:GesturePreview.kt:/** How much of the loop the hold spends pressing down before it is simply held. */ private const val HoldRampSpan = 0.35f</ID>
     <ID>TopLevelPropertyNaming:GesturePreview.kt:// A tap: down briefly, with the ripple outlasting it; the lyrics overlay fades in quickly after. private const val TapStart = 0.30f</ID>
     <ID>TopLevelPropertyNaming:GesturePreview.kt:// Where in the loop a drag runs, leaving a beat of stillness either side of it. private const val TravelStart = 0.18f</ID>
@@ -2023,7 +1938,6 @@
     <ID>TopLevelPropertyNaming:LargeCardShelf.kt:private const val GridRows = 2</ID>
     <ID>TopLevelPropertyNaming:LikeButton.kt:/** The ring ends up half again the heart's size; big enough to read, small enough not to crowd. */ private const val BurstSizeFactor = 1.8f</ID>
     <ID>TopLevelPropertyNaming:LikeButton.kt:/** Where the heart starts from when it fills. Below 1, so it springs *out* to its size. */ private const val PressedScale = 0.6f</ID>
-    <ID>TopLevelPropertyNaming:LyricLineItem.kt:/** Pre-compensation offset to align human audio perception and hardware buffer latency. */ private const val LyricsLeadOffsetMs = 120L</ID>
     <ID>TopLevelPropertyNaming:LyricsControls.kt:/** Half a second: small enough to land on a word, large enough that a few taps fix most tracks. */ private const val OffsetStepMs = 500L</ID>
     <ID>TopLevelPropertyNaming:LyricsControls.kt:/** Matches `PlayerActionBar`'s container, so the two groups are visibly the same idiom. */ private const val ContainerAlpha = 0.55f</ID>
     <ID>TopLevelPropertyNaming:LyricsControls.kt:private const val MsPerSecond = 1_000f</ID>
@@ -2036,20 +1950,12 @@
     <ID>TopLevelPropertyNaming:OrderedChoiceSheet.kt:private const val HiddenStrength = 0.45f</ID>
     <ID>TopLevelPropertyNaming:PlayPauseIcon.kt:/** How long the engine may stall before the button says so. */ private const val BufferingShowDelayMs = 250L</ID>
     <ID>TopLevelPropertyNaming:PlayPauseIcon.kt:/** How long the shape stays after the audio comes back, so a run of short stalls is one indicator. */ private const val BufferingHideDelayMs = 400L</ID>
-    <ID>TopLevelPropertyNaming:PlayerActionBar.kt:/** * Translucent, not opaque: the group sits over the cover-tinted background the rest of the player * uses, and a solid container here would read as a separate surface pasted on top of it. */ private const val ContainerAlpha = 0.55f</ID>
-    <ID>TopLevelPropertyNaming:PlayerActionBar.kt:/** Enough to read as a surface against the group's container without competing with a checked one. */ private const val SegmentRestAlpha = 0.85f</ID>
-    <ID>TopLevelPropertyNaming:PlayerActionBar.kt:/** Material's disabled-content opacity, for an icon that is present but not yours to press. */ private const val DisabledAlpha = 0.38f</ID>
     <ID>TopLevelPropertyNaming:PlayerAttachedBar.kt:/** * How far the sheet travels before the bar has fully gone. * * Well short of the whole way: the bar sits where the expanding sheet is about to be, so it has to * be out of the way before the sheet's own content arrives underneath it. */ private const val HiddenByProgress = 0.3f</ID>
     <ID>TopLevelPropertyNaming:PlayerControls.kt:/** Matches the play toggle's playing corner, so the three read as one family. */ private const val SkipCornerFraction = 0.3f</ID>
     <ID>TopLevelPropertyNaming:PlayerCoverCarousel.kt:/** [MorphShape]'s 12% corner, as a fraction of the cover's width. */ private const val CoverCornerFraction = 0.12f</ID>
     <ID>TopLevelPropertyNaming:PlayerSeekBar.kt:/** How close `positionMs` must land to the seek target to count as "caught up." */ private const val SeekSettleToleranceMs = 400L</ID>
     <ID>TopLevelPropertyNaming:PlayerSeekBar.kt:/** How long to hold the released position before giving up on the player ever confirming it. */ private const val SeekSettleTimeoutMs = 1500L</ID>
     <ID>TopLevelPropertyNaming:PlayerSeekBarTrack.kt:/** `Modifier.weight` rejects exactly 0 — the floor keeps a segment from vanishing at either end. */ private const val MinTrackWeight = 0.001f</ID>
-    <ID>TopLevelPropertyNaming:PlayerSheetBackground.kt:/** * How far the scrim's centre drifts side to side across the sheet's width, as a fraction of it — * small on purpose: this is meant to read as the surface breathing, not as a spotlight sweeping. */ private const val DriftRangeFraction = 0.22f</ID>
-    <ID>TopLevelPropertyNaming:PlayerSheetBackground.kt:/** How dark the cover's colour is taken before tinting. 0 = the seed itself, 1 = black. */ private const val DeepenAmount = 0.08f</ID>
-    <ID>TopLevelPropertyNaming:PlayerSheetBackground.kt:/** How far toward white the seed is lifted for the ambient scrim's own two colour stops. */ private const val LiftAmount = 0.32f</ID>
-    <ID>TopLevelPropertyNaming:PlayerSheetBackground.kt:/** How much of that colour tints the surface, docked or expanded alike — the base, flat layer. */ private const val SeedBlendAmount = 0.42f</ID>
-    <ID>TopLevelPropertyNaming:PlayerSheetBackground.kt:/** How strongly the scrim's brightest stop reads over the flat base. Deliberately subtle. */ private const val ScrimBlendAmount = 0.16f</ID>
     <ID>TopLevelPropertyNaming:PlayerSheetChrome.kt:/** How much the sheet shrinks at the very end of a predictive-back gesture. */ private const val PredictiveBackMinScale = 0.9f</ID>
     <ID>TopLevelPropertyNaming:PlayerSheetHelpers.kt:/** * How far open the player must be before an upward drag means "queue" rather than "open me". */ internal const val QueueGestureArmed = 0.98f</ID>
     <ID>TopLevelPropertyNaming:PlayerSheetHelpers.kt:/** Where the full player's carousel starts fading in over the travelling cover, and where it owns the cover. */ internal const val CarouselHandoffStart = 0.9f</ID>
@@ -2062,9 +1968,6 @@
     <ID>TopLevelPropertyNaming:PressMorph.kt:/** * How long a touch on a list item holds before it shows it is pressed — the same beat a click waits * before showing its own press feedback. In a list, a finger that lands to scroll should not make * every row it crosses round off and shrink. */ internal const val ListPressDelayMillis = 100L</ID>
     <ID>TopLevelPropertyNaming:PressMorph.kt:/** How far a pressed row's content shrinks. The same as the cards and track rows shrink on their own. */ private const val PressedScale = 0.94f</ID>
     <ID>TopLevelPropertyNaming:ProfileHero.kt:/** Shared with the page's collapsing bar, which must wrap the name exactly as the hero does. */ internal const val ProfileNameMaxLines = 2</ID>
-    <ID>TopLevelPropertyNaming:QueueDrawerState.kt:/** How dark the player gets behind a fully open drawer. */ internal const val ScrimAlpha = 0.4f</ID>
-    <ID>TopLevelPropertyNaming:QueueDrawerState.kt:/** How far down a full back swipe pulls the drawer before it commits. */ internal const val BackPeek = 0.35f</ID>
-    <ID>TopLevelPropertyNaming:QueueDrawerState.kt:/** Tall enough to be the queue, short enough that the player is still visibly behind it. */ internal const val QueueDrawerHeightFraction = 0.82f</ID>
     <ID>TopLevelPropertyNaming:QueueRadioButton.kt:/** Enough to read as a shake; more than this and it reads as the icon being broken. */ private const val WiggleDegrees = 14f</ID>
     <ID>TopLevelPropertyNaming:QueueRadioButton.kt:private const val WiggleScale = 0.12f</ID>
     <ID>TopLevelPropertyNaming:QueueTrackTile.kt:/** Played tracks stay readable — they can be played again — but step back from what is coming. */ private const val PlayedAlpha = 0.6f</ID>
@@ -2073,10 +1976,6 @@
     <ID>TopLevelPropertyNaming:QuickPicksHeader.kt:/** Share of the width the centre cover takes; the two flanking covers split what is left. */ private const val LargeCoverFraction = 0.5f</ID>
     <ID>TopLevelPropertyNaming:ReplayCardFrame.kt:private const val KickerAlpha = 0.14f</ID>
     <ID>TopLevelPropertyNaming:ReplayGestures.kt:/** * The left third goes back, the rest goes forward. * * Not half and half: forward is the overwhelmingly common intent, and a centre tap should advance * rather than rewind. */ private const val BackFraction = 0.33f</ID>
-    <ID>TopLevelPropertyNaming:ReplayListCards.kt:private const val RankChipAlpha = 0.16f</ID>
-    <ID>TopLevelPropertyNaming:ReplayMotion.kt:/** Past this the cascade stops adding delay, so a 24-bar clock does not take a second to build. */ private const val MaxStaggeredBars = 12</ID>
-    <ID>TopLevelPropertyNaming:ReplayMotion.kt:private const val BarStaggerMs = 24L</ID>
-    <ID>TopLevelPropertyNaming:ReplayMotion.kt:private const val LastHour = 23</ID>
     <ID>TopLevelPropertyNaming:ReplayNumberCards.kt:/** A bar with nothing in it is still drawn, so the shape of the year has twelve months in it. */ private const val MinBarFraction = 0.02f</ID>
     <ID>TopLevelPropertyNaming:ReplayNumberCards.kt:private const val QuietBarAlpha = 0.32f</ID>
     <ID>TopLevelPropertyNaming:ReplayOfferCard.kt:private const val HintAlpha = 0.8f</ID>
@@ -2107,7 +2006,6 @@
     <ID>TopLevelPropertyNaming:SourceIcon.kt:private const val BadgeAlpha = 0.16f</ID>
     <ID>TopLevelPropertyNaming:SourceIcon.kt:private const val GlyphFraction = 0.55f</ID>
     <ID>TopLevelPropertyNaming:SpeedPitchOverlay.kt:private const val PopupMinScale = 0.85f</ID>
-    <ID>TopLevelPropertyNaming:StandardPlayerLayout.kt:/** How much of the width between the side paddings the cover square actually takes. */ private const val CoverWidthFraction = 0.88f</ID>
     <ID>TopLevelPropertyNaming:TrackCarouselCard.kt:/** Material's disabled-content opacity, matching `TrackRow`. */ private const val DisabledAlpha = 0.38f</ID>
     <ID>TopLevelPropertyNaming:TrackCarouselCard.kt:private const val ArtistAlpha = 0.8f</ID>
     <ID>TopLevelPropertyNaming:TrackCarouselCard.kt:private const val ScrimAlpha = 0.65f</ID>

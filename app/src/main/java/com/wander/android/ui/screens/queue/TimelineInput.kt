@@ -5,7 +5,7 @@ import com.wander.android.core.playback.PlayerConnection
 import com.wander.android.core.playback.SleepTimerState
 import com.wander.android.data.model.UnifiedTrack
 
-/** What the timeline is drawn from, and where its stop line goes. Built once per drawer frame. */
+/** What the timeline is drawn from, and where its stop line goes. Built once per frame. */
 internal class TimelineInput(
     val state: PlaybackState,
     val entries: List<QueueEntry>,

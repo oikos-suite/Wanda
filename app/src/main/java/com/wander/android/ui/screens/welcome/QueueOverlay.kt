@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.dp
 import com.wander.android.R
 
 /**
- * A miniature of the real queue drawer (`QueueDrawer.kt`): a title and two mock rows, the current
+ * A miniature of the real queue (`QueueFace.kt`): a title and two mock rows, the current
  * track highlighted. Slides up from below by [liftFraction] (0 hidden under the frame, 1 fully in
  * place) so the swipe-up gesture's own drag progress can drive it directly.
  */

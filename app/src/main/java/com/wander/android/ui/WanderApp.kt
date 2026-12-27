@@ -4,7 +4,10 @@ import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
@@ -28,6 +31,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.wander.android.core.playback.PlayerConnection
 import com.wander.android.ui.agro.AgroSessionViewModel
+import com.wander.android.ui.bar.BarNeeds
+import com.wander.android.ui.bar.rememberBarMotion
 import com.wander.android.ui.components.BackdropBlurController
 import com.wander.android.ui.components.LocalBackBlurEnabled
 import com.wander.android.ui.components.LocalBackdropBlur
@@ -40,10 +45,9 @@ import com.wander.android.ui.components.attachedBarOf
 import com.wander.android.ui.components.backdropBlur
 import com.wander.android.ui.components.easingBackground
 import com.wander.android.ui.components.height
-import com.wander.android.ui.components.player.MiniPlayerShadowInset
 import com.wander.android.ui.components.player.PlayerSheet
 import com.wander.android.ui.components.player.PlayerSheetContent
-import com.wander.android.ui.components.player.SheetDock
+import com.wander.android.ui.components.player.rememberDockedLook
 import com.wander.android.ui.components.player.rememberPlayerSheetState
 import com.wander.android.ui.components.shellGlassSource
 import com.wander.android.ui.navigation.LocalTabReselection
@@ -80,16 +84,10 @@ fun WanderApp(
 
     val playbackState = playerConnection.state.collectAsStateWithLifecycle()
     val playback = playbackState.value
-    // Not `by`: this ticks up to twice a second while playing, and the sheet's own background
-    // reads it inside a `drawBehind` lambda rather than in composition — see `PlayerSheet`'s own
-    // discipline on `sheetState.progress` for the same reason. A `by` here would recompose the
-    // whole shell every tick just to feed one drifting gradient.
-    val playbackPosition = com.wander.android.core.playback.rememberPlaybackPosition(playerConnection)
     val showChrome = remember(currentRoute) { Routes.showsChrome(currentRoute) }
     val isImmersivePlayer by viewModel.isImmersivePlayer.collectAsStateWithLifecycle()
     val showDockRow = remember(currentRoute) { Routes.showsDock(currentRoute) }
     val dockAway = rememberDockScrollAway(currentRoute, viewModel.isSearchFocused)
-    val dockRowShown = showDockRow && !dockAway.hidden
     val hasTrack by remember { derivedStateOf { playbackState.value.currentTrack != null } }
     val isPlayingHere by remember { derivedStateOf { playbackState.value.isPlaying } }
 
@@ -117,27 +115,24 @@ fun WanderApp(
 
     val motionScheme = MaterialTheme.motionScheme
     val pageMotion = rememberPageMotion()
-    val dockMetrics = calculateDockMetrics(
-        showDockRow = showDockRow,
-        hasTrack = showsMiniPlayer,
-        showChrome = showChrome
+    val barNeeds = BarNeeds(
+        hasChrome = showChrome,
+        hasTabs = showDockRow,
+        hasMusic = showsMiniPlayer,
+        isReading = dockAway.hidden
     )
-    val dockInset = dockMetrics.dockInset
-    val sheetBottomInset = if (dockRowShown) dockMetrics.sheetBottomInset else dockInset
-    val dockedPlayerHeight = dockMetrics.dockedPlayerHeight
-    // Animated, not read straight off `dockMetrics`: the dock row and mini player both fade/slide
-    // in over a few hundred ms when they appear, but this figure fed straight into scrolling
-    // content's own bottom padding, which Compose applies to layout in the same frame it changes.
-    // The result was the content above snapping to its new inset instantly while the chrome below
-    // it was still animating in underneath — the list visibly jumping (the "top part teleports"),
-    // out of step with the thing its padding was supposedly making room for.
-    val dockBottom = animateDpAsState(
-        targetValue = dockMetrics.dockBottom,
+    val bar = rememberBarMotion(barNeeds)
+    // On a spring like the bar itself, so that a page's foot does not jump ahead of it. A page keeps
+    // the room of the whole bar while it is folded: reading down must not move what is being read.
+    val barRoom = animateDpAsState(
+        targetValue = barNeeds.covers(WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()),
         animationSpec = motionScheme.defaultSpatialSpec<Dp>().within(Dp.VisibilityThreshold),
-        label = "dockBottomInset"
+        label = "barRoom"
     )
-    val aboveDock = remember(dockBottom) { ShellPadding(PaddingValues(0.dp)) { dockBottom.value } }
-    // A wide window trades the dock's buttons for a rail at the start edge; see `rememberUseNavRail`.
+    val dockedLook = rememberDockedLook(bar, sheetState)
+    // What floats over the pages stands on the bar as it is, and follows it as it folds.
+    val aboveBar = remember(bar) { ShellPadding(PaddingValues(0.dp)) { bar.covered + OverBar } }
+    // A wide window trades the bar's tabs for a rail at the start edge; see `rememberUseNavRail`.
     val useRail = rememberUseNavRail() && showChrome
     var railWidth by remember { mutableStateOf(0.dp) }
     val railInset = if (useRail) railWidth else 0.dp
@@ -187,16 +182,9 @@ fun WanderApp(
                         }
                     }.easingBackground(MaterialTheme.colorScheme.background)
                 ) { padding ->
-                    // `!showChrome` used to snap this straight to `0.dp`, not fall through to
-                    // `dockBottom`: a hard cut the instant a route like History hid the chrome,
-                    // while the dock row and mini player themselves kept sliding away underneath on
-                    // their own spring for another few frames. The content above them jumped to fill
-                    // the space immediately; the chrome leaving it was still visibly catching up.
-                    // `dockBottom` already resolves to the right, system-inset-only target for a
-                    // chromeless route (see `calculateDockMetrics`) and it is already animated.
                     val barHeight = if (showChrome && attachedBar != null) attachedBar.height else 0.dp
-                    val contentPadding = remember(padding, barHeight, railInset, dockBottom) {
-                        ShellPadding(padding, railInset) { dockBottom.value + barHeight + MiniPlayerShadowInset }
+                    val contentPadding = remember(padding, barHeight, railInset, barRoom) {
+                        ShellPadding(padding, railInset) { barRoom.value + barHeight + OverBar }
                     }
                     SharedArtworkLayout(Modifier.fillMaxSize().nestedScroll(dockAway.connection)) {
                         NavHost(
@@ -220,45 +208,30 @@ fun WanderApp(
                 }
 
                 if (useRail) {
-                    ShellNavRail(navController, currentRoute, bottomClearance = aboveDock) { railWidth = it }
+                    ShellNavRail(navController, currentRoute, bottomClearance = aboveBar) { railWidth = it }
                 }
 
-                val dockState = rememberWanderDockState(
-                    navController = navController,
-                    viewModel = viewModel,
-                    motionScheme = motionScheme,
-                    visibility = DockVisibility(currentRoute, dockRowShown, showsMiniPlayer, railInset),
-                    sheetState = sheetState,
-                    dockInset = dockInset
-                )
-
-                dockState.standaloneDock(this)
+                WanderAppBar(navController, viewModel, currentRoute, hasRail = useRail, bar, sheetState)
 
                 PlayerSheet(
                     sheetState = sheetState,
-                    dock = SheetDock(
-                        bottomInset = if (showChrome) sheetBottomInset else 0.dp,
-                        dockedHeight = dockedPlayerHeight,
-                        pairedWithDockRow = dockRowShown
-                    ),
+                    bar = bar,
                     isVisible = showsMiniPlayer && showChrome,
-                    coverSeed = shellCoverSeed,
-                    dockedDismiss = dismissal.gesture,
-                    seekProgress = {
-                        com.wander.android.core.playback.progressOf(
-                            playbackPosition.value.positionMs,
-                            playback.durationMs
-                        )
-                    }
+                    dockedDismiss = dismissal.gesture
                 ) { progress, rawProgress, expandedHeight ->
                     PlayerSheetContent(
                         progress = progress,
                         rawProgress = rawProgress,
                         expandedHeight = expandedHeight,
+                        look = dockedLook,
                         playback = playback,
                         playerConnection = playerConnection,
                         onExpand = { scope.launch { sheetState.expand() } },
                         onMinimize = { scope.launch { sheetState.collapse() } },
+                        onSearch = {
+                            dockAway.show()
+                            viewModel.search()
+                        },
                         onOpenQueue = {
                             scope.launch { sheetState.collapse() }
                             navController.navigate(Routes.QUEUE)
@@ -275,20 +248,25 @@ fun WanderApp(
                             scope.launch { sheetState.collapse() }
                             navController.navigate(Routes.JAM)
                         },
-                        immersivePlayer = isImmersivePlayer,
-                        coverCarousel = true
+                        immersivePlayer = isImmersivePlayer
                     )
                 }
 
                 WanderAppOverlays(
-                    viewModels = ShellViewModels(viewModel, agroViewModel, socialViewModel, jamViewModel, listenersViewModel),
+                    viewModels = ShellViewModels(
+                        viewModel,
+                        agroViewModel,
+                        socialViewModel,
+                        jamViewModel,
+                        listenersViewModel
+                    ),
                     navController = navController,
                     sheetState = sheetState,
                     snackbarHostState = snackbarHostState,
                     shell = ShellOverlayState(
                         showChrome = showChrome,
                         isPlayingHere = isPlayingHere,
-                        aboveDock = aboveDock,
+                        aboveDock = aboveBar,
                         attachedBar = attachedBar
                     )
                 )
@@ -296,3 +274,6 @@ fun WanderApp(
         }
     }
 }
+
+/** Between the bar and what stands over it, its shadow included. */
+private val OverBar = 8.dp

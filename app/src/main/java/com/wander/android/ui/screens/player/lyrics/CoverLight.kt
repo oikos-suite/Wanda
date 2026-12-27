@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.util.lerp
+import com.wander.android.ui.screens.player.face.PlayerFaces
 import com.wander.android.ui.theme.CoverLights
 import com.wander.android.ui.theme.LocalReducedMotion
 import kotlin.math.PI
@@ -24,15 +25,16 @@ import kotlin.math.sin
 
 /**
  * The room the lyrics are read in, lit by the cover's colours. The lights move round one notch for
- * each [line] and then rest: nothing on this screen drifts while a line is held.
+ * each line and then rest: nothing on this screen drifts while a line is held.
  */
 @Composable
-internal fun CoverLight(lights: CoverLights, line: Int, opening: LyricsOpening, modifier: Modifier = Modifier) {
+internal fun CoverLight(lights: CoverLights, faces: PlayerFaces, modifier: Modifier = Modifier) {
+    val line = faces.litLine
     val turn = remember { Animatable(line.toFloat()) }
     val still = LocalReducedMotion.current
     LaunchedEffect(line, still) {
         // Unseen, or asked to keep still: wherever it lands is as good as anywhere else.
-        if (still || opening.amount < SEEN_FROM) turn.snapTo(line.toFloat()) else turn.animateTo(line.toFloat(), Notch)
+        if (still || faces.lyrics < SEEN_FROM) turn.snapTo(line.toFloat()) else turn.animateTo(line.toFloat(), Notch)
     }
     val ground = fading(lights.ground)
     val colors = lights.lights.map { fading(it) }
@@ -46,7 +48,7 @@ internal fun CoverLight(lights: CoverLights, line: Int, opening: LyricsOpening, 
                 size.height / 2f + sin(angle) * size.height * REACH_DOWN
             )
             val swell = LARGEST + SWELL * sin(turn.value * SWELL_PACE + index * 2f)
-            val reach = radius * lerp(SMALLEST, swell, opening.amount)
+            val reach = radius * lerp(SMALLEST, swell, faces.lyrics)
             drawCircle(
                 Brush.radialGradient(listOf(color.value, color.value.copy(alpha = 0f)), center, reach),
                 reach,
