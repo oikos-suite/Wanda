@@ -45,7 +45,7 @@ private val seedColorCache = java.util.Collections.synchronizedMap(
  *
  * The palette is worked out off the main thread: on it, the first menu opened on a cover froze for
  * the length of the extraction, right as the sheet started to rise. The colour is handed over at
- * once: a surface that should ease into it does so as it draws (see [sheetGlow]), since whatever
+ * once: a surface that should ease into it does so as it draws, since whatever
  * reads a colour here is composed again each time it changes.
  */
 @Composable
@@ -146,14 +146,4 @@ fun CoverTintedTheme(
     ) {
         CompositionLocalProvider(LocalTintRoot provides tintRoot, content = content)
     }
-}
-
-/**
- * The scheme from before any [CoverTintedTheme] tinted it, AMOLED black where the app is, for a
- * surface that takes only a hint of a cover's colour of its own.
- */
-@Composable
-fun untintedColorScheme(): ColorScheme {
-    val root = LocalTintRoot.current ?: return MaterialTheme.colorScheme
-    return if (root.amoled && LocalDarkTheme.current) root.untinted.toAmoled() else root.untinted
 }

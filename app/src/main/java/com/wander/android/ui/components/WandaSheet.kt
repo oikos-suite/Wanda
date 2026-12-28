@@ -59,8 +59,6 @@ fun WandaSheet(
      * player doesn't read as a different, mismatched layer over the same screen.
      */
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
-    /** A colour to glow at the sheet's top, under everything on it; see [sheetGlow]. */
-    glow: Color? = null,
     content: @Composable ColumnScope.(animatedDismiss: () -> Unit) -> Unit
 ) {
     val scope = rememberCoroutineScope()
@@ -73,13 +71,11 @@ fun WandaSheet(
     }
 
     val shape = BottomSheetDefaults.ExpandedShape
-    val glowing = glow?.let { Modifier.sheetGlow(containerColor, it, shape) { sheetState.requireOffset() } } ?: Modifier
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState = sheetState,
         shape = shape,
-        // With a glow, [sheetGlow] draws the surface under it instead.
-        containerColor = if (glow == null) containerColor else Color.Transparent,
+        containerColor = containerColor,
         contentColor = contentColorFor(containerColor),
         // The handler below takes the back gesture instead, so the sheet can report its progress.
         properties = ModalBottomSheetProperties(shouldDismissOnBackPress = false),
@@ -88,7 +84,7 @@ fun WandaSheet(
             scaleX = scale
             scaleY = scale
             transformOrigin = TransformOrigin(0.5f, 1f)
-        }.then(glowing)
+        }
     ) {
         PredictiveBackHandler(enabled = true) { progress ->
             // Whether a finger drove this back at all: a back key or the three-button bar completes

@@ -46,7 +46,7 @@ internal fun BackCardShotPage() {
                     detailDestination(motion, "$PROFILE/{index}") { entry ->
                         val index = entry.arguments?.getString("index")?.toIntOrNull() ?: 0
                         Column(Modifier.fillMaxSize().padding(top = 48.dp)) {
-                            ProfileHero(ShotFriends[index], glowRise = 0.dp)
+                            ProfileHero(ShotFriends[index])
                         }
                     }
                 }

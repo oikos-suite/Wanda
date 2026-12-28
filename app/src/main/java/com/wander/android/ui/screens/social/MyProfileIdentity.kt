@@ -24,7 +24,7 @@ import com.wander.android.ui.components.CuteAvatar
 import com.wander.android.ui.components.MenuAction
 import com.wander.android.ui.components.PersonShape
 
-/** Your face large in its cookie shape on the glow, your name, and "@you · N friends" under it. */
+/** Your face large in its cookie shape, your name, and "@you · N friends" under it. */
 @Composable
 internal fun MyProfileIdentity(state: MyProfileUiState) {
     Column(
