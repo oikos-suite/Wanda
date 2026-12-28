@@ -4,7 +4,8 @@
 # Two emulators are never equally fast, so numbers only compare within one run of this.
 #
 # Each build is timed twice over:
-#   fresh     as just installed from an APK, when Android has compiled none of it
+#   fresh     as just installed from an APK: compiled by its own profile from Android 15 on, and not at
+#             all before
 #   profiled  with only what its baseline profile names compiled, as a phone does the next time it
 #             is idle and charging
 # Every section starts the app again, so one that loses its way costs only itself.
@@ -178,7 +179,8 @@ switch_off() {
 turn() {
   label="$1"
   adb uninstall "$pkg" > /dev/null 2>&1 || true
-  adb install -r -g "$2" > /dev/null || { log "install failed"; exit 1; }
+  # Not streamed: Android never compiles an app installed that way, which no phone of a user's is.
+  adb install --no-incremental -r -g "$2" > /dev/null || { log "install failed"; exit 1; }
   activity="$(adb shell cmd package resolve-activity --brief "$pkg" | tail -1 | tr -d '\r')"
 
   # Through setup, and past the first launch's indexing.
