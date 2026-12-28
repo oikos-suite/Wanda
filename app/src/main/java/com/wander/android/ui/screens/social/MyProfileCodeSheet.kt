@@ -22,7 +22,7 @@ internal fun MyProfileCodeSheet(
     onRevoke: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    WandaSheet(onDismissRequest = onDismiss, glow = MaterialTheme.colorScheme.primary) {
+    WandaSheet(onDismissRequest = onDismiss) {
         Text(
             text = stringResource(R.string.social_my_code),
             style = MaterialTheme.typography.titleLarge,
