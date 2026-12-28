@@ -1756,7 +1756,7 @@
         <error line="58" column="1" source="standard:indent" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/social/ProfileHero.kt">
-        <error line="82" column="20" source="standard:property-naming" />
+        <error line="71" column="20" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/social/ProfileStats.kt">
         <error line="53" column="121" source="standard:max-line-length" />
