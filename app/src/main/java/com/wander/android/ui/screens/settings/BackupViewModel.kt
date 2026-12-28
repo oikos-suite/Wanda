@@ -9,6 +9,7 @@ import com.wander.android.core.backup.SettingsBackupStore
 import com.wander.android.core.network.fileReason
 import com.wander.android.core.security.AgroVault
 import com.wander.android.R
+import com.wander.android.ui.screens.library.CatalogueRefreshGate
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -50,6 +51,7 @@ internal class BackupViewModel @Inject constructor(
         run(
             work = {
                 val contents = store.import(source, passphrase)
+                CatalogueRefreshGate.reopen()
                 BackupStatus.Imported(
                     contents.settings, contents.plays, contents.recaps, contents.tracks, contents.playlists
                 )

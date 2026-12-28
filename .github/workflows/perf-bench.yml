@@ -28,7 +28,7 @@ jobs:
     timeout-minutes: 30
     strategy:
       matrix:
-        ref: [ v1.9.26, branch ]
+        ref: [ v1.10.0, branch ]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -57,15 +57,17 @@ jobs:
           - name: motion fresh
             albums: 60
             passes: fresh
-            command: motion.sh "$RUNNER_TEMP/music" "$RUNNER_TEMP/out" v1.9.26 "$RUNNER_TEMP/apk/apk-v1.9.26/app-fastDebug.apk" - branch "$RUNNER_TEMP/apk/apk-branch/app-fastDebug.apk" -
+            # Android 15 and later compile what the APK's own profile names while they install it.
+            api: 36
+            command: motion.sh "$RUNNER_TEMP/music" "$RUNNER_TEMP/out" v1.10.0 "$RUNNER_TEMP/apk/apk-v1.10.0/app-fastDebug.apk" - branch "$RUNNER_TEMP/apk/apk-branch/app-fastDebug.apk" -
           - name: motion profiled
             albums: 60
             passes: profiled
-            command: motion.sh "$RUNNER_TEMP/music" "$RUNNER_TEMP/out" v1.9.26 "$RUNNER_TEMP/apk/apk-v1.9.26/app-fastDebug.apk" - branch "$RUNNER_TEMP/apk/apk-branch/app-fastDebug.apk" -
+            command: motion.sh "$RUNNER_TEMP/music" "$RUNNER_TEMP/out" v1.10.0 "$RUNNER_TEMP/apk/apk-v1.10.0/app-fastDebug.apk" - branch "$RUNNER_TEMP/apk/apk-branch/app-fastDebug.apk" -
           # 1,800 songs: the analysis of a library that size is what a still screen competes with.
-          - name: bench v1.9.26
+          - name: bench v1.10.0
             albums: 300
-            command: bench.sh "$RUNNER_TEMP/apk/apk-v1.9.26/app-fastDebug.apk" "$RUNNER_TEMP/music" "$RUNNER_TEMP/out" v1.9.26
+            command: bench.sh "$RUNNER_TEMP/apk/apk-v1.10.0/app-fastDebug.apk" "$RUNNER_TEMP/music" "$RUNNER_TEMP/out" v1.10.0
           - name: bench branch
             albums: 300
             command: bench.sh "$RUNNER_TEMP/apk/apk-branch/app-fastDebug.apk" "$RUNNER_TEMP/music" "$RUNNER_TEMP/out" branch
@@ -88,7 +90,7 @@ jobs:
           PASSES: ${{ matrix.passes }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: ${{ matrix.api || 34 }}
           target: google_apis
           arch: x86_64
           profile: pixel_6

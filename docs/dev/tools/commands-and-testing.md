@@ -48,8 +48,11 @@ Line coverage was 5.3% when the floor was set to 5. Raise `minBound` whenever co
 whole packages, all of `com.wander.android.ui` and the Compose libraries it moves with, so a new screen
 is covered without recording anything. The rest is a recorded cold start (27k rules, source names),
 for the code underneath. It is compiled into the ART profile for release-like builds
-(`:app:compileFastDebugArtProfile` checks it) and installed at runtime by `profileinstaller`; Android
-acts on it the next time the phone is idle and charging.
+(`:app:compileFastDebugArtProfile` checks it) and packed into the APK twice. Android 15 and later read
+`assets/art-profile/baseline.prof` while the APK installs, so the app is compiled before it first opens
+(`embed…InstallProfile` in `app/build.gradle.kts` writes it). Android 14 and earlier only have
+`assets/dexopt/`, which `profileinstaller` installs at runtime; Android acts on it the next time the
+phone is idle and charging.
 
 `scripts/perf/motion.sh` (the Performance Benchmark workflow) times every movement in two builds, as
 installed and with only the shipped profile compiled. The builds take turns on one emulator: two

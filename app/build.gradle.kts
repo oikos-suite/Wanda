@@ -1,4 +1,5 @@
 import java.util.Properties
+import java.util.zip.ZipFile
 
 plugins {
     alias(libs.plugins.android.application)
@@ -186,6 +187,45 @@ android {
 
     packaging {
         resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" }
+    }
+}
+
+/**
+ * The baseline profile again, where Android 15 and later look for it while an APK installs.
+ *
+ * `assets/dexopt/`, where the Android plugin puts it, is only read by ProfileInstaller, and waits for
+ * the phone to be idle on its charger: a release downloaded from GitHub ran uncompiled, at two to
+ * three times the work per movement, until the night after. Play sends the profile beside the APK as
+ * a `.dm`; that file, which the plugin already writes for Android 12 and later, is what this unpacks.
+ */
+abstract class InstallProfileTask : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val compiledProfile: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val assets: DirectoryProperty
+
+    @TaskAction
+    fun unpack() {
+        val index = compiledProfile.asFileTree.single { it.name == "dex-metadata-map.properties" }
+        val byApiLevel = Properties().apply { index.inputStream().use { load(it) } }
+        val dexMetadata = index.resolveSibling(byApiLevel.getProperty("31"))
+        val profile = assets.file("art-profile/baseline.prof").get().asFile.apply { parentFile.mkdirs() }
+        ZipFile(dexMetadata).use { zip ->
+            zip.getInputStream(zip.getEntry("primary.prof")).use { input -> profile.outputStream().use(input::copyTo) }
+        }
+    }
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        if (variant.debuggable) return@onVariants
+        val name = variant.name.replaceFirstChar(Char::uppercase)
+        val task = tasks.register<InstallProfileTask>("embed${name}InstallProfile") {
+            compiledProfile.from(tasks.named("compile${name}ArtProfile"))
+        }
+        variant.sources.assets?.addGeneratedSourceDirectory(task, InstallProfileTask::assets)
     }
 }
 

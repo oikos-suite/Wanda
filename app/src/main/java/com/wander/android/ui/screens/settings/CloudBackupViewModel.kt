@@ -14,6 +14,7 @@ import com.wander.android.core.text.uiText
 import com.wander.android.data.sources.agro.AgroClient
 import com.wander.android.data.sources.agro.VaultAccess
 import com.wander.android.data.sources.agro.VaultBackup
+import com.wander.android.ui.screens.library.CatalogueRefreshGate
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -126,6 +127,7 @@ internal class CloudBackupViewModel @Inject constructor(
 
     fun restore(id: String) = run {
         val contents = store.restore(id)
+        CatalogueRefreshGate.reopen()
         BackupStatus.Imported(contents.settings, contents.plays, contents.recaps, contents.tracks, contents.playlists)
     }
 
