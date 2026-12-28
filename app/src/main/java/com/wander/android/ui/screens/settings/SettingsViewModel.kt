@@ -81,8 +81,8 @@ internal class SettingsViewModel @Inject constructor(
         secureStorage.setArtistReleaseNotificationEnabled(enabled)
         if (!enabled) return artistReleaseScheduler.disable()
         artistReleaseScheduler.enable()
-        // Never checked: take the followed back catalogue in now rather than six hours from now.
-        if (secureStorage.lastSeenReleaseWatermark == 0L) artistReleaseScheduler.checkSoon()
+        // Artists read today are skipped, so flipping the switch is not a way to poll.
+        artistReleaseScheduler.checkSoon()
     }
 
     fun setAutoUpdateCheckEnabled(enabled: Boolean) = secureStorage.setAutoUpdateCheckEnabled(enabled)

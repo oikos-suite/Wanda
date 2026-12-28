@@ -15,6 +15,8 @@ import com.wander.android.MainActivity
 import com.wander.android.R
 import com.wander.android.data.sources.agro.AgroDrop
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.time.Instant
+import java.time.format.DateTimeParseException
 import java.util.concurrent.atomic.AtomicReference
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -31,10 +33,8 @@ import kotlinx.coroutines.sync.withLock
  * Android files it under Conversations — where the user can make one friend a priority, bubble
  * them, or silence them without silencing everyone.
  *
- * Like the rest of [FriendNotifier]'s family, a drop reaches this only over the sync socket, which
- * is open only while Wanda is on screen. A drop sent while the app is closed is in the inbox at the
- * next launch rather than here: background delivery would need a push service the app does not
- * have, and this is built around not having one.
+ * Like the rest of [FriendNotifier]'s family, a drop reaches this over the sync socket while Wanda
+ * is on screen, and from `SocialCatchUp` every half hour or so while it is not.
  *
  * The work runs in a scope of its own, not the caller's. The socket is collected with
  * `collectLatest`, so the next frame would cancel a notification still waiting on its cover.
@@ -57,13 +57,18 @@ internal class DropNotifier @Inject constructor(
     private val self get() = Person.Builder().setName(context.getString(R.string.notif_self_name)).build()
 
     fun notify(drop: AgroDrop) {
-        val from = drop.fromUser.trim()
-        // A drop this account sent has no sender here; it is not news to the person who sent it.
-        if (from.isEmpty()) return
-        scope.launch { posting.withLock { post(drop, from) } }
+        scope.launch { announce(listOf(drop)) }
     }
 
-    private suspend fun post(drop: AgroDrop, from: String) {
+    /** Adds [drops], oldest first, to their senders' threads: one notification and one sound per friend. */
+    suspend fun announce(drops: List<AgroDrop>) = posting.withLock {
+        // A drop this account sent has no sender here; it is not news to the person who sent it.
+        drops.filter { it.fromUser.isNotBlank() }
+            .groupBy { it.fromUser.trim().lowercase() }
+            .values.forEach { post(it, it.first().fromUser.trim()) }
+    }
+
+    private suspend fun post(drops: List<AgroDrop>, from: String) {
         if (isViewing(from)) return
         val tag = SocialNotificationKeys.dropThreadTag(from)
         val face = avatars.face(from)
@@ -76,20 +81,8 @@ internal class DropNotifier @Inject constructor(
             ?.let(MessagingStyle::extractMessagingStyleFromNotification)
             ?: MessagingStyle(self)
         thread.setGroupConversation(false)
-        val now = System.currentTimeMillis()
-        drop.artworkUrl?.takeIf { it.isNotBlank() }?.let { avatars.load(it, COVER_PX) }?.let { cover ->
-            // The cover rides as its own message: a message carrying a picture shows the picture
-            // *instead of* its text, and the text — the song and the note — is the point.
-            val track = DropNotificationText.trackLine(drop.trackTitle, drop.artistName)
-            thread.addMessage(
-                MessagingStyle.Message(track, now, sender)
-                    .setData(NotificationPictureProvider.MIME_TYPE, NotificationPictureProvider.publish(context, cover))
-            )
-        }
-        val text = DropNotificationText.message(drop.trackTitle, drop.artistName, drop.note) {
-            context.getString(R.string.notif_drop_note, it)
-        }
-        thread.addMessage(text, now, sender)
+        drops.forEach { thread.add(it, sender) }
+        val newest = drops.last()
         publishShortcut(from, sender)
         val notification = style.builder(context.getString(R.string.notif_drop_public))
             .setStyle(thread)
@@ -97,13 +90,37 @@ internal class DropNotifier @Inject constructor(
             .setShortcutId(SocialNotificationKeys.shortcutId(from))
             .setLocusId(LocusIdCompat(SocialNotificationKeys.shortcutId(from)))
             .setLargeIcon(face.avatar)
-            .setWhen(now)
+            .setWhen(newest.sentAt())
             // Each drop is a new song, so each one sounds; [FriendNotifier]'s repeats do not.
             .setOnlyAlertOnce(false)
             .setContentIntent(openThread(from))
-            .addActions(from, drop.id, loved = false)
+            .addActions(from, newest.id, loved = false)
             .build()
         style.post(tag, SocialNotificationKeys.DROP_ID, notification)
+    }
+
+    private suspend fun MessagingStyle.add(drop: AgroDrop, sender: Person) {
+        val at = drop.sentAt()
+        drop.artworkUrl?.takeIf { it.isNotBlank() }?.let { avatars.load(it, COVER_PX) }?.let { cover ->
+            // The cover rides as its own message: a message carrying a picture shows the picture
+            // *instead of* its text, and the text — the song and the note — is the point.
+            val track = DropNotificationText.trackLine(drop.trackTitle, drop.artistName)
+            addMessage(
+                MessagingStyle.Message(track, at, sender)
+                    .setData(NotificationPictureProvider.MIME_TYPE, NotificationPictureProvider.publish(context, cover))
+            )
+        }
+        val text = DropNotificationText.message(drop.trackTitle, drop.artistName, drop.note) {
+            context.getString(R.string.notif_drop_note, it)
+        }
+        addMessage(text, at, sender)
+    }
+
+    /** When it was sent, not when it was found: a check may bring one in half an hour later. */
+    private fun AgroDrop.sentAt(): Long = try {
+        Instant.parse(createdAt).toEpochMilli()
+    } catch (_: DateTimeParseException) {
+        System.currentTimeMillis()
     }
 
     /** Redraws [username]'s thread, silently, with a "❤️" from this account under the newest drop. */
@@ -126,6 +143,12 @@ internal class DropNotifier @Inject constructor(
 
     fun dismiss(username: String) =
         style.cancel(SocialNotificationKeys.dropThreadTag(username), SocialNotificationKeys.DROP_ID)
+
+    /** Takes down the threads of everybody not in [unreadFrom]: their songs were heard on another device. */
+    fun keepThreadsFrom(unreadFrom: Set<String>) = style.keepOnly(
+        SocialNotificationKeys.DROP_ID,
+        unreadFrom.mapTo(HashSet(), SocialNotificationKeys::dropThreadTag)
+    )
 
     /** [username]'s thread came on screen: its notification is stale, and new drops are held back. */
     fun startViewing(username: String) {

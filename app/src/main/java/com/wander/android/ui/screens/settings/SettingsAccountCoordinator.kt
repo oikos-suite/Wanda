@@ -40,6 +40,7 @@ internal class SettingsAccountCoordinator @Inject constructor(
     private val dropNotifier: com.wander.android.core.notification.DropNotifier,
     private val jamRecaps: com.wander.android.data.repository.JamRecapRepository,
     private val blends: com.wander.android.data.repository.BlendRepository,
+    private val releases: com.wander.android.data.repository.releases.ArtistReleaseRepository,
     private val cacheManager: AudioCacheManager
 ) {
     private val _cacheBytes = MutableStateFlow(0L)
@@ -129,6 +130,7 @@ internal class SettingsAccountCoordinator @Inject constructor(
             }
             failed.attempt(R.string.forget_step_jam_recaps) { jamRecaps.clear() }
             blends.clear()
+            failed.attempt(R.string.forget_step_releases) { releases.clear() }
             failed.attempt(R.string.forget_step_audio_cache) {
                 withContext(Dispatchers.IO) { cacheManager.clearCache() }
             }

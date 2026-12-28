@@ -7,13 +7,17 @@ import com.wander.android.core.database.dao.ArtistDao
 import com.wander.android.core.security.SecureStorage
 import com.wander.android.data.model.RelatedArtist
 import com.wander.android.data.repository.ArtistSubscriptionRepository
+import com.wander.android.data.repository.releases.ArtistReleaseRepository
 import com.wander.android.data.sources.agro.AgroArtistSubscription
 import com.wander.android.ui.screens.home.FollowedRailPrefs
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.LocalDate
+import java.time.ZoneOffset
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /** What the artists followed can say, one answer at a time. */
@@ -49,6 +53,7 @@ internal data class FollowedArtist(
 @HiltViewModel
 internal class FollowedArtistsViewModel @Inject constructor(
     private val subscriptions: ArtistSubscriptionRepository,
+    private val releases: ArtistReleaseRepository,
     private val artistDao: ArtistDao,
     private val secureStorage: SecureStorage,
     private val prefs: FollowedRailPrefs
@@ -87,11 +92,9 @@ internal class FollowedArtistsViewModel @Inject constructor(
 
     /** [followed] by name, each with its newest release of the last two weeks, if any. */
     private suspend fun withReleases(followed: List<AgroArtistSubscription>): List<FollowedArtist> {
-        val since = System.currentTimeMillis() / MILLIS_PER_SECOND - FRESH_WINDOW_SECONDS
-        // An Agro without releases still has follows worth a portrait, just no badges.
-        val latest = subscriptions.newReleases(since).getOrNull().orEmpty()
+        val latest = releases.observeSince(LocalDate.now().minusDays(FRESH_DAYS)).first()
             .groupBy { it.artistId }
-            .mapValues { (_, releases) -> releases.maxOf { it.updatedAt } }
+            .mapValues { (_, out) -> out.maxOf { it.releasedOn.atStartOfDay(ZoneOffset.UTC).toEpochSecond() } }
         return followed
             .sortedBy { it.displayName.lowercase() }
             .map { artist ->
@@ -115,9 +118,7 @@ internal class FollowedArtistsViewModel @Inject constructor(
         artistDao.getByName(name.lowercase())?.imageUrl ?: artistDao.trackArtworkFor(name)
 
     private companion object {
-        const val MILLIS_PER_SECOND = 1_000L
-
-        /** How long a release counts as new: two weeks. */
-        const val FRESH_WINDOW_SECONDS = 14L * 24 * 60 * 60
+        /** How long a release counts as new. */
+        const val FRESH_DAYS = 14L
     }
 }

@@ -1,23 +1,20 @@
 package com.wander.android.core.notification
 
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.graphics.Bitmap
+import android.util.Log
 import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.net.toUri
-import coil3.SingletonImageLoader
-import coil3.request.ImageRequest
-import coil3.request.SuccessResult
-import coil3.size.Precision
-import coil3.size.Size
-import coil3.toBitmap
 import com.wander.android.MainActivity
 import com.wander.android.R
-import com.wander.android.data.sources.agro.AgroArtistRelease
+import com.wander.android.data.model.ArtistRelease
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.time.LocalTime
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -26,112 +23,85 @@ import javax.inject.Singleton
  *
  * Its own channel, separate from `wanda_friends`: this is the one notification in the app the user
  * asked for by name, artist by artist, and it should be silenceable without also silencing a friend
- * request. `IMPORTANCE_DEFAULT` because it is the point of having subscribed — a release that
- * arrives silently in the shade has not told anyone anything.
+ * request. `IMPORTANCE_DEFAULT` because it is the point of having subscribed.
  *
- * More than a handful at once is summarised rather than listed. Following a prolific artist, or
- * coming back after a fortnight away, otherwise means a screenful of near-identical rows to swipe
- * through, and the interesting fact by then is the number.
+ * More than a handful at once is one notification that lists them. A Friday when half the artists
+ * followed put something out otherwise means a screenful of near-identical rows to swipe through.
  */
 @Singleton
 internal class ArtistReleaseNotifier @Inject constructor(
-    @param:ApplicationContext private val context: Context
+    @param:ApplicationContext private val context: Context,
+    private val pictures: NotificationAvatars
 ) {
-    /**
-     * [artworkFor] answers with a cover for a release, or null when nothing local matches it.
-     *
-     * Passed in rather than looked up here: which cover belongs to a release is a repository's
-     * question, and a notifier that could answer it would need the library to do so.
-     */
-    suspend fun notifyReleases(
-        releases: List<AgroArtistRelease>,
-        artworkFor: suspend (AgroArtistRelease) -> String? = { null }
-    ) {
-        if (releases.isEmpty()) return
+    private val manager: NotificationManager? get() = context.getSystemService(NotificationManager::class.java)
+
+    /** Whether a notification posted now would be seen: Wanda's are allowed, and this kind is not turned off. */
+    fun canPost(): Boolean = NotificationManagerCompat.from(context).areNotificationsEnabled() &&
+        manager?.getNotificationChannel(CHANNEL_ID)?.importance != NotificationManager.IMPORTANCE_NONE
+
+    /** Posts [releases], answering whether they were. Those that were not are still news next time. */
+    suspend fun notifyReleases(releases: List<ArtistRelease>): Boolean {
+        if (releases.isEmpty() || !canPost()) return false
         ensureChannel()
-        val manager = context.getSystemService(NotificationManager::class.java) ?: return
-
-        if (releases.size <= INDIVIDUAL_LIMIT) {
-            releases.forEach { release ->
-                val cover = runCatching { artworkFor(release) }.getOrNull()?.let { loadCover(it) }
-                // Wrapped, as `FriendNotifier` wraps its own: on API 33+ a refused
-                // POST_NOTIFICATIONS makes this throw, and the caller has already moved its
-                // watermark — so an exception here would lose the batch *and* fail the worker.
-                // Tagged by recording rather than numbered by its hash: a hash could land on the
-                // summary's id, or on another notifier's, and replace it.
-                runCatching {
-                    manager.notify(
-                        release.recordingId,
-                        RELEASE_ID,
-                        build(
-                            title = release.artist,
-                            body = listOfNotNull(release.title, release.album)
-                                .firstOrNull()
-                                ?.let { context.getString(R.string.notif_release_new, it) }
-                                ?: context.getString(R.string.notif_release_something_new),
-                            cover = cover
-                        )
-                    )
-                }
-            }
-            return
+        // Tagged by record, or by the newest one of a list: a hash used as an id could land on
+        // another notification's and replace it.
+        val posts = if (releases.size <= INDIVIDUAL_LIMIT) {
+            releases.map { it.id to single(it) }
+        } else {
+            listOf("list:${releases.first().id}" to summary(releases))
         }
-
-        val artists = releases.map { it.artist }.distinct()
-        // No cover on the summary. It stands for several records, and picking one of their sleeves
-        // to represent the rest would say something the notification does not mean.
-        runCatching {
-            manager.notify(
-                SUMMARY_ID,
-                build(
-                    title = context.getString(R.string.notif_new_releases, releases.size.toString()),
-                    body = when (artists.size) {
-                        1 -> context.getString(R.string.notif_releases_from_one, artists[0])
-                        2 -> context.getString(R.string.notif_releases_from_two, artists[0], artists[1])
-                        else -> context.resources.getQuantityString(
-                            R.plurals.notif_releases_from_many,
-                            artists.size - 2,
-                            artists[0],
-                            artists[1],
-                            artists.size - 2
-                        )
-                    },
-                    cover = null
-                )
-            )
+        return try {
+            posts.forEach { (tag, notification) -> manager?.notify(tag, RELEASE_ID, notification) }
+            true
+        } catch (e: SecurityException) {
+            // Refused between the check above and now.
+            Log.i(TAG, "a release notification was refused: ${e.javaClass.simpleName}")
+            false
         }
     }
 
-    /**
-     * The cover as a bitmap, or null if it cannot be had.
-     *
-     * The one imperative Coil call in the app — everywhere else artwork is a composable, and a
-     * notification has no composition to hang one in. Decoded to a fixed edge rather than the
-     * bucket ladder the UI uses: the shade scales the large icon itself, and the ladder's helpers
-     * live in the UI package, which a notifier has no business reaching into.
-     *
-     * Null on any failure, by design. A release with no sleeve is still worth announcing, and a
-     * notification that never arrives because an image 404'd would be the worse bug.
-     */
-    private suspend fun loadCover(url: String): Bitmap? = runCatching {
-        val request = ImageRequest.Builder(context)
-            .data(url)
-            .size(Size(CoverPx, CoverPx))
-            .precision(Precision.INEXACT)
+    private suspend fun single(release: ArtistRelease): Notification {
+        val cover = release.artworkUrl?.let { pictures.load(it, COVER_PX) }
+        return builder(release.artist, context.getString(release.kind.announcement, release.title))
+            .apply { cover?.let { setLargeIcon(it) } }
             .build()
-        (SingletonImageLoader.get(context).execute(request) as? SuccessResult)?.image?.toBitmap()
-    }.getOrNull()
+    }
 
-    private fun build(title: String, body: String, cover: Bitmap?) =
+    /** No cover: it stands for several records, and one of their sleeves would speak for the rest. */
+    private fun summary(releases: List<ArtistRelease>): Notification {
+        val artists = releases.map { it.artist }.distinct()
+        val title = context.resources.getQuantityString(R.plurals.notif_new_releases, releases.size, releases.size)
+        val body = when (artists.size) {
+            1 -> context.getString(R.string.notif_releases_from_one, artists[0])
+            2 -> context.getString(R.string.notif_releases_from_two, artists[0], artists[1])
+            else -> context.resources.getQuantityString(
+                R.plurals.notif_releases_from_many,
+                artists.size - 2,
+                artists[0],
+                artists[1],
+                artists.size - 2
+            )
+        }
+        val list = NotificationCompat.InboxStyle()
+        releases.take(LISTED).forEach { release ->
+            list.addLine(context.getString(R.string.notif_release_line, release.artist, release.title))
+        }
+        if (releases.size > LISTED) list.setSummaryText(body)
+        return builder(title, body).setStyle(list).build()
+    }
+
+    private fun builder(title: String, body: String) =
         NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_sync)
+            .setColor(context.getColor(R.color.notification_accent))
             .setContentTitle(title)
             .setContentText(body)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true)
+            // Records come out at midnight and are found soon after. That can wait for the morning
+            // to be seen; it is not worth waking anybody for.
+            .setSilent(isNight(LocalTime.now()))
             .setContentIntent(activityIntent())
-            .apply { cover?.let { setLargeIcon(it) } }
-            .build()
 
     /**
      * Opens the app on Activity, where the release is also listed.
@@ -155,7 +125,7 @@ internal class ArtistReleaseNotifier @Inject constructor(
     }
 
     private fun ensureChannel() {
-        val manager = context.getSystemService(NotificationManager::class.java) ?: return
+        val manager = manager ?: return
         if (manager.getNotificationChannel(CHANNEL_ID) != null) return
         manager.createNotificationChannel(
             NotificationChannel(
@@ -166,17 +136,25 @@ internal class ArtistReleaseNotifier @Inject constructor(
         )
     }
 
-    private companion object {
-        const val CHANNEL_ID = "wanda_new_releases"
-        const val RELEASE_ID = 44_000
-        const val SUMMARY_ID = 44_999
-        const val ACTIVITY_REQUEST_CODE = 4401
-        const val ACTIVITY_URI = "wanda://inbox"
+    internal companion object {
+        private const val TAG = "ArtistReleaseNotifier"
+        private const val CHANNEL_ID = "wanda_new_releases"
+        private const val RELEASE_ID = 44_000
+        private const val ACTIVITY_REQUEST_CODE = 4401
+        private const val ACTIVITY_URI = "wanda://inbox"
 
-        /** Past this, one summary. See the note on the class. */
-        const val INDIVIDUAL_LIMIT = 3
+        /** Past this, one list. See the note on the class. */
+        private const val INDIVIDUAL_LIMIT = 3
+
+        /** How many lines the shade draws in an expanded list. */
+        private const val LISTED = 6
 
         /** Comfortably above what the shade draws a large icon at, on any density. */
-        const val CoverPx = 256
+        private const val COVER_PX = 256
+
+        private val NIGHT_STARTS: LocalTime = LocalTime.of(22, 0)
+        private val NIGHT_ENDS: LocalTime = LocalTime.of(8, 0)
+
+        fun isNight(time: LocalTime): Boolean = time >= NIGHT_STARTS || time < NIGHT_ENDS
     }
 }

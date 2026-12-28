@@ -24,7 +24,8 @@ internal class SettingsAgroCoordinator @Inject constructor(
     private val sessionApi: AgroSessionApi,
     private val accountApi: AgroAccountApi,
     private val jamRecaps: com.wander.android.data.repository.JamRecapRepository,
-    private val blends: com.wander.android.data.repository.BlendRepository
+    private val blends: com.wander.android.data.repository.BlendRepository,
+    private val releases: com.wander.android.data.repository.releases.ArtistReleaseRepository
 ) {
     internal val agroPairing: StateFlow<AgroPairingState> = pairing.state
     internal val agroConnection: StateFlow<AgroConnectionState> = pairing.connection
@@ -130,6 +131,7 @@ internal class SettingsAgroCoordinator @Inject constructor(
             secureStorage.clearAgroCredentials()
             jamRecaps.clear()
             blends.clear()
+            releases.clear()
             resetAgroPairing()
         }
     }

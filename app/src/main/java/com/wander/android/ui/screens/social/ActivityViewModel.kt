@@ -6,20 +6,22 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.wander.android.R
 import com.wander.android.core.network.userMessageRes
-import com.wander.android.data.repository.ArtistSubscriptionRepository
+import com.wander.android.core.security.SecureStorage
+import com.wander.android.data.model.ArtistRelease
 import com.wander.android.data.repository.DropsRepository
+import com.wander.android.data.repository.releases.ArtistReleaseRepository
 import com.wander.android.data.sources.agro.AgroDrop
 import com.wander.android.data.sources.agro.AgroFeedApi
-import com.wander.android.data.sources.agro.AgroArtistRelease
 import com.wander.android.data.sources.agro.AgroFeedItem
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.time.Instant
-import java.time.temporal.ChronoUnit
+import java.time.LocalDate
+import java.time.ZoneOffset
 import javax.inject.Inject
 
 /**
@@ -58,25 +60,11 @@ internal sealed interface ActivityItem {
     /**
      * Somebody the user follows put something out.
      *
-     * The catalogue counts in epoch seconds while the other two kinds carry ISO-8601, so this is
-     * converted on the way in rather than compared as a number against a date string — which would
-     * have sorted every release before every event, always, and looked like an ordering bug
-     * rather than a units one.
+     * It carries a day and no hour, so it sorts from the start of that day.
      */
     @Immutable
-    data class Release(
-        val release: AgroArtistRelease,
-        override val at: String,
-        /**
-         * A cover, when the library already holds the record. Null is ordinary for something just
-         * out — the catalogue carries no artwork of its own, so this is a local lookup by name.
-         */
-        val artworkUrl: String? = null
-    ) : ActivityItem {
-        companion object {
-            fun of(release: AgroArtistRelease, artworkUrl: String? = null) =
-                Release(release, Instant.ofEpochSecond(release.updatedAt).toString(), artworkUrl)
-        }
+    data class Release(val release: ArtistRelease) : ActivityItem {
+        override val at: String = release.releasedOn.atStartOfDay(ZoneOffset.UTC).toInstant().toString()
     }
 }
 
@@ -95,14 +83,10 @@ internal data class ActivityUiState(
     val unread: Int = 0,
     val loading: Boolean = true,
     /**
-     * True when the server does not know what an artist subscription is.
-     *
-     * An Agro older than the feature answers the query with an unknown-field error, which is
-     * indistinguishable from an empty result unless it is carried. Worth carrying: "nobody you
-     * follow has released anything" and "this server cannot answer that" are different facts and
-     * only one of them is the user's to act on.
+     * True while new release checks are turned off in Settings. "Nobody you follow has released
+     * anything" and "nobody is looking" are different facts, and only one is the user's to act on.
      */
-    val releasesUnsupported: Boolean = false,
+    val releaseChecksOff: Boolean = false,
     /** A @StringRes saying why the circle's activity could not be read, or null. What was shown stays. */
     val error: Int? = null
 ) {
@@ -132,7 +116,8 @@ internal data class ActivityUiState(
 internal class ActivityViewModel @Inject constructor(
     private val feedApi: AgroFeedApi,
     private val drops: DropsRepository,
-    private val subscriptions: ArtistSubscriptionRepository
+    private val releases: ArtistReleaseRepository,
+    private val secureStorage: SecureStorage
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ActivityUiState())
@@ -140,6 +125,7 @@ internal class ActivityViewModel @Inject constructor(
 
     init {
         observeDrops()
+        observeReleases()
         refresh()
     }
 
@@ -164,29 +150,33 @@ internal class ActivityViewModel @Inject constructor(
         }
     }
 
+    /** Read from Room, where the release check keeps them: the list and the notification always agree. */
+    private fun observeReleases() {
+        viewModelScope.launch {
+            combine(
+                releases.observeSince(LocalDate.now().minusDays(RECENT_WINDOW_DAYS)),
+                secureStorage.isArtistReleaseNotificationEnabled
+            ) { recent, checking -> recent.map(ActivityItem::Release) to !checking }
+                .collect { (recent, off) ->
+                    _state.update { current ->
+                        current.copy(
+                            items = merge(current.milestones(), current.shared(), recent),
+                            releaseChecksOff = off
+                        )
+                    }
+                }
+        }
+    }
+
     fun refresh() {
         viewModelScope.launch {
             drops.refresh()
             val feedResult = feedApi.friendActivity()
-            // Recent releases, not every release. Deliberately *not* filtered by the notification
-            // watermark — that is the release job's business, and a feed that hid what had already
-            // been notified would be empty exactly when the user came to look. But `since = 0L`
-            // asked for the entire catalogue of every followed artist, so following someone filled
-            // this screen with their back catalogue under the heading "new", which is the one thing
-            // it must not say. A window is the honest reading of `updatedAt`: it is when the row
-            // was published, so "published lately" is as close to "out lately" as the data gets.
-            val releases = subscriptions.newReleases(since = recentWindowStart())
-            // Covers are resolved once, here, rather than per row: a lookup is a Room read and the
-            // list recomposes far more often than it reloads.
-            val releaseItems = releases.getOrDefault(emptyList()).map { release ->
-                ActivityItem.Release.of(release, subscriptions.artworkFor(release))
-            }
             _state.update { current ->
                 current.copy(
                     // A failed read has not found that nothing happened: the events already on
                     // screen stay, and the error says why they did not refresh.
-                    items = merge(feedResult.getOrElse { current.milestones() }, current.shared(), releaseItems),
-                    releasesUnsupported = releases.isFailure,
+                    items = merge(feedResult.getOrElse { current.milestones() }, current.shared(), current.releases()),
                     error = feedResult.exceptionOrNull()?.userMessageRes(),
                     loading = false
                 )
@@ -194,23 +184,12 @@ internal class ActivityViewModel @Inject constructor(
         }
     }
 
-    /** The oldest publication a release can carry and still be news. See [RECENT_WINDOW_DAYS]. */
-    private fun recentWindowStart(): Long =
-        Instant.now().minus(RECENT_WINDOW_DAYS, ChronoUnit.DAYS).epochSecond
-
     private fun ActivityUiState.milestones(): List<AgroFeedItem> =
         items.filterIsInstance<ActivityItem.Milestone>().map { it.item }
 
     private fun ActivityUiState.shared(): List<AgroDrop> =
         items.filterIsInstance<ActivityItem.Shared>().map { it.drop }
 
-    /**
-     * The release rows as they stand, covers included.
-     *
-     * Kept as the wrapper rather than unwrapped back to [AgroArtistRelease]: the cover was resolved
-     * when the list was loaded, and handing the bare catalogue record to [merge] would throw it
-     * away every time a drop arrived.
-     */
     private fun ActivityUiState.releases(): List<ActivityItem.Release> =
         items.filterIsInstance<ActivityItem.Release>()
 
@@ -238,8 +217,7 @@ internal class ActivityViewModel @Inject constructor(
         /**
          * How far back a release still counts as news.
          *
-         * Long enough that coming back from a fortnight away still shows what was missed, short
-         * enough that a back catalogue re-indexed by the server does not read as a release day.
+         * Long enough that coming back from a fortnight away still shows what was missed.
          */
         const val RECENT_WINDOW_DAYS = 30L
     }

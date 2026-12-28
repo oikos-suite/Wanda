@@ -25,11 +25,9 @@ import javax.inject.Singleton
  * to the user they are the same kind of interruption, and a second channel would mean two switches
  * to find in settings for one idea.
  *
- * These arrive on the sync socket, which is open only while the app is on screen — the battery
- * rule this app is built around. So this is a notification about something that happened *while
- * you were using Wanda*, not a push: a request sent while the app is closed is seen on the Friends
- * screen at next launch instead. Real background delivery needs a push service, which is a
- * dependency this app does not otherwise have.
+ * These arrive on the sync socket while the app is on screen, and from `SocialCatchUp` every half
+ * hour or so while it is not. Nothing here is instant with the app closed: that needs a push
+ * service, which is a dependency this app does not otherwise have.
  *
  * The person is the picture: their face as the large icon, drawn when they have no photo.
  */
@@ -44,9 +42,14 @@ internal class FriendNotifier @Inject constructor(
     private val style = style(context)
 
     fun notify(event: FriendEvent) {
+        scope.launch { announce(event) }
+    }
+
+    /** [notify], for a caller that has to know it is done: a worker's process may stop right after. */
+    suspend fun announce(event: FriendEvent) {
         when (event) {
-            is FriendEvent.Requested -> scope.launch { request(event.from) }
-            is FriendEvent.Accepted -> scope.launch { accepted(event.by) }
+            is FriendEvent.Requested -> request(event.from)
+            is FriendEvent.Accepted -> accepted(event.by)
             // A decline is deliberately silent. Being turned down is not something to interrupt
             // someone about, and the request simply disappearing from the list says it well enough.
             is FriendEvent.Declined -> Unit
@@ -82,22 +85,33 @@ internal class FriendNotifier @Inject constructor(
     fun dismissRequest(username: String) =
         style.cancel(SocialNotificationKeys.requestTag(username), SocialNotificationKeys.REQUEST_ID)
 
+    /** Takes down the requests nobody is waiting on any more, answered in the app or on another device. */
+    fun keepRequestsFrom(waiting: Set<String>) = style.keepOnly(
+        SocialNotificationKeys.REQUEST_ID,
+        waiting.mapTo(HashSet(), SocialNotificationKeys::requestTag)
+    )
+
+    /** Whether anything on the Friends channel would be seen. */
+    fun canPost(): Boolean = style.canPost()
+
     /**
      * Says out loud that someone asked you into a blend. Opens on Activity, where it can be
      * answered. Keyed on the blend, so asking again replaces rather than stacks.
      */
     fun notifyBlendInvite(invite: BlendInfo) {
-        scope.launch {
-            val face = avatars.face(invite.createdBy)
-            val notification = style.builder(context.getString(R.string.notif_blend_invite_title))
-                .setContentTitle(context.getString(R.string.notif_blend_invite_title))
-                .setContentText(context.getString(R.string.blend_invite_from, invite.createdBy, invite.title))
-                .setLargeIcon(face.avatar)
-                .setContentIntent(open(INBOX_URI))
-                .build()
-            val tag = SocialNotificationKeys.blendTag(invite.playlistId)
-            style.post(tag, SocialNotificationKeys.BLEND_ID, notification)
-        }
+        scope.launch { announceBlendInvite(invite) }
+    }
+
+    suspend fun announceBlendInvite(invite: BlendInfo) {
+        val face = avatars.face(invite.createdBy)
+        val notification = style.builder(context.getString(R.string.notif_blend_invite_title))
+            .setContentTitle(context.getString(R.string.notif_blend_invite_title))
+            .setContentText(context.getString(R.string.blend_invite_from, invite.createdBy, invite.title))
+            .setLargeIcon(face.avatar)
+            .setContentIntent(open(INBOX_URI))
+            .build()
+        val tag = SocialNotificationKeys.blendTag(invite.playlistId)
+        style.post(tag, SocialNotificationKeys.BLEND_ID, notification)
     }
 
     private fun action(label: Int, action: String, username: String) = NotificationCompat.Action.Builder(

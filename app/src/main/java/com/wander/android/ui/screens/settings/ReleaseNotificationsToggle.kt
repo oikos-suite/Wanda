@@ -1,5 +1,8 @@
 package com.wander.android.ui.screens.settings
 
+import android.app.ActivityManager
+import android.content.Context
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.Icons
@@ -27,7 +30,8 @@ import com.wander.android.core.permissions.hasPermission
  * The permission used to be asked for only once, bundled with audio access at first launch. Refused
  * there, this switch turned on, every check ran, and each notification it tried to post vanished.
  * Now turning it on asks, a refusal leaves it off, and if notifications are blocked later the
- * subtitle says so instead of the setting looking as if it worked.
+ * subtitle says so instead of the setting looking as if it worked. The same goes for Android's own
+ * "Restricted" battery setting, under which no check ever runs.
  */
 @Composable
 internal fun ReleaseNotificationsToggle(
@@ -39,10 +43,13 @@ internal fun ReleaseNotificationsToggle(
     val lifecycleOwner = LocalLifecycleOwner.current
     var allowed by remember { mutableStateOf(NotificationManagerCompat.from(context).areNotificationsEnabled()) }
 
+    var restricted by remember { mutableStateOf(context.isBackgroundRestricted()) }
+
     // A grant or a block made in system settings is picked up on coming back.
     LaunchedEffect(lifecycleOwner) {
         lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             allowed = NotificationManagerCompat.from(context).areNotificationsEnabled()
+            restricted = context.isBackgroundRestricted()
         }
     }
 
@@ -55,10 +62,10 @@ internal fun ReleaseNotificationsToggle(
         modifier = modifier,
         title = stringResource(R.string.settings_new_music_from_artists_follow),
         subtitle = stringResource(
-            if (checked && !allowed) {
-                R.string.settings_release_notifications_blocked
-            } else {
-                R.string.settings_checks_every_few_hours_wi
+            when {
+                checked && !allowed -> R.string.settings_release_notifications_blocked
+                checked && restricted -> R.string.settings_release_notifications_restricted
+                else -> R.string.settings_release_notifications_summary
             }
         ),
         checked = checked,
@@ -73,3 +80,6 @@ internal fun ReleaseNotificationsToggle(
         icon = Icons.Rounded.NewReleases
     )
 }
+
+private fun Context.isBackgroundRestricted(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
+    getSystemService(ActivityManager::class.java)?.isBackgroundRestricted == true

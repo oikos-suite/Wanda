@@ -60,10 +60,8 @@ internal val DEVICE_LOCAL_KEYS: Set<String> = setOf(
     KEY_CATALOG_INDEX_VERSION,
     KEY_CATALOG_PUBLISHED_AT,
     KEY_CATALOG_PUBLISHED_TRACK,
-    // The release-check position on the paired server and the artists it has primed: a pair, as
-    // on unpair. The watermark without its primed set would announce a whole back catalogue.
-    KEY_RELEASE_WATERMARK,
-    KEY_RELEASE_PRIMED_ARTISTS,
+    // Which of the paired server's invitations this phone has already mentioned.
+    KEY_BLEND_INVITES_SEEN,
     // What was typed into search on this phone. A log rather than a setting, and a backup file
     // is something people move around and share; nobody restores a device to get it back.
     KEY_SEARCH_HISTORY,

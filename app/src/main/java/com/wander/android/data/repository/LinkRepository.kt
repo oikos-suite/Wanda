@@ -71,7 +71,11 @@ class LinkRepository @Inject constructor(
             ?: return@withContext Result.failure(
                 IllegalArgumentException("That link doesn't name an album.")
             )
+        resolveAlbum(link)
+    }
 
+    /** The album [link] describes, for a caller that knows it by name and never had a URI. */
+    internal suspend fun resolveAlbum(link: UniversalAlbumLink): Result<UnifiedAlbum> = withContext(Dispatchers.IO) {
         val candidates = musicRepository.searchAlbums("${link.artist} ${link.title}")
         val match = AlbumResolution.bestMatch(link, candidates)
             ?: return@withContext Result.failure(

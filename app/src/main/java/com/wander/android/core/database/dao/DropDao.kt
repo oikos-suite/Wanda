@@ -81,6 +81,10 @@ interface DropDao {
     @Query("SELECT * FROM drops WHERE id = :id LIMIT 1")
     suspend fun byId(id: String): DropEntity?
 
+    /** Every received drop already stored, to tell what a refresh brought. */
+    @Query("SELECT id FROM drops WHERE incoming = 1")
+    suspend fun incomingIds(): List<String>
+
     /** What one friend sent that is still unread: what "Mark as read" on their thread covers. */
     @Query(
         """

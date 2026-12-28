@@ -94,14 +94,34 @@ internal class DropsRepository @Inject constructor(
      * two are separate queries on the server anyway.
      */
     suspend fun refresh(): Result<Unit> {
+        val inboxResult = refreshInbox()
         val now = Instant.now().toEpochMilli()
-        val inboxResult = dropsApi.inbox().onSuccess { drops ->
-            dropDao.replaceSide(incoming = true, drops = drops.map { it.toEntity(true, now) })
-        }
         val sentResult = dropsApi.sent().onSuccess { drops ->
             dropDao.replaceSide(incoming = false, drops = drops.map { it.toEntity(false, now) })
         }
         return inboxResult.mapCatching { sentResult.getOrThrow() }.map { }
+    }
+
+    /** What a re-read of the inbox found. */
+    data class InboxRead(
+        /** Unread drops this device had not stored, oldest first. */
+        val arrived: List<AgroDrop>,
+        /** Everybody with a drop still unread. */
+        val unreadFrom: Set<String>
+    )
+
+    /** Re-reads what friends sent, answering what that brought. */
+    suspend fun refreshInbox(): Result<InboxRead> {
+        val known = dropDao.incomingIds().toHashSet()
+        return dropsApi.inbox().map { drops ->
+            val now = Instant.now().toEpochMilli()
+            dropDao.replaceSide(incoming = true, drops = drops.map { it.toEntity(true, now) })
+            val unread = drops.filter { it.isUnread && !it.archived }
+            InboxRead(
+                arrived = unread.filter { it.id !in known }.sortedBy { it.createdAt },
+                unreadFrom = unread.mapTo(HashSet()) { it.fromUser }
+            )
+        }
     }
 
     /**

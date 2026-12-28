@@ -11,18 +11,14 @@ import kotlinx.coroutines.flow.asStateFlow
  */
 internal class SecureAppPreferences(private val prefs: SharedPreferences) {
 
-    var lastSeenReleaseWatermark: Long
-        get() = prefs.getLong(KEY_RELEASE_WATERMARK, 0L)
-        set(value) = prefs.edit { putLong(KEY_RELEASE_WATERMARK, value) }
-
     var duplicateScanCursor: String
         get() = prefs.getString(KEY_DUPLICATE_SCAN_CURSOR, "").orEmpty()
         set(value) = prefs.edit { putString(KEY_DUPLICATE_SCAN_CURSOR, value) }
 
-    /** Artists whose back catalogue the release check has already taken in silently. */
-    var primedReleaseArtists: Set<String>
-        get() = prefs.getStringSet(KEY_RELEASE_PRIMED_ARTISTS, emptySet()).orEmpty()
-        set(value) = prefs.edit { putStringSet(KEY_RELEASE_PRIMED_ARTISTS, value) }
+    /** The blend invitations already shown or announced, so a restart does not make them news again. */
+    var seenBlendInvites: Set<String>
+        get() = prefs.getStringSet(KEY_BLEND_INVITES_SEEN, emptySet()).orEmpty()
+        set(value) = prefs.edit { putStringSet(KEY_BLEND_INVITES_SEEN, value) }
 
     var lastSeenReplayYear: Int
         get() = prefs.getInt(KEY_REPLAY_SEEN_YEAR, 0)

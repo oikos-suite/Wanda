@@ -82,10 +82,10 @@ internal fun ActivityFilters(filter: ActivityFilter, onSelect: (ActivityFilter) 
 
 /** Says which of the four lists is empty, because "nothing here" under a filter is ambiguous. */
 @Composable
-internal fun ActivityEmptyState(filter: ActivityFilter, releasesUnsupported: Boolean) {
+internal fun ActivityEmptyState(filter: ActivityFilter, releaseChecksOff: Boolean) {
     val message = stringResource(
         when {
-            releasesUnsupported && filter == ActivityFilter.RELEASES -> R.string.activity_empty_releases_unsupported
+            releaseChecksOff && filter == ActivityFilter.RELEASES -> R.string.activity_empty_releases_off
             filter == ActivityFilter.ALL -> R.string.activity_empty_all
             filter == ActivityFilter.CIRCLE -> R.string.activity_empty_circle
             filter == ActivityFilter.SHARED -> R.string.activity_empty_shared

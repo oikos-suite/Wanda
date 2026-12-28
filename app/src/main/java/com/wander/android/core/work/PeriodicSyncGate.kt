@@ -33,6 +33,7 @@ internal class PeriodicSyncGate @Inject constructor(
     private val sharedPlaylistSync: SharedPlaylistSyncScheduler,
     private val podcastSync: PodcastSyncScheduler,
     private val librarySync: LibrarySyncScheduler,
+    private val socialCatchUp: SocialCatchUpScheduler,
     private val sharedPlaylistDao: SharedPlaylistDao,
     private val podcastDao: PodcastDao
 ) {
@@ -42,6 +43,9 @@ internal class PeriodicSyncGate @Inject constructor(
 
         // The worker uploads this phone's listening history to Agro; unpaired, there is nowhere to send it.
         follow(scope, paired, on = scrobbleSync::schedule, off = scrobbleSync::cancel)
+
+        // Friends, their songs and their invitations all live on the paired server.
+        follow(scope, paired, on = socialCatchUp::schedule, off = socialCatchUp::cancel)
 
         val hasSharedCopies = sharedPlaylistDao.observeAll().map { it.isNotEmpty() }
         follow(

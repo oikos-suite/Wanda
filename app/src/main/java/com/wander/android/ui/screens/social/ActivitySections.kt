@@ -7,7 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.wander.android.R
-import com.wander.android.data.sources.agro.AgroArtistRelease
+import com.wander.android.data.model.ArtistRelease
 import com.wander.android.ui.components.SectionOverline
 
 /**
@@ -22,7 +22,7 @@ internal fun LazyListScope.activitySections(
     onOpenThread: (String) -> Unit,
     onOpenProfile: (String) -> Unit,
     onOpenArtist: (artist: String, artistId: String?) -> Unit,
-    onPlayRelease: (AgroArtistRelease) -> Unit
+    onPlayRelease: (ArtistRelease) -> Unit
 ) {
     val shared = visible.filterIsInstance<ActivityItem.Shared>()
     val releases = visible.filterIsInstance<ActivityItem.Release>()
@@ -41,17 +41,14 @@ internal fun LazyListScope.activitySections(
 
     if (releases.isNotEmpty()) overline("releases", R.string.activity_section_releases)
     releases.forEachIndexed { index, item ->
-        item(key = "r_" + item.release.recordingId) {
-            val artist = item.release.artist
+        item(key = "r_" + item.release.id) {
             Box(Modifier.animateItem()) {
                 ReleaseRow(
                     item = item,
                     index = index,
                     count = releases.size,
-                    resolving = resolving == item.release.recordingId,
-                    onOpen = artist.takeIf { it.isNotBlank() }?.let {
-                        { onOpenArtist(artist, item.release.artistId.takeIf(String::isNotBlank)) }
-                    },
+                    resolving = resolving == item.release.id,
+                    onOpen = { onOpenArtist(item.release.artist, item.release.artistSourceId) },
                     onPlay = { onPlayRelease(item.release) }
                 )
             }

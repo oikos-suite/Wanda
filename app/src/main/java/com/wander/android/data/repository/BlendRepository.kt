@@ -1,5 +1,6 @@
 package com.wander.android.data.repository
 
+import com.wander.android.core.security.SecureStorage
 import com.wander.android.data.repository.sharedplaylist.SharedPlaylistRepository
 import com.wander.android.data.sources.agro.AgroBlendApi
 import com.wander.android.data.sources.agro.BlendInfo
@@ -19,7 +20,8 @@ import javax.inject.Singleton
 @Singleton
 internal class BlendRepository @Inject constructor(
     private val api: AgroBlendApi,
-    private val shared: SharedPlaylistRepository
+    private val shared: SharedPlaylistRepository,
+    private val secureStorage: SecureStorage
 ) {
     val isAvailable: Boolean get() = api.isAvailable
 
@@ -31,14 +33,19 @@ internal class BlendRepository @Inject constructor(
     private val _invites = MutableStateFlow<List<BlendInfo>>(emptyList())
     val invites: StateFlow<List<BlendInfo>> = _invites.asStateFlow()
 
-    /** Re-reads the invitations, answering the ones that were not waiting before this read. */
+    /**
+     * Re-reads the invitations, answering the ones that were not waiting at the last read. That is
+     * remembered across restarts: a background check starts cold, and would announce each
+     * invitation again every time.
+     */
     suspend fun refreshInvites(): Result<List<BlendInfo>> {
         if (!api.isAvailable) {
             _invites.value = emptyList()
             return Result.success(emptyList())
         }
         return api.invites().map { fresh ->
-            val seen = _invites.value.mapTo(HashSet()) { it.playlistId }
+            val seen = secureStorage.seenBlendInvites
+            secureStorage.seenBlendInvites = fresh.mapTo(HashSet()) { it.playlistId }
             _invites.value = fresh
             fresh.filter { it.playlistId !in seen }
         }

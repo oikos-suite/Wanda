@@ -104,7 +104,7 @@ class DeezerApiClient @Inject constructor(
      * throttled into silence looked exactly like a search with no matches. The URL is kept out of
      * the messages, since it carries the user's query.
      */
-    private fun fetchJson(url: String): Result<JsonElement> {
+    internal fun fetchJson(url: String): Result<JsonElement> {
         val request = Request.Builder()
             .url(url)
             .header("Accept", "application/json")

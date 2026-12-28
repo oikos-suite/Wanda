@@ -123,8 +123,7 @@ internal class SocialRepository @Inject constructor(
             return Result.success(Unit)
         }
 
-        val friendResult = friendsApi.friends()
-        val requestResult = friendsApi.friendRequests()
+        val graph = refreshGraph()
         // Failure leaves whatever was there. An empty feed and a feed that could not be fetched
         // look identical on screen, and only one of them means "nobody has done anything".
         feedApi.friendActivity(days = FEED_DAYS, limit = feedLimit).onSuccess { items ->
@@ -133,24 +132,23 @@ internal class SocialRepository @Inject constructor(
             // up and pulling to refresh does not collapse the feed to its first page.
             _feedExhausted.value = items.size < feedLimit
         }
+        return graph.map { }
+    }
 
+    /** Re-reads friends and requests, answering what changed since the last read. */
+    suspend fun refreshGraph(): Result<GraphChange> {
         // The cache is only replaced when *both* answered. A partial write would delete every
         // pending request on a refresh whose second call happened to fail.
-        val friends = friendResult.getOrNull()
-        val requests = requestResult.getOrNull()
-        if (friends != null && requests != null) {
-            val now = System.currentTimeMillis()
-            friendDao.replaceAll(
-                friends.map { it.profile.toEntity(FriendState.ACCEPTED, now) } +
-                    requests.map { it.toEntity(FriendState.PENDING, now) }
-            )
-            _nowPlaying.value = friends.mapNotNull(AgroFriend::nowPlaying)
-            return Result.success(Unit)
-        }
-        return Result.failure(
-            friendResult.exceptionOrNull() ?: requestResult.exceptionOrNull()
-                ?: IllegalStateException("Could not read the friend list")
+        val friends = friendsApi.friends().getOrElse { return Result.failure(it) }
+        val requests = friendsApi.friendRequests().getOrElse { return Result.failure(it) }
+        val change = GraphChange.between(friendDao.all(), friends.map { it.profile }, requests)
+        val now = System.currentTimeMillis()
+        friendDao.replaceAll(
+            friends.map { it.profile.toEntity(FriendState.ACCEPTED, now) } +
+                requests.map { it.toEntity(FriendState.PENDING, now) }
         )
+        _nowPlaying.value = friends.mapNotNull(AgroFriend::nowPlaying)
+        return Result.success(change)
     }
 
     /** Just the feed, for a presence frame that did not change the graph. */

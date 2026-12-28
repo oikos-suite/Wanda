@@ -7,6 +7,7 @@ import android.content.Context
 import android.util.Log
 import androidx.annotation.DrawableRes
 import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import com.wander.android.R
 
 /**
@@ -71,6 +72,17 @@ internal class WandaNotificationStyle(
         val children = manager.activeNotifications
             .count { it.notification.group == group && it.id != summaryId }
         if (children == 0) manager.cancel(summaryId)
+    }
+
+    /** Whether a notification posted now would be seen: Wanda's are allowed, and this kind is not turned off. */
+    fun canPost(): Boolean = NotificationManagerCompat.from(context).areNotificationsEnabled() &&
+        manager?.getNotificationChannel(channelId)?.importance != NotificationManager.IMPORTANCE_NONE
+
+    /** Takes down every notification of kind [id] whose tag is not in [tags]: what they say is no longer so. */
+    fun keepOnly(id: Int, tags: Set<String>) {
+        manager?.activeNotifications.orEmpty()
+            .filter { it.notification.group == group && it.id == id && it.tag !in tags }
+            .forEach { cancel(it.tag, it.id) }
     }
 
     /** Takes down the whole group, summary included. */
