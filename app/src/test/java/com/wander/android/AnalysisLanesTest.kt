@@ -32,6 +32,18 @@ class AnalysisLanesTest {
     }
 
     @Test
+    fun `charging runs wide only with the app off screen`() {
+        assertEquals(true, AnalysisLanes.isFast(charging = true, explicit = false, onScreen = false))
+        assertEquals(false, AnalysisLanes.isFast(charging = true, explicit = false, onScreen = true))
+        assertEquals(false, AnalysisLanes.isFast(charging = false, explicit = false, onScreen = false))
+    }
+
+    @Test
+    fun `measure now runs wide even on screen`() {
+        assertEquals(true, AnalysisLanes.isFast(charging = false, explicit = true, onScreen = true))
+    }
+
+    @Test
     fun `a low-RAM device and a starved one stay at one`() {
         assertEquals(1, AnalysisLanes.lanesFor(fast = true, cores = 8, availableBytes = 8 * gb, lowRam = true))
         val starved = 100L * 1024 * 1024
