@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -93,6 +94,9 @@ class LibraryViewModel @Inject constructor(
     init {
         playlistsLoader.start(viewModelScope)
         refresh(pulled = false)
+        viewModelScope.launch {
+            CatalogueRefreshGate.reopened.drop(1).collect { refresh(pulled = false) }
+        }
     }
 
     fun refresh() = refresh(pulled = true)
