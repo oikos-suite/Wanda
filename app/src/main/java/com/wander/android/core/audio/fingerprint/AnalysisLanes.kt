@@ -7,7 +7,9 @@ import android.os.BatteryManager
 /**
  * How many tracks the library analysis works on at once, on this device, right now.
  *
- * One, unless the phone is charging (or the person pressed "measure now"). Then as many as the
+ * One, unless the phone is charging with Wander off screen (or the person pressed "measure now").
+ * Charging alone is not enough: a phone plugged into a car or a computer is often in use, and
+ * four lanes of decode and inference then starve the screen. Then as many as the
  * device can carry: half its cores — the other half decode, fetch and keep the phone responsive —
  * and no more than its free memory allows, since every lane holds an interpreter of about 120 MB
  * (see [InterpreterPool]) and up to twelve minutes of decoded audio. A low-RAM device stays at one.
@@ -27,11 +29,21 @@ internal object AnalysisLanes {
         val activity = context.getSystemService(ActivityManager::class.java)
         val memory = ActivityManager.MemoryInfo().also { activity?.getMemoryInfo(it) }
         return lanesFor(
-            fast = charging || explicit,
+            fast = isFast(charging = charging, explicit = explicit, onScreen = onScreen()),
             cores = Runtime.getRuntime().availableProcessors(),
             availableBytes = memory.availMem,
             lowRam = activity?.isLowRamDevice ?: true
         )
+    }
+
+    /** Whether the analysis may run wide: asked for by hand, or charging while nobody watches. */
+    fun isFast(charging: Boolean, explicit: Boolean, onScreen: Boolean): Boolean =
+        explicit || (charging && !onScreen)
+
+    /** Whether this process has a visible activity; a foreground service alone does not count. */
+    private fun onScreen(): Boolean {
+        val state = ActivityManager.RunningAppProcessInfo().also(ActivityManager::getMyMemoryState)
+        return state.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE
     }
 
     /**
