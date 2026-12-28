@@ -81,16 +81,16 @@ internal fun ArtistSkeleton(contentPadding: PaddingValues, modifier: Modifier = 
 }
 
 /**
- * Matches `ArtistHero` exactly — same portrait aspect, same connected row of actions —
+ * Matches `ArtistHero` exactly — same portrait, same connected row of actions —
  * so the hero is the one part of the page that does not move at all when the real data arrives.
  */
 @Composable
 private fun HeroSkeleton() {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        ImmersiveHeroSkeleton(aspect = PortraitAspect)
+        ImmersiveHeroSkeleton()
         HeroConnectedSkeleton(count = ARTIST_ACTION_COUNT)
     }
 }
 
-/** Play, radio, shuffle, follow and share: what an artist page shows once it has loaded. */
-private const val ARTIST_ACTION_COUNT = 5
+/** Play, radio, follow and the rest: what an artist page shows once it has loaded. */
+private const val ARTIST_ACTION_COUNT = 4

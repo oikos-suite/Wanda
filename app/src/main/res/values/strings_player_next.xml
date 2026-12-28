@@ -3,7 +3,6 @@
     <!-- Now Playing: short label in front of the next song's name, in the bar at the foot of the player that opens the queue. -->
     <string name="player_next_up_label">Next</string>
     <!-- Now Playing: the next song in the queue bar; %1$s is the song title, %2$s its artist. -->
-    <string name="player_next_up_track">%1$s · %2$s</string>
     <!-- Now Playing: spoken description of the queue bar; %1$s is the next song title, %2$s its artist. -->
     <string name="player_next_up_description">Open queue. Next: %1$s by %2$s</string>
     <!-- Now Playing: spoken description of the queue bar when the next song has no artist; %1$s is its title. -->
@@ -24,4 +23,7 @@
     <string name="lens_finer">%1$d× finer</string>
     <!-- Beside the time a finger has the seek bar at, where nothing is sung in a song with lyrics. -->
     <string name="lens_no_words">No words here</string>
+    <!-- Over the player's cover: the album the song is from, which a tap opens. -->
+    <!-- What a tap on the song beside its small cover does, for a screen reader. -->
+    <string name="player_show_cover">Show the cover</string>
 </resources>

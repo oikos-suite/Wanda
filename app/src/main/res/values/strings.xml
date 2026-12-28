@@ -32,9 +32,6 @@
     <string name="menu_radio">Radio</string>
     <string name="track_info_artist">Artist</string>
     <string name="track_info_album">Album</string>
-    <string name="hero_overline_album">Album</string>
-    <string name="hero_overline_playlist">Playlist</string>
-    <string name="hero_overline_artist">Artist</string>
     <string name="track_info_duration">Duration</string>
     <string name="track_info_track">Track</string>
     <string name="track_info_year">Year</string>
@@ -378,7 +375,6 @@
     <string name="shared_playlist_access_editor">You can edit</string>
     <string name="shared_playlist_access_contributor">You can add tracks</string>
     <string name="shared_playlist_access_viewer">View only</string>
-    <string name="library_playlists_add">Add</string>
     <string name="library_playlists_shared">Shared with me</string>
     <string name="shared_with_me_by">by \@%1$s</string>
     <string name="shared_with_me_in_library">In your library</string>
@@ -474,7 +470,6 @@
 
     <!-- Library -->
     <string name="library_albums_appear_once_connected_source">Albums appear once a connected source has been browsed at least once.</string>
-    <string name="library_all_albums">All albums</string>
     <string name="library_everything_play_turns_up_here">Everything you play turns up here, newest first.</string>
     <string name="library_history">History</string>
     <string name="library_listening_history">Listening history</string>
@@ -482,7 +477,6 @@
     <string name="library_no_playlists">No playlists</string>
     <string name="library_nothing_played_yet">Nothing played yet</string>
     <string name="library_playlists_from_sources_imported_playlists">Playlists from your sources and imported playlists appear here.</string>
-    <string name="library_recent">Recent</string>
     <string name="library_shuffle_all">Shuffle all</string>
 
     <!-- Sign-in -->
@@ -512,7 +506,6 @@
 
     <!-- Player and Now Playing -->
     <string name="player_applies_every_source_default">Applies to every source by default</string>
-    <string name="player_close_lyrics">Close lyrics</string>
     <string name="player_currently_playing">Currently playing</string>
     <string name="player_device">On this device</string>
     <string name="player_looking_other_sources">Looking on your other sources…</string>
@@ -573,7 +566,6 @@
     <string name="settings_agro_privacy_relay">Agro Privacy Relay</string>
     <string name="settings_oikos">Oikos</string>
     <string name="settings_archive_server">Archive to server</string>
-    <string name="settings_back_settings">Back to settings</string>
     <string name="settings_check_again">Check again</string>
     <string name="settings_check_updates_launch">Check for updates on launch</string>
     <string name="settings_checks_every_few_hours_wi">Notifies you when a followed artist releases something new. Checks every few hours on Wi-Fi.</string>
@@ -713,6 +705,8 @@
     <string name="settings_use_default">Use default</string>
     <string name="settings_use_wallpaper_palette_android_12">Use the wallpaper palette (Android 12+)</string>
     <string name="settings_username_appears_when_someone_searches">Your username appears when someone searches for it. Off means only people you have already added can see you at all.</string>
+    <!-- The foot of the settings: the app's name and its version. -->
+    <string name="settings_app_version">Wanda %1$s</string>
     <string name="settings_version">Version</string>
     <string name="settings_update_tap_to_check">%1$s · Tap to check for updates</string>
     <string name="settings_update_checking">%1$s · Checking for updates…</string>
@@ -851,8 +845,6 @@
 
     <!-- Strings that take values at runtime -->
     <string name="artist_nothing_by">Nothing by %1$s</string>
-    <string name="common_container">%1$sContainer</string>
-    <string name="common_content">%1$sContent</string>
     <string name="common_listening_along_with">Listening along with %1$s</string>
     <string name="common_play_from">Play from %1$s</string>
     <string name="common_send">Send “%1$s”</string>
@@ -869,7 +861,6 @@
     <string name="queue_removed">Removed %1$s</string>
     <string name="player_dismissed">Playback paused</string>
     <string name="queue_reorder">Reorder %1$s</string>
-    <string name="queue_now_playing">Now playing</string>
     <string name="queue_section_up_next">Up next</string>
     <string name="queue_tracks">%1$s of %2$s tracks</string>
     <string name="queue_voted">Voted (%1$s)</string>
@@ -1128,13 +1119,13 @@
     <string name="settings_category_external">External</string>
     <string name="settings_category_privacy">Privacy</string>
     <string name="settings_category_about">About</string>
-    <string name="settings_category_sub_navidrome_youtube_music_local_files">Subsonic, YouTube Music and your local files</string>
-    <string name="settings_category_sub_devices_library_syncing_what_gets">Devices, library syncing and what gets shared</string>
-    <string name="settings_category_sub_change_theme_colours_app">Change the theme and colours of the app</string>
-    <string name="settings_category_sub_offline_mode_downloads_cache">Offline mode, downloads and the cache</string>
-    <string name="settings_category_sub_import_playlists_share_what_are">Import playlists, share what you are playing, and back up</string>
-    <string name="settings_category_sub_incognito_visibility_what_leaves_this">Incognito, visibility and what leaves this device</string>
-    <string name="settings_category_sub_version_updates_duplicates_links">Version, updates, duplicates and links</string>
+    <string name="settings_category_sub_navidrome_youtube_music_local_files">Subsonic, YouTube Music, local files</string>
+    <string name="settings_category_sub_devices_library_syncing_what_gets">Devices, library and what is shared</string>
+    <string name="settings_category_sub_change_theme_colours_app">Theme, colours, Home and bottom bar</string>
+    <string name="settings_category_sub_offline_mode_downloads_cache">Offline mode, downloads and cache</string>
+    <string name="settings_category_sub_import_playlists_share_what_are">Import playlists and back up</string>
+    <string name="settings_category_sub_incognito_visibility_what_leaves_this">Incognito and what leaves this phone</string>
+    <string name="settings_category_sub_version_updates_duplicates_links">Updates, duplicates and links</string>
 
     <!-- Notifications and smart mixes -->
     <string name="notif_measuring_library">Analysing your library</string>
@@ -1480,4 +1471,11 @@
     <string name="notif_friend_answer_failed">Couldn’t answer the friend request.</string>
     <!-- Stands in for the name of the device a session can be picked up from, when it has none. -->
     <string name="handoff_unnamed_device">another device</string>
+    <!-- Over the name of the album Home opens on: paused or closed, then playing. -->
+    <string name="home_lead_resume">Pick up where you left off</string>
+    <!-- How much of a song is left, after its name: "Cherry Blossom, 2:06 left". -->
+    <string name="home_lead_left">%1$s left</string>
+    <string name="home_lead_playing">Playing now</string>
+    <!-- Reads out the button that chooses a source and rearranges Home's shelves. -->
+    <string name="home_sources_and_shelves">Sources and shelves</string>
 </resources>

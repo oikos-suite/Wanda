@@ -10,6 +10,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.wander.android.ui.components.MorphingActionButton
+import com.wander.android.ui.theme.sectionTitle
 
 /**
  * A heading in the artist list, with its optional "Show all" / "See all". The action morphs rather
@@ -32,7 +33,7 @@ internal fun ArtistSectionTitle(
     ) {
         Text(
             text = text,
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.sectionTitle,
             modifier = Modifier.weight(1f)
         )
         if (action != null || isBusy) {

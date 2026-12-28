@@ -181,7 +181,7 @@ private fun DockIconButton(
             }
         },
         animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-        label = stringResource(R.string.common_container, label)
+        label = "${label}Container"
     )
     val content by animateColorAsState(
         targetValue = if (selected) {
@@ -190,7 +190,7 @@ private fun DockIconButton(
             MaterialTheme.colorScheme.onSurfaceVariant
         },
         animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-        label = stringResource(R.string.common_content, label)
+        label = "${label}Content"
     )
 
     // A Box of the button's own size, so the shortcuts anchor to the button rather than the row.

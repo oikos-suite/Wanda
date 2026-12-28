@@ -43,7 +43,7 @@ internal enum class EpisodePanel { CHAPTERS, TRANSCRIPT }
 /** The chapter list and the transcript of the playing episode, each a sheet that seeks on tap. */
 @Composable
 internal fun EpisodePanels(
-    panel: EpisodePanel?,
+    panel: EpisodePanel,
     extras: EpisodeExtrasEntity?,
     playerConnection: PlayerConnection,
     onDismiss: () -> Unit,
@@ -57,7 +57,6 @@ internal fun EpisodePanels(
         EpisodePanel.TRANSCRIPT -> extras.transcriptUrl?.let { url ->
             TranscriptSheet(url, extras.transcriptMime, playerConnection, viewModel, onDismiss)
         }
-        null -> Unit
     }
 }
 

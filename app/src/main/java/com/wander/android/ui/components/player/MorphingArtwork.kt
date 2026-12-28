@@ -1,20 +1,24 @@
 package com.wander.android.ui.components.player
 
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import com.wander.android.ui.screens.player.face.cornerCover
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -65,7 +69,8 @@ internal val PeekGap = 72.dp
  * covers waiting either side of it.
  *
  * Composed once; only its geometry changes, inside deferred `layout` lambdas, so dragging the
- * sheet or swiping the cover neither recomposes it nor re-requests the image.
+ * sheet, swiping the cover or sending it to the corner neither recomposes it nor re-requests the
+ * image. Where it is on its way is [travel]'s to say.
  *
  * The neighbours are composed only while a swipe is in flight ([TrackSwipeState.isSwiping], which
  * flips twice per gesture rather than every frame) and are faded out entirely while the player is
@@ -76,16 +81,13 @@ internal fun MorphingArtwork(
     url: String?,
     contentDescription: String?,
     anchors: PlayerArtworkAnchors,
-    progress: () -> Float,
-    rawProgress: () -> Float,
+    travel: CoverTravel,
     swipe: TrackSwipeState,
-    previousUrl: String?,
-    nextUrl: String?,
-    canPrevious: Boolean = true,
-    canNext: Boolean = true,
+    neighbours: CoverNeighbours,
     modifier: Modifier = Modifier,
     alpha: () -> Float = { 1f },
-    carouselEnabled: Boolean = true,
+    /** The picture fills the whole screen rather than fading into the page under it. */
+    fill: Boolean = false,
     isPlaying: Boolean = true,
     /** Drawn over the cover inside its shape, so it travels and shrinks with it — the video clip. */
     overlay: @Composable () -> Unit = {}
@@ -109,22 +111,13 @@ internal fun MorphingArtwork(
     // measurable exactly once on every path. Bailing out inside it threw as soon as a track
     // started playing.
     val mini = anchors.miniBounds ?: return
+    val insets = WindowInsets.safeDrawing
+    val place: Density.() -> Rect = { travel.rect(mini, anchors.fullBounds, cornerCover(insets)) }
 
-    val showPeeks = swipe.isSwiping || (carouselEnabled && rawProgress() > 0.8f)
-    if (showPeeks) {
+    if (swipe.isSwiping || (neighbours.waitInSight && travel.raw() > 0.8f)) {
         // Drawn before the current cover so it stays on top as the neighbours slide under it.
-        if (canPrevious) {
-            PeekArtwork(
-                previousUrl, anchors, mini, progress, rawProgress, swipe,
-                side = -1, carouselEnabled = carouselEnabled
-            )
-        }
-        if (canNext) {
-            PeekArtwork(
-                nextUrl, anchors, mini, progress, rawProgress, swipe,
-                side = 1, carouselEnabled = carouselEnabled
-            )
-        }
+        neighbours.previousUrl?.let { PeekArtwork(it, place, travel, swipe, side = -1, neighbours.waitInSight) }
+        neighbours.nextUrl?.let { PeekArtwork(it, place, travel, swipe, side = 1, neighbours.waitInSight) }
     }
 
     Box(
@@ -135,51 +128,51 @@ internal fun MorphingArtwork(
         // the sliver where the two happened to overlap, which is the "top half of the cover"
         // effect. Inside, the layer is the placeable itself and travels with it.
         modifier = modifier
-            .placeCover(anchors, mini, rawProgress, swipe)
+            .placeCover(place, swipe)
             .graphicsLayer {
                 this.alpha = alpha()
-                val settle = lerpFloat(pauseScale, 1f, progress().coerceIn(0f, 1f))
+                val settle = lerpFloat(pauseScale, 1f, travel.progress().coerceIn(0f, 1f))
                 scaleX = settle
                 scaleY = settle
-                if (carouselEnabled && progress() > 0.8f) tiltWithSwipe(swipe)
+                if (neighbours.waitInSight && travel.progress() > 0.8f) tiltWithSwipe(swipe)
             }
+            .fadesIntoPage(whole = fill) { travel.fade }
+            .clip(travel.shape)
     ) {
-        MorphingCoverContent(
+        PlayerPicture(
             // While a skip is settling this is the cover the gesture already put in the slot;
             // see [TrackSwipeState.pendingArtworkUrl].
             url = swipe.pendingArtworkUrl ?: url,
             contentDescription = contentDescription,
-            progress = progress,
-            playingZoom = { playingZoom },
+            zoom = { lerpFloat(1f, playingZoom, travel.progress().coerceIn(0f, 1f) * (1f - travel.away)) },
+            modifier = Modifier.fillMaxSize(),
             overlay = overlay
         )
     }
 }
 
-/**
- * Sizes and places the cover at [currentRect], shifted by the live swipe. Every path measures
- * exactly once, as a `layout` block must.
- */
-private fun Modifier.placeCover(
-    anchors: PlayerArtworkAnchors,
-    mini: Rect,
-    rawProgress: () -> Float,
-    swipe: TrackSwipeState
-): Modifier = layout { measurable, _ ->
-    val rect = anchors.currentRect(mini, rawProgress)
-    val width = rect.width.roundToInt().coerceAtLeast(0)
-    val height = rect.height.roundToInt().coerceAtLeast(0)
-    val placeable = measurable.measure(Constraints.fixed(width, height))
-    // The pitch the neighbours are spaced by, published so a committed swipe carries this cover
-    // off by exactly one slot instead of an arbitrary distance.
-    swipe.stepPx = rect.width + PeekGap.toPx()
-    layout(width, height) {
-        placeable.place(
-            x = (rect.left + swipe.shift).roundToInt(),
-            y = rect.top.roundToInt()
-        )
+/** The covers either side of the playing one; null where a swipe that way has nothing to land on. */
+internal class CoverNeighbours(
+    val previousUrl: String?,
+    val nextUrl: String?,
+    /** They stand a little in sight beside the cover, as in a carousel, rather than only during a swipe. */
+    val waitInSight: Boolean
+)
+
+/** Sizes and places the cover, shifted by the live swipe. Measures exactly once, as a `layout` must. */
+private fun Modifier.placeCover(place: Density.() -> Rect, swipe: TrackSwipeState): Modifier =
+    layout { measurable, _ ->
+        val rect = place()
+        val width = rect.width.roundToInt().coerceAtLeast(0)
+        val height = rect.height.roundToInt().coerceAtLeast(0)
+        val placeable = measurable.measure(Constraints.fixed(width, height))
+        // The pitch the neighbours are spaced by, published so a committed swipe carries this cover
+        // off by exactly one slot instead of an arbitrary distance.
+        swipe.stepPx = rect.width + PeekGap.toPx()
+        layout(width, height) {
+            placeable.place(x = (rect.left + swipe.shift).roundToInt(), y = rect.top.roundToInt())
+        }
     }
-}
 
 /** Shrinks the open cover and turns it on its vertical axis as a swipe carries it away. */
 private fun GraphicsLayerScope.tiltWithSwipe(swipe: TrackSwipeState) {
@@ -191,20 +184,4 @@ private fun GraphicsLayerScope.tiltWithSwipe(swipe: TrackSwipeState) {
     scaleY *= swipeScale
     rotationY = (-offset / step * 12f).coerceIn(-14f, 14f)
     cameraDistance = 12f * density
-}
-
-/**
- * Where the cover sits right now, between the docked strip and the full player.
- *
- * Until the full player has been measured there is nowhere to travel to, so this stays on the
- * mini rect rather than interpolating towards a placeholder.
- */
-internal fun PlayerArtworkAnchors.currentRect(mini: Rect, progress: () -> Float): Rect {
-    val full = fullBounds ?: return mini
-    val p = progress()
-    // Past 1 the cover is overshooting its resting frame, and the easing curve cannot help: a
-    // cubic bezier easing *throws* outside 0..1. Extrapolate linearly instead, which meets the
-    // eased curve exactly at 1 (easing(1) == 1) and so stays continuous through the handover.
-    val t = if (p > 1f) p else FastOutSlowInEasing.transform(p.coerceIn(0f, 1f))
-    return lerp(mini, full, t)
 }

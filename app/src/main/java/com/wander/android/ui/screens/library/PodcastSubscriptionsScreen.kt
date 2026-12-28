@@ -37,7 +37,6 @@ import com.wander.android.ui.components.SubPageLayout
 import com.wander.android.ui.components.WandaNoticeHost
 import com.wander.android.ui.components.arrives
 import com.wander.android.ui.components.nestedListInset
-import com.wander.android.ui.components.pageGlow
 
 private const val OPML_MIME = "text/x-opml"
 private const val OPML_FILE_NAME = "wanda-podcasts.opml"
@@ -83,7 +82,7 @@ internal fun PodcastSubscriptionsScreen(
     Box(modifier = Modifier.fillMaxSize()) {
         SubPageLayout(
             insets = contentPadding,
-            modifier = Modifier.fillMaxSize().pageGlow(listState),
+            modifier = Modifier.fillMaxSize(),
             header = {
                 PodcastSubscriptionsHeader(subscriptions?.size, busy, callbacks, lifted = listState.canScrollBackward)
                 if (busy) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())

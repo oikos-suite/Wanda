@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
@@ -20,7 +19,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -29,10 +27,10 @@ import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.AddToPlaylistHost
 import com.wander.android.ui.components.ExpressiveRefreshIndicator
 import com.wander.android.ui.components.headerInset
+import com.wander.android.ui.components.newplaylist.NewPlaylistSheet
 import com.wander.android.ui.components.selection.SelectedTrack
 import com.wander.android.ui.components.selection.TrackSelectionBar
 import com.wander.android.ui.components.selection.rememberTrackSelectionState
-import com.wander.android.ui.components.sheetGlow
 import com.wander.android.ui.navigation.InterceptReselect
 
 @Composable
@@ -71,6 +69,17 @@ fun LibraryScreen(
             actionsFor = null
         }
     }
+    var isNaming by remember { mutableStateOf(false) }
+    if (isNaming) {
+        NewPlaylistSheet(
+            onCreated = { id ->
+                viewModel.refreshPlaylists()
+                onOpenPlaylist(id)
+            },
+            onDismiss = { isNaming = false },
+            plainSource = viewModel.newPlaylistSource
+        )
+    }
     val pageActions =
         remember(onOpenAlbum, onOpenArtist, onOpenPlaylist, onOpenImport, onOpenSubscriptions, selection) {
             LibraryPageActions(
@@ -78,6 +87,7 @@ fun LibraryScreen(
                 onOpenArtist = onOpenArtist,
                 onOpenPlaylist = onOpenPlaylist,
                 onOpenImport = onOpenImport,
+                onNewPlaylist = { isNaming = true },
                 onOpenSubscriptions = onOpenSubscriptions,
                 onTrackLongPress = { actionsFor = it },
                 onAlbumLongPress = { albumActionsFor = it },
@@ -86,6 +96,8 @@ fun LibraryScreen(
         }
     val filters by browse.filters.collectAsStateWithLifecycle()
     val source by browse.selectedSource.collectAsStateWithLifecycle()
+    val sorts by browse.sorts.collectAsStateWithLifecycle()
+    val views by browse.views.collectAsStateWithLifecycle()
     val sharedPlaylists: SharedWithMeViewModel = hiltViewModel()
     val followed: FollowedArtistsViewModel = hiltViewModel()
     // A chip that needs a server nobody paired is neither offered nor applied, even if left on.
@@ -128,25 +140,30 @@ fun LibraryScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                // The menus' soft glow behind the title and tabs, which stay put while the lists
-                // under them scroll.
-                .sheetGlow(
-                    container = MaterialTheme.colorScheme.background,
-                    glow = MaterialTheme.colorScheme.primary,
-                    shape = RectangleShape
-                ) { 0f }
                 // Top inset here rather than on the lists, so the title and tabs clear the status bar.
                 .padding(contentPadding.headerInset())
         ) {
-            LibraryTitleRow(onOpenSearch = viewModel::openSearch, onOpenHistory = onOpenHistory)
             val shownTab = tabs.getOrNull(selectedPage)
+            LibraryTitleRow(onOpenHistory = onOpenHistory) {
+                shownTab?.let { LibraryMenu(it, viewModel, browse, onOpenImport) }
+            }
             LibrarySectionChips(tabs, shownTab, viewModel::selectTab)
             LibraryFilterRow(
                 state = shownTab?.let { shown ->
-                    LibraryFilterRowState(shown, offered(shown), filtersIn(shown), browse.availableSources, source)
+                    val on = filtersIn(shown)
+                    LibraryFilterRowState(
+                        shown, offered(shown), on, browse.availableSources, source,
+                        sort = sorts[shown].takeUnless {
+                            LibraryFilter.FOLLOWED in on || views[shown] == LibraryView.MAP
+                        }
+                    )
                 },
-                onToggle = browse::toggleFilter,
-                onSource = browse::selectSource
+                actions = LibraryChipActions(
+                    onToggle = browse::toggleFilter,
+                    onSource = browse::selectSource,
+                    onSort = browse::setSort,
+                    onNewPlaylist = { isNaming = true }.takeIf { viewModel.canCreatePlaylists }
+                )
             )
 
             HorizontalPager(

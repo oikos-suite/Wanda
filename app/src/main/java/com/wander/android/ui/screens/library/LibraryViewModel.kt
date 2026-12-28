@@ -18,8 +18,6 @@ import com.wander.android.data.sources.ShareTarget
 import com.wander.android.data.sources.local.LocalMusicSource
 import com.wander.android.ui.components.AddToPlaylistController
 import com.wander.android.ui.navigation.NavLayoutStore
-import com.wander.android.ui.navigation.ShellRequest
-import com.wander.android.ui.navigation.ShellRequests
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -42,7 +40,6 @@ class LibraryViewModel @Inject constructor(
     navLayout: NavLayoutStore,
     private val savedState: SavedStateHandle,
     private val browsePrefs: LibraryBrowsePrefs,
-    private val shellRequests: ShellRequests,
     private val jumps: LibraryJumps
 ) : ViewModel() {
 
@@ -134,12 +131,6 @@ class LibraryViewModel @Inject constructor(
             if (musicRepository.importMissingAlbumTracks() == 0) return
         }
     }
-
-    /**
-     * The header's search button: puts the cursor in the dock's search field, which opens search
-     * over the Library — the same request a launcher shortcut makes, see `ShellRequests`.
-     */
-    fun openSearch() = shellRequests.request(ShellRequest.FOCUS_SEARCH)
 
     fun selectTab(tab: LibraryTab) {
         if (tab == this.tab.value) return

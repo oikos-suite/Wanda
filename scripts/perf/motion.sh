@@ -53,7 +53,7 @@ timed() {
 }
 tap_at() { adb shell input tap "$1" "$2"; }
 fling() { adb shell input swipe $((w / 2)) $((h * 7 / 10)) $((w / 2)) $((h / 4)) 120; }
-# Back down the page, which also brings the dock back.
+# Back down the page.
 unfling() { adb shell input swipe $((w / 2)) $((h / 3)) $((w / 2)) $((h * 3 / 4)) 120; sleep 1; }
 back_swipe() { adb shell input swipe 2 $((h / 2)) $((w / 2)) $((h / 2)) 160; }
 where() { ui where "$@" 2> /dev/null; }
@@ -196,6 +196,7 @@ turn() {
     log "fresh: $(state)"
     pass=fresh; journeys
   fi
+  [[ "$passes" == *profiled* ]] || return 0
   # Its own profile alone, without what the journeys above have just taught Android about it.
   adb shell am force-stop "$pkg"
   adb shell pm art clear-app-profiles "$pkg"

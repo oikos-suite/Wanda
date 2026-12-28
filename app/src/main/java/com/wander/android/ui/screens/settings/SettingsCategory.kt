@@ -21,8 +21,8 @@ import com.wander.android.R
  * with a picture and a sentence, so the answer to "where do I turn off scrobbling" is readable from
  * the first screen instead of being behind a swipe.
  *
- * [tone] is the page's own colour in the Oikos design system's settings tones: its tile's icon
- * square on the hub, and the glow at the top of its page. Fixed pastels rather than `colorScheme`
+ * [tone] is the page's own colour in the Oikos design system's settings tones: its icon's square on
+ * the hub. Fixed pastels rather than `colorScheme`
  * roles on purpose — the point is that the pages are told apart at a glance, and seven shades of
  * the wallpaper's primary would not do that. Glyphs on a tone are [ToneInk], legible on every tone
  * in both themes.

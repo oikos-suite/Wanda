@@ -93,5 +93,7 @@ internal class LibraryFilterRowState(
     val offered: List<LibraryFilter>,
     val on: Set<LibraryFilter>,
     val sources: List<SourceType>,
-    val source: SourceType?
+    val source: SourceType?,
+    /** Null where the list shown has no order to choose, such as the artists followed. */
+    val sort: LibrarySort?
 )

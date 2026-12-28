@@ -35,7 +35,6 @@ import com.wander.android.ui.components.MenuAction
 import com.wander.android.ui.components.PulledPageBack
 import com.wander.android.ui.components.glass
 import com.wander.android.ui.components.glassSource
-import com.wander.android.ui.components.pageGlow
 import com.wander.android.ui.components.rememberHaptics
 import com.wander.android.ui.components.rememberPageGlass
 import com.wander.android.ui.components.rememberPagePull
@@ -77,7 +76,7 @@ internal fun HistoryStage(
     val tiles = rememberCoverTiles(log, state.shownMonth)
     PulledPageBack(mover)
 
-    BoxWithConstraints(Modifier.fillMaxSize().pageGlow(rememberLazyListState()).padding(start = start)) {
+    BoxWithConstraints(Modifier.fillMaxSize().padding(start = start)) {
         val geometry = remember(maxWidth, maxHeight, inset, bottom, firstDay) {
             CalendarGeometry(maxWidth.value, maxHeight.value, (inset + BarHeight + 8.dp).value, bottom.value, firstDay)
         }
@@ -175,7 +174,7 @@ private fun BoxScope.BarGround(state: HistoryZoom, list: LazyListState, height: 
             if (glass == null) {
                 Modifier.graphicsLayer { alpha = lift() }.background(colour)
             } else {
-                Modifier.glass(glass, colour, lift)
+                Modifier.glass(glass, colour, alpha = lift)
             }
         )
     )

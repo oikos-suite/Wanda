@@ -42,7 +42,7 @@ fun SettingsSection(title: String, modifier: Modifier = Modifier) {
 
 /**
  * A setting row's glyph, on a plain tonal circle — discreet rather than the settings hub's own
- * per-page tone ([SettingsCategoryTile]): one setting has no colour of its own to give
+ * per-page tone ([SettingsCategoryRow]): one setting has no colour of its own to give
  * it, so every row has the same neutral circle and the theme's primary glyph, as the menus' link
  * rows do, rather than a colour invented per icon. Still a real circle behind it, not a bare
  * floating glyph, so a page of a dozen rows reads as a column of distinct controls instead of a

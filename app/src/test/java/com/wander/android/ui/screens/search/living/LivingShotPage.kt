@@ -33,6 +33,7 @@ import com.wander.android.ui.components.albumArtKey
 import com.wander.android.ui.components.selection.RowSwipeActions
 import com.wander.android.ui.components.selection.TrackSwipeSteps
 import com.wander.android.ui.screens.library.AlbumCard
+import com.wander.android.ui.screens.search.SearchHeading
 import com.wander.android.ui.theme.WanderTheme
 
 /** A library of covers and what they become as [query] is typed; the field itself stands in. */
@@ -53,7 +54,8 @@ internal fun LivingShotPage(query: () -> String, dark: Boolean) {
                             answer = remember(typed) { shotAnswer(typed) },
                             spots = spots,
                             calls = ShotCalls,
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+                            modifier = Modifier.fillMaxWidth(),
+                            heading = { SearchHeading("Titres", link = "Voir les 14") }
                         )
                     }
                 }
@@ -63,7 +65,7 @@ internal fun LivingShotPage(query: () -> String, dark: Boolean) {
     }
 }
 
-private val ShotCalls = LivingCalls(
+internal val ShotCalls = LivingCalls(
     onOpen = {},
     onPlay = {},
     onMore = {},

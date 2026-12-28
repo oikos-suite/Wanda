@@ -31,6 +31,7 @@ fun NavGraphBuilder.wanderNavGraph(
             HomeScreen(
                 contentPadding = contentPadding,
                 onOpenArtist = { name, id -> navController.navigateSettled(Routes.artist(name, id)) },
+                onOpenAlbum = { navController.navigateSettled(Routes.album(it)) },
                 onOpenSettings = { navController.navigateSettled(Routes.SETTINGS) }
             )
         }

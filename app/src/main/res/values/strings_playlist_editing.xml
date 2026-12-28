@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The playlist page's overflow menu, at the end of its collapsing bar. -->
-    <string name="playlist_more_options">More options</string>
     <!-- Opens a dialog to rename the playlist and change its description. -->
     <string name="playlist_edit_details">Edit details</string>
     <string name="playlist_details_name">Name</string>
@@ -19,4 +17,8 @@
     <string name="playlist_filter_hint">Find in playlist</string>
     <!-- %1$s is what was typed into the filter field. -->
     <string name="playlist_filter_no_matches">No songs in this playlist match “%1$s”</string>
+    <!-- Lets the playlist's rows be dragged, from the page's menu. -->
+    <string name="playlist_reorder_songs">Change the order</string>
+    <string name="playlist_reorder_hint">Drag the songs into place</string>
+    <string name="playlist_reorder_done">Done</string>
 </resources>

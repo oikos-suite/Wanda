@@ -1,18 +1,24 @@
 package com.wander.android.ui.screens.search
 
-import com.wander.android.data.model.SearchKind
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.wander.android.core.playback.PlaybackCoordinator
 import com.wander.android.core.playback.PlayerConnection
 import com.wander.android.data.model.InstantAnswer
+import com.wander.android.data.model.SearchKind
 import com.wander.android.data.model.SourceType
 import com.wander.android.data.model.UnifiedTrack
+import com.wander.android.data.repository.CatalogTrackResolver
+import com.wander.android.data.repository.InstantSearch
+import com.wander.android.data.repository.LibrarySearchIndex
+import com.wander.android.data.repository.LyricSearch
 import com.wander.android.data.repository.MusicRepository
+import com.wander.android.data.repository.PlaylistSearch
 import com.wander.android.data.repository.SearchHistoryRepository
 import com.wander.android.data.repository.SearchQueryHolder
 import com.wander.android.data.repository.ShareRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,18 +27,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import com.wander.android.data.repository.CatalogTrackResolver
-import com.wander.android.data.repository.InstantSearch
-import com.wander.android.data.repository.LibrarySearchIndex
-import com.wander.android.data.repository.LyricSearch
-import com.wander.android.data.repository.PlaylistSearch
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /** One search to run: what was typed, where to look, for what, and which attempt this is. */
 private data class SearchRequest(
@@ -99,15 +101,14 @@ class SearchViewModel @Inject constructor(
                 ?: available.toSet()
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
-    /**
-     * What kind of thing this search is for. Only YouTube Music serves anything but [
-     * SearchKind.TRACKS]; the other backends answer the non-music kinds with nothing rather than
-     * with songs, so the results stay honest to the chip that is selected.
-     */
-    private val _kind = MutableStateFlow(SearchKind.TRACKS)
-    val kind: StateFlow<SearchKind> = _kind.asStateFlow()
+    /** What this search is for, see [SearchFocus]; a kind no source has is answered with nothing. */
+    private val _focus = MutableStateFlow(SearchFocus.ALL)
+    internal val focus: StateFlow<SearchFocus> = _focus.asStateFlow()
 
-    fun selectKind(kind: SearchKind) { _kind.value = kind }
+    /** Only a change of kind is a new search: the parts of the music are all in the same answer. */
+    private val kind = _focus.map { it.kind }.distinctUntilChanged()
+
+    internal fun focusOn(focus: SearchFocus) { _focus.value = focus }
 
     /** Bumped by [retry], so the same query, sources and kind are asked again. */
     private val attempt = MutableStateFlow(0)
@@ -121,10 +122,10 @@ class SearchViewModel @Inject constructor(
     fun clearQuery() = queryHolder.set("")
 
     /** Your own library's best answers, at every letter: they are in memory, so there is nothing to wait for. */
-    val instant: StateFlow<InstantAnswer> = combine(query, selectedSources, _kind, ::Triple)
+    val instant: StateFlow<InstantAnswer> = combine(query, selectedSources, kind, ::Triple)
         .mapLatest { (text, sources, kind) ->
             val answers = text.isNotBlank() && kind == SearchKind.TRACKS
-            InstantAnswer(text, if (answers) instantSearch.best(text, sources) else emptyList())
+            if (answers) instantSearch.best(text, sources) else InstantAnswer(text)
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), InstantAnswer())
 
@@ -137,7 +138,7 @@ class SearchViewModel @Inject constructor(
         // changed what "everything" means without this flow noticing — the results stayed as they
         // were until the next keystroke.
         selectedSources,
-        _kind,
+        kind,
         attempt
     ) { text, sources, kind, tries -> SearchRequest(text, sources, kind, tries) }
         .debounce { request -> if (request.query.isBlank()) 0L else DEBOUNCE_MS }

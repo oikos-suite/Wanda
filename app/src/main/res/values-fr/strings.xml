@@ -31,9 +31,6 @@
     <string name="menu_radio">Radio</string>
     <string name="track_info_artist">Artiste</string>
     <string name="track_info_album">Album</string>
-    <string name="hero_overline_album">Album</string>
-    <string name="hero_overline_playlist">Playlist</string>
-    <string name="hero_overline_artist">Artiste</string>
     <string name="track_info_duration">Durée</string>
     <string name="track_info_track">Titre</string>
     <string name="track_info_year">Année</string>
@@ -364,7 +361,6 @@
     <string name="shared_playlist_access_editor">Vous pouvez la modifier</string>
     <string name="shared_playlist_access_contributor">Vous pouvez ajouter des titres</string>
     <string name="shared_playlist_access_viewer">Lecture seule</string>
-    <string name="library_playlists_add">Ajouter</string>
     <string name="library_playlists_shared">Partagées avec moi</string>
     <string name="shared_with_me_by">par \@%1$s</string>
     <string name="shared_with_me_in_library">Dans votre bibliothèque</string>
@@ -459,7 +455,6 @@
     <string name="importer_paste_link_instead">Coller plutôt un lien</string>
     <!-- Library -->
     <string name="library_albums_appear_once_connected_source">Les albums apparaissent une fois qu’une source connectée a été parcourue.</string>
-    <string name="library_all_albums">Tous les albums</string>
     <string name="library_everything_play_turns_up_here">Tout ce que vous écoutez apparaît ici, le plus récent en premier.</string>
     <string name="library_history">Historique</string>
     <string name="library_listening_history">Historique d’écoute</string>
@@ -467,7 +462,6 @@
     <string name="library_no_playlists">Aucune playlist</string>
     <string name="library_nothing_played_yet">Rien d’écouté pour l’instant</string>
     <string name="library_playlists_from_sources_imported_playlists">Les playlists de vos sources et celles que vous importez apparaissent ici.</string>
-    <string name="library_recent">Récents</string>
     <string name="library_shuffle_all">Tout lire au hasard</string>
     <!-- Sign-in -->
     <string name="login_connect_navidrome">Connecter Subsonic</string>
@@ -494,7 +488,6 @@
     <string name="nav_search_here">Rechercher ici</string>
     <!-- Player and Now Playing -->
     <string name="player_applies_every_source_default">S’applique par défaut à toutes les sources</string>
-    <string name="player_close_lyrics">Fermer les paroles</string>
     <string name="player_currently_playing">En cours de lecture</string>
     <string name="player_device">Sur cet appareil</string>
     <string name="player_looking_other_sources">Recherche dans vos autres sources…</string>
@@ -551,7 +544,6 @@
     <string name="settings_agro_privacy_relay">Relais de confidentialité Agro</string>
     <string name="settings_oikos">Oikos</string>
     <string name="settings_archive_server">Archiver sur le serveur</string>
-    <string name="settings_back_settings">Retour aux paramètres</string>
     <string name="settings_check_again">Vérifier à nouveau</string>
     <string name="settings_check_updates_launch">Vérifier les mises à jour au lancement</string>
     <string name="settings_checks_every_few_hours_wi">Vous prévient quand un artiste suivi sort quelque chose. Vérifie toutes les quelques heures en Wi-Fi.</string>
@@ -691,6 +683,7 @@
     <string name="settings_use_default">Par défaut</string>
     <string name="settings_use_wallpaper_palette_android_12">Utiliser la palette du fond d’écran (Android 12+)</string>
     <string name="settings_username_appears_when_someone_searches">Votre nom d’utilisateur apparaît quand quelqu’un le recherche. Désactivé, seules les personnes déjà ajoutées peuvent vous voir.</string>
+    <string name="settings_app_version">Wanda %1$s</string>
     <string name="settings_version">Version</string>
     <string name="settings_update_tap_to_check">%1$s · Touchez pour chercher une mise à jour</string>
     <string name="settings_update_checking">%1$s · Vérification des mises à jour…</string>
@@ -825,8 +818,6 @@
     <string name="welcome_welcome_wanda">Bienvenue sur Wanda</string>
     <!-- Strings that take values at runtime -->
     <string name="artist_nothing_by">Rien de %1$s</string>
-    <string name="common_container">%1$sConteneur</string>
-    <string name="common_content">%1$sContenu</string>
     <string name="common_listening_along_with">Écoute avec %1$s</string>
     <string name="common_play_from">Lire depuis %1$s</string>
     <string name="common_send">Envoyer « %1$s »</string>
@@ -843,7 +834,6 @@
     <string name="queue_removed">%1$s retiré</string>
     <string name="player_dismissed">Lecture mise en pause</string>
     <string name="queue_reorder">Déplacer %1$s</string>
-    <string name="queue_now_playing">En cours de lecture</string>
     <string name="queue_section_up_next">À suivre</string>
     <string name="queue_tracks">%1$s titres sur %2$s</string>
     <string name="queue_voted">Voté (%1$s)</string>
@@ -1099,13 +1089,13 @@
     <string name="settings_category_external">Services externes</string>
     <string name="settings_category_privacy">Confidentialité</string>
     <string name="settings_category_about">À propos</string>
-    <string name="settings_category_sub_navidrome_youtube_music_local_files">Subsonic, YouTube Music et vos fichiers locaux</string>
-    <string name="settings_category_sub_devices_library_syncing_what_gets">Appareils, synchronisation de la bibliothèque et ce qui est partagé</string>
-    <string name="settings_category_sub_change_theme_colours_app">Le thème et les couleurs de l’app</string>
-    <string name="settings_category_sub_offline_mode_downloads_cache">Mode hors ligne, téléchargements et cache</string>
-    <string name="settings_category_sub_import_playlists_share_what_are">Importer des playlists, partager ce que vous écoutez et sauvegarder</string>
-    <string name="settings_category_sub_incognito_visibility_what_leaves_this">Incognito, visibilité et ce qui quitte cet appareil</string>
-    <string name="settings_category_sub_version_updates_duplicates_links">Version, mises à jour, doublons et liens</string>
+    <string name="settings_category_sub_navidrome_youtube_music_local_files">Subsonic, YouTube Music, fichiers</string>
+    <string name="settings_category_sub_devices_library_syncing_what_gets">Appareils, bibliothèque et partage</string>
+    <string name="settings_category_sub_change_theme_colours_app">Thème, couleurs, accueil et barre</string>
+    <string name="settings_category_sub_offline_mode_downloads_cache">Hors ligne, téléchargements et cache</string>
+    <string name="settings_category_sub_import_playlists_share_what_are">Import de playlists et sauvegarde</string>
+    <string name="settings_category_sub_incognito_visibility_what_leaves_this">Incognito et ce qui quitte ce téléphone</string>
+    <string name="settings_category_sub_version_updates_duplicates_links">Mises à jour, doublons et liens</string>
     <!-- Notifications and smart mixes -->
     <string name="notif_measuring_library">Analyse de votre bibliothèque</string>
     <string name="notif_downloading_music">Téléchargement de votre musique</string>
@@ -1429,4 +1419,10 @@
     <string name="notif_friend_answer_failed">Impossible de répondre à la demande d’ami.</string>
     <!-- Stands in for the name of the device a session can be picked up from, when it has none. -->
     <string name="handoff_unnamed_device">un autre appareil</string>
+    <!-- Over the name of the album Home opens on: paused or closed, then playing. -->
+    <string name="home_lead_resume">Reprenez où vous en étiez</string>
+    <string name="home_lead_left">encore %1$s</string>
+    <string name="home_lead_playing">En cours de lecture</string>
+    <!-- Reads out the button that chooses a source and rearranges Home's shelves. -->
+    <string name="home_sources_and_shelves">Sources et étagères</string>
 </resources>

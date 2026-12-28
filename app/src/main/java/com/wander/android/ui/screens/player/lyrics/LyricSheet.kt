@@ -1,10 +1,17 @@
 package com.wander.android.ui.screens.player.lyrics
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
+import com.wander.android.R
 import com.wander.android.data.model.LyricLine
 import com.wander.android.data.model.LyricWord
 import com.wander.android.data.repository.LrcParser
@@ -69,6 +76,17 @@ internal class LyricSheet(
         /** How many lines each side of the playhead can be on screen. */
         const val REACH = 7f
         private const val EDGE_GIVE = 0.3f
+    }
+}
+
+/** [lines] laid out [width] pixels wide. */
+@Composable
+internal fun rememberLyricSheet(lines: List<LyricLine>, style: TextStyle, width: Int, gap: Dp): LyricSheet {
+    val measurer = rememberTextMeasurer(cacheSize = 0)
+    val rest = stringResource(R.string.lyrics_rest)
+    val density = LocalDensity.current
+    return remember(lines, measurer, style, rest, density, width, gap) {
+        LyricSheet(lines, measurer, style, width, with(density) { gap.toPx() }, rest)
     }
 }
 

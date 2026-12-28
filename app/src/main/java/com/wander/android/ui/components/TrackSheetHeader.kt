@@ -101,8 +101,7 @@ internal fun SheetHeader(
 @Composable
 internal fun SheetLikeButton(
     like: SheetLike,
-    modifier: Modifier = Modifier,
-    offContainer: Color = MaterialTheme.colorScheme.surfaceContainerHigh
+    modifier: Modifier = Modifier
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -114,7 +113,7 @@ internal fun SheetLikeButton(
     )
     val effects = MaterialTheme.motionScheme.defaultEffectsSpec<Color>()
     val container by animateColorAsState(
-        if (like.liked) scheme.primaryContainer else offContainer,
+        if (like.liked) scheme.primaryContainer else scheme.surfaceContainerHigh,
         effects,
         label = "likeContainer"
     )

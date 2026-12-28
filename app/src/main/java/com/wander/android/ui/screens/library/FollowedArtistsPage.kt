@@ -28,15 +28,14 @@ import com.wander.android.ui.components.arrives
 import com.wander.android.ui.components.nestedListInset
 
 /**
- * Artists with Followed on: every artist this account follows, as round portraits, under the
- * [header] the other lists have, handed how many there are once they are known.
+ * Artists with Followed on: every artist this account follows, as round portraits, under
+ * how many there are once they are known.
  */
 @Composable
 internal fun FollowedArtistsPage(
     contentPadding: PaddingValues,
     onOpenArtist: (String, String?) -> Unit,
-    viewModel: FollowedArtistsViewModel = hiltViewModel(),
-    header: @Composable (count: String?) -> Unit
+    viewModel: FollowedArtistsViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     // Each time the page is composed: coming back from an artist page after a follow lands here.
@@ -44,7 +43,7 @@ internal fun FollowedArtistsPage(
 
     Column(modifier = Modifier.fillMaxSize()) {
         val loaded = state as? FollowedArtistsState.Loaded
-        header(loaded?.let { followedSummary(it) })
+        LibraryListNote(loaded?.let { followedSummary(it) })
         ContentSwap(state, kind = { it.javaClass }) { shown ->
             FollowedArtists(
                 state = shown,

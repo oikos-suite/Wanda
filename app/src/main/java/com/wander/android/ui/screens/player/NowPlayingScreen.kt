@@ -1,253 +1,182 @@
 package com.wander.android.ui.screens.player
 
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.wander.android.core.playback.PlaybackState
 import com.wander.android.core.playback.PlayerConnection
-import com.wander.android.core.playback.SleepTimerState
-import com.wander.android.data.repository.artistIdFor
-import com.wander.android.ui.components.AddToPlaylistHost
-import com.wander.android.ui.screens.player.lyrics.PlayerLyrics
-import com.wander.android.ui.screens.player.lyrics.rememberLyricsOpening
-import com.wander.android.ui.screens.social.JamViewModel
-import com.wander.android.ui.theme.CoverTintedTheme
-import com.wander.android.ui.theme.LocalDarkTheme
-import com.wander.android.ui.theme.rememberCoverLights
-import com.wander.android.ui.theme.rememberCoverSeedColor
+import com.wander.android.core.playback.orderedIndices
+import com.wander.android.core.playback.playPosition
+import com.wander.android.data.model.LyricsSyncType
+import com.wander.android.data.model.UnifiedTrack
+import com.wander.android.data.model.syncType
+import com.wander.android.ui.components.LitStatusBar
+import com.wander.android.ui.screens.player.face.FaceControls
+import com.wander.android.ui.screens.player.face.FaceHeader
+import com.wander.android.ui.screens.player.face.FaceSlots
+import com.wander.android.ui.screens.player.face.FacesLayout
+import com.wander.android.ui.screens.player.face.PlayerFace
+import com.wander.android.ui.screens.player.face.PlayerFaces
+import com.wander.android.ui.screens.player.face.PlayerSeek
+import com.wander.android.ui.screens.player.face.SeekSong
+import com.wander.android.ui.screens.player.face.lyricsAlpha
+import com.wander.android.ui.screens.player.lens.LensReadout
+import com.wander.android.ui.screens.player.lens.LensSong
+import com.wander.android.ui.screens.player.lens.rememberSeekLens
+import com.wander.android.ui.screens.player.lyrics.LyricsFace
+import com.wander.android.ui.screens.player.lyrics.TuneButton
+import com.wander.android.ui.screens.player.lyrics.rememberLyricsReading
+import com.wander.android.ui.screens.player.relief.rememberTrackSound
+import com.wander.android.ui.screens.queue.QueueFace
+
+/** The whole cover's place on the player, which the sheet fills: it draws the one cover there is. */
+internal class CoverPlace(
+    /** Reserves and reports the space. */
+    val slot: @Composable () -> Unit,
+    /** The sheet's drag-to-skip, kept on the artwork it moves. */
+    val skipSwipe: Modifier,
+    /** The cover fills the screen behind everything else instead of ending above the controls. */
+    val fillsScreen: Boolean,
+    /** A queue index whose name to show ahead of the player; see `PlayerCoverCarousel`. */
+    val previewIndex: Int?
+)
+
+/** Where the player leads. */
+internal class PlayerWays(
+    val onOpenQueue: () -> Unit,
+    /** Collapses the player sheet back to the docked strip. */
+    val onMinimize: () -> Unit,
+    val onOpenArtist: (String, String?) -> Unit,
+    val onOpenAlbum: (String) -> Unit,
+    val onOpenJam: () -> Unit
+)
 
 /**
- * The Now Playing screen: state collection, the dialogs/sheets that float over it, and the cover
- * tint — then hands the actual layout to [CoverLedPlayerLayout], which used to live inline here
- * before this file crossed 800 lines.
+ * The full player over its cover: what each of its [faces] shows, over one set of controls.
  *
- * @param artworkSlot fills the cover-art area. By default the screen draws its own artwork; the
- *   player sheet passes a slot that only reserves and reports the space, because it draws a single
- *   artwork that travels between here and the docked strip.
- * @param showLyrics whether the player is turned into its lyrics. Hoisted rather than kept here
- *   because the sheet has to know — it pauses the cover's video clip under them — and because
- *   state owned here outlived the screen: collapsing the player disposes this composable but
- *   `rememberSaveable` restored the flag, so the sheet was left hiding a cover nothing would ever
- *   ask it to show again.
- * @param artworkModifier applied to the cover-art area. The sheet passes its shared
- *   drag-to-skip gesture here, keeping the *movement* on the artwork it draws itself — if the box
- *   that reports the artwork bounds moved with the finger, the peeking neighbour covers would be
- *   measured against a frame that is itself sliding.
- * @param onMinimize collapses the player sheet back to the docked strip — the cover's own
- *   button, distinct from the swipe-down gesture which still works everywhere else on the sheet.
+ * @param shown how much of it there is while it opens over the docked strip; read as it draws.
  */
 @Composable
 internal fun NowPlayingScreen(
     playerConnection: PlayerConnection,
-    onOpenQueue: () -> Unit,
+    faces: PlayerFaces,
+    cover: CoverPlace,
+    ways: PlayerWays,
+    shown: () -> Float,
     modifier: Modifier = Modifier,
-    onOpenArtist: ((String, String?) -> Unit)? = null,
-    onOpenAlbum: ((String) -> Unit)? = null,
-    onOpenJam: () -> Unit = {},
-    onMinimize: () -> Unit = {},
-    contentAlpha: () -> Float = { 1f },
-    /**
-     * Alpha for the lyrics pill riding the cover. Separate from [contentAlpha] because the cover it
-     * sits on is drawn by the sheet, not by this layout, and it has to leave before the cover does.
-     */
-    overlayAlpha: () -> Float = contentAlpha,
-    artworkSlot: (@Composable (url: String?, contentDescription: String) -> Unit)? = null,
-    artworkModifier: Modifier = Modifier,
-    showLyrics: Boolean = false,
-    onToggleLyrics: () -> Unit = {},
-    immersivePlayer: Boolean = false,
-    /** A queue index whose title and artist to show ahead of the player; see `PlayerCoverCarousel`. */
-    previewIndex: Int? = null,
     viewModel: NowPlayingViewModel = hiltViewModel()
 ) {
     val state by playerConnection.state.collectAsStateWithLifecycle()
-    val lyrics by viewModel.lyrics.collectAsStateWithLifecycle()
-    val likedTrackIds by viewModel.likedTrackIds.collectAsStateWithLifecycle()
-    var showSourcePicker by remember { mutableStateOf(false) }
-    var showAudioTrackPicker by remember { mutableStateOf(false) }
-    val renditions by viewModel.renditions.collectAsStateWithLifecycle()
-    val isFindingRenditions by viewModel.isFindingRenditions.collectAsStateWithLifecycle()
-    val jam by viewModel.jam.collectAsStateWithLifecycle()
-    val isCoverArtThemeEnabled by viewModel.isCoverArtThemeEnabled.collectAsStateWithLifecycle()
-    val letterByLetterLyrics by viewModel.isLetterByLetterLyricsEnabled.collectAsStateWithLifecycle()
-    val track = state.currentTrack
-    val isDebugMode by viewModel.isDebugMode.collectAsStateWithLifecycle()
-    val streamDebug by viewModel.streamDebug.collectAsStateWithLifecycle()
-    val mediaToggle by viewModel.mediaToggle.collectAsStateWithLifecycle()
     // Composed only while the full player is out: lets the toggle look for the other form.
     DisposableEffect(viewModel) { viewModel.setPlayerOpen(true); onDispose { viewModel.setPlayerOpen(false) } }
+    val track = state.currentTrack ?: return
 
-    if (track == null) return
+    val isDebugMode by viewModel.isDebugMode.collectAsStateWithLifecycle()
+    if (isDebugMode) {
+        val streamDebug by viewModel.streamDebug.collectAsStateWithLifecycle()
+        PlaybackDebugOverlay(track, streamDebug, state.durationMs)
+    }
+    val dialogs = rememberPlayerDialogs()
+    PlayerDialogHost(
+        dialogs, state, track, playerConnection, viewModel, ways.onOpenQueue, ways.onOpenArtist, ways.onOpenAlbum
+    )
 
-    val extrasViewModel: EpisodeExtrasViewModel = hiltViewModel()
-    val episodeExtras by remember(track.id) { extrasViewModel.extras(track.id) }
-        .collectAsStateWithLifecycle(initialValue = null)
-    var episodePanel by remember { mutableStateOf<EpisodePanel?>(null) }
+    val lyrics by viewModel.lyrics.collectAsStateWithLifecycle()
+    val likedTrackIds by viewModel.likedTrackIds.collectAsStateWithLifecycle()
+    val isLiked = track.id in likedTrackIds
+    val song = titledSong(state, track, cover.previewIndex, ways)
+    val lineAt = rememberScrubLyricLookup(viewModel, track.id)
+    val lens = rememberSeekLens()
+    val sound = rememberTrackSound(viewModel, track, state.durationMs)
+    val lensSong = remember(sound, lineAt, state.durationMs) { LensSong(state.durationMs, sound.refrains, lineAt) }
+    val reading = rememberLyricsReading(lyrics)
+    val wordByWord by viewModel.isLetterByLetterLyricsEnabled.collectAsStateWithLifecycle()
+    val sides = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
 
-    val lyricsOpening = rememberLyricsOpening(showLyrics, onToggleLyrics)
-    if (isDebugMode) PlaybackDebugOverlay(track, streamDebug, state.durationMs)
-
-    // Extract the dominant colour from the cover art and use it to tint the player surface,
-    // if enabled in Settings -> Appearance. Until it arrives or if disabled, base scheme is used.
-    val coverSeed = if (isCoverArtThemeEnabled) rememberCoverSeedColor((state.shownTrack ?: track).artworkUrl) else null
-    val dark = LocalDarkTheme.current
-    val base = MaterialTheme.colorScheme
-
-    CoverTintedTheme(seedColor = coverSeed, base = base, dark = dark, amoled = false) {
-        if (showSourcePicker) {
-            SourcePickerDialog(
-                current = track,
-                renditions = renditions,
-                isSearching = isFindingRenditions,
-                onSelect = { rendition ->
-                    // Read at the moment of the swap, not when the picker opened — the song has been
-                    // playing the whole time the search was running.
-                    viewModel.playFrom(rendition, playerConnection.currentPositionMs() ?: 0L)
-                    showSourcePicker = false
-                    viewModel.clearRenditions()
-                },
-                onDismiss = {
-                    showSourcePicker = false
-                viewModel.clearRenditions()
-                }
-            )
-        }
-
-        if (showAudioTrackPicker) {
-            AudioTrackPickerDialog(
-                audioTracks = state.audioTracks,
-                onSelect = { pickedTrack ->
-                    viewModel.setPreferredAudioLanguage(pickedTrack.language)
-                    showAudioTrackPicker = false
-                },
-                onDismiss = { showAudioTrackPicker = false }
-            )
-        }
-
-        var showSpeedPitch by remember { mutableStateOf(false) }
-        var showMenuDrawer by remember { mutableStateOf(false) }
-        var showSleepTimer by remember { mutableStateOf(false) }
-        val sleepTimerState by viewModel.sleepTimerState.collectAsStateWithLifecycle()
-        val addToPlaylist = AddToPlaylistHost()
-        val jamViewModel: JamViewModel = hiltViewModel()
-        val speedAndPitch by playerConnection.speedAndPitch.collectAsStateWithLifecycle()
-
-        // The menu drawer's "Source" row — the one way to it now the top bar's source chip is gone.
-        val onOpenSourcePicker: (() -> Unit)? = {
-            showSourcePicker = true
-            viewModel.findRenditions(track, state.durationMs)
-        }.takeIf { viewModel.canSwitchSource(track, state.durationMs) }
-
-        if (showMenuDrawer) {
-            NowPlayingMenuDrawer(
-                track = track,
-                isLiked = track.id in likedTrackIds,
-                isRadioMode = state.isRadioMode,
-                queueSize = state.queue.size,
-                canSwitchSource = viewModel.canSwitchSource(track, state.durationMs),
-                canShare = viewModel.canShare(track),
-                canAddToPlaylist = addToPlaylist.canAdd(track),
-                hasMultipleAudioTracks = state.audioTracks.size > 1,
-                isSleepTimerOn = sleepTimerState != SleepTimerState.Off,
-                onOpenSleepTimer = { showSleepTimer = true },
-                onOpenQueue = onOpenQueue,
-                onAddToPlaylist = { addToPlaylist.open(track) },
-                onToggleRadio = playerConnection::toggleRadio,
-                onOpenSpeedPitch = { showSpeedPitch = true },
-                onAddToQueue = { playerConnection.addToQueue(listOf(track)) },
-                onToggleLike = { viewModel.toggleLike(track) },
-                onShare = { viewModel.share(track) }.takeIf { viewModel.canShare(track) },
-                onOpenSourcePicker = onOpenSourcePicker,
-                onOpenAudioTrackPicker = { showAudioTrackPicker = true }.takeIf { state.audioTracks.size > 1 },
-                onOpenChapters = { episodePanel = EpisodePanel.CHAPTERS }.takeIf { episodeExtras?.chaptersUrl != null },
-                onOpenTranscript = {
-                    episodePanel = EpisodePanel.TRANSCRIPT
-                }.takeIf { episodeExtras?.transcriptUrl != null },
-                onOpenArtist = onOpenArtist?.let { open -> { name -> open(name, track.artistIdFor(name)) } },
-                onOpenAlbum = track.albumId?.let { albumId -> onOpenAlbum?.let { open -> { open(albumId) } } },
-                onJamAction = jam?.let { { jamViewModel.suggest(track) } },
-                equalizerIntent = viewModel.equalizerIntent(),
-                onDismiss = { showMenuDrawer = false }
-            )
-        }
-
-        EpisodePanels(
-            panel = episodePanel,
-            extras = episodeExtras,
-            playerConnection = playerConnection,
-            onDismiss = { episodePanel = null }
-        )
-
-        if (showSleepTimer) {
-            SleepTimerSheet(
-                state = sleepTimerState,
-                isEpisode = track.isEpisode,
-                actions = viewModel.sleepTimerActions,
-                onDismiss = { showSleepTimer = false }
-            )
-        }
-
-        if (showSpeedPitch) {
-            SpeedPitchPopup(
-                value = speedAndPitch,
-                onChange = { playerConnection.setSpeedAndPitch(it.speed, it.pitch) },
-                onDismiss = { showSpeedPitch = false }
-            )
-        }
-
-        // Read off the cover while the player is out, so the lyrics open already lit by it.
-        val scheme = MaterialTheme.colorScheme
-        val lights = rememberCoverLights(
-            url = (state.shownTrack ?: track).artworkUrl.takeIf { isCoverArtThemeEnabled },
-            fallback = remember(scheme) {
-                listOf(scheme.primaryContainer, scheme.tertiaryContainer, scheme.primary, scheme.secondaryContainer)
-            }
-        )
-        CoverLedPlayerLayout(
-            immersive = immersivePlayer,
-            playerConnection = playerConnection,
-            viewModel = viewModel,
-            state = state,
-            track = track,
-            previewIndex = previewIndex,
-            isLiked = track.id in likedTrackIds,
-            status = PlayerStatus(
-                jam = jam,
-                mediaToggle = mediaToggle,
-                onSwapMediaType = viewModel::swapMediaType,
-                sleepTimer = sleepTimerState,
-                onOpenJam = onOpenJam
-            ),
-            onOpenArtist = onOpenArtist,
-            onOpenAlbum = onOpenAlbum,
-            onOpenQueue = onOpenQueue,
-            onMinimize = onMinimize,
-            onOpenMenu = { showMenuDrawer = true },
-            lyricsOpening = lyricsOpening,
-            lyrics = {
-                PlayerLyrics(
-                    opening = lyricsOpening,
-                    playerConnection = playerConnection,
-                    state = state,
+    LitStatusBar(!faces.isUp && !isSideways(), shown)
+    FacesLayout(
+        faces = faces,
+        lens = lens,
+        immersive = cover.fillsScreen,
+        shown = shown,
+        modifier = modifier,
+        slots = FaceSlots(
+            cover = {
+                PlayerCover(
                     track = track,
-                    lyrics = lyrics,
-                    wordByWord = letterByLetterLyrics,
-                    lights = lights
+                    isAway = faces.isUp,
+                    isLiked = isLiked,
+                    onLike = viewModel::like,
+                    onOpenLyrics = { faces.show(PlayerFace.LYRICS) },
+                    onOpenSpeedPitch = { dialogs.up = PlayerDialog.SPEED },
+                    skipSwipe = cover.skipSwipe,
+                    slot = cover.slot
                 )
             },
-            onOpenLyrics = onToggleLyrics,
-            onOpenSpeedPitch = { showSpeedPitch = true },
-            contentAlpha = contentAlpha,
-            overlayAlpha = overlayAlpha,
-            artworkModifier = artworkModifier,
-            artworkSlot = artworkSlot,
-            modifier = modifier
+            topBar = {
+                PlayerTopBar(
+                    status = playerStatus(viewModel, ways.onOpenJam),
+                    onMinimize = ways.onMinimize,
+                    onOpenMenu = { dialogs.isMenuUp = true }
+                )
+            },
+            title = { PlayerTitleBlock(song) { PlayerHeart(track, isLiked, viewModel::toggleLike, 28.dp) } },
+            header = {
+                FaceHeader(faces, song.shown, song.position, Modifier.windowInsetsPadding(sides)) {
+                    if (faces.isLyricsShown && lyrics.syncType() != LyricsSyncType.NONE) {
+                        TuneButton(reading, Modifier.graphicsLayer { alpha = faces.lyricsAlpha })
+                    }
+                    PlayerHeart(track, isLiked, viewModel::toggleLike, 24.dp)
+                }
+            },
+            queue = { QueueFace(faces, state, playerConnection, ways.onOpenArtist, ways.onOpenAlbum) },
+            lyrics = {
+                LyricsFace(faces, playerConnection, track, lyrics, reading, wordByWord)
+            },
+            readout = { LensReadout(lens, lensSong, faces.isLyricsShown) },
+            controls = {
+                val calls = remember(playerConnection) { TransportCalls(playerConnection) }
+                FaceControls(faces, lens, state, calls, ways.onOpenQueue) {
+                    PlayerSeek(playerConnection, state, track, SeekSong(lens, sound, lensSong))
+                }
+            }
         )
-    } // end CoverTintedTheme
+    )
+}
+
+/** The cover then has only half of the status bar's width under it. */
+@Composable
+private fun isSideways() = LocalWindowInfo.current.containerSize.let { it.width > it.height }
+
+/** The name the player shows: a radio's current song, or the one a swipe is about to land on. */
+private fun titledSong(state: PlaybackState, track: UnifiedTrack, previewIndex: Int?, ways: PlayerWays): TitledSong {
+    val preview = previewIndex?.let(state.queue::getOrNull)
+    val shown = preview ?: state.shownTrack ?: track
+    val namesArtist = preview?.let { !it.isLive } ?: (!track.isLive || state.liveNowPlaying?.artist != null)
+    return TitledSong(
+        shown = shown,
+        position = if (preview != null) state.orderedIndices.indexOf(previewIndex) else state.playPosition,
+        onOpenArtist = { ways.onOpenArtist(shown.artist, shown.artistId) }.takeIf { namesArtist },
+        onOpenAlbum = shown.albumId?.let { id -> { ways.onOpenAlbum(id) } }
+    )
+}
+
+@Composable
+private fun playerStatus(viewModel: NowPlayingViewModel, onOpenJam: () -> Unit): PlayerStatus {
+    val jam by viewModel.jam.collectAsStateWithLifecycle()
+    val mediaToggle by viewModel.mediaToggle.collectAsStateWithLifecycle()
+    val sleepTimer by viewModel.sleepTimerState.collectAsStateWithLifecycle()
+    return PlayerStatus(jam, mediaToggle, viewModel::swapMediaType, sleepTimer, onOpenJam)
 }

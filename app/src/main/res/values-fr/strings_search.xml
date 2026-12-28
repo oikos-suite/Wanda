@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The search kind toggle above the results: what the search is for. -->
-    <string name="search_kind_music">Musique</string>
     <string name="search_kind_videos">Vidéos</string>
     <string name="search_kind_podcasts">Podcasts</string>
     <!-- The lyric matches section, when it has more than it shows by default. -->
@@ -10,19 +9,10 @@
         <item quantity="one">Tout voir (%1$d)</item>
         <item quantity="other">Tout voir (%1$d)</item>
     </plurals>
-    <string name="search_lyrics_show_fewer">Afficher moins</string>
-    <plurals name="search_lyrics_show_more">
-        <item quantity="one">Afficher %1$d autre résultat dans les paroles</item>
-        <item quantity="other">Afficher %1$d autres résultats dans les paroles</item>
-    </plurals>
     <!-- Section headings in the search results. -->
     <string name="search_section_artists">Artistes</string>
     <string name="search_section_albums">Albums</string>
     <string name="search_section_playlists">Playlists</string>
-    <plurals name="search_playlists_show_more">
-        <item quantity="one">Afficher %1$d autre playlist</item>
-        <item quantity="other">Afficher %1$d autres playlists</item>
-    </plurals>
     <!-- Recent searches, shown while the search field is focused and empty. -->
     <string name="search_recent_title">Recherches récentes</string>
     <string name="search_recent_clear_all">Tout effacer</string>
@@ -43,4 +33,11 @@
     <string name="search_sources_unanswered">Certaines sources n’ont pas répondu : %1$s</string>
     <!-- Under a record's title in the results shown while typing; %1$s is its artist. -->
     <string name="search_instant_album">Album · %1$s</string>
+    <!-- Beside "Songs" or "Albums" in the search's answers: opens all of them. -->
+    <string name="search_all_count">Voir les %1$d</string>
+    <string name="search_sources">Sources de la recherche</string>
+    <plurals name="search_instant_artist">
+        <item quantity="one">Artiste, %1$d titre dans votre bibliothèque</item>
+        <item quantity="other">Artiste, %1$d titres dans votre bibliothèque</item>
+    </plurals>
 </resources>

@@ -54,7 +54,7 @@ internal fun QueueScreen(
             pressed = pressed,
             entries = entries,
             queue = state.queue,
-            // As in the drawer: a move under shuffle would not do what the rows suggest.
+            // As in the player: a move under shuffle would not do what the rows suggest.
             canReorder = !state.orderLocked && !state.isShuffle,
             queueViewModel = queueViewModel,
             addToPlaylist = addToPlaylist,
@@ -103,7 +103,7 @@ internal fun QueueScreen(
                 }
             }
 
-            // Not while following someone: the queue is theirs, and the drawer hides it too.
+            // Not while following someone: the queue is theirs, and the player hides it too.
             if (jam == null && !state.orderLocked && state.queue.isNotEmpty()) {
                 ClearQueueButton(state.queue.size, playerConnection::clearQueue)
             }

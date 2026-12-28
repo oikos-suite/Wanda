@@ -32,7 +32,7 @@ internal fun HeroConnectedRow(
         weights = actions.mapIndexed { index, _ -> if (index == 0) HERO_PRIMARY_WEIGHT else 1f },
         // Only the wide one has room for its word; the rest read their labels aloud.
         text = { action -> if (action === actions.first()) action.label else "" },
-        modifier = modifier.fillMaxWidth().padding(horizontal = HeroRowInset).padding(top = HeroRowTop),
+        modifier = modifier.fillMaxWidth().padding(horizontal = PageInset).padding(top = HeroRowTop),
         trailing = trailing
     )
 }
@@ -45,7 +45,7 @@ internal fun HeroConnectedSkeleton(count: Int, modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.spacedBy(ConnectedGap),
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = HeroRowInset)
+            .padding(horizontal = PageInset)
             .padding(top = HeroRowTop)
             .height(ConnectedSize.HERO.height)
     ) {
@@ -60,10 +60,8 @@ internal fun HeroConnectedSkeleton(count: Int, modifier: Modifier = Modifier) {
     }
 }
 
-/** The same 16 dp inset as the song list below, so the row and the list line up. */
-private val HeroRowInset = 16.dp
 private val HeroRowTop = 20.dp
 private val SkeletonInnerCorner = 8.dp
 
 /** The labelled first action's share of the row against 1 for each icon segment. */
-private const val HERO_PRIMARY_WEIGHT = 2.2f
+private const val HERO_PRIMARY_WEIGHT = 2.9f

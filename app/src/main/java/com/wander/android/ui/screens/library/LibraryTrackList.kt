@@ -29,7 +29,7 @@ import com.wander.android.ui.components.EmptyState
 import com.wander.android.ui.components.ScrollToTopOnReselect
 import com.wander.android.ui.components.SkeletonRow
 import com.wander.android.ui.components.arrives
-import com.wander.android.ui.components.groupedListItem
+import com.wander.android.ui.components.flatListItem
 import com.wander.android.ui.components.nestedListInset
 import com.wander.android.ui.components.selection.SelectedTrack
 import com.wander.android.ui.components.selection.TrackSelectionState
@@ -72,9 +72,7 @@ internal fun TrackList(
         LazyColumn(
             state = listState,
             contentPadding = contentPadding.nestedListInset(),
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(end = if (starts != null) LetterRailGutter else 0.dp)
+            modifier = Modifier.fillMaxSize()
         ) {
             trackItems(
                 tracks = tracks,
@@ -106,6 +104,7 @@ internal fun TrackList(
                     }
                     listState.scrollToItem(index)
                 },
+                isScrollInProgress = { listState.isScrollInProgress },
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(contentPadding.nestedListInset())
@@ -169,7 +168,7 @@ private fun LazyListScope.trackItems(
             modifier = Modifier
                 .animateItem()
                 .arrives(index)
-                .groupedListItem(index, visibleTracks.size)
+                .flatListItem()
         )
     }
     if (hasMore) {

@@ -28,7 +28,7 @@ import com.wander.android.R
  * Synced or static, as the same connected group every other either-or in the app uses.
  *
  * `ButtonGroup` + `toggleableItem` rather than two hand-shaped surfaces: it is what
- * `SourceToggleChips` and the activity filters are built from, and it brings the expressive
+ * the activity filters are built from, and it brings the expressive
  * squash — the checked member widens and its neighbour gives way — which is the animation that
  * was missing. Two Surfaces with a press-scale could imitate the look but never that.
  */

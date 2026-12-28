@@ -5,11 +5,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wander.android.R
 import com.wander.android.data.model.UnifiedAlbum
@@ -18,7 +15,6 @@ import com.wander.android.ui.components.AddToPlaylistController
 import com.wander.android.ui.components.EmptyPage
 import com.wander.android.ui.components.EmptyState
 import com.wander.android.ui.components.nestedListInset
-import com.wander.android.ui.components.newplaylist.NewPlaylistSheet
 import com.wander.android.ui.components.selection.TrackSelectionState
 
 /** What the long-press callbacks and navigation of every Library page lead to. */
@@ -27,6 +23,7 @@ internal class LibraryPageActions(
     val onOpenArtist: (String, String?) -> Unit,
     val onOpenPlaylist: (String) -> Unit,
     val onOpenImport: () -> Unit,
+    val onNewPlaylist: () -> Unit,
     val onOpenSubscriptions: () -> Unit,
     val onTrackLongPress: (UnifiedTrack) -> Unit,
     val onAlbumLongPress: (UnifiedAlbum) -> Unit,
@@ -63,9 +60,7 @@ internal fun LibraryPage(
                 filters, isSyncing, contentPadding, viewModel, browse, actions.onTrackLongPress, actions.selection
             )
         LibraryTab.ARTISTS -> if (LibraryFilter.FOLLOWED in filters) {
-            FollowedArtistsPage(contentPadding, actions.onOpenArtist) { count ->
-                LibraryListHeader(tab, count, browse, sortable = false)
-            }
+            FollowedArtistsPage(contentPadding, actions.onOpenArtist)
         } else {
             LibraryArtistsPage(contentPadding, browse, actions.onOpenArtist)
         }
@@ -74,7 +69,7 @@ internal fun LibraryPage(
     }
 }
 
-/** The Albums section under its count and order, as a list or a grid per its chosen view. */
+/** The Albums section as a list or a grid per its chosen view. */
 @Composable
 private fun AlbumsContent(
     offline: Boolean,
@@ -85,11 +80,6 @@ private fun AlbumsContent(
 ) {
     val albums by browse.albums.collectAsStateWithLifecycle()
     Column(modifier = Modifier.fillMaxSize()) {
-        LibraryListHeader(
-            tab = LibraryTab.ALBUMS,
-            count = pluralStringResource(R.plurals.library_count_albums, albums.size, albums.size),
-            browse = browse
-        )
         if (offline && albums.isEmpty()) {
             EmptyPage(contentPadding.nestedListInset()) {
                 EmptyState(
@@ -111,7 +101,6 @@ private fun Albums(
     browse: LibraryBrowseViewModel,
     actions: LibraryPageActions
 ) {
-    val recentAlbums by browse.recentAlbums.collectAsStateWithLifecycle()
     val albumsError by viewModel.albumsError.collectAsStateWithLifecycle()
     val sorts by browse.sorts.collectAsStateWithLifecycle()
     val views by browse.views.collectAsStateWithLifecycle()
@@ -130,7 +119,6 @@ private fun Albums(
     } else {
         AlbumGrid(
             albums = albums,
-            recentAlbums = recentAlbums,
             contentPadding = contentPadding,
             onOpenAlbum = actions.onOpenAlbum,
             onAlbumLongPress = actions.onAlbumLongPress,
@@ -142,10 +130,7 @@ private fun Albums(
     }
 }
 
-/**
- * The Playlists section: its count and Add button over the playlists from the source picked on
- * the filter row, or the ones friends shared while [shared] is on.
- */
+/** The Playlists section: those of the source picked on the filter row, or with [shared] on, friends'. */
 @Composable
 private fun PlaylistsContent(
     shared: Boolean,
@@ -157,36 +142,15 @@ private fun PlaylistsContent(
 ) {
     val all by viewModel.playlists.collectAsStateWithLifecycle()
     val chosen by browse.sourceFilter.collectAsStateWithLifecycle()
-    val scope = if (shared) PlaylistScope.SHARED else PlaylistScope.YOURS
     val playlists = remember(all, chosen) {
         if (chosen.isEmpty()) all else all.filter { it.source in chosen }
     }
-    var naming by remember { mutableStateOf(false) }
-    if (naming) {
-        NewPlaylistSheet(
-            onCreated = { id ->
-                viewModel.refreshPlaylists()
-                actions.onOpenPlaylist(id)
-            },
-            onDismiss = { naming = false },
-            plainSource = viewModel.newPlaylistSource
-        )
-    }
-    Column(modifier = Modifier.fillMaxSize()) {
-        PlaylistToolbar(
-            count = pluralStringResource(R.plurals.library_count_playlists, playlists.size, playlists.size)
-                .takeIf { !shared && playlists.isNotEmpty() },
-            canCreate = viewModel.canCreatePlaylists,
-            onNewPlaylist = { naming = true },
-            onOpenImport = actions.onOpenImport
-        )
-        PlaylistList(
-            playlists, contentPadding, viewModel, addToPlaylist, actions.onOpenPlaylist, actions.onOpenImport,
-            scope = scope,
-            onNewPlaylist = { naming = true },
-            onShowShared = { browse.toggleFilter(LibraryTab.PLAYLISTS, LibraryFilter.SHARED) }
-        )
-    }
+    PlaylistList(
+        playlists, contentPadding, viewModel, addToPlaylist, actions.onOpenPlaylist, actions.onOpenImport,
+        scope = if (shared) PlaylistScope.SHARED else PlaylistScope.YOURS,
+        onNewPlaylist = actions.onNewPlaylist,
+        onShowShared = { browse.toggleFilter(LibraryTab.PLAYLISTS, LibraryFilter.SHARED) }
+    )
 }
 
 /** The tabs whose rows can be selected; the sheet offers Select only there. */

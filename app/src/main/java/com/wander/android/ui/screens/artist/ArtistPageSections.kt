@@ -1,21 +1,14 @@
 package com.wander.android.ui.screens.artist
 
 import androidx.annotation.StringRes
-import com.wander.android.data.repository.newestFirst
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -23,15 +16,15 @@ import com.wander.android.R
 import com.wander.android.data.model.ArtistAlbumSection
 import com.wander.android.data.model.ArtistPage
 import com.wander.android.data.model.ArtistTrackSection
-import com.wander.android.data.model.RelatedArtist
 import com.wander.android.data.model.UnifiedAlbum
 import com.wander.android.data.model.UnifiedTrack
+import com.wander.android.data.repository.newestFirst
 import com.wander.android.ui.components.SkeletonCard
-import com.wander.android.ui.screens.library.AlbumCard
 import com.wander.android.ui.components.albumArtKey
+import com.wander.android.ui.screens.library.AlbumCard
 
 /** How many songs the page shows before "Show all". */
-internal const val TopSongsPreview = 5
+internal const val TOP_SONGS_PREVIEW = 5
 
 /**
  * The artist page's fixed buckets, in fixed order.
@@ -45,6 +38,8 @@ internal const val TopSongsPreview = 5
  */
 internal fun LazyListScope.artistPageSections(
     page: ArtistPage,
+    /** What else is known of them, between their songs and their records. */
+    about: LazyListScope.() -> Unit,
     showAllSongs: Boolean,
     expandedShelves: Map<String, List<UnifiedAlbum>>,
     loadingShelf: String?,
@@ -58,11 +53,11 @@ internal fun LazyListScope.artistPageSections(
     onOpenArtist: (String, String?) -> Unit
 ) {
     if (page.topSongs.isNotEmpty()) {
-        val shown = if (showAllSongs) page.topSongs else page.topSongs.take(TopSongsPreview)
+        val shown = if (showAllSongs) page.topSongs else page.topSongs.take(TOP_SONGS_PREVIEW)
         item(key = "songs-title", contentType = SECTION_TITLE) {
             ArtistSectionTitle(
                 text = stringResource(R.string.artist_top_songs),
-                action = if (page.topSongs.size > TopSongsPreview) {
+                action = if (page.topSongs.size > TOP_SONGS_PREVIEW) {
                     stringResource(if (showAllSongs) R.string.artist_show_less else R.string.artist_show_all)
                 } else {
                     null
@@ -81,12 +76,15 @@ internal fun LazyListScope.artistPageSections(
             contentType = { _, _ -> "track" }
         ) { index, track ->
             ArtistTrackRow(
-                track, index, shown.size,
+                track, index,
+                number = index + 1,
                 onPlay = { onPlaySong(index) },
                 onLongPress = { onLongPressTrack(track) }
             )
         }
     }
+
+    about()
 
     if (page.episodes.isNotEmpty()) {
         item(key = "episodes-title", contentType = SECTION_TITLE) {
@@ -97,7 +95,7 @@ internal fun LazyListScope.artistPageSections(
             "episode-${it.id}"
         }, contentType = { _, _ -> "track" }) { index, track ->
             ArtistTrackRow(
-                track, index, page.episodes.size,
+                track, index,
                 onPlay = { onPlayTrack(track) },
                 onLongPress = { onLongPressTrack(track) }
             )
@@ -121,7 +119,7 @@ internal fun LazyListScope.artistPageSections(
             "video-${it.id}"
         }, contentType = { _, _ -> "track" }) { index, track ->
             ArtistTrackRow(
-                track, index, page.videos.size,
+                track, index,
                 onPlay = { onPlayTrack(track) },
                 onLongPress = { onLongPressTrack(track) }
             )
@@ -146,7 +144,7 @@ internal fun LazyListScope.artistPageSections(
                 contentType = { _, _ -> "track" }
             ) { index, track ->
                 ArtistTrackRow(
-                    track, index, section.tracks.size,
+                    track, index,
                     onPlay = { onPlayTrack(track) },
                     onLongPress = { onLongPressTrack(track) }
                 )

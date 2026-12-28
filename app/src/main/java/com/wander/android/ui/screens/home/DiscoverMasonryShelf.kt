@@ -30,8 +30,8 @@ import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.Artwork
 import com.wander.android.ui.components.arrives
 import com.wander.android.ui.components.isPlayableNow
+import com.wander.android.ui.components.rememberCardArtworkShape
 import com.wander.android.ui.components.rememberPressScale
-import com.wander.android.ui.components.rememberShelfArtworkShape
 import com.wander.android.ui.components.scrollingTitle
 
 /**
@@ -52,7 +52,7 @@ internal fun DiscoverMasonryShelf(
     modifier: Modifier = Modifier
 ) {
     LazyHorizontalStaggeredGrid(
-        rows = StaggeredGridCells.Fixed(GridRows),
+        rows = StaggeredGridCells.Fixed(GRID_ROWS),
         state = rememberLazyStaggeredGridState(),
         horizontalItemSpacing = 12.dp,
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -86,14 +86,14 @@ private fun MasonryCard(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val scale by rememberPressScale(interactionSource, label = "masonryCardPress")
-    val artworkShape = rememberShelfArtworkShape(isPressed)
+    val artworkShape = rememberCardArtworkShape(isPressed)
     val artworkSize = RegularArtworkSize
 
     Column(
         modifier = Modifier
             .width(CardWidth)
             .arrives(index).scale(scale)
-            .graphicsLayer { alpha = if (enabled) 1f else DisabledAlpha }
+            .graphicsLayer { alpha = if (enabled) 1f else DISABLED_ALPHA }
             .combinedClickable(
                 role = Role.Button,
                 interactionSource = interactionSource,
@@ -131,10 +131,10 @@ private fun MasonryCard(
     }
 }
 
-private const val GridRows = 2
+private const val GRID_ROWS = 2
 
 /** Material's disabled-content opacity, matching `TrackRow`. */
-private const val DisabledAlpha = 0.38f
+private const val DISABLED_ALPHA = 0.38f
 
 private val CardWidth = 120.dp
 private val RegularArtworkSize = 120.dp

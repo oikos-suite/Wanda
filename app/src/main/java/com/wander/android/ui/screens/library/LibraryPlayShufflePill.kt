@@ -55,7 +55,7 @@ internal fun LibraryPlayShufflePill(
             .padding(end = 16.dp, bottom = 16.dp),
         contentAlignment = Alignment.BottomEnd
     ) {
-        // The same springs the dock row and the mini player appear and leave on, so this corner pair
+        // The same springs the bar appears and leaves on, so this corner pair
         // moves with the rest of the shell's chrome rather than as a separate animation beside it.
         // Scale and fade only — never `expandVertically`/`shrinkVertically`, which is the
         // "collapsing frame" look this is deliberately not.

@@ -7,6 +7,8 @@ import com.wander.android.core.database.KeystoreRobolectricRunner
 import com.wander.android.ui.components.GestureFilm
 import com.wander.android.ui.components.forgetShotCovers
 import com.wander.android.ui.components.setFilmedContent
+import com.wander.android.ui.screens.player.face.FacesShotPage
+import com.wander.android.ui.screens.player.face.ShotSong
 import java.io.File
 import org.junit.After
 import org.junit.Assume.assumeTrue
@@ -54,19 +56,37 @@ class LensScreenshotTest {
         frame(SETTLE)
     }
 
+    @Test
+    fun overTheLyricsItNamesTheLine() = film("loupe-paroles", cover = 1, dark = false, isMeasured = true) {
+        settle(REST)
+        tap(LyricsButton)
+        settle(SETTLE)
+        down(onBar(0.3f))
+        slide(onBar(0.55f), DRAG)
+        frame(HOLD)
+        up()
+        frame(SETTLE)
+    }
+
     private fun onBar(at: Float, raised: Float = 0f) =
         Offset(bar.left + bar.width * at, bar.top + bar.height * TRACK_AT - raised)
 
     private fun film(name: String, cover: Int, dark: Boolean, isMeasured: Boolean, take: GestureFilm.() -> Unit) {
         assumeTrue(System.getenv("FEATURE_SHOTS") != null)
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
-        val clock = setFilmedContent(activity) { LensShotPage(cover, dark, isMeasured) { bar = it } }
+        val song = ShotSong(cover, START_MS, isMeasured)
+        val clock = setFilmedContent(activity) {
+            FacesShotPage(song, dark) { bar = it }
+        }
         GestureFilm(activity, clock, File(out, name)).take()
     }
 }
 
+private val LyricsButton = Offset(137f, 2315f)
+
 /** How far down the seek bar its track is: the times are under it. */
 private const val TRACK_AT = 0.36f
+private const val START_MS = 41_000L
 private const val REST = 12
 private const val DRAG = 40
 private const val RAISE = 16

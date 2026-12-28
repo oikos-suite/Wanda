@@ -1,24 +1,34 @@
 package com.wander.android.ui.screens.library
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -32,6 +42,8 @@ import androidx.compose.ui.unit.sp
 import com.wander.android.R
 import com.wander.android.ui.components.rememberHaptics
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.consumeAsFlow
 import kotlinx.coroutines.launch
 
@@ -40,9 +52,6 @@ private val RailLetters: List<Char> = listOf('#') + ('A'..'Z')
 
 /** Shorter than this a list fits a few flicks, and a column of letters beside it is clutter. */
 private const val MIN_RAIL_ITEMS = 30
-
-/** How much room a list leaves at its end for the rail to sit in beside its rows. */
-internal val LetterRailGutter = 16.dp
 
 /** The rail letter a fast-scroll letter ([com.wander.android.ui.components.fastScrollLetter]) falls under. */
 internal fun railLetter(letter: String?): Char? {
@@ -75,6 +84,9 @@ internal fun <T> rememberLetterStarts(items: List<T>, order: Any?, letterFor: ((
  * The whole column takes the touch, not each letter: a finger sliding down it is one gesture, and
  * per-letter click targets would each claim and drop it. TalkBack gets one action per letter.
  *
+ * It lies over the list, so it is only there while the list moves and for a moment after, like the
+ * thumb of [com.wander.android.ui.components.FastScroller], which other orders have.
+ *
  * @param letterAt the letter of the item at the top of the list now, which the rail marks.
  */
 @Composable
@@ -82,6 +94,7 @@ internal fun LetterRail(
     starts: Map<Char, Int>,
     letterAt: () -> Char?,
     onJump: suspend (Int) -> Unit,
+    isScrollInProgress: () -> Boolean,
     modifier: Modifier = Modifier
 ) {
     val targets = remember(starts) { letterTargets(starts) }
@@ -92,41 +105,63 @@ internal fun LetterRail(
     // Read through derivedStateOf: the list's first item changes on every row scrolled past, the
     // letter it is filed under only once per run.
     val active by remember { derivedStateOf { touched ?: currentLetterAt() } }
+    val isShown by rememberShownWhile { touched != null || isScrollInProgress() }
     val haptics = rememberHaptics()
     val scope = rememberCoroutineScope()
     // Conflated: a fast drag crosses several letters a frame, and only the newest one matters.
     val jumps = remember { Channel<Int>(Channel.CONFLATED) }
     LaunchedEffect(jumps) { jumps.consumeAsFlow().collect { currentJump(it) } }
 
-    Column(
-        verticalArrangement = Arrangement.SpaceBetween,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier
-            .width(24.dp)
-            .fillMaxHeight()
-            .railGesture(
-                onLetter = { at ->
-                    val letter = RailLetters[at]
-                    if (letter != touched) {
-                        if (touched != null) haptics.tick()
-                        touched = letter
-                        currentTargets[at]?.let(jumps::trySend)
-                    }
-                },
-                onRelease = { touched = null }
-            )
-    ) {
-        RailLetters.forEachIndexed { at, letter ->
-            RailLetter(
-                letter = letter,
-                isActive = letter == active,
-                hasItems = letter in starts,
-                target = targets[at],
-                onJump = { scope.launch { currentJump(it) } }
-            )
+    val effects = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+    AnimatedVisibility(visible = isShown, enter = fadeIn(effects), exit = fadeOut(effects), modifier = modifier) {
+        Column(
+            verticalArrangement = Arrangement.SpaceBetween,
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .padding(end = 4.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                .width(24.dp)
+                .fillMaxHeight()
+                .padding(vertical = 8.dp)
+                .railGesture(
+                    onLetter = { at ->
+                        val letter = RailLetters[at]
+                        if (letter != touched) {
+                            if (touched != null) haptics.tick()
+                            touched = letter
+                            currentTargets[at]?.let(jumps::trySend)
+                        }
+                    },
+                    onRelease = { touched = null }
+                )
+        ) {
+            RailLetters.forEachIndexed { at, letter ->
+                RailLetter(
+                    letter = letter,
+                    isActive = letter == active,
+                    hasItems = letter in starts,
+                    target = targets[at],
+                    onJump = { scope.launch { currentJump(it) } }
+                )
+            }
         }
     }
 }
+
+/** True while [isBusy] and for a moment after. */
+@Composable
+private fun rememberShownWhile(isBusy: () -> Boolean): State<Boolean> {
+    val current by rememberUpdatedState(isBusy)
+    return produceState(initialValue = false) {
+        snapshotFlow { current() }.collectLatest { busy ->
+            if (!busy) delay(LINGER_MS)
+            value = busy
+        }
+    }
+}
+
+private const val LINGER_MS = 1_500L
 
 /**
  * For each rail letter, the index its jump lands on: its own run's start, or else the next

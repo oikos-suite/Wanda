@@ -33,7 +33,7 @@ import com.wander.android.ui.theme.WanderTheme
 /** The settings hub itself, as the Settings tab shows it, with frosted glass on. */
 @Composable
 internal fun SettingsHubShotPage(dark: Boolean) = ShotFrame(dark) {
-    SettingsScreen(contentPadding = ShotInsets, onOpenCategory = { _, _ -> })
+    SettingsScreen(contentPadding = ShotInsets, onBack = {}, onOpenCategory = { _, _ -> })
 }
 
 /**
@@ -44,7 +44,6 @@ internal fun SettingsHubShotPage(dark: Boolean) = ShotFrame(dark) {
 internal fun SettingsPageShotPage(dark: Boolean) = ShotFrame(dark) {
     SettingsPageFrame(
         title = stringResource(R.string.settings_category_look_feel),
-        glow = SettingsCategory.APPEARANCE.tone,
         contentPadding = ShotInsets,
         onBack = {}
     ) {

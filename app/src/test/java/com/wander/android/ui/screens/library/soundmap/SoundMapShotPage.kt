@@ -2,36 +2,25 @@ package com.wander.android.ui.screens.library.soundmap
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.unit.dp
-import com.wander.android.R
 import com.wander.android.core.database.dao.SoundMapRow
 import com.wander.android.data.soundmap.SoundMapLayout
 import com.wander.android.data.soundmap.SoundMapPoint
 import com.wander.android.ui.components.GestureShotTracks
-import com.wander.android.ui.screens.library.LibraryTab
-import com.wander.android.ui.screens.library.LibraryView
-import com.wander.android.ui.screens.library.LibraryViewToggle
-import com.wander.android.ui.screens.library.views
 import com.wander.android.ui.theme.WanderTheme
 import java.util.Random
 import kotlin.math.cos
@@ -41,8 +30,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
- * The Tracks section in its map view, as the page lays it out under the library's tabs: the count
- * and the List / Map toggle, then the real map, card and buttons over a library of [MAP_SONGS]
+ * The Tracks section in its map view, as the page lays it out under the library's tabs:
+ * the real map, card and buttons over a library of [MAP_SONGS]
  * songs. The finger's preview and radio follow the view model's timings, without a player.
  * [mapArea] gets where the map content sits, to aim the finger at.
  */
@@ -72,18 +61,6 @@ internal fun SoundMapShotPage(mapArea: MutableState<Rect?>) {
         }
         Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
             Column(modifier = Modifier.fillMaxSize().statusBarsPadding().padding(top = 16.dp)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth().height(40.dp).padding(horizontal = 20.dp)
-                ) {
-                    Text(
-                        text = pluralStringResource(R.plurals.soundmap_count, points.size, points.size),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.weight(1f)
-                    )
-                    LibraryViewToggle(options = LibraryTab.TRACKS.views, selected = LibraryView.MAP, onSelect = {})
-                }
                 Column(
                     modifier = Modifier
                         .weight(1f)

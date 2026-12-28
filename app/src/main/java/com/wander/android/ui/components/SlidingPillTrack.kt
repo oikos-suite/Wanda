@@ -77,6 +77,8 @@ internal fun SlidingPillTrack(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
     sideInset: Dp = 0.dp,
+    /** The tray the options stand in. Clear, they stand on the page itself. */
+    tray: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
     enabled: Boolean = true,
     content: @Composable RowScope.(index: Int, chosen: Boolean) -> Unit
 ) {
@@ -113,7 +115,7 @@ internal fun SlidingPillTrack(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                .background(tray)
                 .padding(TRACK_INSET.dp)
                 .drawBehind { with(pill) { drawPill(colour.copy(alpha = colour.alpha * shown)) } }
                 .selectableGroup()

@@ -25,9 +25,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
+import com.wander.android.R
 import com.wander.android.data.model.SourceType
 import com.wander.android.data.model.UnifiedAlbum
 import com.wander.android.ui.components.CompactHeroTopBar
+import com.wander.android.ui.components.HeroMeta
 import com.wander.android.ui.components.LocalGlass
 import com.wander.android.ui.components.SharedArtworkLayout
 import com.wander.android.ui.components.albumArtKey
@@ -37,7 +39,8 @@ import com.wander.android.ui.components.rememberCollapsingTitleState
 import com.wander.android.ui.components.rememberGlass
 import com.wander.android.ui.components.shotCover
 import com.wander.android.ui.screens.album.AlbumHero
-import com.wander.android.ui.screens.album.HeroTitleMaxLines
+import com.wander.android.ui.screens.album.CollectionActions
+import com.wander.android.ui.screens.album.HERO_TITLE_MAX_LINES
 import com.wander.android.ui.screens.library.AlbumCard
 import com.wander.android.ui.theme.WanderTheme
 import com.wander.android.ui.theme.heroTitle
@@ -102,14 +105,11 @@ private fun ShotAlbumPage(album: UnifiedAlbum, onBack: () -> Unit) {
             item {
                 AlbumHero(
                     title = album.title,
-                    subtitle = "${album.artist} · 2024 · 9 titres",
                     artworkUrl = album.coverArtUrl,
-                    onPlay = {},
-                    onShuffle = {},
+                    actions = CollectionActions({}, {}, onDownload = {}, R.string.album_download_all, {}),
                     sharedKey = albumArtKey(album.id),
-                    modifier = Modifier.padding(bottom = 16.dp),
                     titleModifier = Modifier.collapsingTitleSource(title)
-                )
+                ) { HeroMeta("2024, 9 titres", by = album.artist) }
             }
             items(ShotTitles) { name ->
                 Text(
@@ -125,7 +125,7 @@ private fun ShotAlbumPage(album: UnifiedAlbum, onBack: () -> Unit) {
             title = album.title,
             onPlay = {},
             heroTitleStyle = MaterialTheme.typography.heroTitle,
-            heroTitleMaxLines = HeroTitleMaxLines,
+            heroTitleMaxLines = HERO_TITLE_MAX_LINES,
             topInset = TOP_INSET,
             modifier = Modifier.align(Alignment.TopStart)
         )

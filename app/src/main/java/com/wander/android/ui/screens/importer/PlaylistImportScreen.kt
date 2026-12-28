@@ -34,7 +34,6 @@ import com.wander.android.data.importer.ImportProgress
 import com.wander.android.ui.components.backMorph
 import com.wander.android.ui.components.rememberLastLive
 import com.wander.android.ui.components.rememberPredictiveBack
-import com.wander.android.ui.components.staticPageGlow
 
 /**
  * Step 1 picks a platform, step 2 gets a playlist (a share link for every platform; YouTube alone
@@ -118,7 +117,7 @@ fun PlaylistImportScreen(
         containerColor = Color.Transparent,
         // The insets go on the whole screen, header included, since the header no longer pads for them.
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        modifier = Modifier.staticPageGlow().safeDrawingPadding()
+        modifier = Modifier.safeDrawingPadding()
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize().padding(padding)) {
             AnimatedContent(

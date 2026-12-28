@@ -10,30 +10,30 @@ import com.wander.android.core.update.UpdateChecker
 import com.wander.android.data.replay.ReplayAvailability
 import com.wander.android.data.repository.FetchProgress
 import com.wander.android.data.repository.MusicRepository
-import com.wander.android.data.repository.SearchQueryHolder
-import com.wander.android.data.repository.ShareRepository
 import com.wander.android.data.repository.PlaylistPublicationRepository
 import com.wander.android.data.repository.PlaylistWriteRepository
+import com.wander.android.data.repository.SearchQueryHolder
+import com.wander.android.data.repository.ShareRepository
 import com.wander.android.data.sources.agro.MissingTrack
 import com.wander.android.data.sources.agro.SyncRoute
 import com.wander.android.data.sources.local.LocalMusicSource
 import com.wander.android.ui.navigation.DeepLinkRouter
+import com.wander.android.ui.navigation.LaunchNotices
 import com.wander.android.ui.navigation.LinkConfirmation
 import com.wander.android.ui.navigation.LinkConfirmations
-import com.wander.android.ui.navigation.LaunchNotices
 import com.wander.android.ui.navigation.ShellRequest
 import com.wander.android.ui.navigation.ShellRequests
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.time.LocalDate
+import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
-import java.time.LocalDate
-import javax.inject.Inject
 
 @HiltViewModel
 class WanderAppViewModel @Inject constructor(

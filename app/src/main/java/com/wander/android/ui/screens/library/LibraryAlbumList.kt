@@ -37,7 +37,7 @@ import com.wander.android.ui.components.HERO_ARTWORK_CORNER
 import com.wander.android.ui.components.ScrollToTopOnReselect
 import com.wander.android.ui.components.albumArtKey
 import com.wander.android.ui.components.arrives
-import com.wander.android.ui.components.groupedListItem
+import com.wander.android.ui.components.flatListItem
 import com.wander.android.ui.components.nestedListInset
 import com.wander.android.ui.components.rememberPressScale
 import com.wander.android.ui.components.rememberShelfArtworkShape
@@ -45,11 +45,10 @@ import com.wander.android.ui.components.scrollingTitle
 import com.wander.android.ui.components.sharedArtwork
 
 /**
- * The Albums tab as rows rather than covers: the grid's albums, in the same order, each a grouped
- * tile with its cover, title, "artist · year · tracks" and a ⋮ for the sheet a long press opens.
+ * The Albums tab as rows rather than covers: the grid's albums, in the same order, each with its
+ * cover, title, "artist · year · tracks" and a ⋮ for the sheet a long press opens.
  *
- * No Recent row above it — that row is the grid's way of showing covers off; a list is for reading
- * down. Its callers show [AlbumGrid]'s empty state when there are no albums at all.
+ * Its callers show [AlbumGrid]'s empty state when there are no albums at all.
  */
 @Composable
 internal fun AlbumList(
@@ -67,9 +66,7 @@ internal fun AlbumList(
         LazyColumn(
             state = listState,
             contentPadding = contentPadding.nestedListInset(),
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(end = if (starts != null) LetterRailGutter else 0.dp)
+            modifier = Modifier.fillMaxSize()
         ) {
             itemsIndexed(albums, key = { _, album -> album.id }, contentType = { _, _ -> "album" }) { index, album ->
                 AlbumRow(
@@ -79,7 +76,7 @@ internal fun AlbumList(
                     onMore = { onAlbumLongPress(album) },
                     modifier = Modifier
                         .animateItem()
-                        .groupedListItem(index, albums.size)
+                        .flatListItem()
                 )
             }
         }
@@ -94,6 +91,7 @@ internal fun AlbumList(
                     albums.getOrNull(listState.firstVisibleItemIndex)?.let { railLetter(letterFor?.invoke(it)) }
                 },
                 onJump = { listState.scrollToItem(it) },
+                isScrollInProgress = { listState.isScrollInProgress },
                 modifier = railModifier
             )
         } else {
@@ -110,7 +108,7 @@ internal fun AlbumList(
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun AlbumRow(
+internal fun AlbumRow(
     album: UnifiedAlbum,
     index: Int,
     onClick: () -> Unit,

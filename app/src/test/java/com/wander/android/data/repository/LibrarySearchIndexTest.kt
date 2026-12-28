@@ -4,6 +4,7 @@ import com.wander.android.core.database.KeystoreRobolectricRunner
 import com.wander.android.core.database.WanderDatabase
 import com.wander.android.core.database.foldDatabase
 import com.wander.android.core.database.foldRow
+import com.wander.android.data.model.SourceType
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -57,5 +58,15 @@ class LibrarySearchIndexTest {
         db.trackDao().insertNewTracks(listOf(foldRow("local:1", "Digital Love")))
         index.warm()
         eventually("digital", listOf("local:1"))
+    }
+
+    @Test
+    fun anArtistIsFoundWithTheSongsTheyHaveInTheLibrary() = runBlocking {
+        db.trackDao().insertNewTracks(listOf(foldRow("local:1", "One More Time"), foldRow("local:2", "Aerodynamic")))
+
+        val found = index.artists("daft", setOf(SourceType.LOCAL), 5)
+
+        assertEquals(listOf("Daft Punk" to 2), found.map { it.name to it.songs })
+        assertEquals(emptyList<String>(), index.artists("daft", setOf(SourceType.NAVIDROME), 5).map { it.name })
     }
 }

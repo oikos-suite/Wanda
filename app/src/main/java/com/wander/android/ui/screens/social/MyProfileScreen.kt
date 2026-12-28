@@ -41,7 +41,6 @@ import com.wander.android.ui.components.SectionOverline
 import com.wander.android.ui.components.SubPageHeader
 import com.wander.android.ui.components.headerInset
 import com.wander.android.ui.components.nestedListInset
-import com.wander.android.ui.components.pageGlow
 
 /**
  * Your own page: who other people see, and the way into your listening statistics.
@@ -87,7 +86,6 @@ internal fun MyProfileScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .pageGlow(scroll)
             .padding(contentPadding.headerInset())
             .verticalScroll(scroll)
             .padding(contentPadding.nestedListInset())

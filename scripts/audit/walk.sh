@@ -131,14 +131,13 @@ if ui tap-lowest "Cherry Blossom" > /dev/null; then
   shot player 4
   tap "Lyrics" && { shot lyrics 4; tap "Lyrics"; }
   sleep 1
-  tap "More options" && { shot player-menu; back; }
+  tap "More options" && { shot player-menu; tap "Sleep timer" && shot sleep-timer; back; }
   tap "Open queue" && { shot queue; back; }
-  tap "Sleep timer" && { shot sleep-timer; back; }
   back_to "Playlists"
 fi
 
 # --- Search ----------------------------------------------------------------------------------------
-if tap "Search here"; then
+if tap "Search"; then
   shot search-start 1
   type_text "sun"
   adb shell input keyevent KEYCODE_ESCAPE

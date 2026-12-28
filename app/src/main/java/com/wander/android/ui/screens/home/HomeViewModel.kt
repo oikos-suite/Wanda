@@ -2,27 +2,28 @@ package com.wander.android.ui.screens.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.wander.android.R
 import com.wander.android.core.playback.PlaybackCoordinator
 import com.wander.android.core.playback.PlayerConnection
+import com.wander.android.data.christian.ChristianShelfRepository
 import com.wander.android.data.model.SmartMix
 import com.wander.android.data.model.SourceType
 import com.wander.android.data.model.UnifiedTrack
-import com.wander.android.R
-import com.wander.android.data.christian.ChristianShelfRepository
 import com.wander.android.data.repository.EpisodeProgressRepository
 import com.wander.android.data.repository.FriendPicksRepository
 import com.wander.android.data.repository.HomeShelfRepository
-import com.wander.android.data.repository.ServiceShelvesRepository
 import com.wander.android.data.repository.MusicRepository
-import com.wander.android.data.repository.ShareRepository
 import com.wander.android.data.repository.RecommendationRepository
+import com.wander.android.data.repository.ServiceShelvesRepository
+import com.wander.android.data.repository.ShareRepository
 import com.wander.android.ui.screens.home.layout.HomeLayoutActions
 import com.wander.android.ui.screens.home.layout.HomeLayoutStore
 import com.wander.android.ui.screens.home.layout.ShelfUsageStore
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.LocalTime
+import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -32,8 +33,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.time.LocalTime
-import javax.inject.Inject
+import kotlinx.coroutines.withContext
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
@@ -49,11 +49,16 @@ class HomeViewModel @Inject constructor(
     friendPicks: FriendPicksRepository,
     serviceShelves: ServiceShelvesRepository,
     episodeProgress: EpisodeProgressRepository,
+    private val leadSource: HomeLeadSource,
     @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
+
+    /** The music Home opens on; null until something has been played. */
+    val lead: StateFlow<HomeLead?> = leadSource.lead
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private val extras = ExtraShelves(homeShelfRepository, christianShelf, friendPicks, serviceShelves, context)
 
@@ -82,9 +87,9 @@ class HomeViewModel @Inject constructor(
         episodeProgress.inProgress,
         episodeProgress.fractions
     ) { tracks, fractions ->
-        shelf(SectionContinueListening, context.getString(R.string.home_your_episodes), HomeSectionStyle.TRACK_CAROUSEL, tracks.take(CarouselSize))
+        carousel(SectionContinueListening, context.getString(R.string.home_your_episodes), tracks.take(CarouselSize))
             .copy(progress = fractions)
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, HomeSection(SectionContinueListening, "", HomeSectionStyle.TRACK_CAROUSEL))
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, carousel(SectionContinueListening, "", emptyList()))
 
     init {
         // The layout collector builds the added shelves on its first emission; building them
@@ -146,11 +151,12 @@ class HomeViewModel @Inject constructor(
             }
         }
         viewModelScope.launch {
+            val title = context.getString(R.string.home_your_favorites)
             musicRepository.getLikedTracksFlow(CarouselSize).collect { liked ->
                 _uiState.update { state ->
                     state.copy(
                         allSections = state.allSections.withSection(
-                            shelf(SectionLiked, context.getString(R.string.home_your_favorites), HomeSectionStyle.HERO_CAROUSEL, liked)
+                            shelf(SectionLiked, title, HomeSectionStyle.HERO_CAROUSEL, liked)
                         )
                     )
                 }
@@ -174,6 +180,8 @@ class HomeViewModel @Inject constructor(
             } else {
                 _uiState.update { it.copy(isRefreshing = true) }
             }
+
+            leadSource.refresh()
 
             // Phase 1: Instant Local-First Room Database Read (< 5ms)
             // Read before the shelves rather than beside them: the lead shelf is built across
@@ -241,8 +249,13 @@ class HomeViewModel @Inject constructor(
 
     fun playMix(mix: SmartMix) = playerConnection.play(mix.tracks)
 
-    /** A shelf's own tracks in a random order — Quick picks' shuffle. */
-    fun playShuffled(tracks: List<UnifiedTrack>) = playerConnection.play(tracks.shuffled())
+    fun resumeLead(lead: HomeLead) {
+        viewModelScope.launch { leadSource.resume(lead) }
+    }
+
+    fun shuffleLead(lead: HomeLead) {
+        viewModelScope.launch { leadSource.shuffle(lead) }
+    }
 
     fun playNext(track: UnifiedTrack) = playerConnection.playNext(listOf(track))
 

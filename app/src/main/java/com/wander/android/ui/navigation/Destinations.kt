@@ -47,7 +47,7 @@ object Routes {
     /**
      * The queue as a screen.
      *
-     * The local queue is a drawer over the player now — see `QueueDrawer`. This route is what a
+     * The local queue is one of the player's faces — see `QueueFace`. This route is what a
      * *shared* order still opens: a jam carries proposals and vote counts, and a listen-along has
      * an order this device does not own, neither of which is a sheet's worth of content.
      */

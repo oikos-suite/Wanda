@@ -46,7 +46,7 @@ import com.wander.android.ui.components.PlaylistActionsSheet
 import com.wander.android.ui.components.ScrollToTopOnReselect
 import com.wander.android.ui.components.SkeletonRow
 import com.wander.android.ui.components.arrives
-import com.wander.android.ui.components.groupedListItem
+import com.wander.android.ui.components.flatListItem
 import com.wander.android.ui.components.nestedListInset
 import com.wander.android.ui.components.playlistArtKey
 import com.wander.android.ui.screens.library.blend.BlendInvites
@@ -203,7 +203,7 @@ internal fun PlaylistList(
                 modifier = Modifier
                     .animateItem()
                     .arrives(index)
-                    .groupedListItem(index, visiblePlaylists.size)
+                    .flatListItem()
             )
         }
         if (hasMorePlaylists) {

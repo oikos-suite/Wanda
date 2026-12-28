@@ -13,17 +13,15 @@ import androidx.core.graphics.ColorUtils
  * Two intensities, on purpose:
  * - **Accent roles** (primary/secondary/tertiary and their containers) are *derived* from the
  *   seed by tonal blending, so buttons, active states and highlights take the cover's colour.
- * - **Neutral roles** (surfaces, background, outlines, `onSurfaceVariant`) are only *washed*
- *   toward it, by about a tenth. That is what carries the tint across the rest of the interface —
- *   text, dividers, sheets, cards — without turning the chrome into a second album cover.
- *
- * The wash strengths are what the Jam screen used to reach by tinting an already tinted scheme a
- * second time; that look is now every screen's, from one pass (see [CoverTintedTheme]).
+ * - **Neutral roles** (surfaces, background, text) stand on a quiet tone of the cover's own colour
+ *   ([onQuietGround]), so that every page belongs with the song that is on, and a cover's own page
+ *   ([CoverPageTheme]) is only a stronger one of the same.
  */
 @Stable
 fun ColorScheme.tintedByCover(seed: Color, dark: Boolean): ColorScheme {
     // The seed's tonal variant: an accent that reads as the cover's colour.
     fun accent(factor: Float) = seed.harmonise(factor, dark)
+
     // Barely moves: a wash of the seed over a neutral.
     fun wash(from: Color, amount: Float) = lerp(from, seed, amount)
 
@@ -35,41 +33,28 @@ fun ColorScheme.tintedByCover(seed: Color, dark: Boolean): ColorScheme {
     val newPrimaryContainer = seed.container(0.25f, 0.84f, dark)
     val newSecondaryContainer = seed.container(0.20f, 0.88f, dark)
     val newTertiaryContainer = seed.container(0.30f, 0.86f, dark)
+
     // The seed-derived text colour where it stays readable on its container, black or white where
     // a bright or dull cover would have left it washed out against it.
     fun onContainer(container: Color, factor: Float) = seed.harmonise(factor, dark).readableOn(container)
 
     return copy(
-        primary              = newPrimary,
-        onPrimary            = newPrimary.contrastingOnColor(),
-        primaryContainer     = newPrimaryContainer,
-        onPrimaryContainer   = onContainer(newPrimaryContainer, if (dark) 0.90f else DEEP_TEXT),
-        secondary            = newSecondary,
-        onSecondary          = newSecondary.contrastingOnColor(),
-        secondaryContainer   = newSecondaryContainer,
+        primary = newPrimary,
+        onPrimary = newPrimary.contrastingOnColor(),
+        primaryContainer = newPrimaryContainer,
+        onPrimaryContainer = onContainer(newPrimaryContainer, if (dark) 0.90f else DEEP_TEXT),
+        secondary = newSecondary,
+        onSecondary = newSecondary.contrastingOnColor(),
+        secondaryContainer = newSecondaryContainer,
         onSecondaryContainer = onContainer(newSecondaryContainer, if (dark) 0.85f else DEEP_TEXT),
-        tertiary             = newTertiary,
-        onTertiary           = newTertiary.contrastingOnColor(),
-        tertiaryContainer    = newTertiaryContainer,
-        onTertiaryContainer  = onContainer(newTertiaryContainer, if (dark) 0.88f else DEEP_TEXT),
+        tertiary = newTertiary,
+        onTertiary = newTertiary.contrastingOnColor(),
+        tertiaryContainer = newTertiaryContainer,
+        onTertiaryContainer = onContainer(newTertiaryContainer, if (dark) 0.88f else DEEP_TEXT),
 
-        background              = wash(background,              0.12f),
-        onBackground            = wash(onBackground,            0.10f),
-        surface                 = wash(surface,                 0.12f),
-        onSurface               = wash(onSurface,               0.10f),
-        surfaceVariant          = wash(surfaceVariant,          0.19f),
-        onSurfaceVariant        = wash(onSurfaceVariant,        0.23f),
-        surfaceDim              = wash(surfaceDim,              0.15f),
-        surfaceBright           = wash(surfaceBright,           0.15f),
-        surfaceContainerLowest  = wash(surfaceContainerLowest,  0.15f),
-        surfaceContainerLow     = wash(surfaceContainerLow,     0.15f),
-        surfaceContainer        = wash(surfaceContainer,        0.15f),
-        surfaceContainerHigh    = wash(surfaceContainerHigh,    0.15f),
-        surfaceContainerHighest = wash(surfaceContainerHighest, 0.15f),
-        outline                 = wash(outline,                 0.26f),
-        outlineVariant          = wash(outlineVariant,          0.23f),
-        surfaceTint             = accent(if (dark) 0.60f else 0.50f),
-    )
+        outline = wash(outline, 0.26f),
+        surfaceTint = accent(if (dark) 0.60f else 0.50f)
+    ).onQuietGround(seed, dark)
 }
 
 /**
@@ -92,12 +77,12 @@ private const val EQUAL_CONTRAST_LUMINANCE = 0.179f
 private fun Color.readableOn(background: Color): Color =
     if (contrastRatio(this, background) >= MIN_TEXT_CONTRAST) this else background.contrastingOnColor()
 
-private fun contrastRatio(a: Color, b: Color): Float {
+internal fun contrastRatio(a: Color, b: Color): Float {
     val (light, dark) = listOf(a.luminance(), b.luminance()).sortedDescending()
     return (light + 0.05f) / (dark + 0.05f)
 }
 
-private const val MIN_TEXT_CONTRAST = 4.5f
+internal const val MIN_TEXT_CONTRAST = 4.5f
 
 /**
  * [this] seed as a container's fill. In the dark it is lightened by [lift]. In the light it is a
@@ -108,10 +93,14 @@ private const val MIN_TEXT_CONTRAST = 4.5f
  */
 private fun Color.container(lift: Float, lightness: Float, dark: Boolean): Color {
     if (dark) return harmonise(lift, dark = true)
-    val hsl = FloatArray(HSL_PARTS)
-    ColorUtils.RGBToHSL((red * MAX_CHANNEL).toInt(), (green * MAX_CHANNEL).toInt(), (blue * MAX_CHANNEL).toInt(), hsl)
+    val hsl = toHsl()
     val saturation = if (hsl[1] < GREY_SATURATION) hsl[1] else hsl[1].coerceIn(PALE_SATURATION, 1f)
     return Color.hsl(hsl[0], saturation, lightness)
+}
+
+/** Hue in degrees, then saturation and lightness, each 0 to 1. */
+internal fun Color.toHsl(): FloatArray = FloatArray(HSL_PARTS).also {
+    ColorUtils.RGBToHSL((red * MAX_CHANNEL).toInt(), (green * MAX_CHANNEL).toInt(), (blue * MAX_CHANNEL).toInt(), it)
 }
 
 /** How far towards black the text on a pale container takes its cover's colour. */
@@ -129,9 +118,9 @@ private const val PALE_SATURATION = 0.55f
 private fun Color.harmonise(factor: Float, dark: Boolean): Color {
     val target = if (dark) Color.White else Color.Black
     return Color(
-        red   = red   + (target.red   - red)   * factor,
+        red = red + (target.red - red) * factor,
         green = green + (target.green - green) * factor,
-        blue  = blue  + (target.blue  - blue)  * factor,
+        blue = blue + (target.blue - blue) * factor,
         alpha = 1f
     )
 }
@@ -141,12 +130,12 @@ private fun Color.harmonise(factor: Float, dark: Boolean): Color {
  * Internal so [Theme.kt] can also call it from [WanderTheme].
  */
 internal fun ColorScheme.toAmoled(): ColorScheme = copy(
-    background              = Color.Black,
-    surface                 = Color.Black,
-    surfaceDim              = Color.Black,
-    surfaceContainerLowest  = Color.Black,
-    surfaceContainerLow     = Color(0xFF0C0B12),
-    surfaceContainer        = Color(0xFF14131C),
-    surfaceContainerHigh    = Color(0xFF1C1B26),
+    background = Color.Black,
+    surface = Color.Black,
+    surfaceDim = Color.Black,
+    surfaceContainerLowest = Color.Black,
+    surfaceContainerLow = Color(0xFF0C0B12),
+    surfaceContainer = Color(0xFF14131C),
+    surfaceContainerHigh = Color(0xFF1C1B26),
     surfaceContainerHighest = Color(0xFF242330)
 )

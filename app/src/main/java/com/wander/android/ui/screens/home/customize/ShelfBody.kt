@@ -1,7 +1,6 @@
 package com.wander.android.ui.screens.home.customize
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,7 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.wander.android.ui.screens.home.HomeSection
 import com.wander.android.ui.screens.home.HomeShelfStates
 import com.wander.android.ui.screens.home.HomeViewModel
@@ -23,8 +21,7 @@ import com.wander.android.ui.screens.home.homeSection
  * it is — same layout, same artwork, same horizontal scrolling.
  *
  * `homeSection` emits lazy-list items, one per part of the shelf. They are collected here and laid
- * out in a plain column, one editable block per shelf, with the same 16 dp between parts that
- * Home's list puts between items.
+ * out in a plain column, one editable block per shelf.
  */
 @Composable
 internal fun ShelfBody(
@@ -36,7 +33,7 @@ internal fun ShelfBody(
     val parts = remember(section) {
         InlineShelfScope().also { it.homeSection(section, viewModel, states) {} }.parts
     }
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp), modifier = modifier) {
+    Column(modifier) {
         parts.forEachIndexed { index, part -> key(index) { with(InlineItemScope) { part() } } }
     }
 }

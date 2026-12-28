@@ -83,6 +83,9 @@ class PlayerSheetState(
         }
     }
 
+    /** How far below its resting place a finger has pulled the docked player, in pixels. */
+    internal val pulledDown: Float get() = if (maxOffsetPx <= 0f) 0f else (offset.value - maxOffsetPx).coerceAtLeast(0f)
+
     val isExpanded: Boolean get() = progress > 0.5f
 
     /**
@@ -112,24 +115,23 @@ class PlayerSheetState(
         val wasAtMax = abs(offset.value - maxOffsetPx) < 10f
         maxOffsetPx = newMaxOffset
         // A settle in flight owns the offset, and `snapTo` *cancels* the running `animateTo`.
-        // The docked height is itself a spring, so every frame of it arrives here: a dock row
-        // appearing while the sheet was still moving killed the expand partway and left the cover
+        // The bar rises over the keyboard on a spring, so every frame of it arrives here: moving
+        // the sheet along while it was still opening killed that partway and left the cover
         // stranded mid-overshoot. An offset that no longer fits the new travel is the one case
         // that must still be brought back into range, whatever is running.
         val outOfRange = offset.value > newMaxOffset
         if (offset.isRunning && !outOfRange) {
             // A collapse in flight is animating *toward* `maxOffsetPx` itself — `animateTo` below
-            // captures it by value, so when a navigation collapses the sheet and drops the dock row
-            // in the same beat, the running animation kept chasing the target it started with and
-            // settled short, leaving the strip resting in the space the dock row used to reserve
-            // until the row's own (slower) spring finished and snapped it in. Launched rather than
+            // captures it by value, so when the bar moves in the same beat as the sheet collapses,
+            // the running animation kept chasing the target it started with and settled off the
+            // bar until the bar's own (slower) spring finished and snapped it in. Launched rather than
             // awaited so this collector keeps reading every frame of that spring instead of
             // blocking on one retarget at a time — `Animatable` serializes writes through its own
             // mutex, so each new launch simply preempts the last with its current velocity intact,
             // the same way `animateDpAsState` itself retargets.
             //
             // An expand in flight always heads for 0 regardless of `maxOffsetPx`, so it is left
-            // alone here — retargeting it on every frame of the dock row's spring is what stranded
+            // alone here — retargeting it on every frame of the bar's spring is what stranded
             // the cover mid-overshoot in the first place.
             if (wasCollapsed) {
                 scope.launch { offset.animateTo(newMaxOffset, closeSpec) }

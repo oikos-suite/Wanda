@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
@@ -35,7 +36,7 @@ import com.wander.android.ui.components.EmptyState
 import com.wander.android.ui.components.ScrollToTopOnReselect
 import com.wander.android.ui.components.TrackRow
 import com.wander.android.ui.components.arrives
-import com.wander.android.ui.components.groupedListItem
+import com.wander.android.ui.components.flatListItem
 import com.wander.android.ui.components.nestedListInset
 import com.wander.android.ui.screens.home.HorizontalTrackCard
 import com.wander.android.ui.screens.home.SectionTitle
@@ -111,7 +112,7 @@ internal fun LibraryPodcastsPage(
                     modifier = Modifier
                         .animateItem()
                         .arrives(index)
-                        .groupedListItem(index, show.episodes.size)
+                        .flatListItem()
                 )
             }
         }
@@ -144,15 +145,13 @@ private fun LazyListScope.inboxSection(
             )
         }
     }
-    itemsIndexed(items = inbox, key = { _, track ->
-        "inbox-${track.id}"
-    }, contentType = { _, _ -> "inbox-episode" }) { index, track ->
+    items(inbox, key = { "inbox-${it.id}" }, contentType = { "inbox-episode" }) { track ->
         TrackRow(
             track = track,
             onPlay = { onPlay(track) },
             onToggleLike = { onToggleLike(track) },
             onLongPress = { onLongPress(track) },
-            modifier = Modifier.animateItem().groupedListItem(index, inbox.size)
+            modifier = Modifier.animateItem().flatListItem()
         )
     }
 }

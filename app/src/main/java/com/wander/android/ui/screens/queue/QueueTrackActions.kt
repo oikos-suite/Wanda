@@ -7,7 +7,7 @@ import com.wander.android.ui.components.AddToPlaylistController
 import com.wander.android.ui.components.TrackActionsSheet
 
 /**
- * The long-press sheet for one row of the local queue, shared by the drawer and the queue screen.
+ * The long-press sheet for one row of the local queue, shared by the player and the queue screen.
  *
  * Acts on the row's [QueueEntry.queueIndex], not on the track's id: the same track can be queued
  * more than once, and looking it up by id removed whichever copy came first rather than the one

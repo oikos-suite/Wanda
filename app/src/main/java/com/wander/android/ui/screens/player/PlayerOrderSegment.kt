@@ -53,7 +53,7 @@ internal fun RowScope.PlayerOrderSegment(
     val content = if (active) scheme.onPrimaryContainer else scheme.onSurfaceVariant
     ConnectedSegment(
         onClick = onToggle,
-        container = if (active) scheme.primaryContainer else scheme.surfaceContainerHighest,
+        container = if (active) scheme.primaryContainer else scheme.surfaceContainerHigh,
         content = if (enabled) content else content.copy(alpha = DISABLED_ALPHA),
         outerCorner = TransportCorner,
         first = first,

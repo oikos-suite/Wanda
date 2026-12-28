@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -37,7 +37,7 @@ import com.wander.android.ui.components.EmptyPage
 import com.wander.android.ui.components.EmptyState
 import com.wander.android.ui.components.ScrollToTopOnReselect
 import com.wander.android.ui.components.fastScrollLetter
-import com.wander.android.ui.components.groupedListItem
+import com.wander.android.ui.components.flatListItem
 import com.wander.android.ui.components.monogramOf
 import com.wander.android.ui.components.nestedListInset
 import com.wander.android.ui.components.reasonedLine
@@ -60,11 +60,6 @@ internal fun LibraryArtistsPage(
     val sorts by browse.sorts.collectAsStateWithLifecycle()
     val sort = sorts[LibraryTab.ARTISTS]
     Column(modifier = Modifier.fillMaxSize()) {
-        LibraryListHeader(
-            tab = LibraryTab.ARTISTS,
-            count = pluralStringResource(R.plurals.library_count_artists, artists.size, artists.size),
-            browse = browse
-        )
         if (artists.isEmpty()) {
             EmptyPage(contentPadding.nestedListInset()) {
                 EmptyState(
@@ -78,30 +73,31 @@ internal fun LibraryArtistsPage(
         // Lettered only by name: most played first, the letters would be in no order at all.
         val letter = ArtistLetter.takeIf { sort == LibrarySort.TITLE }
         val starts = rememberLetterStarts<LibraryArtistRow>(artists, sort, letter)
-        val gutter = Modifier.padding(end = if (starts != null) LetterRailGutter else 0.dp)
         val edge = Modifier.padding(contentPadding.nestedListInset()).padding(vertical = 8.dp)
         Box(modifier = Modifier.fillMaxSize()) {
             if ((views[LibraryTab.ARTISTS] ?: LibraryTab.ARTISTS.defaultView) == LibraryView.GRID) {
                 val gridState = rememberLazyGridState()
                 ScrollToTopOnReselect(gridState)
-                ArtistGrid(artists, contentPadding, gridState, onOpenArtist, gutter)
+                ArtistGrid(artists, contentPadding, gridState, onOpenArtist)
                 starts?.let {
                     LetterRail(
                         starts = it,
                         letterAt = { railLetter(ArtistLetter(artists.getOrNull(gridState.firstVisibleItemIndex))) },
                         onJump = { index -> gridState.scrollToItem(index) },
+                        isScrollInProgress = { gridState.isScrollInProgress },
                         modifier = Modifier.align(Alignment.TopEnd).then(edge)
                     )
                 }
             } else {
                 val listState = rememberLazyListState()
                 ScrollToTopOnReselect(listState)
-                ArtistList(artists, sort, contentPadding, listState, onOpenArtist, gutter)
+                ArtistList(artists, sort, contentPadding, listState, onOpenArtist)
                 starts?.let {
                     LetterRail(
                         starts = it,
                         letterAt = { railLetter(ArtistLetter(artists.getOrNull(listState.firstVisibleItemIndex))) },
                         onJump = { index -> listState.scrollToItem(index) },
+                        isScrollInProgress = { listState.isScrollInProgress },
                         modifier = Modifier.align(Alignment.TopEnd).then(edge)
                     )
                 }
@@ -117,20 +113,19 @@ private fun ArtistList(
     sort: LibrarySort?,
     contentPadding: PaddingValues,
     listState: LazyListState,
-    onOpenArtist: (String, String?) -> Unit,
-    modifier: Modifier
+    onOpenArtist: (String, String?) -> Unit
 ) {
     LazyColumn(
         state = listState,
         contentPadding = contentPadding.nestedListInset(),
-        modifier = Modifier.fillMaxSize().then(modifier)
+        modifier = Modifier.fillMaxSize()
     ) {
-        itemsIndexed(artists, key = { _, artist -> artist.name }) { index, artist ->
+        items(artists, key = { it.name }) { artist ->
             ArtistRow(
                 artist = artist,
                 reason = playsReason(artist.plays).takeIf { sort == LibrarySort.MOST_PLAYED },
                 onClick = { onOpenArtist(artist.name, artist.artistId) },
-                modifier = Modifier.groupedListItem(index, artists.size)
+                modifier = Modifier.flatListItem()
             )
         }
     }

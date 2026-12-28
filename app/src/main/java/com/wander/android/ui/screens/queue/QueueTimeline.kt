@@ -34,7 +34,7 @@ import java.util.TimeZone
  * track has no row in that list, so its block only fades in. The clock marks and the stop line
  * fade in with it.
  *
- * The whole queue fits the drawer when it can. A queue too long for that keeps a readable minimum
+ * The whole queue fits the page when it can. A queue too long for that keeps a readable minimum
  * height per minute and scrolls, and only the blocks on screen are composed.
  */
 @Composable
@@ -137,7 +137,7 @@ internal class TimelineScale(private val dpPerMs: Float) {
 @Immutable
 internal data class BlockFrame(val top: Dp, val height: Dp, val start: Dp)
 
-/** The timeline's insets inside the drawer, and the gutter the clock marks sit in. */
+/** The timeline's insets inside the page, and the gutter the clock marks sit in. */
 internal val TimelineTop = 14.dp
 private val TimelineBottom = 32.dp
 internal val TimelineStart = 60.dp

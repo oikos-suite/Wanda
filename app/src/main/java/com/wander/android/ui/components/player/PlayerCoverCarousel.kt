@@ -17,12 +17,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wander.android.data.model.UnifiedTrack
-import com.wander.android.ui.components.Artwork
 
 /**
  * The full player's cover as an M3 Expressive hero carousel over the queue, clipped to the cover's
@@ -35,7 +33,7 @@ import com.wander.android.ui.components.Artwork
  * @param onPreviewIndex the queue index the carousel is showing while it differs from what is
  *   playing because of a swipe, or null. Lets the text under the cover follow the gesture instead
  *   of waiting for the player to catch up.
- * @param alpha read in the draw phase, so fading it for lyrics never recomposes.
+ * @param alpha read in the draw phase, so fading it as the cover leaves for the corner never recomposes.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -45,6 +43,8 @@ internal fun PlayerCoverCarousel(
     onSeekToIndex: (Int) -> Unit,
     onPreviewIndex: (Int?) -> Unit,
     isPlaying: Boolean,
+    /** Another face is over it: it follows the player but takes no swipe. */
+    isStill: Boolean,
     alpha: () -> Float,
     modifier: Modifier = Modifier
 ) {
@@ -68,9 +68,10 @@ internal fun PlayerCoverCarousel(
         val itemHeight = maxHeight + ItemBleed * 2
         // Clipped to the cover's own frame: at rest only the playing cover shows, and a swipe
         // shrinks it while the neighbour slides in from beyond the edge.
-        Box(modifier = Modifier.fillMaxSize().clipToBounds()) {
+        Box(modifier = Modifier.fillMaxSize().fadesIntoPage(whole = false) { 1f }.clipToBounds()) {
             HorizontalCenteredHeroCarousel(
                 state = state,
+                userScrollEnabled = !isStill,
                 maxItemWidth = itemWidth,
                 itemSpacing = 0.dp,
                 // One cover per swipe, however hard the fling.
@@ -103,20 +104,7 @@ private fun CarouselItemScope.CoverItem(
 ) {
     val shape = remember(itemWidth) { SwipeGapShape(carouselItemDrawInfo, CoverCorner, itemWidth) }
     Box(modifier = Modifier.fillMaxSize().maskClip(shape)) {
-        Artwork(
-            url = track.artworkUrl,
-            contentDescription = track.title,
-            sizeDp = MorphArtworkSize,
-            // `maskClip` above already shapes the item; see TrackCarouselCard.
-            shape = RectangleShape,
-            crossfade = false,
-            modifier = Modifier
-                .fillMaxSize()
-                .graphicsLayer {
-                    scaleX = zoom()
-                    scaleY = zoom()
-                }
-        )
+        PlayerPicture(track.artworkUrl, track.title, zoom, Modifier.fillMaxSize())
     }
 }
 

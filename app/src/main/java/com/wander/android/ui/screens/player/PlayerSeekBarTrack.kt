@@ -19,21 +19,22 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * The box the thumb is laid out in, and the dot (or bar, while scrubbing) drawn inside it.
+ * The box the thumb is laid out in.
  *
- * The slot is sized for the *largest* the dot ever gets, so growing it under a finger does not
+ * The slot is sized for the *largest* the thumb ever gets, so growing it under a finger does not
  * change the slider's own measurement and shift the track beneath it.
  */
 internal val ThumbSlotSize = 24.dp
-internal val RestingThumbSize = 14.dp
+
+/** At rest, a bar that marks the place without covering the wave that runs up to it. */
+internal val RestingThumbWidth = 4.dp
+internal val RestingThumbHeight = 22.dp
 
 /** Half the thumb slot — the padding the slider keeps clear at each end of the track. */
 internal val TrackInset = ThumbSlotSize / 2
 
-/** The dot's width while a finger holds it — narrower than at rest, since it's now a bar. */
+/** A little more of it while a finger holds it. */
 internal val ScrubbingThumbWidth = 6.dp
-
-/** The dot's height while a finger holds it — taller than at rest, for the same reason. */
 internal val ScrubbingThumbHeight = 24.dp
 
 /** The empty space between the thumb and each segment of the track. */
@@ -46,9 +47,8 @@ private val UnplayedTrackHeight = 4.dp
 private const val MinTrackWeight = 0.001f
 
 /**
- * The seek bar's thumb: a dot at rest, a short vertical bar while [width]/[height] are animated
- * toward a scrubbing shape by the caller — the same `RoundedCornerShape(50)` in both states, since
- * a square with fully-rounded corners already reads as a circle.
+ * The seek bar's thumb: a short upright bar, whose [width] and [height] the caller animates as a
+ * finger takes it.
  */
 @Composable
 internal fun SeekBarThumb(width: Dp, height: Dp, modifier: Modifier = Modifier) {

@@ -22,8 +22,8 @@ import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.ui.components.ActionEmphasis
 import com.wander.android.ui.components.CuteAvatar
+import com.wander.android.ui.components.PageBackButton
 import com.wander.android.ui.components.PillButton
-import com.wander.android.ui.components.RoundBackButton
 import com.wander.android.ui.components.SubPageHeader
 
 /**
@@ -60,12 +60,12 @@ internal fun InboxHeader(
     }
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp)
+            .padding(start = 8.dp, end = 16.dp, top = 12.dp, bottom = 8.dp)
     ) {
-        RoundBackButton(onClick = onBack)
+        PageBackButton(onClick = onBack)
         CuteAvatar(seed = friend, avatarUrl = state.avatarOf(friend), size = 40.dp)
         Column(modifier = Modifier.weight(1f)) {
             Text(

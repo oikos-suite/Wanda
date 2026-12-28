@@ -24,7 +24,6 @@ import com.wander.android.ui.components.SubPageHeader
 import com.wander.android.ui.components.SubPageLayout
 import com.wander.android.ui.components.nestedListInset
 import com.wander.android.ui.components.rememberHaptics
-import com.wander.android.ui.components.staticPageGlow
 
 /**
  * Handing music to the phone next to you, with no network of any kind.
@@ -46,7 +45,7 @@ internal fun OffGridScreen(
     val listState = rememberLazyListState()
     SubPageLayout(
         insets = contentPadding,
-        modifier = Modifier.fillMaxSize().staticPageGlow(),
+        modifier = Modifier.fillMaxSize(),
         header = {
             SubPageHeader(
                 title = stringResource(R.string.common_off_grid),

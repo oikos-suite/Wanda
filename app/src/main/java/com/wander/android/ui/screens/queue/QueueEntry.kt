@@ -27,7 +27,7 @@ internal data class QueueEntry(
 )
 
 /**
- * Prepares queue entries for the drawer preserving full history: previous tracks, the active
+ * Prepares queue entries for the player's queue, preserving full history: previous tracks, the active
  * track, and upcoming tracks — in the order they play, which under shuffle is not the order the
  * player holds them in.
  */

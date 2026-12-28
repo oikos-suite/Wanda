@@ -1,6 +1,7 @@
 package com.wander.android.ui.theme
 
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
@@ -38,6 +39,22 @@ class CoverTintingTest {
                 scheme.primary to scheme.onPrimary
             ).forEach { (ground, text) ->
                 assertTrue("$text on $ground from $seed", contrast(ground, text) >= BODY_TEXT)
+            }
+        }
+    }
+
+    @Test
+    fun thePlayerReadsOnAnyCoversOwnColour() {
+        covers.forEach { seed ->
+            listOf(true, false).forEach { dark ->
+                val base = if (dark) darkColorScheme() else lightColorScheme()
+                val scheme = base.tintedByCover(seed, dark).onCoverGround(seed, dark)
+                listOf(scheme.background, scheme.surfaceContainerHigh).forEach { ground ->
+                    listOf(scheme.onSurface, scheme.onSurfaceVariant, scheme.primary).forEach {
+                        assertTrue("$it on $ground from $seed, dark $dark", contrast(ground, it) >= BODY_TEXT)
+                    }
+                }
+                assertTrue("button from $seed", contrast(scheme.primary, scheme.onPrimary) >= BODY_TEXT)
             }
         }
     }

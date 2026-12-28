@@ -6,6 +6,8 @@ import com.wander.android.core.database.KeystoreRobolectricRunner
 import com.wander.android.ui.components.GestureFilm
 import com.wander.android.ui.components.forgetShotCovers
 import com.wander.android.ui.components.setFilmedContent
+import com.wander.android.ui.screens.player.face.FacesShotPage
+import com.wander.android.ui.screens.player.face.ShotSong
 import java.io.File
 import org.junit.After
 import org.junit.Assume.assumeTrue
@@ -17,7 +19,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * Films the player turning into its lyrics at a Pixel's 1080 × 2400 in French: the cover shrinking
- * to the corner, the light moving with the lines, a drag through them, a tap on one, and back. Only
+ * to the corner, the light crossing the words, a drag through them, a tap on one, and back. Only
  * with `FEATURE_SHOTS`.
  */
 @RunWith(KeystoreRobolectricRunner::class)
@@ -30,23 +32,23 @@ class LyricsScreenshotTest {
     fun forgetCovers() = forgetShotCovers()
 
     @Test
-    fun theCoverLightsTheWords() = film("paroles", cover = "2", dark = true) {
+    fun theVoiceLightsTheWords() = film("paroles", cover = 1, dark = true) {
         frame(REST)
         tap(LyricsButton)
         frame(READ)
-        down(Offset(540f, 1300f))
-        slide(Offset(540f, 760f), DRAG)
+        down(Offset(540f, 1200f))
+        slide(Offset(540f, 660f), DRAG)
         frame(HOLD)
         up()
         frame(SETTLE)
         tap(Offset(400f, 700f))
         frame(SETTLE)
-        tap(CloseButton)
+        tap(LyricsButton)
         frame(SETTLE)
     }
 
     @Test
-    fun theTimingIsBehindOneButton() = film("paroles-reglages", cover = "8", dark = false) {
+    fun theTimingIsBehindOneButton() = film("paroles-reglages", cover = 7, dark = false) {
         frame(REST)
         tap(LyricsButton)
         frame(SETTLE)
@@ -60,18 +62,18 @@ class LyricsScreenshotTest {
         frame(SETTLE)
     }
 
-    private fun film(name: String, cover: String, dark: Boolean, take: GestureFilm.() -> Unit) {
+    private fun film(name: String, cover: Int, dark: Boolean, take: GestureFilm.() -> Unit) {
         assumeTrue(System.getenv("FEATURE_SHOTS") != null)
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
-        val clock = setFilmedContent(activity) { LyricsShotPage(cover, dark) }
+        val clock = setFilmedContent(activity) { FacesShotPage(ShotSong(cover, START_MS), dark) }
         GestureFilm(activity, clock, File(out, name)).take()
     }
 }
 
-private val LyricsButton = Offset(930f, 1240f)
-private val CloseButton = Offset(975f, 95f)
-private val TuneButton = Offset(965f, 2275f)
-private val StaticHalf = Offset(780f, 1900f)
+private val LyricsButton = Offset(137f, 2315f)
+private val TuneButton = Offset(860f, 116f)
+private val StaticHalf = Offset(780f, 1547f)
+private const val START_MS = 9_300L
 private const val REST = 10
 private const val READ = 130
 private const val DRAG = 16

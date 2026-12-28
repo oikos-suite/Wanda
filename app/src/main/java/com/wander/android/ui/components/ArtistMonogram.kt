@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 
@@ -32,7 +33,8 @@ import androidx.compose.ui.text.style.TextAlign
 @Composable
 fun ArtistMonogram(
     name: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    style: TextStyle = MaterialTheme.typography.displayLarge
 ) {
     val scheme = MaterialTheme.colorScheme
     // Three theme tones rather than three arbitrary colours: whichever pair the name lands on is
@@ -52,7 +54,7 @@ fun ArtistMonogram(
     ) {
         Text(
             text = monogramOf(name),
-            style = MaterialTheme.typography.displayLarge,
+            style = style,
             fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center,
             color = scheme.onSurface

@@ -21,7 +21,6 @@ import com.wander.android.ui.components.EmptyState
 import com.wander.android.ui.components.SubPageHeader
 import com.wander.android.ui.components.SubPageLayout
 import com.wander.android.ui.components.nestedListInset
-import com.wander.android.ui.components.pageGlow
 import com.wander.android.ui.components.selection.TrackSwipeBox
 import com.wander.android.ui.components.selection.rememberTrackSelectionState
 import java.time.YearMonth
@@ -109,7 +108,7 @@ private fun EmptyHistory(contentPadding: PaddingValues, onBack: () -> Unit) {
     val listState = rememberLazyListState()
     SubPageLayout(
         insets = contentPadding,
-        modifier = Modifier.fillMaxSize().pageGlow(listState),
+        modifier = Modifier.fillMaxSize(),
         header = { SubPageHeader(stringResource(R.string.library_history), onBack) }
     ) { top ->
         EmptyPage(contentPadding.nestedListInset(top)) {

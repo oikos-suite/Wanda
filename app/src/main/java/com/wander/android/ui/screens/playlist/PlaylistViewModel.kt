@@ -128,6 +128,10 @@ class PlaylistViewModel @Inject constructor(
     fun shuffle() = playable().takeIf { it.isNotEmpty() }
         ?.let { playerConnection.play(it.shuffled()) }
 
+    fun playAllNext() = playerConnection.playNext(playable())
+
+    fun queueAll() = playerConnection.addToQueue(playable())
+
     fun play(index: Int) {
         val queue = playable()
         val start = _tracks.value.getOrNull(index)?.let(queue::indexOf) ?: return

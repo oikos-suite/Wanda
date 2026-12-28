@@ -1,5 +1,6 @@
 package com.wander.android.data.repository
 
+import com.wander.android.data.model.InstantAnswer
 import com.wander.android.data.model.InstantMatch
 import com.wander.android.data.model.SourceType
 import com.wander.android.data.model.UnifiedAlbum
@@ -17,33 +18,52 @@ class InstantSearchTest {
         InstantMatch.Song(UnifiedTrack(id = it, source = SourceType.LOCAL, title = it, artist = "artist"))
     }
 
-    private fun picked(query: String, records: List<InstantMatch.Record>, songs: List<InstantMatch.Song>) =
-        InstantSearch.pick(query, records, songs).map(InstantMatch::title)
+    private fun artist(name: String) = InstantMatch.Artist(name, artistId = null, songs = 3)
+
+    private fun picked(
+        query: String,
+        records: List<InstantMatch.Record>,
+        songs: List<InstantMatch.Song>,
+        artist: InstantMatch.Artist? = null
+    ) = InstantSearch.pick(query, artist, records, songs)
+
+    private fun titles(answer: InstantAnswer) = answer.matches.map(InstantMatch::title)
 
     @Test
     fun aRecordStandsAheadOfASongThatAnswersAsWell() {
-        assertEquals(listOf("Celeste", "Cello"), picked("cel", records("Celeste"), songs("Cello")))
+        assertEquals(listOf("Celeste", "Cello"), titles(picked("cel", records("Celeste"), songs("Cello"))))
+    }
+
+    @Test
+    fun anArtistStandsAheadOfARecordThatAnswersAsWell() {
+        val found = picked("cel", records("Celeste"), songs("Cello"), artist("Celia"))
+
+        assertEquals(listOf("Celia", "Cello"), titles(found))
+        assertEquals(listOf("Celeste"), found.records.map { it.title })
     }
 
     @Test
     fun aSongNamedExactlyThatIsTheBestMatch() {
-        assertEquals("Sun", picked("sun", records("Sunrise"), songs("Sun")).first())
+        val found = picked("sun", records("Sunrise"), songs("Sunday", "Sun"), artist("Sunny"))
+
+        assertEquals(listOf("Sun", "Sunday"), titles(found))
     }
 
     @Test
     fun aNameThatStartsWithItComesBeforeOneThatOnlyHoldsTheWord() {
-        assertEquals(listOf("Summer", "Late Summer"), picked("sum", records("Late Summer"), songs("Summer")))
+        assertEquals("Summer", titles(picked("sum", records("Late Summer"), songs("Summer"))).first())
     }
 
     @Test
-    fun songsKeepTheirPlaceWhenManyRecordsMatch() {
-        val found = picked("c", records("Ca", "Cb", "Cc", "Cd"), songs("Ce", "Cf", "Cg"))
+    fun onlySongsFollowTheBestAnswerAndTheOtherRecordsAreKeptApart() {
+        val found = picked("c", records("Ca", "Cb", "Cc"), songs("Cd", "Ce", "Cf", "Cg"))
 
-        assertEquals(listOf("Ca", "Cb", "Ce", "Cf"), found)
+        assertEquals(listOf("Ca", "Cd", "Ce", "Cf"), titles(found))
+        assertEquals(listOf("Cb", "Cc"), found.records.map { it.title })
     }
 
     @Test
-    fun recordsFillThePlacesNoSongTakes() {
-        assertEquals(listOf("Ca", "Cb", "Cc", "Ce"), picked("c", records("Ca", "Cb", "Cc", "Cd"), songs("Ce")))
+    fun nothingFoundIsNoAnswer() {
+        assertEquals(InstantAnswer("c"), picked("c", records(), songs()))
     }
 }

@@ -18,7 +18,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wander.android.core.permissions.rememberPermissionGate
-import com.wander.android.ui.components.staticPageGlow
 import kotlinx.coroutines.launch
 
 private const val STEP_SOURCES = 0
@@ -66,7 +65,7 @@ fun WelcomeScreen(
         scope.launch { pager.animateScrollToPage(step) }
     }
 
-    Column(modifier = Modifier.fillMaxSize().staticPageGlow().safeDrawingPadding().padding(bottom = 8.dp)) {
+    Column(modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(bottom = 8.dp)) {
         HorizontalPager(
             state = pager,
             modifier = Modifier.weight(1f).fillMaxWidth()

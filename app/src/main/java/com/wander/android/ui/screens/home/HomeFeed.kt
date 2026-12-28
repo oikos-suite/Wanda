@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -20,21 +21,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.data.model.SourceType
 import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.data.model.nameRes
-import com.wander.android.data.model.shortNameRes
 import com.wander.android.ui.components.EmptyState
 import com.wander.android.ui.components.ExpressiveRefreshIndicator
-import com.wander.android.ui.components.SourceFilterChips
+import com.wander.android.ui.components.listInset
 import com.wander.android.ui.screens.home.customize.HomeEditBar
 import com.wander.android.ui.screens.home.customize.HomeEditor
 import com.wander.android.ui.screens.home.customize.homeEditorShelves
 import com.wander.android.ui.screens.home.customize.secondFingerScroll
 
-/** Home once there is music: the greeting, the source chips and the shelves. */
+/** Home once there is music: what was on last and the shelves. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun HomeFeed(
@@ -43,9 +44,9 @@ internal fun HomeFeed(
     editor: HomeEditor,
     listState: LazyListState,
     contentPadding: PaddingValues,
-    hasSession: Boolean,
-    onOpenSessions: () -> Unit,
-    onOpenSettings: () -> Unit,
+    lead: HomeLead?,
+    hero: HomeHeroActions,
+    top: HomeTopActions,
     onLongPress: (UnifiedTrack) -> Unit
 ) {
     // Held above the LazyColumn so a shelf scrolling off screen does not forget where it was.
@@ -67,34 +68,17 @@ internal fun HomeFeed(
     ) {
         LazyColumn(
             state = listState,
-            contentPadding = contentPadding,
-            verticalArrangement = Arrangement.spacedBy(SectionGap),
-            modifier = Modifier.fillMaxSize().then(
+            contentPadding = contentPadding.listInset(),
+            // Only the shelves being arranged stand apart by themselves; otherwise each title brings
+            // its own air, so that it stays close to the shelf it names.
+            verticalArrangement = if (state.editing) Arrangement.spacedBy(SectionGap) else Arrangement.Top,
+            // The list carries the side insets; what is inside it must not add them again.
+            modifier = Modifier.fillMaxSize().consumeWindowInsets(contentPadding.listInset()).then(
                 if (state.editing) Modifier.secondFingerScroll(listState) else Modifier
             )
         ) {
             item(key = "header", contentType = "header") {
-                HomeTop(
-                    state = state,
-                    viewModel = viewModel,
-                    editor = editor,
-                    hasSession = hasSession,
-                    onOpenSessions = onOpenSessions,
-                    onOpenSettings = onOpenSettings
-                )
-            }
-
-            // Only earns its row when there is more than one backend to choose between.
-            if (state.sources.size > 1 && !state.editing) {
-                item(key = "sources", contentType = "source-chips") {
-                    SourceFilterChips(
-                        sources = state.sources,
-                        selected = state.selectedSource,
-                        onSelect = viewModel::selectSource,
-                        label = SourceType::shortNameRes,
-                        modifier = Modifier.padding(vertical = 4.dp)
-                    )
-                }
+                HomeTop(state, viewModel, editor, lead, hero, top, contentPadding.calculateTopPadding())
             }
 
             if (state.editing) {
@@ -103,22 +87,23 @@ internal fun HomeFeed(
                 item(key = "filtered_empty", contentType = "empty") { FilteredEmpty(state.selectedSource) }
             } else {
                 state.sections.forEach { section ->
-                    homeSection(section, viewModel, shelfStates, onLongPress)
+                    homeSection(section, viewModel, shelfStates, gapAbove = SectionGap, onLongPress = onLongPress)
                 }
             }
         }
     }
 }
 
-/** The greeting, or while Home is being customised the bar that says so. */
+/** The music Home opens on, or while it is being customised the bar that says so. */
 @Composable
 private fun HomeTop(
     state: HomeUiState,
     viewModel: HomeViewModel,
     editor: HomeEditor,
-    hasSession: Boolean,
-    onOpenSessions: () -> Unit,
-    onOpenSettings: () -> Unit
+    lead: HomeLead?,
+    hero: HomeHeroActions,
+    top: HomeTopActions,
+    topInset: Dp
 ) {
     val fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
     val fadeOutSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
@@ -129,6 +114,7 @@ private fun HomeTop(
     ) { editing ->
         if (editing) {
             HomeEditBar(
+                modifier = Modifier.padding(top = topInset),
                 onReset = viewModel.layoutActions::reset,
                 onDone = viewModel.layoutActions::stop,
                 onAddShelf = { editor.setAddingShelf(true) },
@@ -140,13 +126,13 @@ private fun HomeTop(
                 }
             )
         } else {
-            HomeHeader(state.greeting, hasSession, onOpenSessions, onOpenSettings)
+            HomeHeader(state.greeting, lead, hero, top, topInset)
         }
     }
 }
 
 /**
- * The filter leaves nothing. The header and the chips stay: without them, picking a source with
+ * The filter leaves nothing. The header stays: without its sources button, picking a source with
  * nothing in it would strand the user on a dead end with no way back to "All".
  */
 @Composable

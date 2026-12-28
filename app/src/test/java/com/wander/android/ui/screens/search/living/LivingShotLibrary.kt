@@ -61,7 +61,9 @@ internal fun shotAnswer(query: String): InstantAnswer {
     val tracks = LibraryMatcher.search(songs, parsed, LIMIT).map { id ->
         InstantMatch.Song(ShotSongs.first { it.id == id })
     }
-    return InstantAnswer(query, InstantSearch.pick(query, records, tracks))
+    val artist = LibraryMatcher.search(ShotAlbums.map { entry(it.artist, it.artist, "") }, parsed, 1).firstOrNull()
+        ?.let { name -> InstantMatch.Artist(name, artistId = null, songs = ShotSongs.count { it.artist == name }) }
+    return InstantSearch.pick(query, artist, records, tracks)
 }
 
 private fun entry(id: String, title: String, artist: String) = SearchEntry(

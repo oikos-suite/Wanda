@@ -18,10 +18,11 @@ internal class SearchResultCalls(
     val onPlay: (UnifiedTrack) -> Unit,
     val onPlayFrom: (UnifiedTrack, Long?) -> Unit,
     val onTrackMenu: (UnifiedTrack) -> Unit,
-    val onAlbumMenu: (UnifiedAlbum) -> Unit
+    val onAlbumMenu: (UnifiedAlbum) -> Unit,
+    val onFocus: (SearchFocus) -> Unit
 )
 
-/** The same, for the library's own answers, which are records and songs together. */
+/** The same, for the library's own answers, which are of every kind. */
 @Composable
 internal fun livingCalls(
     selection: TrackSelectionState,
@@ -30,18 +31,21 @@ internal fun livingCalls(
 ): LivingCalls = LivingCalls(
     onOpen = { match ->
         when (match) {
+            is InstantMatch.Artist -> calls.onOpenArtist(match.name, match.artistId)
             is InstantMatch.Record -> calls.onOpenAlbum(match.album.id)
             is InstantMatch.Song -> selection.onTap(match.selected()) { calls.onPlay(match.track) }()
         }
     },
     onPlay = { match ->
         when (match) {
+            is InstantMatch.Artist -> albums.play(match)
             is InstantMatch.Record -> albums.play(match.album)
             is InstantMatch.Song -> calls.onPlay(match.track)
         }
     },
     onMore = { match ->
         when (match) {
+            is InstantMatch.Artist -> Unit
             is InstantMatch.Record -> calls.onAlbumMenu(match.album)
             is InstantMatch.Song -> selection.onLongPress(match.selected()) { calls.onTrackMenu(match.track) }?.invoke()
         }

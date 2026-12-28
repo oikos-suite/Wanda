@@ -29,7 +29,6 @@ import com.wander.android.ui.components.ScrollToTopOnReselect
 import com.wander.android.ui.components.SkeletonRow
 import com.wander.android.ui.components.listInset
 import com.wander.android.ui.components.nestedListInset
-import com.wander.android.ui.components.pageGlow
 
 /**
  * Who you follow, who is asking to follow you, and what everyone is playing.
@@ -80,7 +79,7 @@ internal fun SocialScreen(
     }
 
     val listState = rememberLazyListState()
-    Column(modifier = Modifier.fillMaxSize().pageGlow(listState)) {
+    Column(modifier = Modifier.fillMaxSize()) {
         SocialHeader(
             state = state,
             contentPadding = contentPadding,

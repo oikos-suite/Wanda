@@ -34,8 +34,8 @@ import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.ui.components.Artwork
 import com.wander.android.ui.components.arrives
 import com.wander.android.ui.components.isPlayableNow
+import com.wander.android.ui.components.rememberCardArtworkShape
 import com.wander.android.ui.components.rememberPressScale
-import com.wander.android.ui.components.rememberShelfArtworkShape
 import com.wander.android.ui.components.scrollingTitle
 
 /**
@@ -56,7 +56,7 @@ internal fun FeaturedHeroShelf(
 ) {
     if (tracks.isEmpty()) return
     val hero = tracks.first()
-    val strip = tracks.drop(1).take(StripSize)
+    val strip = tracks.drop(1).take(STRIP_SIZE)
 
     Row(
         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -85,7 +85,7 @@ internal fun FeaturedHeroShelf(
                 )
             }
             // A short strip keeps its rows the same size rather than stretching them to fill.
-            repeat(StripSize - strip.size) { Spacer(Modifier.weight(1f)) }
+            repeat(STRIP_SIZE - strip.size) { Spacer(Modifier.weight(1f)) }
         }
     }
 }
@@ -101,13 +101,13 @@ private fun HeroCard(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val scale by rememberPressScale(interactionSource, label = "heroCardPress")
-    val artworkShape = rememberShelfArtworkShape(isPressed)
+    val artworkShape = rememberCardArtworkShape(isPressed)
 
     Column(
         modifier = Modifier
             .width(HeroWidth)
             .arrives(0).scale(scale)
-            .graphicsLayer { alpha = if (enabled) 1f else DisabledAlpha }
+            .graphicsLayer { alpha = if (enabled) 1f else DISABLED_ALPHA }
             .combinedClickable(
                 role = Role.Button,
                 interactionSource = interactionSource,
@@ -158,7 +158,7 @@ private fun StripRow(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val scale by rememberPressScale(interactionSource, label = "stripRowPress")
-    val artworkShape = rememberShelfArtworkShape(isPressed)
+    val artworkShape = rememberCardArtworkShape(isPressed)
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -176,7 +176,7 @@ private fun StripRow(
                 onLongClick = onLongPress
             )
             .padding(horizontal = 6.dp)
-            .graphicsLayer { alpha = if (enabled) 1f else DisabledAlpha }
+            .graphicsLayer { alpha = if (enabled) 1f else DISABLED_ALPHA }
     ) {
         Artwork(
             url = track.artworkUrl,
@@ -204,10 +204,10 @@ private fun StripRow(
     }
 }
 
-private const val StripSize = 4
+private const val STRIP_SIZE = 4
 
 /** Material's disabled-content opacity, matching `TrackRow`. */
-private const val DisabledAlpha = 0.38f
+private const val DISABLED_ALPHA = 0.38f
 
 private val HeroWidth = 168.dp
 private val HeroHeight = 236.dp

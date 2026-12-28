@@ -67,6 +67,15 @@ class CollapsingTitleState internal constructor(
         }
     }
 
+    /** Whether what the bar stands on is still the picture, and not the page its foot melts into. */
+    val isOverPicture: Boolean by derivedStateOf {
+        val hero = heroTitleBounds
+        val slot = slotBounds
+        // Not placed yet: the page opens at its top.
+        if (hero == null || slot == null) return@derivedStateOf listState.firstVisibleItemIndex == 0
+        listState.firstVisibleItemIndex == 0 && hero.top - slot.bottom > collapseDistancePx
+    }
+
     /**
      * Where the travelling title's centre is on screen: following the hero's title while it
      * scrolls, pinned to the slot once it gets there.
