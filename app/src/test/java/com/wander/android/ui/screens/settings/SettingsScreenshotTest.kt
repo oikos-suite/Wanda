@@ -1,6 +1,7 @@
 package com.wander.android.ui.screens.settings
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.geometry.Offset
 import com.wander.android.R
 import com.wander.android.core.database.KeystoreRobolectricRunner
@@ -22,7 +23,7 @@ import org.robolectric.annotation.GraphicsMode
  * Films the settings in the Oikos design system, at a Pixel's 1080 × 2400 in French, into
  * `app/build/feature-shots/`: the hub's tiles rising in and one held, in both themes, and a page
  * pushed up by a finger, its large title folding into the glass bar the rows then pass under. Then
- * the steps of signing in with kolbxyz.
+ * the steps of signing in with kolbxyz, and of opening the vault.
  * Only with `FEATURE_SHOTS`.
  */
 @RunWith(KeystoreRobolectricRunner::class)
@@ -47,16 +48,21 @@ class SettingsScreenshotTest {
     fun pageDark() = page("reglages-page-sombre", dark = true)
 
     @Test
-    fun kolbxyzLight() = kolbxyz("reglages-kolbxyz-clair", dark = false)
+    fun kolbxyzLight() = still("reglages-kolbxyz-clair") { KolbxyzShotPage(dark = false) }
 
     @Test
-    fun kolbxyzDark() = kolbxyz("reglages-kolbxyz-sombre", dark = true)
+    fun kolbxyzDark() = still("reglages-kolbxyz-sombre") { KolbxyzShotPage(dark = true) }
 
-    /** Signing in with kolbxyz and opening the vault, each step of it as the dialog shows it. */
-    private fun kolbxyz(name: String, dark: Boolean) {
+    @Test
+    fun vaultLight() = still("reglages-coffre-clair") { VaultDoorShotPage(dark = false) }
+
+    @Test
+    fun vaultDark() = still("reglages-coffre-sombre") { VaultDoorShotPage(dark = true) }
+
+    private fun still(name: String, page: @Composable () -> Unit) {
         assumeTrue(System.getenv("FEATURE_SHOTS") != null)
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
-        val clock = setFilmedContent(activity) { KolbxyzShotPage(dark) }
+        val clock = setFilmedContent(activity, page)
         GestureFilm(activity, clock, File(out, name)).frame(PAUSE)
     }
 
