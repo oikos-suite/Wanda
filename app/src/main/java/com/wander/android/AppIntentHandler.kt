@@ -23,8 +23,8 @@ import javax.inject.Singleton
 
 /**
  * Routes an incoming intent to what handles it: deep links into a screen, Jam invites and voice
- * requests here, pairing and friend codes to [ConfirmedLinkHandler], shared music to
- * [SharedMediaLinkOpener].
+ * requests here, pairing and friend codes to [ConfirmedLinkHandler], a sign-in coming back from the
+ * browser to [KolbxyzReturn], shared music to [SharedMediaLinkOpener].
  */
 @Singleton
 internal class AppIntentHandler @Inject constructor(
@@ -32,6 +32,7 @@ internal class AppIntentHandler @Inject constructor(
     private val linkRepository: LinkRepository,
     private val deepLinkRouter: DeepLinkRouter,
     private val confirmedLinks: ConfirmedLinkHandler,
+    private val kolbxyzReturn: KolbxyzReturn,
     private val sharedMedia: SharedMediaLinkOpener,
     private val voiceSearch: VoiceSearch,
     private val playerConnection: PlayerConnection,
@@ -40,7 +41,8 @@ internal class AppIntentHandler @Inject constructor(
     /**
      * Links arrive here: an audio file opened from another app, an `agro:` pairing QR, a
      * YouTube/YouTube Music track someone shared, a `wanda://listen` handoff, a `wanda://inbox`
-     * notification, or a Jam invite link `https://frwd.top/jam?code=...` / `wanda://jam?code=...`.
+     * notification, a `wanda://agro` sign-in, or a Jam invite link
+     * `https://frwd.top/jam?code=...` / `wanda://jam?code=...`.
      *
      * [firstDelivery] is false when the activity was recreated with the intent it already had — the
      * screen rotated, or the theme changed — and that intent was acted on then. Nothing is done
@@ -63,6 +65,7 @@ internal class AppIntentHandler @Inject constructor(
             // "Open with": the manifest only routes audio files here on these two schemes.
             uri.scheme == "content" || uri.scheme == "file" -> openedFiles.play(scope, uri)
             uri.scheme == "agro" -> confirmedLinks.handleAgroPairing(uri)
+            uri.scheme == "wanda" && uri.host == "agro" -> kolbxyzReturn.open(uri)
             // A drop notification, or its conversation shortcut, names whose thread to open.
             uri.scheme == "wanda" && uri.host == "inbox" -> deepLinkRouter.request(
                 uri.getQueryParameter(SocialNotificationKeys.WITH)?.takeIf { it.isNotBlank() }

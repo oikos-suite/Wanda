@@ -75,19 +75,6 @@ internal class CloudBackupStore @Inject constructor(
 
     suspend fun list(): Result<List<VaultBackup>> = api.list()
 
-    /**
-     * Unlocks the vault on a device paired by QR or device token, which never carry the key: the
-     * sealed key comes from Agro, and [passphrase] opens it here. Kept, the passphrase is not.
-     *
-     * @throws AgroVault.VaultException when [passphrase] does not open it.
-     * @throws IOException when Agro cannot be asked, or no device has created a vault key yet.
-     */
-    suspend fun unlock(passphrase: String) = withContext(Dispatchers.Default) {
-        val envelope = api.keyEnvelope().getOrElse { throw it as? IOException ?: IOException(it.message, it) }
-            ?: throw UserFacingException(R.string.reason_vault_no_account_key, "no key envelope")
-        secureStorage.agroVaultKey = AgroVault.unwrapWithPassphrase(passphrase, envelope.salt, envelope.wrapped)
-    }
-
     suspend fun delete(id: String): Result<Unit> = api.delete(id)
 
     /**

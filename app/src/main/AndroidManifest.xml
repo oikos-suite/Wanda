@@ -211,6 +211,11 @@
                 <data android:scheme="wanda" android:host="playlist" />
                 <!-- A friend code, scanned off someone's screen with the system camera. -->
                 <data android:scheme="wanda" android:host="friend" />
+                <!--
+                    Back from the browser after signing in to Agro with kolbxyz. Any page can open
+                    it: it carries a code only this phone can trade — see `KolbxyzSignIn`.
+                -->
+                <data android:scheme="wanda" android:host="agro" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />

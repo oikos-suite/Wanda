@@ -25,7 +25,7 @@
     <string name="reason_backup_passphrase_locked">This backup opens with a passphrase. Import it as a file.</string>
     <string name="reason_backup_unverified">The new backup couldn’t be read back. Keep your previous one.</string>
     <string name="reason_vault_no_account_key">Your account has no vault key yet. Pair once with your passphrase to create it.</string>
-    <string name="reason_vault_no_device_key">This device has no vault key. Pair it with your passphrase first.</string>
+    <string name="reason_vault_no_device_key">This device has no vault key. Unlock your vault first.</string>
     <string name="reason_model_unusable">The recognition model doesn’t work on this device.</string>
     <string name="reason_model_damaged">The download arrived damaged. Try again.</string>
 </resources>

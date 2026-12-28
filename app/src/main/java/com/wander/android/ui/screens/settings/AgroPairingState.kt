@@ -13,8 +13,18 @@ internal sealed interface AgroPairingState {
     data object Idle : AgroPairingState
     data object Connecting : AgroPairingState
 
-    /** Paired and proven: the server answered a registration with this device's petname. */
-    data class Paired(val username: String, val petname: String) : AgroPairingState
+    /** Signing in with kolbxyz, in the browser. It may never come back, so nothing is held up. */
+    data object InBrowser : AgroPairingState
+
+    /**
+     * Paired and proven: the server answered a registration with this device's petname. [username]
+     * is the name to show, which is the kolbxyz account's when [withKolbxyz].
+     */
+    data class Paired(
+        val username: String,
+        val petname: String,
+        val withKolbxyz: Boolean = false
+    ) : AgroPairingState
 
     /**
      * An account was created. Not the same as being paired — on a server that queues signups for
@@ -24,6 +34,15 @@ internal sealed interface AgroPairingState {
     data class Registered(val signup: AgroSignup) : AgroPairingState
 
     data class Failed(val error: AgroAuthError) : AgroPairingState
+}
+
+/** Whether the server the pairing dialog opens on signs in with kolbxyz. */
+internal sealed interface KolbxyzOffer {
+    data object Asking : KolbxyzOffer
+    data class Offered(val server: String) : KolbxyzOffer
+
+    /** It keeps its own accounts, or could not be asked: a server and a passphrase then. */
+    data object None : KolbxyzOffer
 }
 
 /**
@@ -41,6 +60,9 @@ internal sealed interface AgroConnectionState {
 
     /** The server no longer recognises this device's token. Re-pairing is the only fix. */
     data object Rejected : AgroConnectionState
+
+    /** The server signs in with kolbxyz now, and this device was signed in before that. */
+    data object LinkFirst : AgroConnectionState
 
     /** The token is fine; the account behind it is pending approval or suspended. */
     data object NotActive : AgroConnectionState

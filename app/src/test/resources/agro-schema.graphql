@@ -11,6 +11,10 @@ type AccountPayload {
 	username: String!
 	role: String!
 	state: String!
+	"""
+	`new` or `trusted`: how much of the relay, the proxy and public links it may use.
+	"""
+	trust: String!
 	quotaBytes: Int!
 	canArchive: Boolean!
 	connectionUrl: String!
@@ -102,6 +106,31 @@ type AgroWrappedPayload {
 	byDevice: [StatEntry!]!
 	firstPlay: String
 	lastPlay: String
+	"""
+	The year's very first song. See [`crate::stats_wrapped::highlights`] for this and below.
+	"""
+	firstTrack: ReplayPlay
+	"""
+	The top artists, up to five, as trading cards.
+	"""
+	artistHighlights: [ArtistHighlight!]!
+	"""
+	Every track in `topTracks`, in the same order, with minutes, discovery and streak.
+	"""
+	trackHighlights: [TrackHighlight!]!
+	"""
+	Distinct tracks and albums in the period.
+	"""
+	totalTracks: Int!
+	totalAlbums: Int!
+	"""
+	The most-played artist of each month, January first; null for a silent month.
+	"""
+	topArtistByMonth: [String]!
+	"""
+	Percentage of active days on which the number one artist was also the day's number one.
+	"""
+	topArtistDayShare: Int
 }
 
 type AnthemPayload {
@@ -137,6 +166,27 @@ The one time a token is returned. Shown once, at creation.
 type AppPasswordCreated {
 	label: String!
 	token: String!
+}
+
+"""
+One of the top artists, as much as a trading card shows.
+"""
+type ArtistHighlight {
+	name: String!
+	plays: Int!
+	minutes: Int!
+	"""
+	The artist's first play of the period, RFC3339.
+	"""
+	firstPlay: String!
+	"""
+	The artist's most-played track in the period.
+	"""
+	topTrack: String!
+	"""
+	The month (1–12) with the most plays of this artist.
+	"""
+	peakMonth: Int!
 }
 
 """
@@ -784,6 +834,70 @@ type JamTrackPayload {
 	stillNeeded: Int!
 }
 
+"""
+An account that belongs to a kolbxyz one, as administrators see it.
+"""
+type KolbxyzLink {
+	username: String!
+	"""
+	What the person is called at kolbxyz.
+	"""
+	name: String!
+	"""
+	What kolbxyz says of them: `active`, `suspended`, `deleted` or `unknown`. Anything but
+	`active` keeps the account closed here, and only kolbxyz can change it.
+	"""
+	standing: String!
+}
+
+"""
+Someone with a kolbxyz account, as they are to be shown.
+"""
+type KolbxyzLook {
+	"""
+	As in every other answer here: what they are filed under, and not what to call them.
+	"""
+	username: String!
+	name: String!
+	"""
+	`fox`, `penguin`… There may be more one day: `picture` shows any of them.
+	"""
+	animal: String!
+	"""
+	Which of that animal's coats, from 0.
+	"""
+	coat: Int!
+	"""
+	`meadow`, `lavender`… There may be more one day: `colour` is that of any of them.
+	"""
+	planet: String!
+	colour: String!
+	picture: String
+}
+
+"""
+Where the caller stands on a server that signs in with kolbxyz.
+"""
+type KolbxyzSignIn {
+	"""
+	Whether this server hands signing in over to kolbxyz at all.
+	"""
+	enabled: Boolean!
+	"""
+	The kolbxyz account this one belongs to, by the name it has there. Absent until linked.
+	"""
+	linkedTo: String
+	"""
+	When an account that is not linked stops being let in, as an RFC 3339 date. Absent when
+	there is no such date, or none yet.
+	"""
+	linkBy: String
+	"""
+	Whether linking asks for the passphrase. Without one, it is done from a device that is in.
+	"""
+	hasPassphrase: Boolean!
+}
+
 type LibraryAlbumPayload {
 	id: String!
 	title: String!
@@ -935,18 +1049,6 @@ input MoveEditInput {
 
 type Mutation {
 	"""
-	Approves, suspends or restores an account.
-	"""
-	setAccountState(username: String!, state: String!): AccountPayload!
-	"""
-	Sets how much spool a guest may occupy, in bytes. `0` means unlimited.
-	"""
-	setAccountQuota(username: String!, quotaBytes: Int!): AccountPayload!
-	"""
-	Allows or disallows a user from permanently saving music into the server's archive.
-	"""
-	setCanArchive(username: String!, canArchive: Boolean!): AccountPayload!
-	"""
 	Deletes an account with its nodes, session, settings and app passwords.
 	
 	Irreversible, and it can lock you out: deleting the last account puts the server back into
@@ -964,10 +1066,31 @@ type Mutation {
 	"""
 	deleteAccount(username: String!): Boolean!
 	"""
+	Approves, suspends or restores an account.
+	"""
+	setAccountState(username: String!, state: String!): AccountPayload!
+	"""
+	Sets how much spool a guest may occupy, in bytes. `0` means unlimited.
+	"""
+	setAccountQuota(username: String!, quotaBytes: Int!): AccountPayload!
+	"""
+	Allows or disallows a user from permanently saving music into the server's archive.
+	"""
+	setCanArchive(username: String!, canArchive: Boolean!): AccountPayload!
+	"""
+	Sets how much of the relay, the proxy and public links an account may use: `new` or
+	`trusted`. Accounts people make for themselves through kolbxyz start as `new`.
+	"""
+	setAccountTrust(username: String!, trust: String!): AccountPayload!
+	"""
 	Issues a credential for one client, so that client can be revoked on its own rather than
 	by rotating the account passphrase every other device is using.
 	"""
 	createAppPassword(userId: String!, label: String!): AppPasswordCreated!
+	"""
+	Signs this device out, for good: the token the request came with stops working.
+	"""
+	signOut: Boolean!
 	"""
 	Revokes one credential by the id `appPasswords` reported.
 	
@@ -1017,8 +1140,12 @@ type Mutation {
 	
 	`source` records which backend minted the underlying share — `"navidrome"` or `"subsonic"` when the
 	link points at a share on the music server, so deleting it later can also revoke it there.
+	
+	`title` and `subtitle` are what the link is of — a track and its artist — and become the
+	preview a chat draws under the link. Both optional; sharing again without them keeps
+	whatever the link already had. See `listen::preview`.
 	"""
-	createShortLink(userId: String!, targetUrl: String!, source: String, expiresAt: Int): String!
+	createShortLink(userId: String!, targetUrl: String!, source: String, expiresAt: Int, title: String, subtitle: String): String!
 	"""
 	Removes a link so it stops resolving.
 	
@@ -1127,6 +1254,9 @@ type Mutation {
 	offerSync(userId: String!, deviceId: String!): Int!
 	"""
 	Edits the caller's own profile. Fields left out are left alone rather than blanked.
+	
+	The name and the picture of somebody with a kolbxyz account are changed there. Sending back
+	the ones they have is no change, so a client may go on sending everything.
 	"""
 	updateProfile(displayName: String, bio: String, avatarUrl: String): ProfilePayload!
 	"""
@@ -1833,6 +1963,21 @@ type Query {
 	"""
 	reclaimable(userId: String!, deviceId: String!, limit: Int): [LibraryTrackPayload!]!
 	"""
+	The caller's own sign-in.
+	"""
+	kolbxyzSignIn: KolbxyzSignIn!
+	"""
+	How to show the people behind these usernames.
+	
+	Leaves out, without a word, whoever has no kolbxyz account and whoever the caller could not
+	look up with `profile`. An administrator sees everybody.
+	"""
+	looks(usernames: [String!]!): [KolbxyzLook!]!
+	"""
+	Every account that is linked. Administrators only.
+	"""
+	kolbxyzLinks: [KolbxyzLink!]!
+	"""
 	The account's library, page by page, for looking at rather than syncing.
 	
 	`deviceId` picks whose shelf is being compared against: every item comes back with
@@ -1909,12 +2054,17 @@ type Query {
 	"""
 	Computes a private Year / Month in Review recap for the account.
 	
-	`utc_offset_minutes` is the listener's offset from UTC. It defaults to zero, which is what
-	this query did before the argument existed, so an older client keeps the answer it used to
-	get. A recap that omits it buckets by UTC hours and days — see [`crate::stats_wrapped`] for
-	why that is wrong for everyone who does not live on the meridian.
+	`utc_offset_minutes` is the listener's offset from UTC **in minutes** east of it: 60 for
+	UTC+1, -300 for UTC-5. Anything beyond ±1080 is refused, since it is almost always an
+	offset in seconds or milliseconds. It defaults to zero, which is what this query did before
+	the argument existed, so an older client keeps the answer it used to get. A recap that omits
+	it buckets by UTC hours and days — see [`crate::stats_wrapped`] for why that is wrong for
+	everyone who does not live on the meridian.
+	
+	`top_n` sets the length of the top lists, ten by default and at most fifty, for the
+	receipt that lists a top twenty.
 	"""
-	agroWrapped(userId: String!, year: Int!, month: Int, utcOffsetMinutes: Int): AgroWrappedPayload!
+	agroWrapped(userId: String!, year: Int!, month: Int, utcOffsetMinutes: Int, topN: Int): AgroWrappedPayload!
 	"""
 	Tracks another of this account's devices holds that this one does not.
 	
@@ -2072,8 +2222,9 @@ type Query {
 	people to open a second switch for it would mean an empty recap for everyone who had
 	already said yes to the first.
 	
-	`year` overrides `period` with a **calendar** year read in `utc_offset_minutes`, which is
-	what Agro Replay asks for. `period: "YEAR"` cannot serve that: it means the last 365 days,
+	`year` overrides `period` with a **calendar** year read in `utc_offset_minutes` (minutes
+	east of UTC, as for `agroWrapped`: 60 for UTC+1), which is what Agro Replay asks for.
+	`period: "YEAR"` cannot serve that: it means the last 365 days,
 	so a recap of 2026 opened in February would be half about 2027.
 	"""
 	circleRecap(period: String, year: Int, utcOffsetMinutes: Int): CircleRecapPayload!
@@ -2181,6 +2332,8 @@ type Query {
 	
 	Answers `suppressed` on a server with fewer than [`crate::db_replay::MIN_COHORT`] listeners
 	that year, where a ranking would describe identifiable people rather than a crowd.
+	
+	`utc_offset_minutes` is in minutes east of UTC, as for `agroWrapped`: 60 for UTC+1.
 	"""
 	replayChartStanding(year: Int!, utcOffsetMinutes: Int): ReplayChartStanding!
 }
@@ -2249,6 +2402,19 @@ type ReplayChartStanding {
 	Everything else is zero; a client must draw nothing rather than "top 100%".
 	"""
 	suppressed: Boolean!
+}
+
+"""
+One play, for the card that opens the story on it.
+"""
+type ReplayPlay {
+	title: String!
+	artist: String!
+	album: String
+	"""
+	RFC3339, in the offset the device reported it in.
+	"""
+	playedAt: String!
 }
 
 """
@@ -2323,7 +2489,8 @@ type ShareLink {
 	"""
 	url: String!
 	"""
-	What the link is of, when the row knows. Only ephemeral shares carry track metadata.
+	What the link is of, when the row knows: an ephemeral share's track, or the title a short
+	link was minted with.
 	"""
 	label: String
 	createdAt: Int
@@ -2522,6 +2689,25 @@ type TotpStatus {
 	False when the server has no `AGRO_SECRET_KEY`, so enrolment cannot be offered at all.
 	"""
 	isAvailable: Boolean!
+}
+
+"""
+One of the top tracks, for the number one's story and the receipt.
+"""
+type TrackHighlight {
+	title: String!
+	artist: String!
+	plays: Int!
+	minutes: Int!
+	"""
+	The very first play of this track in the whole history, not only this period: when it was
+	discovered. RFC3339.
+	"""
+	discovered: String!
+	"""
+	The longest run of consecutive days this track was played on, within the period.
+	"""
+	longestStreakDays: Int!
 }
 
 type TrendsetterPayload {

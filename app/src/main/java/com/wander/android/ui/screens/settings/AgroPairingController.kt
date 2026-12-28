@@ -4,9 +4,10 @@ import android.content.Context
 import com.wander.android.R
 import com.wander.android.core.security.SecureStorage
 import com.wander.android.data.sources.agro.AgroAuthError
-import com.wander.android.data.sources.agro.explain
 import com.wander.android.data.sources.agro.AgroClient
 import com.wander.android.data.sources.agro.AgroLogin
+import com.wander.android.data.sources.agro.KolbxyzApi
+import com.wander.android.data.sources.agro.KolbxyzSignIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -26,6 +27,8 @@ import javax.inject.Singleton
 internal class AgroPairingController @Inject constructor(
     private val agroClient: AgroClient,
     private val agroLogin: AgroLogin,
+    private val kolbxyz: KolbxyzApi,
+    private val kolbxyzSignIn: KolbxyzSignIn,
     private val secureStorage: SecureStorage,
     @ApplicationContext private val context: Context
 ) {
@@ -35,15 +38,19 @@ internal class AgroPairingController @Inject constructor(
     private val _connection = MutableStateFlow<AgroConnectionState>(AgroConnectionState.Unpaired)
     val connection: StateFlow<AgroConnectionState> = _connection.asStateFlow()
 
+    private val _kolbxyzOffer = MutableStateFlow<KolbxyzOffer>(KolbxyzOffer.Asking)
+    val kolbxyzOffer: StateFlow<KolbxyzOffer> = _kolbxyzOffer.asStateFlow()
+
+    private val deviceName: String
+        get() = secureStorage.agroDevicePetname.ifEmpty { context.getString(R.string.agro_default_device_name) }
+
     suspend fun pair(server: String, username: String, passphrase: String) {
         _state.value = AgroPairingState.Connecting
         _state.value = agroClient.pairWithPassphrase(server, username, passphrase).fold(
             onSuccess = { petname ->
                 AgroPairingState.Paired(
                     username = secureStorage.agroUsername.ifEmpty { username },
-                    petname = petname ?: secureStorage.agroDevicePetname.ifEmpty {
-                        context.getString(R.string.agro_default_device_name)
-                    }
+                    petname = petname ?: deviceName
                 )
             },
             onFailure = { AgroPairingState.Failed(AgroAuthError.from(it)) }
@@ -66,7 +73,39 @@ internal class AgroPairingController @Inject constructor(
         )
     }
 
+    /** Asks the server this device belongs to, or the default one, how it signs people in. */
+    suspend fun askForKolbxyz() {
+        _kolbxyzOffer.value = KolbxyzOffer.Asking
+        val server = secureStorage.agroServerUrl.ifBlank { AgroClient.DEFAULT_SERVER_URL }
+        val offered = kolbxyz.config(server).getOrNull()?.enabled ?: false
+        _kolbxyzOffer.value = if (offered) KolbxyzOffer.Offered(server) else KolbxyzOffer.None
+    }
+
+    /** The address to open in the browser, or null when [server] is not an address at all. */
+    fun startKolbxyz(server: String): String? {
+        val address = kolbxyzSignIn.begin(server, deviceName)
+        _state.value = if (address == null) {
+            AgroPairingState.Failed(AgroAuthError.Unreachable("Not an address"))
+        } else {
+            AgroPairingState.InBrowser
+        }
+        return address
+    }
+
+    /** Takes what the browser came back with. False when this phone had asked nothing of the sort. */
+    suspend fun finishKolbxyz(code: String?, state: String, error: String?): Boolean {
+        val started = kolbxyzSignIn.take(state) ?: return false
+        _state.value = AgroPairingState.Connecting
+        _state.value = kolbxyzSignIn.finish(started, code, error).fold(
+            onSuccess = { AgroPairingState.Paired(it.name, it.petname ?: deviceName, withKolbxyz = true) },
+            onFailure = { AgroPairingState.Failed(AgroAuthError.from(it)) }
+        )
+        refreshConnection()
+        return true
+    }
+
     fun reset() {
+        kolbxyzSignIn.forget()
         _state.value = AgroPairingState.Idle
     }
 
@@ -88,6 +127,7 @@ internal class AgroPairingController @Inject constructor(
             onFailure = { error ->
                 when (val typed = AgroAuthError.from(error)) {
                     is AgroAuthError.NotActive -> AgroConnectionState.NotActive
+                    is AgroAuthError.LinkFirst -> AgroConnectionState.LinkFirst
                     is AgroAuthError.Rejected -> AgroConnectionState.Rejected
                     // A rate limit or an unreachable host says nothing about whether the
                     // credential is good, so neither may be reported as being signed out.

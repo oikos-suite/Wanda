@@ -20,6 +20,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import java.io.IOException
 import javax.inject.Inject
@@ -59,6 +60,17 @@ internal class CloudBackupViewModel @Inject constructor(
 
     init {
         checkAccess()
+        followVaultKey()
+    }
+
+    /** The key also comes from signing in and from [VaultDoorViewModel], neither of which knows of this. */
+    private fun followVaultKey() {
+        viewModelScope.launch {
+            secureStorage.hasAgroVaultKey.drop(1).collect {
+                _access.value = store.access
+                refresh()
+            }
+        }
     }
 
     /**
@@ -90,27 +102,6 @@ internal class CloudBackupViewModel @Inject constructor(
     fun setAuto(enabled: Boolean) {
         secureStorage.setCloudBackup(enabled)
         if (enabled) backUpNow()
-    }
-
-    /** Unlocks the vault on a QR-paired phone; the passphrase goes no further than this call. */
-    fun unlock(passphrase: String) {
-        if (_busy.value) return
-        _busy.value = true
-        _status.value = null
-        viewModelScope.launch {
-            _status.value = try {
-                store.unlock(passphrase)
-                _access.value = store.access
-                refresh()
-                null
-            } catch (_: AgroVault.VaultException) {
-                failed(R.string.cloud_backup_unlock_failed, uiText(R.string.cloud_backup_wrong_passphrase))
-            } catch (e: IOException) {
-                failed(R.string.cloud_backup_unlock_failed, e.userReason())
-            } finally {
-                _busy.value = false
-            }
-        }
     }
 
     fun setIncludeAccounts(enabled: Boolean) = secureStorage.setCloudBackupAccounts(enabled)

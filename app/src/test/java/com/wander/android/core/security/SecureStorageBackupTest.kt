@@ -21,7 +21,8 @@ class SecureStorageBackupTest {
         KEY_BLEND_INVITES_SEEN to setOf("blend-1"),
         KEY_SEARCH_HISTORY to "radiohead\nbjork",
         KEY_DOWNLOADS_STORAGE_FULL to true,
-        KEY_MANUAL_DOWNLOAD_IDS to setOf("navidrome:1")
+        KEY_MANUAL_DOWNLOAD_IDS to setOf("navidrome:1"),
+        KEY_PENDING_SIGN_IN to "{}"
     )
 
     private fun prefsWith(values: Map<String, Any>) = FakeSharedPreferences().apply {

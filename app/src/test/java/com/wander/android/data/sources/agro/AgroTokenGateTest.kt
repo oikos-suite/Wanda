@@ -34,6 +34,15 @@ class AgroTokenGateTest {
         assertNotNull(AgroTokenGate.refusing("t", now = later + 1))
     }
 
+    /** Signing in with kolbxyz anywhere gives this device its place back, so it has to notice. */
+    @Test
+    fun `a device waiting for its owner to sign in with kolbxyz is asked again too`() {
+        AgroTokenGate.record("t", AgroAuthError.LinkFirst("link first"), now = 0)
+
+        assertNotNull(AgroTokenGate.refusing("t", now = 1))
+        assertNull(AgroTokenGate.refusing("t", now = AgroTokenGate.NOT_ACTIVE_RETRY_MS))
+    }
+
     @Test
     fun `failures that say nothing about the token never close the gate`() {
         AgroTokenGate.record("t", AgroAuthError.RateLimited("slow down"))

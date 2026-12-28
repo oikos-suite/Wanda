@@ -32,6 +32,19 @@ internal sealed class AgroAuthError(message: String, cause: Throwable? = null) :
      *  revoked device token looks like once the account itself is gone. */
     internal class NotActive(message: String) : AgroAuthError(message)
 
+    /** This account signs in with kolbxyz now, so its passphrase signs it in no more. */
+    internal class SignInWithKolbxyz(message: String) : AgroAuthError(message)
+
+    /** This device was signed in before the server moved to kolbxyz, and its owner has not come
+     *  back that way yet. Nothing is lost: signing in with kolbxyz gives the device its place back. */
+    internal class LinkFirst(message: String) : AgroAuthError(message)
+
+    /** What the browser came back with was used already, or ran out. */
+    internal class StartAgain(message: String) : AgroAuthError(message)
+
+    /** The person said no in the browser. */
+    internal class Cancelled : AgroAuthError("Cancelled in the browser")
+
     /** Too many attempts from this address. The server's window is five minutes. */
     internal class RateLimited(message: String) : AgroAuthError(message)
 
@@ -46,26 +59,36 @@ internal sealed class AgroAuthError(message: String, cause: Throwable? = null) :
 
     internal companion object {
         /**
-         * Maps an HTTP status onto the reason for it.
+         * Maps an HTTP status onto the reason for it, or the server's own [code] where it sends one
+         * that asks for something in particular.
          *
          * 401 is overloaded on the login endpoint: it answers "those credentials were not accepted",
          * "this account needs a code from its authenticator", and "this account is not active yet".
          */
-        fun of(status: Int, serverMessage: String?): AgroAuthError {
+        fun of(status: Int, serverMessage: String?, code: String? = null): AgroAuthError {
             val message = serverMessage?.takeIf { it.isNotBlank() }
-            return when {
+            return ofCode(code, message) ?: when {
                 status == 429 -> RateLimited(
                     message ?: "Too many attempts. Wait a few minutes and try again."
                 )
                 status == 403 -> NotActive(message ?: "This account is not active")
                 status == 401 && message?.contains("not active", ignoreCase = true) == true ->
                     NotActive(message)
-                status == 401 && (message?.contains("authenticator", ignoreCase = true) == true || message?.contains("code", ignoreCase = true) == true) ->
-                    TwoFactorRequired(message)
+                status == 401 && message != null && message.asksForTwoFactor() -> TwoFactorRequired(message)
                 status == 401 -> Rejected(message ?: "Those credentials were not accepted")
                 else -> Server(message, "HTTP $status")
             }
         }
+
+        private fun ofCode(code: String?, message: String?): AgroAuthError? = when (code) {
+            "SIGN_IN_WITH_KOLBXYZ" -> SignInWithKolbxyz(message ?: "This account signs in with kolbxyz")
+            "LINK_FIRST" -> LinkFirst(message ?: "This server signs in with kolbxyz now")
+            "start_again" -> StartAgain(message ?: "That sign-in ran out")
+            else -> null
+        }
+
+        private fun String.asksForTwoFactor() =
+            contains("authenticator", ignoreCase = true) || contains("code", ignoreCase = true)
 
         /**
          * Wraps whatever the HTTP client threw.
@@ -98,6 +121,10 @@ private fun AgroAuthError.explanation(): Int = when (this) {
     is AgroAuthError.TwoFactorRequired -> R.string.agro_error_two_factor
     is AgroAuthError.Rejected -> R.string.agro_error_rejected
     is AgroAuthError.NotActive -> R.string.agro_error_not_active
+    is AgroAuthError.SignInWithKolbxyz -> R.string.kolbxyz_error_passphrase_retired
+    is AgroAuthError.LinkFirst -> R.string.kolbxyz_error_link_first
+    is AgroAuthError.StartAgain -> R.string.kolbxyz_error_start_again
+    is AgroAuthError.Cancelled -> R.string.kolbxyz_error_cancelled
     is AgroAuthError.RateLimited -> R.string.agro_error_rate_limited
     is AgroAuthError.Unreachable -> R.string.agro_error_unreachable
     is AgroAuthError.Server -> R.string.agro_error_server

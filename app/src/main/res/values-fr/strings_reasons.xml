@@ -25,7 +25,7 @@
     <string name="reason_backup_passphrase_locked">Cette sauvegarde s’ouvre avec une phrase secrète. Importez-la comme un fichier.</string>
     <string name="reason_backup_unverified">La nouvelle sauvegarde n’a pas pu être relue. Gardez la précédente.</string>
     <string name="reason_vault_no_account_key">Votre compte n’a pas encore de clé de coffre. Associez un appareil avec votre phrase secrète pour la créer.</string>
-    <string name="reason_vault_no_device_key">Cet appareil n’a pas de clé de coffre. Associez-le d’abord avec votre phrase secrète.</string>
+    <string name="reason_vault_no_device_key">Cet appareil n’a pas de clé de coffre. Ouvrez d’abord votre coffre.</string>
     <string name="reason_model_unusable">Le modèle de reconnaissance ne fonctionne pas sur cet appareil.</string>
     <string name="reason_model_damaged">Le téléchargement est arrivé endommagé. Réessayez.</string>
 </resources>

@@ -21,7 +21,8 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * Films the settings in the Oikos design system, at a Pixel's 1080 × 2400 in French, into
  * `app/build/feature-shots/`: the hub's tiles rising in and one held, in both themes, and a page
- * pushed up by a finger, its large title folding into the glass bar the rows then pass under.
+ * pushed up by a finger, its large title folding into the glass bar the rows then pass under. Then
+ * the steps of signing in with kolbxyz.
  * Only with `FEATURE_SHOTS`.
  */
 @RunWith(KeystoreRobolectricRunner::class)
@@ -44,6 +45,20 @@ class SettingsScreenshotTest {
 
     @Test
     fun pageDark() = page("reglages-page-sombre", dark = true)
+
+    @Test
+    fun kolbxyzLight() = kolbxyz("reglages-kolbxyz-clair", dark = false)
+
+    @Test
+    fun kolbxyzDark() = kolbxyz("reglages-kolbxyz-sombre", dark = true)
+
+    /** Signing in with kolbxyz and opening the vault, each step of it as the dialog shows it. */
+    private fun kolbxyz(name: String, dark: Boolean) {
+        assumeTrue(System.getenv("FEATURE_SHOTS") != null)
+        val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
+        val clock = setFilmedContent(activity) { KolbxyzShotPage(dark) }
+        GestureFilm(activity, clock, File(out, name)).frame(PAUSE)
+    }
 
     /** The tiles rise in one after another; then Look and feel is held, and let go. */
     private fun hub(name: String, dark: Boolean) {

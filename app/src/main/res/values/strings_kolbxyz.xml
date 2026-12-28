@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Signing in to an Agro server with a kolbxyz account. "kolbxyz" is a name, always lower case. -->
+    <string name="kolbxyz_sign_in">Sign in with kolbxyz</string>
+    <string name="kolbxyz_another_server">Another server</string>
+    <string name="kolbxyz_in_browser">Finish signing in in your browser. It brings you back here.</string>
+    <string name="kolbxyz_no_browser">There’s no browser on this phone to sign in with.</string>
+    <!-- Under the name, once connected: what the other devices call this phone. -->
+    <string name="kolbxyz_connected_petname">Your other devices will see this one as “%1$s”. You can disconnect it at any time from the Agro dashboard.</string>
+    <string name="kolbxyz_error_passphrase_retired">You sign in with your kolbxyz account now. The passphrase only opens your encrypted backups.</string>
+    <string name="kolbxyz_error_link_first">Agro signs in with kolbxyz now. Sign in to find your things again on this phone.</string>
+    <string name="kolbxyz_error_start_again">That took too long, or was used already. Sign in again.</string>
+    <string name="kolbxyz_error_cancelled">You chose not to connect this phone.</string>
+
+    <!-- Opening the vault, which holds the encrypted backups, on this phone. -->
+    <string name="vault_unlock_message">Your passphrase or your vault code opens your encrypted backups on this phone, once. It isn’t stored or sent anywhere.</string>
+    <string name="vault_unlock_field">Passphrase or vault code</string>
+    <string name="vault_unlock_wrong">That doesn’t open your vault.</string>
+    <string name="vault_code_title">Your vault code</string>
+    <string name="vault_code_message">It opens your encrypted backups on another phone. Write it down: it’s shown only this once, and nobody can find it for you, not even Agro.</string>
+    <string name="vault_code_copy">Copy the code</string>
+    <string name="vault_code_kept">I’ve written it down</string>
+    <string name="vault_code_saving">Saving…</string>
+    <string name="vault_open">Your encrypted backups are open on this phone.</string>
+    <string name="vault_try_again">Try again</string>
+
+    <!-- My profile, for somebody whose name and picture are those of their kolbxyz account. -->
+    <string name="profile_kolbxyz_name">Name and picture</string>
+    <string name="profile_kolbxyz_hint">From your kolbxyz account. Tap to change them there.</string>
+</resources>

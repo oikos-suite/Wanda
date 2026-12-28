@@ -75,17 +75,13 @@ class AgroLogin @Inject constructor(
             put("label", deviceLabel)
         }
     ).mapCatching { json ->
-        val token = json["token"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }
-            ?: throw AgroAuthError.Server(
-                serverMessage = json["error"]?.jsonPrimitive?.contentOrNull,
-                diagnostic = "Server returned no device token"
-            )
-        val vaultSalt = json["vaultSalt"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }
-        val vaultKeyWrapped = json["vaultKeyWrapped"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }
         AgroLoginResult(
-            token = token,
-            vaultSalt = vaultSalt,
-            vaultKeyWrapped = vaultKeyWrapped
+            token = json.str("token") ?: throw AgroAuthError.Server(
+                serverMessage = json.str("error"),
+                diagnostic = "Server returned no device token"
+            ),
+            vaultSalt = json.str("vaultSalt"),
+            vaultKeyWrapped = json.str("vaultKeyWrapped")
         )
     }
 
@@ -145,15 +141,19 @@ class AgroLogin @Inject constructor(
                     val errorMsg = json?.get("error")?.jsonPrimitive?.contentOrNull
                     if (isTotp) {
                         throw AgroAuthError.TwoFactorRequired(
-                            errorMsg ?: "Two-factor authentication is enabled. Pair with a Device Token or QR Code from Devices & Sign-ins in the Agro dashboard."
+                            errorMsg ?: (
+                                "Two-factor authentication is enabled. Pair with a Device Token or QR Code " +
+                                    "from Devices & Sign-ins in the Agro dashboard."
+                                )
                         )
                     }
                     throw AgroAuthError.of(
                         status = response.status.value,
-                        serverMessage = errorMsg
+                        serverMessage = errorMsg,
+                        code = json?.str("code")
                     )
                 }
-                json ?: throw AgroAuthError.Server(serverMessage = null, diagnostic = "The server did not answer with JSON")
+                json ?: throw AgroAuthError.Server(null, diagnostic = "The server did not answer with JSON")
             }.recoverCatching { throw AgroAuthError.from(it) }
         }
 }

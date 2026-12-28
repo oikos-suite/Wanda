@@ -19,7 +19,10 @@ package com.wander.android.data.sources.agro
  */
 internal object AgroTokenGate {
 
-    /** An inactive account can be approved or restored, so it is asked again — but rarely. */
+    /**
+     * An inactive account can be approved or restored, and one waiting for kolbxyz can be signed in
+     * from anywhere, so both are asked again — but rarely.
+     */
     internal const val NOT_ACTIVE_RETRY_MS = 5 * 60_000L
 
     private class Refusal(val token: String, val error: AgroAuthError, var at: Long)
@@ -37,7 +40,7 @@ internal object AgroTokenGate {
     fun refusing(token: String, now: Long = System.currentTimeMillis()): AgroAuthError? {
         val held = refusal?.takeIf { it.token == token } ?: return null
         return when (held.error) {
-            is AgroAuthError.NotActive -> if (now - held.at < NOT_ACTIVE_RETRY_MS) {
+            is AgroAuthError.NotActive, is AgroAuthError.LinkFirst -> if (now - held.at < NOT_ACTIVE_RETRY_MS) {
                 held.error
             } else {
                 held.at = now
@@ -50,8 +53,10 @@ internal object AgroTokenGate {
     /** Remembers that [token] was refused, when [error] means the token itself is no good. */
     @Synchronized
     fun record(token: String, error: AgroAuthError, now: Long = System.currentTimeMillis()) {
-        if (error is AgroAuthError.Rejected || error is AgroAuthError.NotActive) {
-            refusal = Refusal(token, error, now)
+        when (error) {
+            is AgroAuthError.Rejected, is AgroAuthError.NotActive, is AgroAuthError.LinkFirst ->
+                refusal = Refusal(token, error, now)
+            else -> Unit
         }
     }
 
