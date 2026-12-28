@@ -31,7 +31,8 @@ data class NewEpisode(val trackId: String, val showTitle: String, val title: Str
 
 /**
  * What one pass over the subscriptions did. [failed] counts feeds that errored; they are tried again
- * next pass. [newEpisodes] leaves out a new subscription's first episodes, which nobody is waiting for.
+ * next pass. [newEpisodes] leaves out a new subscription's first episodes and any published long ago:
+ * nobody is waiting for those.
  */
 data class PodcastSyncSummary(
     val updated: Int,
@@ -158,7 +159,11 @@ class PodcastRepository @Inject constructor(
                     autoDownloads.trim(saved.feedUrl)
                     if (!first) autoDownloads.queue(inserted)
                 }
-                val fresh = if (first) emptyList() else inserted.map { NewEpisode(it.id, saved.title, it.title) }
+                val recent = parsed.zip(episodes)
+                    .filter { (episode, _) -> PodcastEpisodes.isNews(episode, now) }
+                    .mapTo(HashSet()) { (_, track) -> track.id }
+                val fresh = inserted.filter { !first && it.id in recent }
+                    .map { NewEpisode(it.id, saved.title, it.title) }
                 Result.success(Stored(saved, changed = true, newEpisodes = fresh))
             }
         }
