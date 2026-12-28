@@ -10,8 +10,6 @@
     <string name="activity_filter_circle">Circle</string>
     <string name="activity_filter_shared">Shared</string>
     <string name="activity_filter_releases">Releases</string>
-    <!-- A new release row with neither a title nor an album name -->
-    <string name="activity_release_something_new">Something new</string>
     <plurals name="activity_new_count">
         <item quantity="one">%d NEW</item>
         <item quantity="other">%d NEW</item>
@@ -23,7 +21,7 @@
     <!-- %1$s is the release's title -->
     <string name="activity_release_not_found">Couldn’t find “%1$s” in your library or on YouTube Music</string>
     <!-- Activity empty states, one per filter -->
-    <string name="activity_empty_releases_unsupported">This Agro server is too old to know about artist subscriptions. Update the server to follow artists and see their releases here.</string>
+    <string name="activity_empty_releases_off">Turn on “New music from artists you follow” in Settings › External to see their releases here.</string>
     <string name="activity_empty_all">Nothing yet. Friends show up here once they share activity, or send you something.</string>
     <string name="activity_empty_circle">No circle activity. Friends appear here once they turn on activity sharing.</string>
     <string name="activity_empty_shared">Nobody has sent you a song yet.</string>

@@ -75,7 +75,7 @@ internal fun ActivityScreen(
             item(key = "empty") {
                 ActivityEmptyState(
                     filter = state.filter,
-                    releasesUnsupported = state.releasesUnsupported
+                    releaseChecksOff = state.releaseChecksOff
                 )
             }
         }
@@ -94,7 +94,7 @@ internal fun ActivityScreen(
             onOpenThread = onOpenThread,
             onOpenProfile = onOpenProfile,
             onOpenArtist = onOpenArtist,
-            onPlayRelease = { release -> playback.play(release, notFound.format(release.title ?: release.album)) }
+            onPlayRelease = { release -> playback.play(release, notFound.format(release.title)) }
         )
     }
 }

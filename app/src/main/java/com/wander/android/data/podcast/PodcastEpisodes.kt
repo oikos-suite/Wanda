@@ -4,6 +4,7 @@ import com.wander.android.core.database.entity.EpisodeExtrasEntity
 import com.wander.android.core.database.entity.TrackEntity
 import com.wander.android.data.model.SourceType
 import java.security.MessageDigest
+import java.time.Duration
 import java.time.Instant
 import java.time.ZoneOffset
 
@@ -54,9 +55,18 @@ internal object PodcastEpisodes {
         return EpisodeExtrasEntity(trackId, episode.chaptersUrl, transcript?.url, transcript?.mimeType)
     }
 
+    /**
+     * Whether [episode] is recent enough to announce. New to this device is not the same as new: a
+     * feed that changes its ids, or puts old episodes back, would otherwise announce years of them.
+     * One without a date is believed.
+     */
+    fun isNews(episode: ParsedEpisode, now: Long): Boolean = now - (episode.publishedAt ?: now) <= NEWS_WINDOW_MS
+
     private fun sha256(value: String): String =
         MessageDigest.getInstance("SHA-256").digest(value.toByteArray(Charsets.UTF_8))
             .joinToString("") { "%02x".format(it) }
 
     private const val KEY_LENGTH = 16
+
+    private val NEWS_WINDOW_MS = Duration.ofDays(14).toMillis()
 }

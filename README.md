@@ -138,7 +138,8 @@ Every backend implements a single interface (`IMusicSource`) declaring explicit 
 * **Smart Mixes & Infinite Radio**: Endless Radio, Forgotten Favourites, and Never Played computed locally on-device from your listening graph.
 * **Incognito Mode**: Stops recording play history and search history, and stops scrobbling, now-playing updates and Agro presence. Audio already streamed may still be kept in the local playback cache.
 * **Material 3 Expressive UI**: Fluid spring animations, edge-to-edge window insets, predictive back gestures, cover-art dynamic color tinting, and pure OLED black theming.
-* **Conversation Notifications**: A song a friend sends you lands as a conversation with them, with their avatar, the cover and quick actions, filed under Android's Conversations.
+* **Conversation Notifications**: A song a friend sends you lands as a conversation with them, with their avatar, the cover and quick actions, filed under Android's Conversations. With Wanda closed, a light check every half hour or so brings in songs, friend requests and blend invitations.
+* **New Release Alerts**: Follow an artist and hear about a record when it comes out, going by its real release date. Reissues, remasters and compilations stay quiet. Artist names are looked up on Deezer, only while the setting is on.
 
 <p align="center">
   <img width="1600" height="1000" alt="Wanda's hold menu on a track, the queue and the settings" src="docs/promo-wanda-control.jpg" />

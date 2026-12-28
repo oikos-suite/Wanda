@@ -67,13 +67,12 @@ internal fun ReleaseRow(
     index: Int,
     count: Int,
     resolving: Boolean,
-    onOpen: (() -> Unit)?,
+    onOpen: () -> Unit,
     onPlay: () -> Unit
 ) {
     val release = item.release
-    val name = release.title ?: release.album ?: stringResource(R.string.activity_release_something_new)
     ActivityRow(index, count, onOpen) {
-        val artwork = item.artworkUrl
+        val artwork = release.artworkUrl
         if (artwork != null) {
             Artwork(
                 url = artwork,
@@ -93,15 +92,14 @@ internal fun ReleaseRow(
                 Icon(Icons.Rounded.NewReleases, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             }
         }
-        val album = release.album?.takeIf { release.title != null && it != release.title }
         RowText(
             headline = stringResource(R.string.social_new_from, release.artist),
-            supporting = if (album != null) "$name · $album" else name,
+            supporting = release.title,
             bold = false
         )
         if (resolving) {
             LoadingIndicator(modifier = Modifier.size(36.dp))
-        } else if (release.title != null || release.album != null) {
+        } else {
             PillButton(
                 text = stringResource(R.string.activity_listen),
                 onClick = onPlay,
@@ -112,14 +110,14 @@ internal fun ReleaseRow(
 }
 
 @Composable
-private fun ActivityRow(index: Int, count: Int, onClick: (() -> Unit)?, content: @Composable RowScope.() -> Unit) {
+private fun ActivityRow(index: Int, count: Int, onClick: () -> Unit, content: @Composable RowScope.() -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         modifier = Modifier
             .fillMaxWidth()
             .groupedListItem(index, count)
-            .clickable(role = Role.Button, enabled = onClick != null) { onClick?.invoke() }
+            .clickable(role = Role.Button, onClick = onClick)
             .heightIn(min = 72.dp)
             .padding(start = 10.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
         content = content

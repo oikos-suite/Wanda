@@ -5,7 +5,6 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import com.wander.android.core.database.converter.SourceTypeConverter
 import com.wander.android.core.database.dao.AlbumDao
-import com.wander.android.core.database.dao.AnnouncedReleaseDao
 import com.wander.android.core.database.dao.ArtistDao
 import com.wander.android.core.database.dao.CanonicalMetadataDao
 import com.wander.android.core.database.dao.DropDao
@@ -20,7 +19,6 @@ import com.wander.android.core.database.dao.TrackDao
 import com.wander.android.core.database.dao.TrackEmbeddingDao
 import com.wander.android.core.database.dao.TrackFeatureDao
 import com.wander.android.core.database.entity.AlbumEntity
-import com.wander.android.core.database.entity.AnnouncedReleaseEntity
 import com.wander.android.core.database.entity.ArtistEntity
 import com.wander.android.core.database.entity.CanonicalMetadataEntity
 import com.wander.android.core.database.entity.DropEntity
@@ -52,7 +50,8 @@ import com.wander.android.core.database.entity.TrackFeatureEntity
         TrackEmbeddingEntity::class,
         com.wander.android.core.database.entity.TrackLyricsEntity::class,
         com.wander.android.core.database.entity.LyricsFtsEntity::class,
-        AnnouncedReleaseEntity::class,
+        com.wander.android.core.database.entity.FollowedArtistEntity::class,
+        com.wander.android.core.database.entity.ArtistReleaseEntity::class,
         com.wander.android.core.database.entity.EpisodeProgressEntity::class,
         com.wander.android.core.database.entity.ReplayRecapEntity::class,
         com.wander.android.core.database.entity.PodcastEntity::class,
@@ -71,7 +70,7 @@ import com.wander.android.core.database.entity.TrackFeatureEntity
         com.wander.android.core.database.entity.PendingPlaylistEditEntity::class,
         com.wander.android.core.database.entity.TrackFoldEntity::class
     ],
-    version = 55,
+    version = 56,
     exportSchema = true
 )
 @TypeConverters(SourceTypeConverter::class)
@@ -96,7 +95,7 @@ abstract class WanderDatabase : RoomDatabase() {
     abstract fun trackEmbeddingDao(): TrackEmbeddingDao
     abstract fun trackAttemptDao(): com.wander.android.core.database.dao.TrackAttemptDao
     abstract fun trackLyricsDao(): com.wander.android.core.database.dao.TrackLyricsDao
-    abstract fun announcedReleaseDao(): AnnouncedReleaseDao
+    abstract fun artistReleaseDao(): com.wander.android.core.database.dao.ArtistReleaseDao
     abstract fun episodeProgressDao(): com.wander.android.core.database.dao.EpisodeProgressDao
     abstract fun podcastDao(): com.wander.android.core.database.dao.PodcastDao
     abstract fun episodeExtrasDao(): com.wander.android.core.database.dao.EpisodeExtrasDao

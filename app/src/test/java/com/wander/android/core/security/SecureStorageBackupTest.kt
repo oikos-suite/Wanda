@@ -18,8 +18,7 @@ class SecureStorageBackupTest {
         KEY_CATALOG_INDEX_VERSION to 3,
         KEY_CATALOG_PUBLISHED_AT to 1_600L,
         KEY_CATALOG_PUBLISHED_TRACK to "track-7",
-        KEY_RELEASE_WATERMARK to 55L,
-        KEY_RELEASE_PRIMED_ARTISTS to setOf("artist"),
+        KEY_BLEND_INVITES_SEEN to setOf("blend-1"),
         KEY_SEARCH_HISTORY to "radiohead\nbjork",
         KEY_DOWNLOADS_STORAGE_FULL to true,
         KEY_MANUAL_DOWNLOAD_IDS to setOf("navidrome:1")
@@ -60,7 +59,7 @@ class SecureStorageBackupTest {
             KEY_AGRO_DEVICE_ID to "other-phone",
             KEY_LOCAL_WATERMARK to 1L,
             KEY_CATALOG_CURSOR to 1L,
-            KEY_RELEASE_WATERMARK to 1L,
+            KEY_BLEND_INVITES_SEEN to setOf("blend-2"),
             KEY_AMOLED_BLACK to true
         )
         var reloaded = false

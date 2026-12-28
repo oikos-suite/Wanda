@@ -10,8 +10,6 @@
     <string name="activity_filter_circle">Cercle</string>
     <string name="activity_filter_shared">Partagés</string>
     <string name="activity_filter_releases">Sorties</string>
-    <!-- A new release row with neither a title nor an album name -->
-    <string name="activity_release_something_new">Une nouveauté</string>
     <plurals name="activity_new_count">
         <item quantity="one">%d NOUVEAUTÉ</item>
         <item quantity="other">%d NOUVEAUTÉS</item>
@@ -23,7 +21,7 @@
     <!-- %1$s is the release's title -->
     <string name="activity_release_not_found">« %1$s » introuvable dans votre bibliothèque et sur YouTube Music</string>
     <!-- Activity empty states, one per filter -->
-    <string name="activity_empty_releases_unsupported">Ce serveur Agro est trop ancien pour gérer les abonnements aux artistes. Mettez-le à jour pour suivre des artistes et voir leurs sorties ici.</string>
+    <string name="activity_empty_releases_off">Activez « Sorties des artistes que vous suivez » dans Paramètres › Services externes pour voir leurs sorties ici.</string>
     <string name="activity_empty_all">Rien pour l’instant. Vos amis apparaissent ici dès qu’ils partagent leur activité ou vous envoient quelque chose.</string>
     <string name="activity_empty_circle">Aucune activité dans le cercle. Vos amis apparaissent ici dès qu’ils activent le partage d’activité.</string>
     <string name="activity_empty_shared">Personne ne vous a encore envoyé de titre.</string>

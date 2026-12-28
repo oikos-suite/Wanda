@@ -134,6 +134,7 @@ internal class AgroSessionViewModel @Inject constructor(
                     sessionRepository.refresh()
                     incognitoRepository.refresh()
                     socialRepository.refresh()
+                    dropsRepository.refresh()
                     jamRepository.refresh()
                     inbox.refreshAll()
                     sharedPlaylists.syncAllSoon()

@@ -26,6 +26,10 @@ interface FriendDao {
     @Query("SELECT username FROM friends WHERE state = 'accepted'")
     suspend fun friendUsernames(): List<String>
 
+    /** The whole graph as it was last read, to compare the next read with. */
+    @Query("SELECT * FROM friends")
+    suspend fun all(): List<FriendEntity>
+
     /** One person, friend or pending, for drawing them in a notification. */
     @Query("SELECT * FROM friends WHERE username = :username COLLATE NOCASE LIMIT 1")
     suspend fun find(username: String): FriendEntity?

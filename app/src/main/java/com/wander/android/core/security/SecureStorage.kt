@@ -209,17 +209,13 @@ class SecureStorage internal constructor(private val prefs: SharedPreferences) {
     fun clearAgroCredentials() = agroPrefs.clearAgroCredentials()
 
     // ── App State, Scanning, Watermarks & Jobs ───────────────────────────────────────────────
-    var lastSeenReleaseWatermark: Long
-        get() = appPrefs.lastSeenReleaseWatermark
-        set(value) { appPrefs.lastSeenReleaseWatermark = value }
-
     var duplicateScanCursor: String
         get() = appPrefs.duplicateScanCursor
         set(value) { appPrefs.duplicateScanCursor = value }
 
-    var primedReleaseArtists: Set<String>
-        get() = appPrefs.primedReleaseArtists
-        set(value) { appPrefs.primedReleaseArtists = value }
+    var seenBlendInvites: Set<String>
+        get() = appPrefs.seenBlendInvites
+        set(value) { appPrefs.seenBlendInvites = value }
 
     var lastSeenReplayYear: Int
         get() = appPrefs.lastSeenReplayYear

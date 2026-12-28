@@ -16,8 +16,9 @@ import javax.inject.Singleton
 /**
  * Says when somebody joins or leaves your jam, or starts listening along with you.
  *
- * Like [FriendNotifier], these come off the sync socket, which is only open while Wanda is on
- * screen — so this reports what happened while you were using the app, not a background push.
+ * These come off the sync socket, which is only open while Wanda is on screen, so this reports what
+ * happened while you were using the app. It cannot hear anybody leave once the app is closed, which
+ * is why none of these notifications outlives its [setTimeoutAfter][NotificationCompat.Builder.setTimeoutAfter].
  *
  * Someone listening along hears everything you play. That notification carries a way out:
  * "Go incognito" ends every listen-along session following this account, server-side.
@@ -50,6 +51,7 @@ internal class ListeningTogetherNotifier @Inject constructor(
         builder = base(context.getString(R.string.together_listener_joined_title, username))
             .setContentText(context.getString(R.string.together_listener_joined_body))
             .setContentIntent(openIntent(PRIVACY_URI, PRIVACY_REQUEST_CODE))
+            .setTimeoutAfter(LISTENER_TIMEOUT_MS)
             .addAction(
                 R.drawable.ic_stat_together,
                 context.getString(R.string.together_go_incognito),
@@ -122,6 +124,9 @@ internal class ListeningTogetherNotifier @Inject constructor(
         const val INCOGNITO_REQUEST_CODE = 4403
         const val JAM_URI = "wanda://jam-room"
         const val PRIVACY_URI = "wanda://privacy"
+
+        /** About as long as a listening session. The bar in the app says who is there for certain. */
+        const val LISTENER_TIMEOUT_MS = 60 * 60 * 1000L
 
         /** Jam comings and goings are news for a while, not a record to keep in the shade. */
         const val JAM_TIMEOUT_MS = 10 * 60 * 1000L

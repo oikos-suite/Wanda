@@ -568,8 +568,9 @@
     <string name="settings_archive_server">Archive to server</string>
     <string name="settings_check_again">Check again</string>
     <string name="settings_check_updates_launch">Check for updates on launch</string>
-    <string name="settings_checks_every_few_hours_wi">Notifies you when a followed artist releases something new. Checks every few hours on Wi-Fi.</string>
+    <string name="settings_release_notifications_summary">Notifies you when a followed artist releases something new. Looks up their names on Deezer a few times a day.</string>
     <string name="settings_release_notifications_blocked">Notifications are blocked for Wanda. Allow them in system settings to hear about new releases.</string>
+    <string name="settings_release_notifications_restricted">Android is keeping Wanda from working in the background, so no check runs. Allow background usage for Wanda in its battery settings.</string>
     <string name="settings_clear_streaming_cache">Clear streaming cache</string>
     <string name="settings_connect_directly_paste_links_from">Connect directly or paste links from Spotify, Deezer, YouTube Music, Apple Music, and text files to select and import playlists.</string>
     <string name="settings_contribute_u201cpopular_agro_u201d">Contribute to \u201cPopular on Agro\u201d</string>
@@ -1131,10 +1132,17 @@
     <string name="notif_measuring_library">Analysing your library</string>
     <string name="notif_downloading_music">Downloading your music</string>
     <string name="notif_syncing_library">Syncing your library</string>
-    <string name="notif_new_releases">%1$s new releases</string>
+    <plurals name="notif_new_releases">
+        <item quantity="one">%d new release</item>
+        <item quantity="other">%d new releases</item>
+    </plurals>
     <string name="notif_release_channel">New releases</string>
-    <string name="notif_release_new">New: %1$s</string>
-    <string name="notif_release_something_new">Something new is out</string>
+    <!-- %1$s is the record’s title; the notification’s title is the artist -->
+    <string name="notif_release_new_album">New album: %1$s</string>
+    <string name="notif_release_new_ep">New EP: %1$s</string>
+    <string name="notif_release_new_single">New single: %1$s</string>
+    <!-- One line of a list of releases: %1$s is the artist, %2$s the title -->
+    <string name="notif_release_line">%1$s · %2$s</string>
     <string name="notif_releases_from_one">From %1$s</string>
     <string name="notif_releases_from_two">From %1$s and %2$s</string>
     <plurals name="notif_releases_from_many">

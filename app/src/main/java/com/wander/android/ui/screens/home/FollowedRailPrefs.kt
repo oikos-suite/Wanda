@@ -9,7 +9,7 @@ import javax.inject.Singleton
 
 /**
  * Whether each followed artist has been opened since their latest release, so its "New" pill goes.
- * Keyed by the release's catalogue position, so the next release brings the pill back.
+ * Keyed by the release's day, so the next release brings the pill back.
  *
  * Plain preferences: none of this is a secret, and it is one device's own reading habit.
  */

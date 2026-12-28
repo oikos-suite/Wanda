@@ -58,6 +58,8 @@ object AppModule {
     @Provides fun provideJamRecapDao(db: WanderDatabase): com.wander.android.core.database.dao.JamRecapDao =
         db.jamRecapDao()
 
+    @Provides fun provideClock(): java.time.Clock = java.time.Clock.systemDefaultZone()
+
     @Provides fun provideTrackDao(db: WanderDatabase): TrackDao = db.trackDao()
 
     @Provides fun provideAlbumDao(db: WanderDatabase): AlbumDao = db.albumDao()
@@ -114,7 +116,8 @@ object AppModule {
 
     @Provides fun provideTrackLyricsDao(db: WanderDatabase): com.wander.android.core.database.dao.TrackLyricsDao = db.trackLyricsDao()
 
-    @Provides fun provideAnnouncedReleaseDao(db: WanderDatabase): com.wander.android.core.database.dao.AnnouncedReleaseDao = db.announcedReleaseDao()
+    @Provides fun provideArtistReleaseDao(db: WanderDatabase): com.wander.android.core.database.dao.ArtistReleaseDao =
+        db.artistReleaseDao()
 
     @Provides fun provideHistoryImportDao(db: WanderDatabase): com.wander.android.core.database.dao.HistoryImportDao =
         db.historyImportDao()

@@ -1157,7 +1157,6 @@
     <ID>MaxLineLength:AgroVaultApi.kt:AgroVaultApi$sections = b.objects("sections").map { VaultSection(it.str("name").orEmpty(), it.long("count").toInt()) }</ID>
     <ID>MaxLineLength:AgroVaultApi.kt:AgroVaultApi$secureStorage.agroVaultKey == null &amp;&amp; !graphQl.serverSupports(KEY_CAPABILITY) -&gt; VaultAccess.KEYLESS_SERVER_TOO_OLD</ID>
     <ID>MaxLineLength:AlbumHero.kt:contentDescription = stringResource(if (isShared) R.string.playlist_shared_on_agro else R.string.action_share)</ID>
-    <ID>MaxLineLength:AppModule.kt:AppModule$@Provides fun provideAnnouncedReleaseDao: com.wander.android.core.database.dao.AnnouncedReleaseDao</ID>
     <ID>MaxLineLength:AppModule.kt:AppModule$@Provides fun provideCanonicalMetadataDao: com.wander.android.core.database.dao.CanonicalMetadataDao</ID>
     <ID>MaxLineLength:AppModule.kt:AppModule$@Provides fun provideCatalogRecordingDao: com.wander.android.core.database.dao.CatalogRecordingDao</ID>
     <ID>MaxLineLength:AppModule.kt:AppModule$@Provides fun provideLikeSyncDao: com.wander.android.core.database.dao.LikeSyncDao</ID>
@@ -1602,6 +1601,7 @@
     <ID>ReturnCount:AlbumResolution.kt:AlbumResolution$fun bestMatch: UnifiedAlbum?</ID>
     <ID>ReturnCount:AppLocaleStore.kt:AppLocaleStore.Companion$fun wrap: Context</ID>
     <ID>ReturnCount:ArtistReleaseNotifier.kt:ArtistReleaseNotifier$suspend fun notifyReleases</ID>
+    <ID>ReturnCount:ArtistReleaseRepository.kt:ArtistReleaseRepository$private suspend fun checkArtist: Result&lt;Unit&gt;</ID>
     <ID>ReturnCount:BrowsePlaylists.kt:BrowsePlaylists$suspend fun byId: Entry?</ID>
     <ID>ReturnCount:CanonicalMetadataMerge.kt:CanonicalMetadataMerge$fun improvesOnTitle: Boolean</ID>
     <ID>ReturnCount:CatalogSyncRepository.kt:CatalogSyncRepository$private suspend fun applyEntry: Int</ID>
@@ -1612,6 +1612,7 @@
     <ID>ReturnCount:CoverPalette.kt:fun extractSeedColor: Color?</ID>
     <ID>ReturnCount:DecryptingRelayStream.kt:DecryptingRelayStream$override fun read: Int</ID>
     <ID>ReturnCount:DecryptingRelayStream.kt:DecryptingRelayStream$private fun fill: Boolean</ID>
+    <ID>ReturnCount:DeezerArtistFinder.kt:DeezerArtistFinder$suspend fun find: Result&lt;String?&gt;</ID>
     <ID>ReturnCount:DeezerDecryptingDataSource.kt:DeezerDecryptingDataSource$override fun read: Int</ID>
     <ID>ReturnCount:DeezerGwParsing.kt:DeezerGwParsing$fun album: UnifiedAlbum?</ID>
     <ID>ReturnCount:DeezerGwParsing.kt:DeezerGwParsing$fun playlist: UnifiedPlaylist?</ID>
@@ -1722,6 +1723,7 @@
     <ID>ReturnCount:QueueTrackActions.kt:internal fun moveStepsFor: Pair&lt;Int?, Int?&gt;</ID>
     <ID>ReturnCount:RecognitionRepository.kt:RecognitionRepository$private suspend fun trackFor: UnifiedTrack?</ID>
     <ID>ReturnCount:RecordingArtwork.kt:RecordingArtwork$suspend fun coverFor: String?</ID>
+    <ID>ReturnCount:ReleasePlaybackViewModel.kt:ReleasePlaybackViewModel$private suspend fun tracksOf: List&lt;UnifiedTrack&gt;</ID>
     <ID>ReturnCount:ReleaseVersion.kt:ReleaseVersion.Companion$fun parse: ReleaseVersion?</ID>
     <ID>ReturnCount:ReleaseVersion.kt:ReleaseVersion.Companion$private fun comparePreRelease: Int</ID>
     <ID>ReturnCount:ReleaseVersion.kt:internal fun isNewer: Boolean?</ID>
@@ -1748,6 +1750,7 @@
     <ID>ReturnCount:SmartRadioBuilder.kt:SmartRadioBuilder$private fun interleave: List&lt;UnifiedTrack&gt;</ID>
     <ID>ReturnCount:SocialActionReceiver.kt:SocialActionReceiver$private suspend fun play</ID>
     <ID>ReturnCount:SocialRepository.kt:SocialRepository$suspend fun refresh: Result&lt;Unit&gt;</ID>
+    <ID>ReturnCount:SocialRepository.kt:SocialRepository$suspend fun refreshGraph: Result&lt;GraphChange&gt;</ID>
     <ID>ReturnCount:SourceReachability.kt:SourceReachability$fun isReachable: Boolean</ID>
     <ID>ReturnCount:SourceScrobbleOutbox.kt:SourceScrobbleOutbox$private suspend fun drain: Boolean</ID>
     <ID>ReturnCount:TrackActionsSheet.kt:@Composable fun TrackActionsSheet</ID>
@@ -1797,7 +1800,7 @@
     <ID>ThrowsCount:AgroUploader.kt:AgroUploader$private fun begin: Result&lt;Begin&gt;</ID>
     <ID>ThrowsCount:BackupCodec.kt:BackupCodec$fun lockOf: BackupLock</ID>
     <ID>ThrowsCount:BackupIntegrity.kt:internal fun BackupDocument.verifyIntegrity</ID>
-    <ID>ThrowsCount:DeezerApiClient.kt:DeezerApiClient$private fun fetchJson: Result&lt;JsonElement&gt;</ID>
+    <ID>ThrowsCount:DeezerApiClient.kt:DeezerApiClient$internal fun fetchJson: Result&lt;JsonElement&gt;</ID>
     <ID>ThrowsCount:DeezerGateway.kt:DeezerGateway$private fun call: Pair&lt;JsonObject, Headers&gt;</ID>
     <ID>ThrowsCount:DeezerStreamResolver.kt:DeezerStreamResolver$private fun requestMediaUrl: Result&lt;Pair&lt;String, DeezerAudioFormat&gt;&gt;</ID>
     <ID>ThrowsCount:EpisodeChapters.kt:EpisodeChapters$fun parse: List&lt;Chapter&gt;</ID>
@@ -1822,6 +1825,7 @@
     <ID>TooManyFunctions:Destinations.kt:Routes</ID>
     <ID>TooManyFunctions:DropDao.kt:DropDao</ID>
     <ID>TooManyFunctions:DropNotifier.kt:DropNotifier</ID>
+    <ID>TooManyFunctions:DropsRepository.kt:DropsRepository</ID>
     <ID>TooManyFunctions:HistoryDao.kt:HistoryDao : HistoryEditQueries</ID>
     <ID>TooManyFunctions:HistoryMover.kt:HistoryMover : PulledPage</ID>
     <ID>TooManyFunctions:HomeLayoutActions.kt:HomeLayoutActions</ID>
