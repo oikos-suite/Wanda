@@ -17,30 +17,40 @@ import com.wander.android.R
 import com.wander.android.core.text.uiText
 
 /**
- * What the pairing dialog holds from the button to an open vault, one under another. Laid out on a
- * page because a dialog is a window of its own, which the film does not see.
+ * What the pairing dialog holds once kolbxyz is offered, then once the phone is signed in. Laid out
+ * on a page, one under another, so that each step is seen whole.
  */
 @Composable
-internal fun KolbxyzShotPage(dark: Boolean) = ShotFrame(dark) {
+internal fun KolbxyzShotPage(dark: Boolean) = Steps(dark) {
+    Step(R.string.agro_pairing_title_pair) {
+        KolbxyzPairingForm(KolbxyzOffer.Offered("https://agro.example"), AgroPairingState.InBrowser, onKolbxyz = {})
+    }
+    Step(R.string.agro_pairing_title_connected) {
+        AgroPairedMessage(AgroPairingState.Paired("Kolb", "Pixel 9", withKolbxyz = true))
+    }
+}
+
+/** Opening the vault, laid out the same way: the account's first code, then a wrong one typed on another phone. */
+@Composable
+internal fun VaultDoorShotPage(dark: Boolean) = Steps(dark) {
+    Vault(VaultDoor.NewCode("7K2M-QX9D-4HTR-W0NB-83FC"))
+    Vault(VaultDoor.Sealed(failure = uiText(R.string.vault_unlock_wrong)))
+}
+
+@Composable
+private fun Steps(dark: Boolean, steps: @Composable () -> Unit) = ShotFrame(dark) {
     Column(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 40.dp)
     ) {
-        Step(R.string.agro_pairing_title_pair) {
-            KolbxyzPairingForm(KolbxyzOffer.Offered("https://agro.example"), AgroPairingState.InBrowser, onKolbxyz = {})
-        }
-        Step(R.string.agro_pairing_title_connected) {
-            AgroPairedMessage(AgroPairingState.Paired("Kolb", "Pixel 9", withKolbxyz = true))
-            Vault(VaultDoor.NewCode("7K2M-QX9D-4HTR-W0NB-83FC"))
-        }
-        Step(R.string.cloud_backup_unlock_title) {
-            Vault(VaultDoor.Sealed(failure = uiText(R.string.vault_unlock_wrong)))
-        }
+        steps()
     }
 }
 
 @Composable
-private fun Vault(door: VaultDoor) = VaultDoorContent(door, onUnlock = {}, onKeepCode = {}, onRetry = {})
+private fun Vault(door: VaultDoor) = Step(door.title) {
+    VaultDoorContent(door, onUnlock = {}, onKeepCode = {}, onRetry = {})
+}
 
 @Composable
 private fun Step(title: Int, content: @Composable () -> Unit) {
