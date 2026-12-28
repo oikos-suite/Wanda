@@ -15,7 +15,6 @@ import com.wander.android.data.sources.IMusicSource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -48,8 +47,13 @@ internal class CatalogCollectionRepository(
             .map { list -> list.map(TrackEntity::toUnifiedTrack) }
             .flowOn(Dispatchers.Default)
 
-    /** Every source's albums, written to Room. Fails only when a source failed and none answered. */
-    suspend fun refreshAlbums(pageSize: Int = ALBUM_PAGE_SIZE): Result<List<UnifiedAlbum>> = coroutineScope {
+    /**
+     * Every source's albums, written to Room. Fails only when a source failed and none answered.
+     * Off the caller's thread: a server's whole catalogue is mapped as the library opens.
+     */
+    suspend fun refreshAlbums(
+        pageSize: Int = ALBUM_PAGE_SIZE
+    ): Result<List<UnifiedAlbum>> = withContext(Dispatchers.Default) {
         val results = activeSources()
             .filter { it.capabilities.albums }
             .map { source -> async { collectAlbums(source, pageSize) } }
@@ -120,7 +124,9 @@ internal class CatalogCollectionRepository(
      * Fails only when a source failed and none answered with anything. A backend's answer is
      * written to Room, which is where the library reads it from — see [observeRemotePlaylists].
      */
-    suspend fun getPlaylists(only: Set<SourceType>? = null): Result<List<UnifiedPlaylist>> = coroutineScope {
+    suspend fun getPlaylists(
+        only: Set<SourceType>? = null
+    ): Result<List<UnifiedPlaylist>> = withContext(Dispatchers.Default) {
         val asked = activeSources()
             .filter { it.capabilities.playlists && (only == null || it.sourceType in only) }
         val results = asked.map { source -> async { source.getPlaylists() } }.awaitAll()

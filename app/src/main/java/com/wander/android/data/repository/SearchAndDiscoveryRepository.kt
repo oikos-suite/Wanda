@@ -13,7 +13,6 @@ import com.wander.android.data.model.UnifiedTrack
 import com.wander.android.data.sources.IMusicSource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 
 /**
@@ -34,8 +33,8 @@ internal class SearchAndDiscoveryRepository(
         query: String,
         onlySources: Set<SourceType>? = null,
         kind: SearchKind = SearchKind.TRACKS
-    ): List<UnifiedTrack> = coroutineScope {
-        if (query.isBlank()) return@coroutineScope emptyList()
+    ): List<UnifiedTrack> = withContext(Dispatchers.Default) {
+        if (query.isBlank()) return@withContext emptyList()
 
         val allowed = allowedSources(onlySources)
         // The backends are asked first, so the library is searched while they answer.
@@ -62,8 +61,8 @@ internal class SearchAndDiscoveryRepository(
         query: String,
         onlySources: Set<SourceType>?,
         kind: SearchKind
-    ): SearchOutcome = coroutineScope {
-        if (query.isBlank()) return@coroutineScope SearchOutcome()
+    ): SearchOutcome = withContext(Dispatchers.Default) {
+        if (query.isBlank()) return@withContext SearchOutcome()
 
         val allowed = allowedSources(onlySources)
         val allowedTypes = allowed.map(IMusicSource::sourceType).toSet()
@@ -189,7 +188,8 @@ internal class SearchAndDiscoveryRepository(
             ?: candidates.firstOrNull()
     }
 
-    suspend fun getRecentTracks(limit: Int = 30): List<UnifiedTrack> = coroutineScope {
+    /** Off the caller's thread: a server's answer is mapped and folded here as a screen opens. */
+    suspend fun getRecentTracks(limit: Int = 30): List<UnifiedTrack> = withContext(Dispatchers.Default) {
         val remote = activeSources()
             .map { source -> async { source.getRecentTracks(limit).getOrDefault(emptyList()) } }
             .flatMap { it.await() }
