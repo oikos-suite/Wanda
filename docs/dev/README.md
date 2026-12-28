@@ -15,7 +15,8 @@ docs/dev/
 │   ├── motion-m3.md             # Material 3 Expressive motion schemes and shared elements
 │   └── localization.md          # Crowdin workflow, strings.xml, @StringRes, plurals
 ├── architecture/
-│   └── overview.md              # Subsystems, IMusicSource, Room, Media3, battery & security
+│   ├── overview.md              # Subsystems, IMusicSource, Room, Media3, battery & security
+│   └── kolbxyz-sign-in.md       # Signing in to Agro with a kolbxyz account, and the vault's key
 └── tools/
     └── commands-and-testing.md  # Gradle tasks, test suites, IDE diagnostics
 ```

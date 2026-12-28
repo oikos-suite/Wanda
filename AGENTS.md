@@ -35,6 +35,7 @@ Detailed developer guides and architectural specifications in `docs/dev/`:
 | **Material 3 Expressive & Motion** | [`docs/dev/android/motion-m3.md`](docs/dev/android/motion-m3.md) |
 | **Localization & Crowdin** | [`docs/dev/android/localization.md`](docs/dev/android/localization.md) |
 | **Architecture, Battery & Security** | [`docs/dev/architecture/overview.md`](docs/dev/architecture/overview.md) |
+| **Signing in with kolbxyz** | [`docs/dev/architecture/kolbxyz-sign-in.md`](docs/dev/architecture/kolbxyz-sign-in.md) |
 | **Commands & Testing** | [`docs/dev/tools/commands-and-testing.md`](docs/dev/tools/commands-and-testing.md) |
 
 ## 3. Quick Commands

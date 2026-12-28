@@ -68,5 +68,7 @@ internal val DEVICE_LOCAL_KEYS: Set<String> = setOf(
     // Whether this phone's own disk stopped the last download run.
     KEY_DOWNLOADS_STORAGE_FULL,
     // Which tracks were downloaded by hand on this phone: the files are this disk's, not another's.
-    KEY_MANUAL_DOWNLOAD_IDS
+    KEY_MANUAL_DOWNLOAD_IDS,
+    // A sign-in under way in this phone's browser, with the secret its answer is traded with.
+    KEY_PENDING_SIGN_IN
 )

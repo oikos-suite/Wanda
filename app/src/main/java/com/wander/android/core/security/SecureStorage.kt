@@ -16,6 +16,7 @@ class SecureStorage internal constructor(private val prefs: SharedPreferences) {
     internal val playbackPrefs = SecurePlaybackPreferences(prefs)
     private val accountPrefs = SecureAccountPreferences(prefs)
     private val agroPrefs = SecureAgroPreferences(prefs)
+    internal val pendingSignIn = SecurePendingSignIn(prefs)
     internal val appPrefs = SecureAppPreferences(prefs)
     internal val downloads = SecureDownloadPreferences(prefs)
 
@@ -186,6 +187,7 @@ class SecureStorage internal constructor(private val prefs: SharedPreferences) {
     val agroProxyEnabled: StateFlow<Boolean> = agroPrefs.agroProxyEnabled
     fun setAgroProxyEnabled(enabled: Boolean) = agroPrefs.setAgroProxyEnabled(enabled)
 
+    val hasAgroVaultKey: StateFlow<Boolean> = agroPrefs.hasAgroVaultKey
     var agroVaultKey: ByteArray?
         get() = agroPrefs.agroVaultKey
         set(value) { agroPrefs.agroVaultKey = value }

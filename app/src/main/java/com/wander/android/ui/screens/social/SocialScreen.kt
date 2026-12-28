@@ -131,6 +131,7 @@ internal fun SocialScreen(
             item(key = "me") {
                 MyProfileCard(
                     myUsername = state.myUsername,
+                    myHandle = state.myHandle,
                     myAvatarUrl = state.myAvatarUrl,
                     friendCount = state.friends.size,
                     onOpenMyProfile = onOpenMyProfile,

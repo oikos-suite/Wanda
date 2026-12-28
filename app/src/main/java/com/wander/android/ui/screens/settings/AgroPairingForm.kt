@@ -1,29 +1,19 @@
 package com.wander.android.ui.screens.settings
 
-import android.content.Intent
-import android.provider.MediaStore
-import android.widget.Toast
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.wander.android.R
 import com.wander.android.data.sources.agro.AgroAuthError
-import com.wander.android.data.sources.agro.explain
 import com.wander.android.ui.components.SecretField
 import com.wander.android.ui.components.addressKeyboard
 import com.wander.android.ui.components.identifierKeyboard
@@ -44,43 +34,16 @@ internal fun AgroPairingForm(
     inviteCode: String,
     enabled: Boolean,
     defaultServer: String,
-    error: AgroAuthError?,
+    state: AgroPairingState,
     onServerChange: (String) -> Unit,
     onUsernameChange: (String) -> Unit,
     onPassphraseChange: (String) -> Unit,
     onInviteCodeChange: (String) -> Unit,
+    onKolbxyz: () -> Unit,
     onModeChange: (AgroPairingMode) -> Unit
 ) {
     if (mode == AgroPairingMode.PAIR) {
-        val context = LocalContext.current
-        OutlinedButton(
-            onClick = {
-                val intent = Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA).apply {
-                    flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                }
-                runCatching {
-                    context.startActivity(intent)
-                }.onFailure {
-                    runCatching {
-                        context.startActivity(Intent(MediaStore.ACTION_IMAGE_CAPTURE).apply {
-                            flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                        })
-                    }.onFailure {
-                        Toast.makeText(context, R.string.agro_pairing_camera_failed, Toast.LENGTH_SHORT).show()
-                    }
-                }
-            },
-            enabled = enabled,
-            shapes = ButtonDefaults.shapes(),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.QrCode2,
-                contentDescription = null,
-                modifier = Modifier.padding(end = 8.dp)
-            )
-            Text(stringResource(R.string.settings_scan_pairing_qr_code))
-        }
+        ScanPairingCodeButton(enabled = enabled)
 
         HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
     }
@@ -134,12 +97,11 @@ internal fun AgroPairingForm(
         )
     }
 
-    if (error != null) {
-        Text(
-            text = error.explain(LocalContext.current),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.error
-        )
+    PairingProgress(state)
+    // The server turned the passphrase away for this, so it offers the way in it wants instead.
+    val error = (state as? AgroPairingState.Failed)?.error
+    if (error is AgroAuthError.SignInWithKolbxyz || error is AgroAuthError.LinkFirst) {
+        KolbxyzButton(onClick = onKolbxyz, enabled = enabled)
     }
 
     TextButton(

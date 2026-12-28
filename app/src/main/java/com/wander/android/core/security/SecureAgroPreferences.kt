@@ -126,13 +126,22 @@ internal class SecureAgroPreferences(private val prefs: SharedPreferences) {
         prefs.edit { putString(KEY_AGRO_PETNAME, petname.trim()) }
     }
 
+    private val _hasAgroVaultKey = MutableStateFlow(prefs.contains(KEY_AGRO_VAULT_KEY))
+    val hasAgroVaultKey: StateFlow<Boolean> = _hasAgroVaultKey.asStateFlow()
+
     var agroVaultKey: ByteArray?
         get() = prefs.getString(KEY_AGRO_VAULT_KEY, null)?.let {
             runCatching { AgroVault.decodeBase64(it) }.getOrNull()
         }
-        set(value) = prefs.edit {
-            if (value == null) remove(KEY_AGRO_VAULT_KEY)
-            else putString(KEY_AGRO_VAULT_KEY, AgroVault.encodeBase64(value))
+        set(value) {
+            prefs.edit {
+                if (value == null) {
+                    remove(KEY_AGRO_VAULT_KEY)
+                } else {
+                    putString(KEY_AGRO_VAULT_KEY, AgroVault.encodeBase64(value))
+                }
+            }
+            _hasAgroVaultKey.value = value != null
         }
 
     private val _agroSyncSettings = MutableStateFlow(prefs.getBoolean(KEY_AGRO_SYNC_SETTINGS, false))
@@ -192,6 +201,7 @@ internal class SecureAgroPreferences(private val prefs: SharedPreferences) {
             remove(KEY_AGRO_CLOUD_BACKUP_ACCOUNTS)
         }
         _agroConfigured.value = false
+        _hasAgroVaultKey.value = false
         _cloudBackup.value = false
         _cloudBackupAccounts.value = false
     }
@@ -202,6 +212,7 @@ internal class SecureAgroPreferences(private val prefs: SharedPreferences) {
      */
     fun reloadFlows() {
         _agroConfigured.value = hasAgroCredentials()
+        _hasAgroVaultKey.value = prefs.contains(KEY_AGRO_VAULT_KEY)
         _agroP2pSync.value = prefs.getBoolean(KEY_AGRO_P2P_SYNC, true)
         _agroPopularityContribution.value = prefs.getBoolean(KEY_AGRO_POPULARITY, true)
         _agroCatalogTrade.value = prefs.getBoolean(KEY_AGRO_CATALOG_TRADE, false)

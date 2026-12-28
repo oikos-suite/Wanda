@@ -39,26 +39,16 @@ internal fun CloudBackupSection(onPair: () -> Unit, viewModel: CloudBackupViewMo
     when (access) {
         VaultAccess.NOT_PAIRED -> return
         VaultAccess.READY -> VaultRows(viewModel)
-        else -> VaultLocked(access, unreachable, onPair, viewModel)
+        else -> VaultLocked(access, unreachable, onPair)
     }
 }
 
 /** One row saying why backing up cannot work yet, and the way past it where there is one. */
 @Composable
-private fun VaultLocked(access: VaultAccess?, unreachable: Boolean, onPair: () -> Unit, viewModel: CloudBackupViewModel) {
-    val busy by viewModel.busy.collectAsStateWithLifecycle()
-    val status by viewModel.status.collectAsStateWithLifecycle()
+private fun VaultLocked(access: VaultAccess?, unreachable: Boolean, onPair: () -> Unit) {
     var unlocking by remember { mutableStateOf(false) }
 
-    if (unlocking) {
-        VaultUnlockDialog(
-            onUnlock = { passphrase ->
-                unlocking = false
-                viewModel.unlock(passphrase)
-            },
-            onDismiss = { unlocking = false }
-        )
-    }
+    if (unlocking) VaultDoorDialog(onDismiss = { unlocking = false })
 
     Column {
         SettingsSection(stringResource(R.string.cloud_backup_section))
@@ -69,7 +59,6 @@ private fun VaultLocked(access: VaultAccess?, unreachable: Boolean, onPair: () -
                     subtitle = stringResource(
                         when {
                             access == null -> R.string.cloud_backup_checking
-                            busy -> R.string.cloud_backup_unlocking
                             access == VaultAccess.NO_VAULT_KEY -> R.string.cloud_backup_no_key
                             access == VaultAccess.KEYLESS_SERVER_TOO_OLD -> R.string.cloud_backup_no_key_old_server
                             unreachable -> R.string.cloud_backup_unreachable
@@ -81,12 +70,10 @@ private fun VaultLocked(access: VaultAccess?, unreachable: Boolean, onPair: () -
                         VaultAccess.KEYLESS_SERVER_TOO_OLD -> onPair
                         else -> null
                     },
-                    enabled = !busy,
                     icon = Icons.Rounded.CloudSync
                 )
             })
         )
-        status?.let { BackupOutcome(it) }
     }
 }
 
@@ -127,8 +114,9 @@ private fun VaultRows(viewModel: CloudBackupViewModel) {
                 {
                     SettingsToggle(
                         title = stringResource(R.string.cloud_backup_auto),
-                        subtitle = latest?.let { stringResource(R.string.cloud_backup_last, whenText(it.createdAt), it.deviceName.orEmpty()) }
-                            ?: stringResource(R.string.cloud_backup_auto_sub),
+                        subtitle = latest?.let {
+                            stringResource(R.string.cloud_backup_last, whenText(it.createdAt), it.deviceName.orEmpty())
+                        } ?: stringResource(R.string.cloud_backup_auto_sub),
                         checked = auto,
                         onCheckedChange = viewModel::setAuto,
                         icon = Icons.Rounded.CloudSync
@@ -137,8 +125,10 @@ private fun VaultRows(viewModel: CloudBackupViewModel) {
                 {
                     SettingsRow(
                         title = stringResource(R.string.cloud_backup_now),
-                        subtitle = latest?.let { stringResource(R.string.cloud_backup_size, Formatter.formatShortFileSize(context, it.sealedBytes)) }
-                            ?: stringResource(R.string.cloud_backup_none),
+                        subtitle = latest?.let {
+                            val size = Formatter.formatShortFileSize(context, it.sealedBytes)
+                            stringResource(R.string.cloud_backup_size, size)
+                        } ?: stringResource(R.string.cloud_backup_none),
                         onClick = viewModel::backUpNow,
                         enabled = !busy,
                         icon = Icons.Rounded.CloudUpload
@@ -151,7 +141,9 @@ private fun VaultRows(viewModel: CloudBackupViewModel) {
                         checked = accounts,
                         // Turning sign-ins on is the one choice here that widens what leaves the
                         // phone, so it is the one that asks first. Turning them off never does.
-                        onCheckedChange = { on -> if (on) confirm.ask(includeAccounts) else viewModel.setIncludeAccounts(false) },
+                        onCheckedChange = { on ->
+                            if (on) confirm.ask(includeAccounts) else viewModel.setIncludeAccounts(false)
+                        },
                         icon = Icons.Rounded.Key
                     )
                 },

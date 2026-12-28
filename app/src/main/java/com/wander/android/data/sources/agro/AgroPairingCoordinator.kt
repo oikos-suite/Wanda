@@ -2,8 +2,6 @@ package com.wander.android.data.sources.agro
 
 import com.wander.android.core.security.AgroVault
 import com.wander.android.core.security.SecureStorage
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
 import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -80,7 +78,7 @@ class AgroPairingCoordinator @Inject constructor(
         }
 
         // If the user entered or pasted a bare device token (length >= 32, no spaces)
-        if (trimmedPass.length >= 32 && !trimmedPass.contains(' ') && trimmedPass.all { it.isLetterOrDigit() || it in "-_+=/" }) {
+        if (trimmedPass.length >= 32 && trimmedPass.all { it.isLetterOrDigit() || it in "-_+=/" }) {
             return pairWithToken(server, trimmedUser, trimmedPass)
         }
 
@@ -91,7 +89,7 @@ class AgroPairingCoordinator @Inject constructor(
             onSuccess = { loginResult ->
                 val pairResult = pairWithToken(server, trimmedUser, loginResult.token)
                 if (pairResult.isSuccess) {
-                    setupVaultKey(trimmedUser, trimmedPass, loginResult.vaultSalt, loginResult.vaultKeyWrapped)
+                    setupVaultKey(trimmedPass, loginResult.vaultSalt, loginResult.vaultKeyWrapped)
                 }
                 pairResult
             },
@@ -100,7 +98,6 @@ class AgroPairingCoordinator @Inject constructor(
     }
 
     private suspend fun setupVaultKey(
-        username: String,
         passphrase: String,
         vaultSalt: String?,
         vaultKeyWrapped: String?
@@ -110,25 +107,8 @@ class AgroPairingCoordinator @Inject constructor(
                 secureStorage.agroVaultKey = AgroVault.unwrapWithPassphrase(passphrase, vaultSalt, vaultKeyWrapped)
             }
         } else {
-            runCatching {
-                val vaultKey = AgroVault.newVaultKey()
-                val salt = AgroVault.newSalt()
-                val kek = AgroVault.deriveWrappingKey(passphrase, salt)
-                val wrapped = AgroVault.wrapKey(vaultKey, kek)
-                val saltHex = bytesToHex(salt)
-                val mutation = """
-                    mutation EnrolVaultKey(${'$'}userId: String!, ${'$'}vaultSalt: String!, ${'$'}vaultKeyWrapped: String!) {
-                        enrolVaultKey(userId: ${'$'}userId, vaultSalt: ${'$'}vaultSalt, vaultKeyWrapped: ${'$'}vaultKeyWrapped)
-                    }
-                """.trimIndent()
-                val variables = buildJsonObject {
-                    put("userId", username)
-                    put("vaultSalt", saltHex)
-                    put("vaultKeyWrapped", wrapped)
-                }
-                graphQl.execute(mutation, variables)
-                secureStorage.agroVaultKey = vaultKey
-            }
+            // Null when another device made the account's key meanwhile; this one then unlocks it.
+            graphQl.enrolVaultKey(passphrase).onSuccess { key -> if (key != null) secureStorage.agroVaultKey = key }
         }
     }
 
@@ -164,9 +144,6 @@ class AgroPairingCoordinator @Inject constructor(
         }
     }
 
-    private fun bytesToHex(bytes: ByteArray): String =
-        bytes.joinToString("") { "%02x".format(it) }
-
     /**
      * Stores a device token and proves it by registering.
      *
@@ -193,7 +170,13 @@ class AgroPairingCoordinator @Inject constructor(
         secureStorage.setAgroCredentials(server, username, token)
         // A failed attempt puts the working pairing back. Left in place, the server and token it
         // tried replaced the account the user already had.
-        return nodeRegistrar.registerNode().onFailure {
+        return nodeRegistrar.registerNode().onSuccess {
+            val sameAccount = previous.first == secureStorage.agroServerUrl &&
+                previous.second.equals(secureStorage.agroUsername, ignoreCase = true)
+            // The key of whoever was here before. Sealed with it, nothing this device sends could
+            // be opened by its new owner. Coming back to the same account keeps the vault open.
+            if (!sameAccount) secureStorage.agroVaultKey = null
+        }.onFailure {
             if (hadPairing) {
                 secureStorage.setAgroCredentials(previous.first, previous.second, previous.third)
             } else {

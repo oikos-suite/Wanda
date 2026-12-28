@@ -48,7 +48,7 @@ internal fun MyProfileIdentity(state: MyProfileUiState) {
         if (state.isPaired) {
             val friends = pluralStringResource(R.plurals.social_friend_count, state.friendCount, state.friendCount)
             Text(
-                text = stringResource(R.string.profile_handle_friends, state.username, friends),
+                text = stringResource(R.string.profile_handle_friends, state.handle, friends),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

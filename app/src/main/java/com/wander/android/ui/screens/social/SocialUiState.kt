@@ -32,6 +32,8 @@ internal data class SocialUiState(
     val feedExhausted: Boolean = false,
     /** This account's own username, for the avatar that opens your own profile. */
     val myUsername: String = "",
+    /** This account's kolbxyz name, once the server has said there is one. */
+    val myKolbxyzName: String? = null,
     /** This account's own picture, when it has one. */
     val myAvatarUrl: String? = null,
     /**
@@ -45,6 +47,9 @@ internal data class SocialUiState(
     /** True only when there is genuinely nothing yet — not merely while a refresh is in flight. */
     val isEmpty: Boolean
         get() = friends.isEmpty() && incoming.isEmpty() && outgoing.isEmpty()
+
+    /** What people look you up by. */
+    val myHandle: String get() = myKolbxyzName ?: myUsername
 
     /** What a given friend is playing, when they let it be seen. */
     fun playing(username: String): AgroFriendNowPlaying? =

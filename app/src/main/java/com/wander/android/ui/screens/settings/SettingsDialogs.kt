@@ -65,13 +65,15 @@ internal fun SettingsDialogs(
     // The dialog used to close itself the moment pairing succeeded, on the reasoning that the row
     // behind it reported the connection. That row reported the same thing either way, so a
     // successful pairing was confirmed nowhere at all. It stays open and says so; the user closes it.
-    if (dialogs.showAgroDialog) {
-        AgroPairingDialog(
+    //
+    // An attempt under way keeps it open too, so a sign-in coming back from the browser is answered
+    // even when Android ended the app meanwhile. The flag is let go on the way out for the same
+    // reason: saved, it would open a second dialog behind the one that answers.
+    if (dialogs.showAgroDialog || state.agroPairing !is AgroPairingState.Idle) {
+        AgroPairingHost(
             state = state.agroPairing,
-            defaultServer = viewModel.agroDefaultServer,
-            onPair = viewModel::pairAgro,
-            onSignUp = viewModel::signUpAgro,
-            onRecheck = viewModel::refreshAgroConnection,
+            viewModel = viewModel,
+            onLeaveForBrowser = { dialogs.showAgroDialog = false },
             onDismiss = {
                 dialogs.showAgroDialog = false
                 viewModel.resetAgroPairing()

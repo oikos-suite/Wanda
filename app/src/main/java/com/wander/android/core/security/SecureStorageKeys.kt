@@ -21,6 +21,7 @@ internal const val KEY_AGRO_SYNC_SETTINGS = "key_agro_sync_settings"
 internal const val KEY_AGRO_CLOUD_BACKUP = "key_agro_cloud_backup"
 internal const val KEY_AGRO_CLOUD_BACKUP_ACCOUNTS = "key_agro_cloud_backup_accounts"
 internal const val KEY_AGRO_DEVICE_ID = "key_agro_device_id"
+internal const val KEY_PENDING_SIGN_IN = "key_pending_sign_in"
 
 internal const val KEY_DEEZER_ARL = "key_deezer_arl"
 internal const val KEY_DEEZER_ACCOUNT = "key_deezer_account"

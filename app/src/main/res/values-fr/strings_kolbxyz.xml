@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kolbxyz_sign_in">Se connecter avec kolbxyz</string>
+    <string name="kolbxyz_another_server">Un autre serveur</string>
+    <string name="kolbxyz_in_browser">Terminez la connexion dans votre navigateur. Il vous ramènera ici.</string>
+    <string name="kolbxyz_no_browser">Ce téléphone n’a pas de navigateur pour se connecter.</string>
+    <string name="kolbxyz_connected_petname">Vos autres appareils verront celui-ci comme « %1$s ». Vous pouvez le déconnecter à tout moment depuis le tableau de bord d’Agro.</string>
+    <string name="kolbxyz_error_passphrase_retired">Vous vous connectez maintenant avec votre compte kolbxyz. La phrase secrète n’ouvre plus que vos sauvegardes chiffrées.</string>
+    <string name="kolbxyz_error_link_first">Agro se connecte maintenant avec kolbxyz. Connectez-vous pour retrouver vos données sur ce téléphone.</string>
+    <string name="kolbxyz_error_start_again">C’était trop long, ou déjà utilisé. Reconnectez-vous.</string>
+    <string name="kolbxyz_error_cancelled">Vous avez choisi de ne pas connecter ce téléphone.</string>
+    <string name="vault_unlock_message">Votre phrase secrète ou votre code de coffre ouvre vos sauvegardes chiffrées sur ce téléphone, une seule fois. Rien n’est enregistré ni envoyé.</string>
+    <string name="vault_unlock_field">Phrase secrète ou code de coffre</string>
+    <string name="vault_unlock_wrong">Cela n’ouvre pas votre coffre.</string>
+    <string name="vault_code_title">Votre code de coffre</string>
+    <string name="vault_code_message">Il ouvre vos sauvegardes chiffrées sur un autre téléphone. Notez-le : il n’est affiché que cette fois, et personne ne peut le retrouver pour vous, pas même Agro.</string>
+    <string name="vault_code_copy">Copier le code</string>
+    <string name="vault_code_kept">Je l’ai noté</string>
+    <string name="vault_code_saving">Enregistrement…</string>
+    <string name="vault_open">Vos sauvegardes chiffrées sont ouvertes sur ce téléphone.</string>
+    <string name="vault_try_again">Réessayer</string>
+    <string name="profile_kolbxyz_name">Nom et image</string>
+    <string name="profile_kolbxyz_hint">Ceux de votre compte kolbxyz. Touchez pour les changer là-bas.</string>
+</resources>

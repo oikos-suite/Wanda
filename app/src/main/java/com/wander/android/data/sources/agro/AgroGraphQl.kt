@@ -78,7 +78,8 @@ class AgroGraphQl @Inject constructor(
             val firstError = errorObject?.get("message")?.jsonPrimitive?.contentOrNull
 
             if (!response.status.isSuccess()) {
-                val error = AgroAuthError.of(response.status.value, firstError)
+                val code = errorObject?.obj("extensions")?.str("code")
+                val error = AgroAuthError.of(response.status.value, firstError, code)
                 // On this route a 401 or 403 only ever comes from the token check itself.
                 if (response.status.value == 401 || response.status.value == 403) {
                     AgroTokenGate.record(token, error)

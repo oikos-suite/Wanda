@@ -38,11 +38,11 @@ internal fun LazyListScope.syncTab(
                     // A rejected token cannot be unpaired from — there is nothing on the server
                     // left to unregister — so that row leads back to pairing instead.
                     onClick = when {
-                        state.agroConnection is AgroConnectionState.Rejected -> actions.onAgroPair
+                        state.agroConnection.needsSignIn -> actions.onAgroPair
                         state.agroPaired -> actions.onAgroUnpair
                         else -> actions.onAgroPair
                     },
-                    destructive = state.agroConnection is AgroConnectionState.Rejected,
+                    destructive = state.agroConnection.needsSignIn,
                     leading = { AgroBadge(SettingsCategory.SYNC.tone) }
                 )
             })
@@ -149,6 +149,10 @@ private fun tradeTotals(shared: Int, received: Int): String {
     }
 }
 
+/** Whether only signing in again puts this right. */
+private val AgroConnectionState.needsSignIn: Boolean
+    get() = this is AgroConnectionState.Rejected || this is AgroConnectionState.LinkFirst
+
 /**
  * One line for the connection row.
  *
@@ -166,6 +170,7 @@ private fun AgroConnectionState.describe(
     is AgroConnectionState.Checking -> stringResource(R.string.settings_agro_checking)
     is AgroConnectionState.Connected -> devicePetname
     is AgroConnectionState.Rejected -> stringResource(R.string.settings_agro_signed_out_tap_to_pair)
+    is AgroConnectionState.LinkFirst -> stringResource(R.string.kolbxyz_error_link_first)
     is AgroConnectionState.NotActive -> stringResource(R.string.agro_error_not_active)
     is AgroConnectionState.Unreachable -> stringResource(R.string.settings_agro_could_not_reach_server)
 }

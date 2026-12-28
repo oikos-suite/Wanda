@@ -66,7 +66,7 @@ internal fun SettingsPageShotPage(dark: Boolean) = ShotFrame(dark) {
 }
 
 @Composable
-private fun ShotFrame(dark: Boolean, content: @Composable () -> Unit) {
+internal fun ShotFrame(dark: Boolean, content: @Composable () -> Unit) {
     WanderTheme(dynamicColor = false, darkTheme = dark) {
         CompositionLocalProvider(LocalGlass provides rememberGlass(enabled = true)) {
             Box(Modifier.fillMaxSize()) { content() }
