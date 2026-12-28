@@ -39,6 +39,7 @@ import com.wander.android.ui.components.trackPress
 @Composable
 internal fun MyProfileCard(
     myUsername: String,
+    myHandle: String,
     myAvatarUrl: String?,
     friendCount: Int,
     onOpenMyProfile: () -> Unit,
@@ -66,7 +67,7 @@ internal fun MyProfileCard(
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = if (myUsername.isBlank()) stringResource(R.string.common_my_profile) else "@$myUsername",
+                    text = if (myUsername.isBlank()) stringResource(R.string.common_my_profile) else "@$myHandle",
                     style = MaterialTheme.typography.titleLargeEmphasized,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.wander.android.R
 import com.wander.android.core.network.userMessageRes
+import com.wander.android.data.repository.KolbxyzRepository
 import com.wander.android.data.repository.ListenAlongController
 import com.wander.android.data.repository.ListenAlongSession
 import com.wander.android.core.security.SecureStorage
@@ -29,6 +30,7 @@ import kotlinx.coroutines.launch
 internal class SocialViewModel @Inject constructor(
     private val repository: SocialRepository,
     private val listenAlong: ListenAlongController,
+    private val kolbxyz: KolbxyzRepository,
     secureStorage: SecureStorage
 ) : ViewModel() {
 
@@ -56,6 +58,7 @@ internal class SocialViewModel @Inject constructor(
         ) { values ->
             @Suppress("UNCHECKED_CAST")
             val friends = values[0] as List<AgroProfile>
+
             @Suppress("UNCHECKED_CAST")
             val requests = values[1] as List<AgroProfile>
 
@@ -90,13 +93,14 @@ internal class SocialViewModel @Inject constructor(
             .onEach { runSearch(it) }
             .launchIn(viewModelScope)
 
-        // Your own picture, for the header. A failure is not worth reporting: without it the
-        // generated avatar stands in, which is what an account with no picture gets anyway.
+        // Your own picture and name, for the header. A failure is not worth reporting: without them
+        // the generated avatar and the username stand in, as for an account that has neither.
         viewModelScope.launch {
             if (me.isNotBlank()) {
                 repository.profile(me).getOrNull()?.let { profile ->
                     _state.value = _state.value.copy(myAvatarUrl = profile.avatarUrl)
                 }
+                _state.value = _state.value.copy(myKolbxyzName = kolbxyz.name().getOrNull())
             }
         }
     }

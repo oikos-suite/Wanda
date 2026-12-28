@@ -61,9 +61,16 @@ internal fun CuteAvatar(
             LoadingImage(
                 model = avatarUrl,
                 contentDescription = cleanSeed,
-                modifier = Modifier.size(size),
+                // The animal of a kolbxyz account comes cut out, with nothing behind it.
+                modifier = Modifier.size(size).background(MaterialTheme.colorScheme.surfaceContainerHighest),
                 // A photo that would not load falls back to the drawn face rather than a hole.
-                error = { if (cleanSeed.isEmpty()) PlaceholderAvatar(size = size) else ProceduralCanvasAvatar(seed = cleanSeed, size = size) }
+                error = {
+                    if (cleanSeed.isEmpty()) {
+                        PlaceholderAvatar(size = size)
+                    } else {
+                        ProceduralCanvasAvatar(seed = cleanSeed, size = size)
+                    }
+                }
             )
         } else if (cleanSeed.isEmpty()) {
             PlaceholderAvatar(size = size)

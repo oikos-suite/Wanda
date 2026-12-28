@@ -77,7 +77,7 @@ internal fun MyProfileScreen(
 
     val scroll = rememberScrollState()
     val context = LocalContext.current
-    val shareText = stringResource(R.string.profile_share_text, state.username)
+    val shareText = stringResource(R.string.profile_share_text, state.handle)
     val shareTitle = stringResource(R.string.profile_share)
     // Save shows only once something differs from what the server holds.
     val changed = state.profile != null &&
@@ -115,6 +115,7 @@ internal fun MyProfileScreen(
         SectionOverline(stringResource(R.string.social_how_appear), padding = PaddingValues(20.dp, 26.dp, 20.dp, 10.dp))
         MyProfileFields(
             username = state.username,
+            kolbxyz = state.kolbxyz,
             displayName = displayName,
             onDisplayName = { displayName = it },
             bio = bio,
