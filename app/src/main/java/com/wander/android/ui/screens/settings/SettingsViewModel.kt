@@ -264,7 +264,6 @@ internal class SettingsViewModel @Inject constructor(
     // ── Locale & Cache ─────────────────────────────────────────────────────────────────────
 
     val languageTag: String get() = appLocaleStore.tag
-    val isLanguageShared: Boolean get() = accountLanguage.isShared
     val languageNeedsRecreate: Boolean get() = appLocaleStore.needsManualRecreate
     fun setLanguage(tag: String) = accountLanguage.choose(tag)
 

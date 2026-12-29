@@ -50,7 +50,6 @@ internal fun LazyListScope.appearanceTab(
         listOf {
             LanguageSetting(
                 currentTag = state.languageTag,
-                isShared = state.isLanguageShared,
                 onLanguageChange = actions.onLanguageChange,
                 icon = Icons.Rounded.Language
             )

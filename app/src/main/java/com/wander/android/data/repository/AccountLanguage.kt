@@ -47,9 +47,6 @@ internal class AccountLanguage(
     /** The last language taken from the account since the app started, for whoever has to redraw. */
     val followed: StateFlow<String> = _followed.asStateFlow()
 
-    /** Whether a choice made here is one for every service. */
-    val isShared: Boolean get() = api.isSignedIn && phone.agreedWithAccount.isNotEmpty()
-
     /** Somebody chose [tag] in Wanda's settings: at once here, and everywhere else after. */
     fun choose(tag: String) {
         phone.tag = tag
