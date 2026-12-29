@@ -60,7 +60,6 @@
     <!-- Language (Settings > Look and feel) -->
     <string name="language_title">Langue</string>
     <string name="language_system_default">Langue du système</string>
-    <string name="language_shared">La même dans tous les services kolbxyz</string>
     <!-- Speed &amp; Pitch Dialog -->
     <string name="speed_label">Vitesse</string>
     <string name="pitch_label">Hauteur</string>
