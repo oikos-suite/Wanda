@@ -58,4 +58,15 @@ class KolbxyzApiTest {
         server.knowsKolbxyz = false
         assertNull(server.api.name().getOrThrow())
     }
+
+    @Test
+    fun `a server from before there was a language keeps none`() = runTest {
+        server.storage.setAgroCredentials(ADDRESS, "kolb-2", "language-token", "phone")
+        server.language = "fr"
+        assertEquals(KolbxyzLanguage(isKept = true, language = "fr"), server.api.language().getOrThrow())
+        server.knowsLanguage = false
+        assertEquals(KolbxyzLanguage(isKept = false, language = null), server.api.language().getOrThrow())
+        server.knowsKolbxyz = false
+        assertEquals(KolbxyzLanguage(isKept = false, language = null), server.api.language().getOrThrow())
+    }
 }

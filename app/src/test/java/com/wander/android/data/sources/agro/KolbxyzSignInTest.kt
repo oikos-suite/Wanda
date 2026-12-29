@@ -7,6 +7,7 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.Url
 import java.security.MessageDigest
 import java.util.Base64
+import java.util.Locale
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -47,6 +48,7 @@ class KolbxyzSignInTest {
 
         assertEquals("/api/v1/kolbxyz/wanda", address.encodedPath)
         assertEquals("Pixel 9", address.parameters["device"])
+        assertEquals(Locale.getDefault().language, address.parameters["lang"])
         assertFalse(verifier in opened)
         val hash = MessageDigest.getInstance("SHA-256").digest(verifier.toByteArray())
         assertEquals(Base64.getUrlEncoder().withoutPadding().encodeToString(hash), address.parameters["challenge"])

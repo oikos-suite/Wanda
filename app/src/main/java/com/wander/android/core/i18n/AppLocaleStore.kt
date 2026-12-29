@@ -32,7 +32,7 @@ import javax.inject.Singleton
 @Singleton
 class AppLocaleStore @Inject constructor(
     @param:ApplicationContext private val context: Context
-) {
+) : PhoneLanguage {
 
     /**
      * The chosen language tag, or empty when the app follows the system.
@@ -41,7 +41,7 @@ class AppLocaleStore @Inject constructor(
      * once per activity creation, and caching it in a field would mean a stale value in the second
      * process the notification service runs in.
      */
-    var tag: String
+    override var tag: String
         get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             context.getSystemService(LocaleManager::class.java)
                 ?.applicationLocales
@@ -65,6 +65,14 @@ class AppLocaleStore @Inject constructor(
             }
         }
 
+    override var agreedWithAccount: String
+        get() = prefs(context).getString(KEY_AGREED, "").orEmpty()
+        set(value) = prefs(context).edit { putString(KEY_AGREED, value) }
+
+    override var isUntold: Boolean
+        get() = prefs(context).getBoolean(KEY_UNTOLD, false)
+        set(value) = prefs(context).edit { putBoolean(KEY_UNTOLD, value) }
+
     /**
      * True when changing the language requires the caller to recreate the activity itself.
      *
@@ -77,6 +85,8 @@ class AppLocaleStore @Inject constructor(
     companion object {
         private const val PREFS_NAME = "wander_locale"
         private const val KEY_TAG = "app_language_tag"
+        private const val KEY_AGREED = "account_language"
+        private const val KEY_UNTOLD = "account_language_untold"
 
         private fun prefs(context: Context): SharedPreferences =
             context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)

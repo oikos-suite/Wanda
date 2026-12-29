@@ -18,6 +18,7 @@ Every user-readable string lives in `res/values/strings*.xml`, in English and in
 
 - The supported language list is generated dynamically (`generateLocaleConfig = true`), not hardcoded.
 - Per-app language switching uses `LocaleManager` on API 33+ and an `attachBaseContext` configuration wrapper on older versions via `AppLocaleStore`.
+- Whoever has a kolbxyz account gets its language, and changes it from here: [Signing in with kolbxyz](../architecture/kolbxyz-sign-in.md#4-the-language). Nothing else may set `AppLocaleStore.tag` for a person who is signed in: go through `AccountLanguage`.
 - `MainActivity` is a `ComponentActivity` and must not be converted to AppCompat.
 - New translations arrive from Crowdin on the `l10n_translations` branch.
 - Translations merged here are sent to Crowdin, already approved. A later suggestion made on Crowdin only comes back once someone approves it there.

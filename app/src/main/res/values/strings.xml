@@ -62,6 +62,8 @@
     <!-- Language (Settings > Look and feel) -->
     <string name="language_title">Language</string>
     <string name="language_system_default">System default</string>
+    <!-- Under the list of languages, for somebody with a kolbxyz account. -->
+    <string name="language_shared">The same in every kolbxyz service</string>
 
     <!-- Speed &amp; Pitch Dialog -->
     <string name="speed_label">Speed</string>

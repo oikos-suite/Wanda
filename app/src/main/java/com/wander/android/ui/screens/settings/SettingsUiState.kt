@@ -40,6 +40,8 @@ internal data class SettingsUiState(
     val letterByLetterLyrics: Boolean,
     /** The chosen display-language tag, empty when the app follows the system. */
     val languageTag: String,
+    /** Whether it is the kolbxyz account's, and so changes everywhere else too. */
+    val isLanguageShared: Boolean,
     val offline: Boolean,
     val preloadNext: Boolean,
     val skipSilence: Boolean,
@@ -117,6 +119,7 @@ internal fun rememberSettingsUiState(viewModel: SettingsViewModel): SettingsUiSt
     // Read once rather than collected: changing the language recreates the activity, so there is
     // no moment at which this screen is alive and the value underneath it has moved.
     val languageTag = viewModel.languageTag
+    val isLanguageShared = viewModel.isLanguageShared
     val offline by viewModel.isOfflineMode.collectAsStateWithLifecycle()
     val preloadNext by viewModel.isPreloadNextEnabled.collectAsStateWithLifecycle()
     val skipSilence by viewModel.isSkipSilenceEnabled.collectAsStateWithLifecycle()
@@ -178,6 +181,7 @@ internal fun rememberSettingsUiState(viewModel: SettingsViewModel): SettingsUiSt
         systemReduceMotion = systemReduceMotion,
         letterByLetterLyrics = letterByLetterLyrics,
         languageTag = languageTag,
+        isLanguageShared = isLanguageShared,
         offline = offline,
         preloadNext = preloadNext,
         skipSilence = skipSilence,
