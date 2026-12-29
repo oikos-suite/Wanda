@@ -37,10 +37,13 @@ import com.wander.android.ui.components.WandaDialog
  * Renders nothing at all when the build ships a single language: a picker with one entry is a
  * control that cannot do anything, and offering it would suggest translations exist that do not.
  * See [supportedAppLocales].
+ *
+ * [isShared] when it is the language of a kolbxyz account, which every service follows.
  */
 @Composable
 internal fun LanguageSetting(
     currentTag: String,
+    isShared: Boolean,
     onLanguageChange: (String) -> Unit,
     modifier: Modifier = Modifier,
     icon: androidx.compose.ui.graphics.vector.ImageVector? = null
@@ -64,6 +67,7 @@ internal fun LanguageSetting(
         LanguageDialog(
             locales = locales,
             selected = selected,
+            isShared = isShared,
             onPick = {
                 showDialog = false
                 if (!it.tag.equals(currentTag, ignoreCase = true)) onLanguageChange(it.tag)
@@ -77,6 +81,7 @@ internal fun LanguageSetting(
 private fun LanguageDialog(
     locales: List<AppLocale>,
     selected: AppLocale,
+    isShared: Boolean,
     onPick: (AppLocale) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -101,6 +106,14 @@ private fun LanguageDialog(
                         locale = locale,
                         selected = locale.tag == selected.tag,
                         onClick = { onPick(locale) }
+                    )
+                }
+                if (isShared) {
+                    Text(
+                        text = stringResource(R.string.language_shared),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)
                     )
                 }
             }

@@ -47,3 +47,22 @@ Signing in to a different account or server lets go of the key held for the one 
 A server that moves to kolbxyz answers old device tokens with `LINK_FIRST` until their owner has signed
 in once, and passphrases with `SIGN_IN_WITH_KOLBXYZ`. `AgroAuthError` has a type for each, and the
 settings lead from both to the same button.
+
+## 4. The Language
+
+It belongs to the kolbxyz account, so it is the same in every service. `AccountLanguage` keeps the phone
+in it, and asks once each time the app comes to the front.
+
+| What happened | What Wanda does |
+| --- | --- |
+| Somebody signs in, and the account has a language | Speaks it. |
+| The account has none | Goes on as before, and gives it the language chosen in Wanda, if one was. |
+| A language is chosen in Wanda, or for Wanda in the phone's settings | Tells the account. |
+| It changes in another service | Follows, the next time it comes to the front. |
+| "System default" is chosen | Tells nobody: it names no language. Lasts until the account's changes. |
+| There is no network | Keeps the choice and tells it later. |
+
+- **The account may know a language Wanda has no strings in.** Wanda then stays as it is.
+- **A restored backup never changes it**: the account's language is newer than any backup.
+- The sign-in page opens in Wanda's language (`lang`), for whoever has no account yet.
+- A server or an account from before this keeps no language, and the choice stays on the phone.

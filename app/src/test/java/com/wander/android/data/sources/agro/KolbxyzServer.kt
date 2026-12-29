@@ -27,6 +27,12 @@ internal class KolbxyzServer {
     /** What `kolbxyzSignIn` answers; null for a server from before it existed. */
     var linkedTo: String? = "Kolb"
     var knowsKolbxyz = true
+
+    /** The account's language, and whether this server, or the account behind it, is from before there was one. */
+    var language: String? = null
+    var knowsLanguage = true
+    var takesLanguage = true
+    var isDown = false
     var envelope = "null"
     var enrolled = true
     var registers = true
@@ -38,7 +44,7 @@ internal class KolbxyzServer {
             val (status, answer) = when (request.url.encodedPath) {
                 "/api/v1/kolbxyz/config" -> config
                 "/api/v1/kolbxyz/wanda/token", "/api/v1/login" -> token
-                "/graphql" -> graphQl(body?.str("query").orEmpty())
+                "/graphql" -> if (isDown) HttpStatusCode.BadGateway to "" else graphQl(body)
                 else -> HttpStatusCode.NotFound to ""
             }
             respond(answer, status)
@@ -57,18 +63,29 @@ internal class KolbxyzServer {
 
     fun askedOf(path: String): List<JsonObject> = asked.filter { path in it.first }.map { it.second }
 
-    private fun graphQl(query: String): Pair<HttpStatusCode, String> = HttpStatusCode.OK to when {
+    private fun graphQl(body: JsonObject?): Pair<HttpStatusCode, String> {
+        val query = body?.str("query").orEmpty()
+        if ("chooseLanguage" in query && takesLanguage) language = body?.obj("variables")?.str("language")
+        return HttpStatusCode.OK to answer(query)
+    }
+
+    private fun answer(query: String): String = when {
         "registerNode" in query && !registers -> """{"errors":[{"message":"no room"}]}"""
         "registerNode" in query ->
             """{"data":{"registerNode":{"petname":"Pixel 9","capabilities":["vault.backups","vault.keyEnvelope"]}}}"""
         "kolbxyzSignIn" in query && !knowsKolbxyz ->
             """{"errors":[{"message":"Unknown field \"kolbxyzSignIn\" on type \"Query\"."}]}"""
+        "language" in query && !knowsLanguage ->
+            """{"errors":[{"message":"Unknown field \"language\" on type \"KolbxyzSignInPayload\"."}]}"""
+        "chooseLanguage" in query -> """{"data":{"chooseLanguage":$takesLanguage}}"""
         "kolbxyzSignIn" in query ->
-            """{"data":{"kolbxyzSignIn":{"linkedTo":${linkedTo?.let { "\"$it\"" }}}}}"""
+            """{"data":{"kolbxyzSignIn":{"linkedTo":${quoted(linkedTo)},"language":${quoted(language)}}}}"""
         "vaultKeyEnvelope" in query -> """{"data":{"vaultKeyEnvelope":$envelope}}"""
         "enrolVaultKey" in query -> """{"data":{"enrolVaultKey":$enrolled}}"""
         else -> """{"data":{}}"""
     }
+
+    private fun quoted(text: String?): String = text?.let { "\"$it\"" } ?: "null"
 
     companion object {
         const val ADDRESS = "https://agro.test"

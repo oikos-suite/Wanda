@@ -6,6 +6,7 @@ import java.net.URLEncoder
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.Base64
+import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -30,7 +31,7 @@ internal class KolbxyzSignIn @Inject constructor(
 
     /**
      * The address to open in the browser, or null when [server] is not one. Whatever was under way
-     * before is forgotten.
+     * before is forgotten. The page that opens speaks the language Wanda is in.
      */
     fun begin(server: String, device: String): String? {
         val address = pairing.normalizeServerUrl(server) ?: return null
@@ -38,7 +39,7 @@ internal class KolbxyzSignIn @Inject constructor(
         secureStorage.pendingSignIn.value = started
         val challenge = base64Url(MessageDigest.getInstance("SHA-256").digest(started.verifier.toByteArray()))
         return "$address/api/v1/kolbxyz/wanda?challenge=$challenge&state=${started.state}" +
-            "&device=${URLEncoder.encode(device, "UTF-8")}"
+            "&device=${URLEncoder.encode(device, "UTF-8")}&lang=${Locale.getDefault().language}"
     }
 
     /**

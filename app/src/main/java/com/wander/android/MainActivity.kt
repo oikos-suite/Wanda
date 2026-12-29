@@ -11,12 +11,15 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.wander.android.core.database.DatabaseCompatibility
 import com.wander.android.core.i18n.AppLocaleStore
 import com.wander.android.core.playback.PlayerConnection
 import com.wander.android.core.security.SecureStorage
+import com.wander.android.data.repository.AccountLanguage
 import com.wander.android.data.sources.agro.AgroHandoffPublisher
 import com.wander.android.ui.WanderApp
 import com.wander.android.ui.components.LocalGlass
@@ -26,6 +29,8 @@ import com.wander.android.ui.theme.ThemeMode
 import com.wander.android.ui.theme.WanderTheme
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 /**
  * Holds no state of its own. It connects to [com.wander.android.core.playback.PlaybackService]
@@ -46,6 +51,10 @@ class MainActivity : ComponentActivity() {
     @Inject internal lateinit var sharedText: SharedTextHandler
 
     @Inject internal lateinit var shortcuts: LauncherShortcutHandler
+
+    @Inject internal lateinit var localeStore: AppLocaleStore
+
+    @Inject internal lateinit var accountLanguage: AccountLanguage
 
     /**
      * Applies the chosen display language before a single resource is resolved.
@@ -70,6 +79,7 @@ class MainActivity : ComponentActivity() {
             // at pairing time, so a device that had been restarted looked gone.
             agroHandoffPublisher.register()
         }
+        if (localeStore.needsManualRecreate) redrawInTheAccountsLanguage()
 
         setContent {
             val amoled by secureStorage.isAmoledBlack.collectAsStateWithLifecycle()
@@ -121,6 +131,18 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         playerConnection.connect()
+        accountLanguage.keepUp()
+    }
+
+    /** What API 33 does by itself: the words on screen were read in the language of before. */
+    private fun redrawInTheAccountsLanguage() {
+        val drawnIn = accountLanguage.followed.value
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                accountLanguage.followed.first { it != drawnIn }
+                recreate()
+            }
+        }
     }
 
     private companion object {

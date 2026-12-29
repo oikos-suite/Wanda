@@ -26,6 +26,9 @@ internal data class KolbxyzConfig(val enabled: Boolean, val accountUrl: String?)
 /** Who a sign-in turned out to be: the key their things are filed under, and this device's token. */
 internal class KolbxyzArrival(val username: String, val token: String)
 
+/** The language of a kolbxyz account, null until one is chosen. Without such an account none [isKept]. */
+internal data class KolbxyzLanguage(val isKept: Boolean, val language: String?)
+
 /** What an Agro answers about signing in with kolbxyz. See `docs/dev/architecture/kolbxyz-sign-in.md`. */
 @Singleton
 internal class KolbxyzApi @Inject constructor(
@@ -78,6 +81,30 @@ internal class KolbxyzApi @Inject constructor(
         if (AgroGraphQl.isUnknownFieldError(answer, "kolbxyzSignIn")) return Result.success(null)
         return answer.map { it.obj("kolbxyzSignIn")?.str("linkedTo") }
     }
+
+    /** Whether there is anybody to ask about. */
+    val isSignedIn: Boolean get() = graphQl.isConfigured
+
+    /** The language of whoever is signed in. A server from before there was one keeps none. */
+    suspend fun language(): Result<KolbxyzLanguage> {
+        val answer = graphQl.execute(
+            "query KolbxyzLanguage { kolbxyzSignIn { linkedTo language } }",
+            buildJsonObject { }
+        )
+        if (listOf("kolbxyzSignIn", "language").any { AgroGraphQl.isUnknownFieldError(answer, it) }) {
+            return Result.success(KolbxyzLanguage(isKept = false, language = null))
+        }
+        return answer.map {
+            val signIn = it.obj("kolbxyzSignIn")
+            KolbxyzLanguage(isKept = signIn?.str("linkedTo") != null, language = signIn?.str("language"))
+        }
+    }
+
+    /** Tells the account which language was chosen here. False when it keeps none, or not that one. */
+    suspend fun chooseLanguage(language: String): Result<Boolean> = graphQl.execute(
+        "mutation ChooseLanguage(${'$'}language: String!) { chooseLanguage(language: ${'$'}language) }",
+        buildJsonObject { put("language", language) }
+    ).map { it.bool("chooseLanguage") }
 
     private fun incomplete(what: String) =
         AgroAuthError.Server(serverMessage = null, diagnostic = "The sign-in arrived without a $what")

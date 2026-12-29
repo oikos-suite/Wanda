@@ -1,6 +1,7 @@
 package com.wander.android
 
 import android.net.Uri
+import com.wander.android.data.repository.AccountLanguage
 import com.wander.android.ui.navigation.DeepLinkRouter
 import com.wander.android.ui.navigation.SYNC_SETTINGS
 import com.wander.android.ui.screens.settings.AgroPairingController
@@ -21,7 +22,8 @@ import kotlinx.coroutines.launch
 @Singleton
 internal class KolbxyzReturn @Inject constructor(
     private val pairing: AgroPairingController,
-    private val deepLinkRouter: DeepLinkRouter
+    private val deepLinkRouter: DeepLinkRouter,
+    private val language: AccountLanguage
 ) {
     private val scope = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob())
 
@@ -31,6 +33,7 @@ internal class KolbxyzReturn @Inject constructor(
         val dialogIsUp = pairing.state.value is AgroPairingState.InBrowser
         scope.launch {
             val answered = pairing.finishKolbxyz(uri.getQueryParameter("code"), state, uri.getQueryParameter("error"))
+            if (answered && pairing.state.value is AgroPairingState.Paired) language.arrived()
             if (answered && !dialogIsUp) deepLinkRouter.request(SYNC_SETTINGS)
         }
     }

@@ -15,6 +15,7 @@ import com.wander.android.core.update.UpdateCheckResult
 import com.wander.android.core.update.UpdateChecker
 import com.wander.android.core.work.ArtistReleaseScheduler
 import com.wander.android.core.work.WorkControls
+import com.wander.android.data.repository.AccountLanguage
 import com.wander.android.data.repository.IncognitoRepository
 import com.wander.android.data.repository.SyncProgress
 import com.wander.android.data.sources.agro.AgroSyncedSettings
@@ -35,6 +36,7 @@ import kotlinx.coroutines.launch
 internal class SettingsViewModel @Inject constructor(
     private val secureStorage: SecureStorage,
     private val appLocaleStore: AppLocaleStore,
+    private val accountLanguage: AccountLanguage,
     private val downloadScheduler: DownloadScheduler,
     private val updateChecker: UpdateChecker,
     private val incognitoRepository: IncognitoRepository,
@@ -262,8 +264,9 @@ internal class SettingsViewModel @Inject constructor(
     // ── Locale & Cache ─────────────────────────────────────────────────────────────────────
 
     val languageTag: String get() = appLocaleStore.tag
+    val isLanguageShared: Boolean get() = accountLanguage.isShared
     val languageNeedsRecreate: Boolean get() = appLocaleStore.needsManualRecreate
-    fun setLanguage(tag: String) { appLocaleStore.tag = tag }
+    fun setLanguage(tag: String) = accountLanguage.choose(tag)
 
     val cacheBytes: StateFlow<Long> = accountCoordinator.cacheBytes
     fun clearCache() = accountCoordinator.clearCache(viewModelScope)

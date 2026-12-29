@@ -145,9 +145,11 @@ internal class BackupContentsIO @Inject constructor(
             }
         }
         // Absent from backups made before it was added; those leave the current language alone.
-        // Applied only when it differs, since on API 33+ setting it restarts the activity.
+        // Applied only when it differs, since on API 33+ setting it restarts the activity, and never
+        // over the language of a kolbxyz account, which a backup is always older than.
         val language = values[KEY_APP_LANGUAGE] as? String
-        if (replaceSettings && language != null && language != appLocaleStore.tag) {
+        val isAccounts = secureStorage.agroConfigured.value && appLocaleStore.agreedWithAccount.isNotEmpty()
+        if (replaceSettings && !isAccounts && language != null && language != appLocaleStore.tag) {
             appLocaleStore.tag = language
         }
 
