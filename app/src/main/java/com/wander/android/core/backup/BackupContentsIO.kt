@@ -144,14 +144,7 @@ internal class BackupContentsIO @Inject constructor(
                 if (secureStorage.isAccountKey(key)) replaceAccounts else replaceSettings
             }
         }
-        // Absent from backups made before it was added; those leave the current language alone.
-        // Applied only when it differs, since on API 33+ setting it restarts the activity, and never
-        // over the language of a kolbxyz account, which a backup is always older than.
-        val language = values[KEY_APP_LANGUAGE] as? String
-        val isAccounts = secureStorage.agroConfigured.value && appLocaleStore.agreedWithAccount.isNotEmpty()
-        if (replaceSettings && !isAccounts && language != null && language != appLocaleStore.tag) {
-            appLocaleStore.tag = language
-        }
+        if (replaceSettings) restoreLanguage(values[KEY_APP_LANGUAGE] as? String)
 
         return BackupContents(
             settings = values.size,
@@ -193,6 +186,16 @@ internal class BackupContentsIO @Inject constructor(
             val here = current[playlist.id]
             if (here == null || here.updatedAt < playlist.updatedAt) playlistDao.insertPlaylist(playlist.toEntity())
         }
+    }
+
+    /**
+     * [tag] is absent from backups made before it was added; those leave the current language alone.
+     * So does a phone that speaks the language of a kolbxyz account, which any backup is older than.
+     */
+    private fun restoreLanguage(tag: String?) {
+        val isShared = secureStorage.agroConfigured.value && appLocaleStore.agreedWithAccount.isNotEmpty()
+        // Applied only when it differs, since on API 33+ setting it restarts the activity.
+        if (tag != null && !isShared && tag != appLocaleStore.tag) appLocaleStore.tag = tag
     }
 
     private companion object {
