@@ -176,7 +176,7 @@ Every backend implements a single interface (`IMusicSource`) declaring explicit 
 * **Constrained Sync**: Background cache downloads run through WorkManager under strict unmetered network, battery-not-low, and charging conditions.
 
 ### Hardened Privacy
-1. **Zero Telemetry**: No Firebase, no Google Play Services, no Crashlytics, no tracking SDKs, and no analytics of any kind.
+1. **Zero Telemetry**: No Firebase, no Google Play Services, no Crashlytics, no tracking SDKs, and no analytics of any kind. After a crash, Settings › About › Bug report shows a text you can read in full and share yourself; Wanda never sends it.
 2. **Keystore-Backed Secrets**: Authentication tokens, vault encryption keys, and credentials live in encrypted storage backed by the hardware Android Keystore (AES-256-GCM). Nothing sensitive is stored in plain text, database rows, or logs.
 3. **Application-Layer HTTPS**: Network calls reject cleartext HTTP on wide-area networks; non-HTTPS connections are permitted only on private subnets, loopback, or `.local` domains.
 4. **Complete Session Purge**: Signing out clears all session cookies, WebStorage caches, and cryptographic tokens immediately.

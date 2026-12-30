@@ -40,7 +40,9 @@ Wanda operates under the following security guarantees:
 4. **Zero Telemetry and Zero Trackers**  
    Wanda includes no Google Play Services dependencies, no Firebase, no crash reporting SDKs, and no
    analytics services. Network requests are made solely to backends configured by the user (Navidrome,
-   Agro, YouTube, LRCLIB).
+   Agro, YouTube, LRCLIB). Wanda writes its last three crashes to its private storage, as class names
+   and line numbers, without any message that could hold an address, a path or a title, and never sends them: **Settings › About › Bug
+   report** shows the whole report, which leaves the phone only if you share it yourself.
 
 5. **Incognito Mode**  
    Activating Incognito mode immediately stops scrobbling, play-count updates, and history persistence

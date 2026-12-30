@@ -11,6 +11,7 @@ import com.wander.android.ui.screens.login.DeezerLoginScreen
 import com.wander.android.ui.screens.login.NavidromeLoginScreen
 import com.wander.android.ui.screens.login.YouTubeLoginScreen
 import com.wander.android.ui.screens.replay.ReplayStoryScreen
+import com.wander.android.ui.screens.settings.BugReportScreen
 import com.wander.android.ui.screens.settings.FingerprintsScreen
 import com.wander.android.ui.screens.settings.MergePreviewScreen
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -87,6 +88,7 @@ internal fun NavGraphBuilder.settingsNavGraph(
                 onDeezerLogin = { navController.navigateSettled(Routes.DEEZER_LOGIN) },
                 onOpenImport = { navController.navigateSettled(Routes.IMPORT_PLAYLIST) },
                 onOpenMergePreview = { navController.navigateSettled(Routes.MERGE_PREVIEW) },
+                onOpenBugReport = { navController.navigateSettled(Routes.BUG_REPORT) },
                 onOpenReplay = {
                     navController.navigateSettled(
                         Routes.replay(ReplayAvailability.yearOnDemand(LocalDate.now()))
@@ -126,6 +128,10 @@ internal fun NavGraphBuilder.settingsNavGraph(
             contentPadding = contentPadding,
             onBack = navController::popBackStack
         )
+    }
+
+    detailDestination(motion, route = Routes.BUG_REPORT) {
+        BugReportScreen(contentPadding = contentPadding, onBack = navController::popBackStack)
     }
 
     detailDestination(motion, Routes.WELCOME) {

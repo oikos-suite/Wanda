@@ -129,6 +129,7 @@ object Routes {
      */
     const val OFFGRID = "offgrid"
     const val FINGERPRINTS = "fingerprints"
+    const val BUG_REPORT = "bug-report"
     const val PODCAST_SUBSCRIPTIONS = "podcasts/subscriptions"
     const val PODCAST_SEARCH = "podcasts/search"
 
@@ -197,7 +198,7 @@ object Routes {
             topLevel + ALBUM + PLAYLIST + ARTIST + PROFILE + MY_PROFILE + SETTINGS +
                 SETTINGS_CATEGORY + STATS +
                 HISTORY + MERGE_PREVIEW + JAM + JAM_ROUTE + ACTIVITY + INBOX + CIRCLE + OFFGRID +
-                FINGERPRINTS + PODCAST_SUBSCRIPTIONS + PODCAST_SEARCH
+                FINGERPRINTS + BUG_REPORT + PODCAST_SUBSCRIPTIONS + PODCAST_SEARCH
             )
             .map { it.withoutArgs() }
             .toSet()

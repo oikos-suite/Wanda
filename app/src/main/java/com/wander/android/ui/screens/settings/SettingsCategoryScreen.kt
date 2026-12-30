@@ -24,6 +24,7 @@ internal fun SettingsCategoryScreen(
     onDeezerLogin: () -> Unit = {},
     onOpenImport: () -> Unit,
     onOpenMergePreview: () -> Unit,
+    onOpenBugReport: () -> Unit,
     onOpenReplay: () -> Unit,
     onOpenFingerprints: () -> Unit,
     onCustomizeHome: () -> Unit
@@ -35,6 +36,7 @@ internal fun SettingsCategoryScreen(
             onDeezerLogin = onDeezerLogin,
             onOpenImport = onOpenImport,
             onOpenMergePreview = onOpenMergePreview,
+            onOpenBugReport = onOpenBugReport,
             onOpenReplay = onOpenReplay,
             onOpenFingerprints = onOpenFingerprints,
             onCustomizeHome = onCustomizeHome

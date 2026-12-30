@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings › About: the row, and the title of the page it opens. -->
+    <string name="bug_report_title">Bug report</string>
+    <string name="bug_report_row_subtitle">After a crash or a freeze: what to send, for you to read and share</string>
+    <!-- The page's two actions. The first opens the system's share sheet on a text file. -->
+    <string name="bug_report_share">Share the report</string>
+    <string name="bug_report_share_subtitle">Nothing leaves this phone until you share it</string>
+    <string name="bug_report_delete">Delete the saved crashes</string>
+    <string name="bug_report_delete_subtitle">Wanda keeps the last three, on this phone only</string>
+    <!-- Over the report's text, which is always in English for whoever fixes the bug. -->
+    <string name="bug_report_contents">Everything it says</string>
+    <string name="bug_report_delete_title">Delete the saved crashes?</string>
+    <string name="bug_report_delete_message">A crash is hard to fix without them. Android keeps its own short list of when Wanda stopped.</string>
+    <!-- %1$s is the reason, a sentence of its own. -->
+    <string name="bug_report_build_failed">The report could not be put together. %1$s</string>
+    <string name="bug_report_share_failed">The report could not be shared. %1$s</string>
+    <string name="bug_report_delete_failed">The saved crashes could not be deleted. %1$s</string>
+</resources>

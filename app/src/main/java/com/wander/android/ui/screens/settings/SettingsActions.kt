@@ -83,6 +83,7 @@ internal data class SettingsActions(
      */
     val onOpenUrl: (String) -> Unit,
     val onOpenMergePreview: () -> Unit,
+    val onOpenBugReport: () -> Unit,
     /** Opens Agro Replay for the most recent year worth recapping. */
     val onOpenReplay: () -> Unit
 )

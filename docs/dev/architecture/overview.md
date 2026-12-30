@@ -37,6 +37,12 @@ ui/         theme · navigation · components · screens/<screen>
   enforcement is application-layer, in `HttpClientFactory`'s shared `OkHttpClient` interceptor, which
   rejects plain HTTP to any host that isn't private/loopback/`.local`. Public/WAN traffic is HTTPS-only.
 - Zero third-party telemetry, crash reporting, or analytics SDKs.
+- `core/crash` writes an uncaught exception to `noBackupFilesDir` and passes it on to the system. Only
+  names fixed at compile time are kept: `StackLine` and `SafeMessage` are the allow-lists, and nothing
+  else of an exception, a thread or an ANR trace may be copied. The bug report page
+  (`BugReportRepository`) is the only reader, and has no network code.
+- To read a report from a release, take `mapping-vX.Y.Z.txt.gz` from that release, check that the
+  `pg_map_id` at its head is the report's `map`, and run `retrace mapping.txt report.txt`.
 - Incognito mode completely suppresses scrobbles and play-count increments.
 - Outbound third-party metadata lookups (LRCLIB) are gated behind an explicit, on-by-default consent
   toggle in Settings → Privacy (`SecureStorage.isExternalLyricsEnabled`), independent of Agro pairing.

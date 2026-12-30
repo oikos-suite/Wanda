@@ -124,4 +124,7 @@ object AppModule {
 
     @Provides fun provideReplayHistoryDao(db: WanderDatabase): com.wander.android.core.database.dao.ReplayHistoryDao =
         db.replayHistoryDao()
+
+    @Provides fun provideLibrarySizeDao(db: WanderDatabase): com.wander.android.core.database.dao.LibrarySizeDao =
+        db.librarySizeDao()
 }

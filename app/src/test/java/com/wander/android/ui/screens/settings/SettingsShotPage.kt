@@ -1,5 +1,6 @@
 package com.wander.android.ui.screens.settings
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -14,6 +15,7 @@ import androidx.compose.material.icons.rounded.FullscreenExit
 import androidx.compose.material.icons.rounded.MotionPhotosOff
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Subtitles
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -69,7 +71,8 @@ internal fun SettingsPageShotPage(dark: Boolean) = ShotFrame(dark) {
 internal fun ShotFrame(dark: Boolean, content: @Composable () -> Unit) {
     WanderTheme(dynamicColor = false, darkTheme = dark) {
         CompositionLocalProvider(LocalGlass provides rememberGlass(enabled = true)) {
-            Box(Modifier.fillMaxSize()) { content() }
+            // The shell's own ground, which the pages leave to it.
+            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) { content() }
         }
     }
 }
@@ -161,4 +164,4 @@ private fun ShotToggle(toggle: ShotSwitch) {
 }
 
 /** A status bar's height over the bar, and room under the list for the dock, as in the shell. */
-private val ShotInsets = PaddingValues(top = 32.dp, bottom = 96.dp)
+internal val ShotInsets = PaddingValues(top = 32.dp, bottom = 96.dp)

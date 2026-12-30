@@ -345,6 +345,20 @@
                 android:resource="@xml/playlist_share_paths" />
         </provider>
 
+        <!--
+          Hands the bug report to the share sheet, on the same terms again. This is the only way it
+          leaves the phone: the person shares it, to the app they pick.
+        -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.bugreportshare"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/bug_report_share_paths" />
+        </provider>
+
         <provider
             android:name="androidx.startup.InitializationProvider"
             android:authorities="${applicationId}.androidx-startup"
