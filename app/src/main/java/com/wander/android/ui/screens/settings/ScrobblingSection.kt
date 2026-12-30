@@ -57,6 +57,8 @@ internal fun ScrobblingSection(viewModel: ScrobblingViewModel = hiltViewModel())
     when (val current = step) {
         LastFmStep.Idle -> Unit
         LastFmStep.NeedsKey -> LastFmKeyDialog(
+            busy = busy,
+            error = error,
             onCreateKey = { uriHandler.openUri("https://www.last.fm/api/account/create") },
             onSave = { key, secret -> viewModel.saveLastFmKey(key, secret, uriHandler::openUri) },
             onDismiss = viewModel::cancelLastFm

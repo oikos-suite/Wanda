@@ -165,7 +165,10 @@ internal class LastFmClient @Inject constructor(
             else -> R.string.error_server
         },
         message
-    )
+    ) {
+        /** Whether typing the key and secret again is what can put it right. */
+        val needsAnotherKey: Boolean = !appKeyShipped && code in setOf(INVALID_KEY, SUSPENDED_KEY, BAD_SIGNATURE)
+    }
 
     companion object {
         private const val INVALID_PARAMETERS = 6

@@ -56,10 +56,16 @@ internal fun ListenBrainzTokenDialog(
 
 /** The user's own Last.fm key, for a build that ships none. Kept on this phone with the sign-ins. */
 @Composable
-internal fun LastFmKeyDialog(onCreateKey: () -> Unit, onSave: (String, String) -> Unit, onDismiss: () -> Unit) {
+internal fun LastFmKeyDialog(
+    busy: Boolean,
+    error: UiText?,
+    onCreateKey: () -> Unit,
+    onSave: (String, String) -> Unit,
+    onDismiss: () -> Unit
+) {
     var key by remember { mutableStateOf("") }
     var secret by remember { mutableStateOf("") }
-    val ready = key.isNotBlank() && secret.isNotBlank()
+    val ready = key.isNotBlank() && secret.isNotBlank() && !busy
     val submit = { if (ready) onSave(key, secret) }
     WandaDialog(
         onDismissRequest = onDismiss,
@@ -83,6 +89,7 @@ internal fun LastFmKeyDialog(onCreateKey: () -> Unit, onSave: (String, String) -
                     label = stringResource(R.string.scrobbling_lfm_api_secret),
                     onDone = submit
                 )
+                ErrorLine(error)
             }
         },
         confirmButton = {
