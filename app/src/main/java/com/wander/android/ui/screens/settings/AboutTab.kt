@@ -7,6 +7,7 @@ import androidx.compose.material.icons.rounded.Celebration
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Feedback
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Update
 import androidx.compose.runtime.Composable
@@ -76,6 +77,15 @@ internal fun LazyListScope.aboutTab(
                         // `SettingsViewModel.releaseToOpen`.
                         onClick = actions.onCheckForUpdate,
                         icon = Icons.Rounded.Info
+                    )
+                },
+                {
+                    SettingsRow(
+                        modifier = Modifier.arrives(3),
+                        title = stringResource(R.string.bug_report_title),
+                        subtitle = stringResource(R.string.bug_report_row_subtitle),
+                        onClick = actions.onOpenBugReport,
+                        icon = Icons.Rounded.Feedback
                     )
                 }
             )

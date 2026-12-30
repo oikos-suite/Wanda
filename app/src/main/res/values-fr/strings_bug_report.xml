@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings › About: the row, and the title of the page it opens. -->
+    <string name="bug_report_title">Rapport de bug</string>
+    <string name="bug_report_row_subtitle">Après un plantage ou un blocage : quoi envoyer, à lire et à partager vous-même</string>
+    <!-- The page's two actions. The first opens the system's share sheet on a text file. -->
+    <string name="bug_report_share">Partager le rapport</string>
+    <string name="bug_report_share_subtitle">Rien ne quitte ce téléphone tant que vous ne le partagez pas</string>
+    <string name="bug_report_delete">Supprimer les plantages enregistrés</string>
+    <string name="bug_report_delete_subtitle">Wanda garde les trois derniers, sur ce téléphone seulement</string>
+    <!-- Over the report's text, which is always in English for whoever fixes the bug. -->
+    <string name="bug_report_contents">Tout ce qu’il dit, en anglais</string>
+    <string name="bug_report_delete_title">Supprimer les plantages enregistrés ?</string>
+    <string name="bug_report_delete_message">Sans eux, un plantage est difficile à corriger. Android garde sa propre liste, courte, des arrêts de Wanda.</string>
+    <!-- %1$s is the reason, a sentence of its own. -->
+    <string name="bug_report_build_failed">Le rapport n’a pas pu être préparé. %1$s</string>
+    <string name="bug_report_share_failed">Le rapport n’a pas pu être partagé. %1$s</string>
+    <string name="bug_report_delete_failed">Les plantages enregistrés n’ont pas pu être supprimés. %1$s</string>
+</resources>
