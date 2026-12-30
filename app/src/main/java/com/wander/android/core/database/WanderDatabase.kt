@@ -70,7 +70,7 @@ import com.wander.android.core.database.entity.TrackFeatureEntity
         com.wander.android.core.database.entity.PendingPlaylistEditEntity::class,
         com.wander.android.core.database.entity.TrackFoldEntity::class
     ],
-    version = 56,
+    version = 57,
     exportSchema = true
 )
 @TypeConverters(SourceTypeConverter::class)

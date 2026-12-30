@@ -6,6 +6,7 @@ import com.wander.android.core.security.SecureStorage
 import com.wander.android.data.model.LyricLine
 import com.wander.android.data.model.LyricsData
 import com.wander.android.data.model.LyricsState
+import com.wander.android.data.model.LyricsSyncType
 import com.wander.android.data.sources.IMusicSource
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -81,30 +82,14 @@ class LyricsRepository @Inject constructor(
                 // Textless rows are left where they are: they carry a negative answer, not lyrics,
                 // and relinking one would put a contentless entry into the search index.
                 val staleTrackId = cached.trackId
-                trackLyricsDao.saveLyricsWithFts(cached.copy(trackId = trackId))
+                // What another source answered about word timing says nothing of this one's.
+                val isSameSource = sourceOf(staleTrackId) == sourceOf(trackId)
+                trackLyricsDao.saveLyricsWithFts(
+                    cached.copy(trackId = trackId, wordsAsked = cached.wordsAsked && isSameSource)
+                )
                 trackLyricsDao.deleteLyricsWithFts(staleTrackId)
             }
-            if (!cached.syncedLyrics.isNullOrBlank()) {
-                val lines = parseLrc(cached.syncedLyrics)
-                return@withContext LyricsState.Present(
-                    LyricsData(
-                        trackId = trackId,
-                        isSynced = true,
-                        plainLyrics = cached.plainLyrics,
-                        lines = lines,
-                        source = cached.source
-                    )
-                )
-            } else if (cached.plainLyrics.isNotBlank()) {
-                return@withContext LyricsState.Present(
-                    LyricsData(
-                        trackId = trackId,
-                        isSynced = false,
-                        plainLyrics = cached.plainLyrics,
-                        source = cached.source
-                    )
-                )
-            }
+            cached.toLyrics(trackId)?.let { return@withContext LyricsState.Present(it) }
             // A row with no text is a remembered negative answer. Re-ask only once it has aged
             // out: a track can acquire lyrics upstream, but not often enough to pay for a request
             // on every panel open.
@@ -120,25 +105,15 @@ class LyricsRepository @Inject constructor(
 
         // Step 2: Check source-native lyrics — for a local file its own tags and a `.lrc` beside
         // it; for a server, what the server holds (Navidrome's structured lyrics, Deezer's).
-        val matchingSource = sources.firstOrNull {
-            it.capabilities.lyrics && trackId.startsWith(it.sourceType.idPrefix)
-        }
+        val matchingSource = sourceOf(trackId)
         val nativeResult = matchingSource?.getLyrics(trackId)
         // The source could not be asked (offline, server down). Nothing below may then claim the
         // track has no lyrics, and no absence is remembered: the next open has to ask it again.
         val nativeUnreachable = nativeResult?.exceptionOrNull() is IOException
         val nativeLyrics = nativeResult?.getOrNull()
+        val wordsAsked = nativeResult?.isSuccess == true && matchingSource.timesWords()
         if (nativeLyrics != null && nativeLyrics.lines.isNotEmpty()) {
-            val plain = nativeLyrics.plainLyrics ?: nativeLyrics.lines.joinToString("\n") { it.text }
-            trackLyricsDao.saveLyricsWithFts(
-                TrackLyricsEntity(
-                    trackId = trackId,
-                    plainLyrics = plain,
-                    // Kept as LRC so the cached copy still scrolls in time, as the first one did.
-                    syncedLyrics = if (nativeLyrics.isSynced) LrcFormatter.format(nativeLyrics.lines) else null,
-                    source = nativeLyrics.source ?: "Native"
-                )
-            )
+            trackLyricsDao.saveLyricsWithFts(nativeLyrics.toCacheRow(wordsAsked))
             return@withContext LyricsState.Present(nativeLyrics)
         }
 
@@ -163,7 +138,8 @@ class LyricsRepository @Inject constructor(
                         trackId = trackId,
                         plainLyrics = plain,
                         syncedLyrics = response.syncedLyrics,
-                        source = "LRCLIB"
+                        source = "LRCLIB",
+                        wordsAsked = wordsAsked
                     )
                 )
                 return@withContext LyricsState.Present(
@@ -181,7 +157,8 @@ class LyricsRepository @Inject constructor(
                         trackId = trackId,
                         plainLyrics = response.plainLyrics,
                         syncedLyrics = null,
-                        source = "LRCLIB (Plain)"
+                        source = "LRCLIB (Plain)",
+                        wordsAsked = wordsAsked
                     )
                 )
                 return@withContext LyricsState.Present(
@@ -217,6 +194,33 @@ class LyricsRepository @Inject constructor(
             return@withContext LyricsState.Unreachable
         }
     }
+
+    /**
+     * The lyrics of [trackId] again with the time of each word, when its own source has it and the
+     * kept copy dates from before it was asked, or came from elsewhere. Null when there is nothing
+     * better than that copy, which stays as it is until the better one is here.
+     *
+     * One request a track, ever, made when the song plays: a source that answers is not asked
+     * again. One that cannot be reached, or does not time words yet, leaves the question open.
+     */
+    suspend fun findWordTiming(trackId: String): LyricsState.Present? = withContext(Dispatchers.IO) {
+        val kept = trackLyricsDao.getLyricsForTrack(trackId)
+            ?.takeIf { it.absentSince == null && it.timedLines == null && !it.wordsAsked }
+            ?: return@withContext null
+        val source = sourceOf(trackId)?.takeIf { it.timesWords() } ?: return@withContext null
+        val answer = source.getLyrics(trackId)
+        if (answer.isFailure) return@withContext null
+        val lyrics = answer.getOrNull()?.takeIf { it.syncType == LyricsSyncType.WORD_SYNCED }
+        if (lyrics == null) {
+            trackLyricsDao.insertLyrics(kept.copy(wordsAsked = true))
+            return@withContext null
+        }
+        trackLyricsDao.saveLyricsWithFts(lyrics.toCacheRow(wordsAsked = true))
+        LyricsState.Present(lyrics)
+    }
+
+    private fun sourceOf(trackId: String): IMusicSource? =
+        sources.firstOrNull { it.capabilities.lyrics && trackId.startsWith(it.sourceType.idPrefix) }
 
     /**
      * Writes the textless row that says "asked, and there are none".

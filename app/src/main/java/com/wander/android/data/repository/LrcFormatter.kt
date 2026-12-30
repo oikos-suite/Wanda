@@ -4,7 +4,8 @@ import com.wander.android.data.model.LyricLine
 import java.util.Locale
 
 /**
- * Writes timed lines back out as LRC, the one synced form `track_lyrics` stores.
+ * Writes timed lines back out as LRC, the synced form `track_lyrics` stores and the fleet shares.
+ * The time of each word is kept beside it, see [toCacheRow].
  *
  * Sources such as Navidrome hand over lyrics already split into timed lines. Storing only their
  * plain text threw the timing away, so a track that scrolled in time on first open read as static
