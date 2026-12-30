@@ -9,7 +9,9 @@ import kotlinx.serialization.Serializable
 data class LyricWord(
     val text: String,
     val startMs: Long,
-    val endMs: Long
+    val endMs: Long,
+    /** Where the word starts in its line's text, when that is known rather than found by its letters. */
+    val at: Int? = null
 )
 
 @Immutable

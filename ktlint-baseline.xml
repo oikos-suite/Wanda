@@ -870,12 +870,9 @@
     <file name="app/src/main/java/com/wander/android/data/sources/navidrome/NavidromeHomeFeed.kt">
         <error line="97" column="121" source="standard:max-line-length" />
     </file>
-    <file name="app/src/main/java/com/wander/android/data/sources/navidrome/NavidromeLyrics.kt">
-        <error line="42" column="121" source="standard:max-line-length" />
-    </file>
     <file name="app/src/main/java/com/wander/android/data/sources/navidrome/SubsonicApiClient.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="169" column="5" source="standard:kdoc" />
+        <error line="170" column="5" source="standard:kdoc" />
     </file>
     <file name="app/src/main/java/com/wander/android/data/sources/scrobble/LastFmClient.kt">
         <error line="3" column="1" source="standard:import-ordering" />

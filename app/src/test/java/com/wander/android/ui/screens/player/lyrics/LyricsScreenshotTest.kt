@@ -3,11 +3,13 @@ package com.wander.android.ui.screens.player.lyrics
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.geometry.Offset
 import com.wander.android.core.database.KeystoreRobolectricRunner
+import com.wander.android.data.model.LyricsState
 import com.wander.android.ui.components.GestureFilm
 import com.wander.android.ui.components.forgetShotCovers
 import com.wander.android.ui.components.setFilmedContent
 import com.wander.android.ui.screens.player.face.FacesShotPage
 import com.wander.android.ui.screens.player.face.ShotSong
+import com.wander.android.ui.screens.player.face.sungBySyllable
 import java.io.File
 import org.junit.After
 import org.junit.Assume.assumeTrue
@@ -62,10 +64,30 @@ class LyricsScreenshotTest {
         frame(SETTLE)
     }
 
-    private fun film(name: String, cover: Int, dark: Boolean, take: GestureFilm.() -> Unit) {
+    @Test
+    fun theVoiceLightsEachSyllable() {
+        val lyrics = sungBySyllable(
+            START_MS,
+            listOf("Mé|lan|co|li|e| dou|ce", "눈|을| 뜬| 순|간", "To|ge|ther| we| go", "O|ver| and| o|ver")
+        )
+        film("paroles-syllabes", cover = 1, dark = true, lyrics) {
+            frame(REST)
+            tap(LyricsButton)
+            frame(SYLLABLES)
+        }
+    }
+
+    private fun film(
+        name: String,
+        cover: Int,
+        dark: Boolean,
+        lyrics: LyricsState.Present? = null,
+        take: GestureFilm.() -> Unit
+    ) {
         assumeTrue(System.getenv("FEATURE_SHOTS") != null)
+        val song = lyrics?.let { ShotSong(cover, START_MS, lyrics = it) } ?: ShotSong(cover, START_MS)
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
-        val clock = setFilmedContent(activity) { FacesShotPage(ShotSong(cover, START_MS), dark) }
+        val clock = setFilmedContent(activity) { FacesShotPage(song, dark) }
         GestureFilm(activity, clock, File(out, name)).take()
     }
 }
@@ -79,3 +101,4 @@ private const val READ = 130
 private const val DRAG = 16
 private const val HOLD = 8
 private const val SETTLE = 30
+private const val SYLLABLES = 210

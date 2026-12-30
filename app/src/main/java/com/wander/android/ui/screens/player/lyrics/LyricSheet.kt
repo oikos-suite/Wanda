@@ -94,28 +94,43 @@ internal fun rememberLyricSheet(lines: List<LyricLine>, style: TextStyle, width:
 @Stable
 internal class LaidOutLine(val text: TextLayoutResult, val words: List<PlacedWord>) {
     val height: Int get() = text.size.height
+
+    /** The whole word each of [words] is in, itself unless they are syllables. */
+    val written: List<PlacedWord> = writtenWords(text.layoutInput.text.text, words)
 }
 
 internal class PlacedWord(val start: Int, val end: Int, val fromMs: Long, val toMs: Long)
 
-/** Finds [words] in [text] in order. One that isn't there as written is left out, and simply not swept. */
+/**
+ * Puts [words] in their place in [text], each where it says it is or else found in order. One that
+ * isn't there as written is left out, and simply not swept.
+ */
 internal fun placeWords(text: String, words: List<LyricWord>): List<PlacedWord> {
     var from = 0
     return words.mapNotNull { word ->
-        val start = text.indexOf(word.text, from).takeIf { it >= 0 && word.text.isNotEmpty() } ?: return@mapNotNull null
+        if (word.text.isEmpty()) return@mapNotNull null
+        val start = word.at?.takeIf { text.startsWith(word.text, it) }
+            ?: text.indexOf(word.text, from).takeIf { it >= 0 }
+            ?: return@mapNotNull null
         from = start + word.text.length
         PlacedWord(start, from, word.startMs, word.endMs)
     }
 }
 
 /**
- * How far the voice has got in a line at [timeMs]: the word it is on and how much of it is sung.
- * Between two words it rests at the end of the first.
+ * How far the voice has got in a line: the word or syllable it is on and how much of it is sung,
+ * and the same of the whole word that one is in. Between two words it rests at the end of the first.
  */
-internal class Sung(val word: PlacedWord, val amount: Float)
+internal class Sung(val word: PlacedWord, val amount: Float, val whole: PlacedWord, val wholeAmount: Float)
 
 internal fun LaidOutLine.sungAt(timeMs: Long): Sung? {
-    val word = words.lastOrNull { it.fromMs <= timeMs } ?: return null
-    val length = (word.toMs - word.fromMs).coerceAtLeast(1L)
-    return Sung(word, ((timeMs - word.fromMs) / length.toFloat()).coerceIn(0f, 1f))
+    val index = words.indexOfLast { it.fromMs <= timeMs }
+    if (index < 0) return null
+    val word = words[index]
+    val whole = written[index]
+    return Sung(word, word.sungBy(timeMs), whole, whole.sungBy(timeMs))
 }
+
+/** How much of a word is sung at [timeMs], from 0 to 1. */
+private fun PlacedWord.sungBy(timeMs: Long): Float =
+    ((timeMs - fromMs) / (toMs - fromMs).coerceAtLeast(1L).toFloat()).coerceIn(0f, 1f)

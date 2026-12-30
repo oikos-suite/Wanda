@@ -132,6 +132,9 @@ class LocalMusicSource @Inject constructor(
         return lyricsReader.read(trackId, Uri.parse(uri))
     }
 
+    /** Enhanced LRC, in a tag or a `.lrc`, carries a time for each word. */
+    override suspend fun timesWords(): Boolean = true
+
     /**
      * The device's other songs by the seed's lead artist or in its genre.
      *

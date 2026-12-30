@@ -108,6 +108,12 @@ interface IMusicSource {
     suspend fun getLyrics(trackId: String): Result<LyricsData?> = Result.success(null)
 
     /**
+     * Whether [getLyrics] tells when each word is sung, for the songs where that is known. A
+     * method and not one of the [capabilities]: it depends on the server, which may have to be asked.
+     */
+    suspend fun timesWords(): Boolean = false
+
+    /**
      * The backend's own recommendation feed, shelf by shelf, for Home.
      *
      * Only meaningful when [SourceCapabilities.recommendations] is set; everything else keeps the

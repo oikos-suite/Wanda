@@ -119,6 +119,8 @@ class NavidromeSource @Inject constructor(
     override suspend fun getLyrics(trackId: String): Result<LyricsData?> =
         lyrics.fetch(trackId, trackId.removePrefix(PREFIX))
 
+    override suspend fun timesWords(): Boolean = apiClient.isConfigured && lyrics.timesWords()
+
     /** See [NavidromeHomeFeed] for the shelves. */
     override suspend fun getRecommendations(): Result<List<RecommendedShelf>> = homeFeed.shelves()
 
