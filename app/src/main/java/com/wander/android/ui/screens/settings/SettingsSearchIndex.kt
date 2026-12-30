@@ -40,6 +40,7 @@ internal data class SettingsSearchEntry(
 internal val SettingsSearchIndex: List<SettingsSearchEntry> = listOf(
     // Connections
     SettingsSearchEntry(R.string.common_navidrome, CONNECTIONS, "sources"),
+    SettingsSearchEntry(R.string.home_address_title, CONNECTIONS, "sources"),
     SettingsSearchEntry(R.string.common_youtube_music, CONNECTIONS, "sources"),
     SettingsSearchEntry(R.string.deezer_account, CONNECTIONS, "sources"),
     SettingsSearchEntry(R.string.common_music_device, CONNECTIONS, "sources"),

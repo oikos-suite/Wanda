@@ -23,7 +23,8 @@ import org.robolectric.annotation.GraphicsMode
  * Films the settings in the Oikos design system, at a Pixel's 1080 × 2400 in French, into
  * `app/build/feature-shots/`: the hub's tiles rising in and one held, in both themes, and a page
  * pushed up by a finger, its large title folding into the glass bar the rows then pass under. Then
- * the steps of signing in with kolbxyz, and of opening the vault.
+ * the steps of signing in with kolbxyz, and of opening the vault, and the Navidrome server's home
+ * address wherever it is asked for or shown.
  * Only with `FEATURE_SHOTS`.
  */
 @RunWith(KeystoreRobolectricRunner::class)
@@ -58,6 +59,29 @@ class SettingsScreenshotTest {
 
     @Test
     fun vaultDark() = still("reglages-coffre-sombre") { VaultDoorShotPage(dark = true) }
+
+    @Test
+    fun homeAddressRowsLight() = still("reglages-connexions-clair") { ConnectionsShotPage(dark = false) }
+
+    @Test
+    fun homeAddressRowsDark() = still("reglages-connexions-sombre") { ConnectionsShotPage(dark = true) }
+
+    @Test
+    fun homeAddressDialogLight() =
+        still("adresse-maison-dialogue-clair") { HomeAddressDialogShotPage(dark = false, refused = false) }
+
+    @Test
+    fun homeAddressDialogRefused() =
+        still("adresse-maison-dialogue-refus-sombre") { HomeAddressDialogShotPage(dark = true, refused = true) }
+
+    @Test
+    fun homeAddressNotice() = still("adresse-maison-avis-clair") { HomeAddressNoticeShotPage(dark = false) }
+
+    @Test
+    fun navidromeLoginLight() = still("connexion-subsonic-clair") { NavidromeLoginShotPage(dark = false) }
+
+    @Test
+    fun navidromeLoginDark() = still("connexion-subsonic-sombre") { NavidromeLoginShotPage(dark = true) }
 
     private fun still(name: String, page: @Composable () -> Unit) {
         assumeTrue(System.getenv("FEATURE_SHOTS") != null)

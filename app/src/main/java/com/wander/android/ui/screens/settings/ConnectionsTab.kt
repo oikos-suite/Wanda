@@ -20,7 +20,7 @@ internal fun LazyListScope.connectionsTab(
 ) {
     item(key = "sources") {
         GroupedCard(
-            items = listOf<@Composable () -> Unit>(
+            items = listOfNotNull<@Composable () -> Unit>(
                 {
                     SettingsRow(
                         modifier = Modifier.arrives(0),
@@ -36,6 +36,11 @@ internal fun LazyListScope.connectionsTab(
                         onClick = if (state.navidrome) actions.onNavidromeSignOut else actions.onNavidromeLogin,
                         leading = { SourceIcon(SourceType.NAVIDROME) }
                     )
+                },
+                if (state.navidrome) {
+                    { HomeAddressRow(modifier = Modifier.arrives(1)) }
+                } else {
+                    null
                 },
                 {
                     SettingsRow(

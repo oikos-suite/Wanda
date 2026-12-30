@@ -26,10 +26,20 @@ import com.wander.android.data.model.isPlayableOffline
 val LocalOfflinePlayback = compositionLocalOf { false }
 
 /**
+ * Whether the Navidrome server is being reached at its home address, which takes no internet: its
+ * songs still play while [LocalOfflinePlayback] rules out everybody else's.
+ */
+val LocalHomeServer = compositionLocalOf { false }
+
+/**
  * True when this track can be played given the current network state. An imported placeholder
  * has nothing behind it yet, so it never is, online or off.
  */
 @Composable
 @ReadOnlyComposable
 fun UnifiedTrack.isPlayableNow(): Boolean =
-    source != SourceType.UNRESOLVED && (!LocalOfflinePlayback.current || isPlayableOffline())
+    source != SourceType.UNRESOLVED &&
+        (
+            !LocalOfflinePlayback.current || isPlayableOffline() ||
+                (source == SourceType.NAVIDROME && LocalHomeServer.current)
+            )
