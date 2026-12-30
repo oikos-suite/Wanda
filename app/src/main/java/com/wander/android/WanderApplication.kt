@@ -1,6 +1,7 @@
 package com.wander.android
 
 import android.app.Application
+import android.content.Context
 import android.content.pm.ApplicationInfo
 import kotlinx.coroutines.launch
 import androidx.hilt.work.HiltWorkerFactory
@@ -13,6 +14,7 @@ import coil3.disk.directory
 import coil3.memory.MemoryCache
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import com.wander.android.core.cache.DownloadScheduler
+import com.wander.android.core.crash.CrashRecorder
 import com.wander.android.core.database.DatabaseCompatibility
 import com.wander.android.core.security.LegacyWebViewPurge
 import com.zemer.cipher.ZemerCipher
@@ -96,6 +98,12 @@ class WanderApplication : Application(), Configuration.Provider, SingletonImageL
         kotlinx.coroutines.CoroutineScope(
             kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO
         )
+
+    /** The first of our code to run, before the providers and Hilt: what breaks in those is recorded too. */
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(base)
+        CrashRecorder.install(this)
+    }
 
     override fun onCreate() {
         super.onCreate()
