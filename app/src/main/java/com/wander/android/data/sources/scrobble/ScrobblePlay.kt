@@ -11,8 +11,12 @@ sealed interface ScrobbleOutcome {
     data class Retry(val reason: String) : ScrobbleOutcome
 
     /** The token or session no longer works; nothing will until the user connects again. */
-    data class Unauthorized(val reason: String) : ScrobbleOutcome
+    data class Unauthorized(val reason: String, val refused: RefusedCredential = RefusedCredential.SIGN_IN) :
+        ScrobbleOutcome
 }
+
+/** What a service stopped accepting: the user's own sign-in, or the API key the app speaks with. */
+enum class RefusedCredential { SIGN_IN, API_KEY }
 
 /** What is being played right now, for the services' "now playing". */
 data class NowPlaying(val title: String, val artist: String, val album: String?, val durationMs: Long)

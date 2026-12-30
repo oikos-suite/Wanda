@@ -1,6 +1,7 @@
 package com.wander.android.ui.screens.player.face
 
 import com.wander.android.data.model.LyricLine
+import com.wander.android.data.model.LyricWord
 import com.wander.android.data.model.LyricsData
 import com.wander.android.data.model.LyricsState
 import com.wander.android.data.model.Refrain
@@ -15,17 +16,18 @@ internal class ShotSong(
     val cover: Int,
     val startMs: Long,
     /** Its loudness is known from the start, or arrives a moment after the lens first opens. */
-    val isMeasured: Boolean = true
+    val isMeasured: Boolean = true,
+    val lyrics: LyricsState.Present = ShotLyrics
 ) {
-    val lyrics: LyricsState get() = ShotLyrics
     val lens = LensSong(SONG_MS, ShotRefrains) { ms ->
-        ShotLyrics.lyrics.lines.lastOrNull { it.timestampMs <= ms }?.text?.takeIf { it.isNotEmpty() }
+        lyrics.lyrics.lines.lastOrNull { it.timestampMs <= ms }?.text?.takeIf { it.isNotEmpty() }
     }
 }
 
 private const val SONG_MS = 232_000L
 private const val LINE_MS = 2_700L
 private const val VERSES = 6
+private const val SYLLABLE_MS = 320L
 
 private val ShotRefrains = listOf(Refrain(52_000, 78_000), Refrain(118_000, 146_000), Refrain(186_000, 214_000))
 
@@ -64,6 +66,27 @@ private val ShotLyrics = LyricsState.Present(
             "On a gardé la lumière",
             "Un peu de rouge sur les toits"
         ).let(::sungOver)
+    )
+)
+
+/** Lyrics timed by the syllable, as a server can give them: `|` parts the syllables of [lines]. */
+internal fun sungBySyllable(startMs: Long, lines: List<String>) = LyricsState.Present(
+    LyricsData(
+        trackId = "2",
+        isSynced = true,
+        lines = lines.mapIndexed { i, line ->
+            val lineMs = startMs + i * LINE_MS
+            var at = 0
+            LyricLine(
+                timestampMs = lineMs,
+                text = line.replace("|", ""),
+                words = line.split('|').mapIndexed { beat, syllable ->
+                    val sungMs = lineMs + beat * SYLLABLE_MS
+                    LyricWord(syllable.trim(), sungMs, sungMs + SYLLABLE_MS, at + syllable.indexOf(syllable.trim()))
+                        .also { at += syllable.length }
+                }
+            )
+        }
     )
 )
 

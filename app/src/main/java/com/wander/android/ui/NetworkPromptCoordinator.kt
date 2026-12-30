@@ -2,6 +2,8 @@ package com.wander.android.ui
 
 import com.wander.android.core.network.ConnectivityObserver
 import com.wander.android.core.security.SecureStorage
+import com.wander.android.data.sources.navidrome.home.HomeAddressChooser
+import com.wander.android.data.sources.navidrome.home.HomeStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,7 +30,8 @@ private const val NetworkSettleMs = 5_000L
  */
 class NetworkPromptCoordinator @Inject constructor(
     private val connectivity: ConnectivityObserver,
-    private val secureStorage: SecureStorage
+    private val secureStorage: SecureStorage,
+    private val homeAddress: HomeAddressChooser
 ) {
     private val dismissedPrompt = MutableStateFlow<NetworkPrompt?>(null)
 
@@ -39,14 +42,23 @@ class NetworkPromptCoordinator @Inject constructor(
         ) { online, offlineMode -> offlineMode || !online }
             .stateIn(scope, SharingStarted.WhileSubscribed(5_000), false)
 
+    /** Whether the server answers at its home address, with or without the internet. */
+    fun createHomeServerFlow(scope: CoroutineScope): StateFlow<Boolean> =
+        combine(homeAddress.state, secureStorage.isOfflineMode) { home, offlineMode ->
+            !offlineMode && home.status == HomeStatus.IN_USE
+        }.stateIn(scope, SharingStarted.WhileSubscribed(5_000), false)
+
     @OptIn(FlowPreview::class)
     fun createNetworkPromptFlow(scope: CoroutineScope): StateFlow<NetworkPrompt?> =
         combine(
             connectivity.isOnline.drop(1).debounce(NetworkSettleMs),
             secureStorage.isOfflineMode,
+            homeAddress.state,
             dismissedPrompt
-        ) { online, offlineMode, dismissed ->
+        ) { online, offlineMode, home, dismissed ->
             val prompt = when {
+                // Offline mode would cut off a server that is still answering at home.
+                !online && home.status == HomeStatus.IN_USE -> null
                 !online && !offlineMode -> NetworkPrompt.GO_OFFLINE
                 online && offlineMode -> NetworkPrompt.GO_ONLINE
                 else -> null

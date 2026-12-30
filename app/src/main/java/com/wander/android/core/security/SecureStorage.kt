@@ -104,6 +104,7 @@ class SecureStorage internal constructor(private val prefs: SharedPreferences) {
     val navidromePassword: String get() = accountPrefs.navidromePassword
     fun setNavidromeCredentials(u: String, user: String, pass: String) =
         accountPrefs.setNavidromeCredentials(u, user, pass)
+    internal val homeAddress: SecureHomeAddress get() = accountPrefs.homeAddress
     fun clearNavidromeCredentials() = accountPrefs.clearNavidromeCredentials()
 
     val ytMusicConfigured: StateFlow<Boolean> = accountPrefs.ytMusicConfigured

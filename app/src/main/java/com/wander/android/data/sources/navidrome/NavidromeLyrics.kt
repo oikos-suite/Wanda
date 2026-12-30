@@ -19,35 +19,50 @@ import io.ktor.serialization.ContentConvertException
  */
 internal class NavidromeLyrics(private val apiClient: SubsonicApiClient) {
 
-    /** The server these extensions were read from, and their names. */
+    /** The server these extensions were read from, and the versions it has of each. */
     @Volatile
-    private var extensions: Pair<String, Set<String>>? = null
+    private var extensions: Pair<String, Map<String, List<Int>>>? = null
 
     suspend fun fetch(trackId: String, songId: String): Result<LyricsData?> {
         val declared = extensions().getOrElse { return Result.failure(it) }
-        return if (SONG_LYRICS in declared) structured(trackId, songId) else classic(trackId, songId)
+        val versions = declared[SONG_LYRICS]
+        return when {
+            versions == null -> classic(trackId, songId)
+            WORD_TIMING in versions -> enhanced(trackId, songId)
+            else -> structured(trackId, songId)
+        }
     }
+
+    /** Whether the server declares word timing. False also when it could not be asked. */
+    suspend fun timesWords(): Boolean = extensions().getOrNull()?.get(SONG_LYRICS).orEmpty().contains(WORD_TIMING)
 
     /**
      * A classic Subsonic server has no extensions endpoint, and says so either as a Subsonic
      * error or as an HTTP 404 whose body is no Subsonic response at all; both mean "none".
      */
-    private suspend fun extensions(): Result<Set<String>> {
+    private suspend fun extensions(): Result<Map<String, List<Int>>> {
         val server = apiClient.serverKey
         extensions?.takeIf { it.first == server }?.let { return Result.success(it.second) }
         return apiClient.getOpenSubsonicExtensions()
-            .map { list -> list.map { it.name }.toSet() }
+            .map { list -> list.associate { it.name to it.versions } }
             .recoverCatching { error ->
                 when (error) {
-                    is SubsonicServerException, is ContentConvertException, is NoTransformationFoundException -> emptySet()
+                    is SubsonicServerException,
+                    is ContentConvertException,
+                    is NoTransformationFoundException -> emptyMap()
                     else -> throw error
                 }
             }
             .onSuccess { extensions = server to it }
     }
 
+    private suspend fun enhanced(trackId: String, songId: String): Result<LyricsData?> =
+        apiClient.getLyricsBySongId(songId, enhanced = true).answered().map { list ->
+            enhancedLyrics(trackId, list?.structuredLyrics.orEmpty(), SOURCE)
+        }
+
     private suspend fun structured(trackId: String, songId: String): Result<LyricsData?> =
-        apiClient.getLyricsBySongId(songId).answered().map { list ->
+        apiClient.getLyricsBySongId(songId, enhanced = false).answered().map { list ->
             val structured = list?.structuredLyrics?.firstOrNull() ?: return@map null
             val lines = structured.line.orEmpty()
             if (lines.isEmpty()) return@map null
@@ -70,6 +85,9 @@ internal class NavidromeLyrics(private val apiClient: SubsonicApiClient) {
 
     internal companion object {
         private const val SONG_LYRICS = "songLyrics"
+
+        /** The version of [SONG_LYRICS] that added word timing. */
+        private const val WORD_TIMING = 2
         private const val SOURCE = "Subsonic"
 
         /** A server's refusal as no answer at all; anything else is passed on as it was. */

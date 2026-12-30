@@ -4,7 +4,7 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 
 /**
- * Persisted lyrics for a track, keeping both plain text and timestamped LRC formatting.
+ * Persisted lyrics for a track: plain text, timestamped LRC and, where known, the time of each word.
  *
  * Stored in its own table so `tracks` remains lean. Indexed by [LyricsFtsEntity] for
  * sub-millisecond full-text search across the entire library.
@@ -33,5 +33,17 @@ data class TrackLyricsEntity(
      * is still an LRCLIB lyric — and folding them into one field meant every traded lyric lost its
      * origin at the first hop.
      */
-    val viaCatalog: Boolean = false
+    val viaCatalog: Boolean = false,
+    /**
+     * The lines as JSON with the time of each word, or null when only the lines are timed.
+     *
+     * Beside [syncedLyrics] rather than in it: that one is shared with the fleet, whose readers
+     * expect lines, and LRC cannot say where a word sits in a line that repeats it.
+     */
+    val timedLines: String? = null,
+    /**
+     * Whether the track's own source was asked for word timing. False on every row kept before
+     * Wanda could ask, which is how those are told apart and asked about once.
+     */
+    val wordsAsked: Boolean = false
 )

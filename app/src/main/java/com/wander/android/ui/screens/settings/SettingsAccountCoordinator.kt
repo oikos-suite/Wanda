@@ -41,7 +41,8 @@ internal class SettingsAccountCoordinator @Inject constructor(
     private val jamRecaps: com.wander.android.data.repository.JamRecapRepository,
     private val blends: com.wander.android.data.repository.BlendRepository,
     private val releases: com.wander.android.data.repository.releases.ArtistReleaseRepository,
-    private val cacheManager: AudioCacheManager
+    private val cacheManager: AudioCacheManager,
+    private val bugReports: com.wander.android.data.repository.BugReportRepository
 ) {
     private val _cacheBytes = MutableStateFlow(0L)
     val cacheBytes: StateFlow<Long> = _cacheBytes.asStateFlow()
@@ -134,6 +135,7 @@ internal class SettingsAccountCoordinator @Inject constructor(
             failed.attempt(R.string.forget_step_audio_cache) {
                 withContext(Dispatchers.IO) { cacheManager.clearCache() }
             }
+            failed.attempt(R.string.forget_step_crashes) { bugReports.deleteCrashes().getOrThrow() }
             refreshCacheSize(scope)
             onResetAgroPairing()
             _forgetFailures.value = failed

@@ -9,6 +9,7 @@ import com.wander.android.data.repository.LyricsRepository
 import com.wander.android.data.repository.MusicRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -18,6 +19,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -33,6 +35,7 @@ import javax.inject.Singleton
  * inside this module either way. That keeps the type's *surface* the two methods callers use rather
  * than the dependency list behind them.
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 @Singleton
 class PlaybackCoordinator @Inject internal constructor(
     @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
@@ -71,14 +74,15 @@ class PlaybackCoordinator @Inject internal constructor(
     val lyrics: StateFlow<LyricsState> = _lyrics.asStateFlow()
 
     init {
+        // The latest song only: one skipped past does not keep the next one's words waiting.
         connection.state
             .map { it.currentTrack }
             .distinctUntilChanged { old, new -> old?.id == new?.id }
-            .onEach { track ->
+            .mapLatest { track ->
                 _lyrics.value = LyricsState.Loading
                 if (track == null) {
                     _lyrics.value = LyricsState.Absent
-                    return@onEach
+                    return@mapLatest
                 }
                 com.wander.android.core.audio.fingerprint.FingerprintIndexing.enqueue(
                     context,
@@ -91,6 +95,8 @@ class PlaybackCoordinator @Inject internal constructor(
                     albumName = track.album,
                     durationSeconds = track.durationMs / 1000
                 )
+                // After the kept words are up, so a slow server never holds them back.
+                lyricsRepository.findWordTiming(track.id)?.let { _lyrics.value = it }
             }
             .launchIn(scope)
 

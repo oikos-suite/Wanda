@@ -1004,6 +1004,8 @@
     <string name="scrobbling_paused_as">En pause · connecté en tant que %1$s</string>
     <string name="scrobbling_disconnect">Se déconnecter de %1$s</string>
     <string name="scrobbling_signed_out">%1$s a déconnecté Wanda. Reconnectez-vous pour continuer à envoyer vos écoutes.</string>
+    <string name="scrobbling_signed_out_key">Last.fm a refusé votre clé d’API et a déconnecté Wanda. Vérifiez la clé, ainsi que l’abonnement de son compte à Last.fm Pro, puis reconnectez-vous pour continuer à envoyer vos écoutes.</string>
+    <string name="scrobbling_signed_out_app_key">Last.fm a refusé la clé de Wanda et l’a déconnectée. Reconnectez-vous plus tard pour continuer à envoyer vos écoutes, ou utilisez ListenBrainz.</string>
     <string name="scrobbling_lb_title">Connecter ListenBrainz</string>
     <string name="scrobbling_lb_message">Collez votre jeton d’utilisateur, disponible sur listenbrainz.org/settings.</string>
     <string name="scrobbling_lb_open">Ouvrir les paramètres de ListenBrainz</string>
@@ -1011,6 +1013,7 @@
     <string name="scrobbling_connect">Connecter</string>
     <string name="scrobbling_lfm_key_title">Clé API Last.fm</string>
     <string name="scrobbling_lfm_key_message">Cette version de Wanda n’a pas sa propre clé Last.fm. Créez-en une sur last.fm/api/account/create, puis collez ici la clé et le secret ; ils restent sur ce téléphone.</string>
+    <string name="scrobbling_lfm_key_pro">Last.fm n’accepte que les clés d’un compte abonné à Last.fm Pro, une offre payante. ListenBrainz est gratuit.</string>
     <string name="scrobbling_lfm_key_open">Créer une clé</string>
     <string name="scrobbling_lfm_api_key">Clé API</string>
     <string name="scrobbling_lfm_api_secret">Secret partagé</string>

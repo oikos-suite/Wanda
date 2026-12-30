@@ -108,8 +108,10 @@ internal class LastFmClient @Inject constructor(
         onSuccess = { ScrobbleOutcome.Done },
         onFailure = { error ->
             when ((error as? LastFmError)?.code) {
-                // Invalid or revoked session, or a key Last.fm no longer accepts.
-                4, 9, 10, 14, 26 -> ScrobbleOutcome.Unauthorized(error.message.orEmpty())
+                // Invalid or revoked session.
+                4, 9, 14 -> ScrobbleOutcome.Unauthorized(error.message.orEmpty())
+                INVALID_KEY, SUSPENDED_KEY ->
+                    ScrobbleOutcome.Unauthorized(error.message.orEmpty(), RefusedCredential.API_KEY)
                 // A request Last.fm will refuse however often it is sent: unknown service or
                 // method, bad format or parameters, no such resource, a signature it rejects.
                 // Retrying kept the batch at the head of the outbox and every later play behind it.
@@ -133,7 +135,7 @@ internal class LastFmClient @Inject constructor(
                 val json = JSON.parseToJsonElement(response.body.string()) as? JsonObject
                     ?: throw IOException("Last.fm answered HTTP ${response.code}")
                 json["error"]?.jsonPrimitive?.intOrNull?.let { code ->
-                    throw LastFmError(code, json["message"]?.jsonPrimitive?.contentOrNull ?: "error $code")
+                    throw LastFmError(code, json["message"]?.jsonPrimitive?.contentOrNull ?: "error $code", shipsAppKey)
                 }
                 if (!response.isSuccessful) throw IOException("Last.fm answered HTTP ${response.code}")
                 json
@@ -143,17 +145,30 @@ internal class LastFmClient @Inject constructor(
 
     private fun noKey() = UserFacingException(R.string.reason_lastfm_no_key, "No Last.fm API key is set")
 
-    /** One of Last.fm's numbered errors (last.fm/api/errorcodes). */
-    class LastFmError(val code: Int, message: String) : UserFacingException(
+    /**
+     * One of Last.fm's numbered errors (last.fm/api/errorcodes). [appKeyShipped] is whether the key
+     * it was called with is the build's rather than the user's, who can only do something about
+     * their own.
+     *
+     * Last.fm documents no code for a key whose owner has no Pro subscription, so that is named as
+     * a possible cause wherever the key itself is refused. A wrong secret is told apart: the key is
+     * checked before the signature, so a bad signature means the key was accepted.
+     */
+    class LastFmError(val code: Int, message: String, appKeyShipped: Boolean) : UserFacingException(
         when (code) {
             INVALID_PARAMETERS -> R.string.reason_lastfm_no_user
-            INVALID_KEY, SUSPENDED_KEY, BAD_SIGNATURE -> R.string.reason_lastfm_key_refused
+            INVALID_KEY, SUSPENDED_KEY ->
+                if (appKeyShipped) R.string.reason_lastfm_app_key_refused else R.string.reason_lastfm_key_refused
+            BAD_SIGNATURE -> R.string.reason_lastfm_secret_refused
             BAD_SESSION -> R.string.error_auth
             NOT_APPROVED -> R.string.reason_lastfm_not_approved
             else -> R.string.error_server
         },
         message
-    )
+    ) {
+        /** Whether typing the key and secret again is what can put it right. */
+        val needsAnotherKey: Boolean = !appKeyShipped && code in setOf(INVALID_KEY, SUSPENDED_KEY, BAD_SIGNATURE)
+    }
 
     companion object {
         private const val INVALID_PARAMETERS = 6

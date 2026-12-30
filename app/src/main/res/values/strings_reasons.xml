@@ -17,7 +17,9 @@
     <string name="reason_lastfm_no_key">Connect Last.fm first, it needs an API key.</string>
     <string name="reason_lastfm_not_approved">Last.fm hasn’t approved Wanda yet. Approve it on their page, then come back.</string>
     <string name="reason_lastfm_no_user">Last.fm has no account with that name.</string>
-    <string name="reason_lastfm_key_refused">Last.fm refused the API key. Check it and try again.</string>
+    <string name="reason_lastfm_key_refused">Last.fm refused the API key. Check that it is right and that its account has Last.fm Pro.</string>
+    <string name="reason_lastfm_secret_refused">Last.fm refused the shared secret. Check it and try again.</string>
+    <string name="reason_lastfm_app_key_refused">Last.fm refused Wanda’s own key. Try again later, or use ListenBrainz.</string>
     <string name="reason_backup_not_wanda">That file isn’t a Wanda backup.</string>
     <string name="reason_backup_other_version">This backup was made by another version of Wanda. Update Wanda, then try again.</string>
     <string name="reason_backup_damaged">The backup is damaged. Nothing was changed on this device.</string>

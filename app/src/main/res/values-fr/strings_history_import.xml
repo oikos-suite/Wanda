@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="history_import_title">Importer l’historique d’écoute</string>
-    <string name="history_import_subtitle">Depuis Last.fm ou ListenBrainz</string>
+    <string name="history_import_subtitle">Depuis ListenBrainz ou Last.fm</string>
     <string name="history_import_running">Import en cours… %1$s écoutes lues</string>
     <string name="history_import_done_row">Le dernier import a ajouté %1$s écoutes</string>
     <string name="history_import_failed_row">Le dernier import s’est arrêté avant la fin</string>

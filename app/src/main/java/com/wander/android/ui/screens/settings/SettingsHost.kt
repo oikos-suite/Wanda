@@ -40,6 +40,7 @@ internal class SettingsNavigation(
     val onDeezerLogin: () -> Unit = {},
     val onOpenImport: () -> Unit,
     val onOpenMergePreview: () -> Unit,
+    val onOpenBugReport: () -> Unit,
     val onOpenReplay: () -> Unit,
     val onOpenFingerprints: () -> Unit,
     val onCustomizeHome: () -> Unit
@@ -154,6 +155,7 @@ internal fun rememberSettingsHost(
             onCheckForUpdate = viewModel::checkForUpdate,
             onOpenUrl = uriHandler::openUri,
             onOpenMergePreview = navigation.onOpenMergePreview,
+            onOpenBugReport = navigation.onOpenBugReport,
             onOpenReplay = navigation.onOpenReplay
         )
     }

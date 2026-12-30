@@ -18,12 +18,13 @@ internal fun DrawScope.drawLitLine(line: LaidOutLine, ink: Color, lit: Float) {
 }
 
 /**
- * The line being sung: the light crosses the word the voice is on, which lifts a little as it does.
+ * The line being sung: the light crosses the word the voice is on, syllable by syllable where those
+ * are timed, and the word lifts a little as it does.
  * [loose] evens the line out while the page is being dragged.
  */
 internal fun DrawScope.drawSungLine(line: LaidOutLine, ink: Color, sung: Sung?, loose: Float) {
     if (sung == null) return drawLitLine(line, ink, loose)
-    val word = sung.word
+    val word = sung.whole
     val text = line.text
     if (word.start > 0) {
         clipPath(text.getPathForRange(0, word.start)) { drawText(text, color = ink) }
@@ -32,11 +33,11 @@ internal fun DrawScope.drawSungLine(line: LaidOutLine, ink: Color, sung: Sung?, 
     if (word.end < length) {
         clipPath(text.getPathForRange(word.end, length)) { drawLitLine(line, ink, loose) }
     }
-    val lift = LIFT.toPx() * sin(sung.amount * PI.toFloat()) * (1f - loose)
+    val lift = LIFT.toPx() * sin(sung.wholeAmount * PI.toFloat()) * (1f - loose)
     translate(top = -lift) {
         clipPath(text.getPathForRange(word.start, word.end)) {
             // Whole: left out, the text keeps the see-through of whatever was drawn with it last.
-            drawText(text, brush = line.lightAcross(word, ink, lerp(sung.amount, 1f, loose)), alpha = 1f)
+            drawText(text, brush = line.lightAcross(sung.word, ink, lerp(sung.amount, 1f, loose)), alpha = 1f)
         }
     }
 }

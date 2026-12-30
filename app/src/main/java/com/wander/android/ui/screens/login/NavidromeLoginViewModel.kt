@@ -11,6 +11,9 @@ import com.wander.android.core.text.UiText
 import com.wander.android.core.text.uiText
 import com.wander.android.data.sources.agro.AgroSessionApi
 import com.wander.android.data.sources.navidrome.NavidromeSource
+import com.wander.android.data.sources.navidrome.home.HomeAddress
+import com.wander.android.data.sources.navidrome.home.HomeAddressSettings
+import com.wander.android.data.sources.navidrome.home.HomeSaved
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.net.ConnectException
 import java.net.UnknownHostException
@@ -24,10 +27,13 @@ import javax.inject.Inject
 
 data class NavidromeLoginState(
     val serverUrl: String = "",
+    val homeUrl: String = "",
     val username: String = "",
     val password: String = "",
     val isConnecting: Boolean = false,
     val error: UiText? = null,
+    /** Signed in, with a home address that was kept but is not in use; said before leaving. */
+    val homeNotice: HomeSaved? = null,
     val isSignedIn: Boolean = false
 ) {
     val canSubmit: Boolean
@@ -39,7 +45,8 @@ data class NavidromeLoginState(
 class NavidromeLoginViewModel @Inject constructor(
     private val navidromeSource: NavidromeSource,
     private val secureStorage: SecureStorage,
-    private val sessionApi: AgroSessionApi
+    private val sessionApi: AgroSessionApi,
+    private val homeAddress: HomeAddressSettings
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(NavidromeLoginState())
@@ -68,8 +75,11 @@ class NavidromeLoginViewModel @Inject constructor(
     }
 
     fun onServerUrlChange(value: String) = _state.update { it.copy(serverUrl = value, error = null) }
+    fun onHomeUrlChange(value: String) = _state.update { it.copy(homeUrl = value, error = null) }
     fun onUsernameChange(value: String) = _state.update { it.copy(username = value, error = null) }
     fun onPasswordChange(value: String) = _state.update { it.copy(password = value, error = null) }
+
+    fun onHomeNoticeRead() = _state.update { it.copy(homeNotice = null, isSignedIn = true) }
 
     /**
      * Credentials are validated with a `ping` before being stored, so a wrong password fails
@@ -78,6 +88,12 @@ class NavidromeLoginViewModel @Inject constructor(
     fun signIn() {
         val current = _state.value
         if (!current.canSubmit) return
+        val home = current.homeUrl.takeIf { it.isNotBlank() }?.let { typed ->
+            HomeAddress.parse(typed, current.serverUrl.withScheme()).getOrElse { cause ->
+                _state.update { it.copy(error = cause.userReason()) }
+                return
+            }
+        }
 
         viewModelScope.launch {
             _state.update { it.copy(isConnecting = true, error = null) }
@@ -87,7 +103,11 @@ class NavidromeLoginViewModel @Inject constructor(
                 password = current.password
             ).fold(
                 onSuccess = {
-                    _state.update { it.copy(isConnecting = false, isSignedIn = true) }
+                    // Only now: the home address belongs to a server that has accepted the account.
+                    val unused = home?.let { homeAddress.save(it) }?.takeIf { it != HomeSaved.IN_USE }
+                    _state.update {
+                        it.copy(isConnecting = false, homeNotice = unused, isSignedIn = unused == null)
+                    }
                     // Publish the address so the other devices stop asking for it. Best-effort:
                     // a sync failure must not make a successful sign-in look broken.
                     if (secureStorage.agroSyncSettings.value) {

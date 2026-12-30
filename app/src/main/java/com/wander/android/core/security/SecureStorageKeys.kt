@@ -5,6 +5,8 @@ internal const val PREFS_NAME = "wanda_secure_vault"
 internal const val KEY_NAVIDROME_URL = "key_navidrome_url"
 internal const val KEY_NAVIDROME_USER = "key_navidrome_user"
 internal const val KEY_NAVIDROME_TOKEN = "key_navidrome_token"
+internal const val KEY_NAVIDROME_HOME_URL = "key_navidrome_home_url"
+internal const val KEY_NAVIDROME_HOME_NETWORK = "key_navidrome_home_network"
 
 internal const val KEY_YTM_COOKIE = "key_ytm_cookie"
 internal const val KEY_YTM_VISITOR = "key_ytm_visitor"
@@ -41,8 +43,12 @@ internal const val KEY_LASTFM_API_SECRET = "key_lastfm_api_secret"
 internal const val KEY_LISTENBRAINZ_SIGNED_OUT = "key_listenbrainz_signed_out"
 internal const val KEY_LASTFM_SIGNED_OUT = "key_lastfm_signed_out"
 
+/** Whether that was over the API key rather than the session; kept and cleared with the reason above. */
+internal const val KEY_LASTFM_KEY_REFUSED = "key_lastfm_key_refused"
+
 internal val ACCOUNT_KEYS = setOf(
-    KEY_NAVIDROME_URL, KEY_NAVIDROME_USER, KEY_NAVIDROME_TOKEN, KEY_YTM_COOKIE,
+    KEY_NAVIDROME_URL, KEY_NAVIDROME_USER, KEY_NAVIDROME_TOKEN, KEY_NAVIDROME_HOME_URL, KEY_NAVIDROME_HOME_NETWORK,
+    KEY_YTM_COOKIE,
     // The visitor id and account name identify the YouTube Music sign-in as much as the cookie.
     KEY_YTM_VISITOR, KEY_YTM_ACCOUNT,
     KEY_DEEZER_ARL, KEY_DEEZER_ACCOUNT, KEY_DEEZER_TIER, KEY_DEEZER_QUALITY,
@@ -50,7 +56,8 @@ internal val ACCOUNT_KEYS = setOf(
     KEY_AGRO_IDENTITY_PRIV, KEY_AGRO_IDENTITY_PUB, KEY_PODCASTINDEX_KEY, KEY_PODCASTINDEX_SECRET,
     // Scrobbling services: a token or session is a sign-in, so it travels only with ACCOUNTS.
     KEY_LISTENBRAINZ_TOKEN, KEY_LISTENBRAINZ_USER, KEY_LASTFM_SESSION, KEY_LASTFM_USER,
-    KEY_LASTFM_API_KEY, KEY_LASTFM_API_SECRET, KEY_LISTENBRAINZ_SIGNED_OUT, KEY_LASTFM_SIGNED_OUT
+    KEY_LASTFM_API_KEY, KEY_LASTFM_API_SECRET, KEY_LISTENBRAINZ_SIGNED_OUT, KEY_LASTFM_SIGNED_OUT,
+    KEY_LASTFM_KEY_REFUSED
 )
 
 internal const val KEY_AGRO_CATALOG_TRADE = "key_agro_catalog_trade"

@@ -1,7 +1,7 @@
 package com.wander.android.data.history
 
-/** Where listening history can be imported from. */
-enum class HistoryImportSource { LASTFM, LISTENBRAINZ }
+/** Where listening history can be imported from, in the order offered: the free one first. */
+enum class HistoryImportSource { LISTENBRAINZ, LASTFM }
 
 /**
  * One listen as a service reported it.

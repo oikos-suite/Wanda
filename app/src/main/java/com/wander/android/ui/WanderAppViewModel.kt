@@ -134,6 +134,8 @@ class WanderAppViewModel @Inject constructor(
     val offlinePlayback: StateFlow<Boolean> =
         networkCoordinator.createOfflinePlaybackFlow(viewModelScope)
 
+    val homeServer: StateFlow<Boolean> = networkCoordinator.createHomeServerFlow(viewModelScope)
+
     val networkPrompt: StateFlow<NetworkPrompt?> =
         networkCoordinator.createNetworkPromptFlow(viewModelScope)
 

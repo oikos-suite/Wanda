@@ -18,12 +18,18 @@ internal class SecureAccountPreferences(private val prefs: SharedPreferences) {
     val navidromeUsername: String get() = prefs.getString(KEY_NAVIDROME_USER, "").orEmpty()
     val navidromePassword: String get() = prefs.getString(KEY_NAVIDROME_TOKEN, "").orEmpty()
 
+    val homeAddress = SecureHomeAddress(prefs)
+
     fun setNavidromeCredentials(url: String, username: String, password: String) {
+        val server = url.trim().trimEnd('/')
+        // The home address is another way to one server; it says nothing about the next.
+        if (server != navidromeServerUrl) homeAddress.clear()
         prefs.edit {
-            putString(KEY_NAVIDROME_URL, url.trim().trimEnd('/'))
+            putString(KEY_NAVIDROME_URL, server)
             putString(KEY_NAVIDROME_USER, username.trim())
             putString(KEY_NAVIDROME_TOKEN, password)
         }
+        homeAddress.reload()
         _navidromeConfigured.value = hasNavidromeCredentials()
     }
 
@@ -33,6 +39,7 @@ internal class SecureAccountPreferences(private val prefs: SharedPreferences) {
             remove(KEY_NAVIDROME_USER)
             remove(KEY_NAVIDROME_TOKEN)
         }
+        homeAddress.clear()
         _navidromeConfigured.value = false
     }
 
@@ -124,6 +131,7 @@ internal class SecureAccountPreferences(private val prefs: SharedPreferences) {
      */
     fun reloadFlows() {
         _navidromeConfigured.value = hasNavidromeCredentials()
+        homeAddress.reload()
         _ytMusicConfigured.value = ytMusicAuthCookie.isNotBlank()
         _deezerConfigured.value = deezerAuthArl.isNotBlank()
         _podcastIndexConfigured.value = hasPodcastIndexCredentials()
