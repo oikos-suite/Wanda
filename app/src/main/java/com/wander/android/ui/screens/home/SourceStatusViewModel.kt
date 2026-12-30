@@ -9,6 +9,7 @@ import com.wander.android.core.security.SecureStorage
 import com.wander.android.data.model.SourceType
 import com.wander.android.data.repository.MusicRepository
 import com.wander.android.data.repository.SourceReachability
+import com.wander.android.data.sources.navidrome.home.HomeAddressChooser
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -45,15 +46,16 @@ internal data class SourceStatus(val reach: Reach, val playable: Int)
 class SourceStatusViewModel @Inject constructor(
     connectivity: ConnectivityObserver,
     secureStorage: SecureStorage,
+    homeAddress: HomeAddressChooser,
     private val musicRepository: MusicRepository,
     private val playerConnection: PlayerConnection
 ) : ViewModel() {
 
-    private val reachability = SourceReachability(connectivity, secureStorage)
+    private val reachability = SourceReachability(connectivity, secureStorage, homeAddress)
 
     @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
     internal val status: StateFlow<SourceStatus?> =
-        combine(connectivity.isOnline, secureStorage.isOfflineMode) { online, offlineMode ->
+        combine(connectivity.isOnline, secureStorage.isOfflineMode, homeAddress.state) { online, offlineMode, _ ->
             when {
                 offlineMode -> Reach.OFFLINE_MODE
                 online -> null

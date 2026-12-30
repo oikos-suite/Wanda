@@ -17,11 +17,9 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wander.android.R
-import com.wander.android.data.model.SourceType
-import com.wander.android.data.model.isPlayableOffline
 import com.wander.android.ui.components.AddToPlaylistController
-import com.wander.android.ui.components.LocalOfflinePlayback
 import com.wander.android.ui.components.TrackDownloadViewModel
+import com.wander.android.ui.components.isPlayableNow
 
 /** One thing the selection bar can do with the selected rows. */
 class SelectionAction(
@@ -46,9 +44,8 @@ internal fun rememberSelectionActions(
     val downloads: TrackDownloadViewModel = hiltViewModel()
     val liked by batch.likedIds.collectAsStateWithLifecycle()
     val marks by downloads.marks.collectAsStateWithLifecycle()
-    val offline = LocalOfflinePlayback.current
     val tracks = selection.tracks
-    val playable = tracks.filter { it.source != SourceType.UNRESOLVED && (!offline || it.isPlayableOffline()) }
+    val playable = tracks.filter { it.isPlayableNow() }
     val allLiked = tracks.isNotEmpty() && tracks.all { it.id in liked }
     val source = tracks.map { it.source }.distinct().singleOrNull()
     val playingNext = pluralStringResource(R.plurals.selection_playing_next, playable.size, playable.size)

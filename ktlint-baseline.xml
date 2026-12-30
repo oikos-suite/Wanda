@@ -515,10 +515,10 @@
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/com/wander/android/data/repository/MusicRepository.kt">
-        <error line="159" column="121" source="standard:max-line-length" />
         <error line="160" column="121" source="standard:max-line-length" />
-        <error line="170" column="121" source="standard:max-line-length" />
-        <error line="182" column="121" source="standard:max-line-length" />
+        <error line="161" column="121" source="standard:max-line-length" />
+        <error line="171" column="121" source="standard:max-line-length" />
+        <error line="183" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/data/repository/OffGridListenAlongPoller.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -959,7 +959,7 @@
     </file>
     <file name="app/src/main/java/com/wander/android/di/NetworkModule.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="100" column="42" source="standard:string-template" />
+        <error line="103" column="42" source="standard:string-template" />
     </file>
     <file name="app/src/main/java/com/wander/android/di/PlaybackModule.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -977,7 +977,7 @@
     </file>
     <file name="app/src/main/java/com/wander/android/ui/NetworkPromptCoordinator.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="23" column="19" source="standard:property-naming" />
+        <error line="25" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/SyncOfferCoordinator.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -1610,7 +1610,7 @@
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/settings/ConnectionsTab.kt">
         <error line="33" column="121" source="standard:max-line-length" />
-        <error line="89" column="121" source="standard:max-line-length" />
+        <error line="94" column="121" source="standard:max-line-length" />
     </file>
     <file name="app/src/main/java/com/wander/android/ui/screens/settings/ImportProgressContent.kt">
         <error line="47" column="121" source="standard:max-line-length" />

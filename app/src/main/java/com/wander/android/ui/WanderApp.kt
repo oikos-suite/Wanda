@@ -37,6 +37,7 @@ import com.wander.android.ui.components.BackdropBlurController
 import com.wander.android.ui.components.LocalBackBlurEnabled
 import com.wander.android.ui.components.LocalBackdropBlur
 import com.wander.android.ui.components.LocalDownloadMarks
+import com.wander.android.ui.components.LocalHomeServer
 import com.wander.android.ui.components.LocalIsPageCovered
 import com.wander.android.ui.components.LocalMenuCoverTint
 import com.wander.android.ui.components.LocalOfflinePlayback
@@ -142,6 +143,7 @@ fun WanderApp(
     val railInset = if (useRail) railWidth else 0.dp
 
     val offlinePlayback by viewModel.offlinePlayback.collectAsStateWithLifecycle()
+    val homeServer by viewModel.homeServer.collectAsStateWithLifecycle()
     val downloadMarks by hiltViewModel<TrackDownloadViewModel>().marks.collectAsStateWithLifecycle()
     val isCoverArtThemeEnabled by viewModel.isCoverArtThemeEnabled.collectAsStateWithLifecycle()
     val isAmoledBlack by viewModel.isAmoledBlack.collectAsStateWithLifecycle()
@@ -160,6 +162,7 @@ fun WanderApp(
     ) {
         CompositionLocalProvider(
             LocalOfflinePlayback provides offlinePlayback,
+            LocalHomeServer provides homeServer,
             LocalSounding provides sounding,
             LocalIsPageCovered provides isPageCovered,
             LocalDownloadMarks provides downloadMarks,

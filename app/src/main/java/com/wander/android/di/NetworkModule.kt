@@ -4,6 +4,7 @@ import android.content.Context
 import com.wander.android.core.network.HttpClientFactory
 import com.wander.android.core.network.ProxyRouting
 import com.wander.android.data.sources.navidrome.SubsonicRequestSigner
+import com.wander.android.data.sources.navidrome.home.HomeAddressRouting
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -65,7 +66,8 @@ object NetworkModule {
     fun provideOkHttpClient(
         @ApplicationContext context: Context,
         secureStorage: com.wander.android.core.security.SecureStorage,
-        subsonicSigner: SubsonicRequestSigner
+        subsonicSigner: SubsonicRequestSigner,
+        homeAddress: HomeAddressRouting
     ): OkHttpClient {
         return HttpClientFactory.okHttpClient.newBuilder()
             .cache(Cache(context.cacheDir.resolve("http_cache"), HTTP_CACHE_SIZE_BYTES))
@@ -88,6 +90,7 @@ object NetworkModule {
             }
             // Before the proxy rewrite, which copies the request URL into a header.
             .addInterceptor(subsonicSigner)
+            .let(homeAddress::install)
             .addInterceptor { chain ->
                 val request = chain.request()
 
@@ -117,9 +120,10 @@ object NetworkModule {
     @Provides
     @Singleton
     @ArtworkHttpClient
-    fun provideArtworkHttpClient(subsonicSigner: SubsonicRequestSigner): OkHttpClient =
+    fun provideArtworkHttpClient(subsonicSigner: SubsonicRequestSigner, homeAddress: HomeAddressRouting): OkHttpClient =
         HttpClientFactory.okHttpClient.newBuilder()
             .addInterceptor(subsonicSigner)
+            .let(homeAddress::install)
             .build()
 
     @Provides
