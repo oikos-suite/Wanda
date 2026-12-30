@@ -212,31 +212,6 @@ data class SubsonicPlaylistDetail(
 )
 
 @Serializable
-data class SubsonicLyrics(
-    val artist: String? = null,
-    val title: String? = null,
-    val value: String? = null
-)
-
-@Serializable
-data class SubsonicLyricsList(
-    val structuredLyrics: List<SubsonicStructuredLyrics>? = null
-)
-
-@Serializable
-data class SubsonicStructuredLyrics(
-    val lang: String? = null,
-    val synced: Boolean = false,
-    val line: List<SubsonicLyricsLine>? = null
-)
-
-@Serializable
-data class SubsonicLyricsLine(
-    val start: Long? = null, // ms
-    val value: String
-)
-
-@Serializable
 data class SubsonicSimilarSongs(
     val song: List<SubsonicSong>? = null
 )

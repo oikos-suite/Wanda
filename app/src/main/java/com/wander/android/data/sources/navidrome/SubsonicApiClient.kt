@@ -97,8 +97,9 @@ class SubsonicApiClient @Inject constructor(
             it.playlist ?: throw IOException("Playlist $playlistId not found")
         }
 
-    suspend fun getLyricsBySongId(id: String): Result<SubsonicLyricsList?> =
-        call("getLyricsBySongId.view", "id" to id).map { it.lyricsList }
+    /** [enhanced] asks for word timing, which only version 2 of `songLyrics` knows. */
+    suspend fun getLyricsBySongId(id: String, enhanced: Boolean): Result<SubsonicLyricsList?> =
+        call("getLyricsBySongId.view", "id" to id, "enhanced" to true.takeIf { enhanced }).map { it.lyricsList }
 
     /** Classic Subsonic lyrics, matched by name: what a server without `songLyrics` offers. */
     suspend fun getLyrics(artist: String, title: String): Result<SubsonicLyrics?> =
