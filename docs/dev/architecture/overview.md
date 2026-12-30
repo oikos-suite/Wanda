@@ -36,6 +36,14 @@ ui/         theme · navigation · components · screens/<screen>
   peers and self-hosted LAN servers sit at dynamic IPs no static domain list can enumerate; the real
   enforcement is application-layer, in `HttpClientFactory`'s shared `OkHttpClient` interceptor, which
   rejects plain HTTP to any host that isn't private/loopback/`.local`. Public/WAN traffic is HTTPS-only.
+- Navidrome can have a second, home address (`data/sources/navidrome/home/`). The main address stays the server's
+  identity in Room, cache keys, artwork URLs, shares and Agro; `HomeAddressRouting`, an OkHttp interceptor placed after
+  the request signer, swaps it on `/rest/` requests as they leave. Every client that reaches the server must install it.
+  Credentials only go to the home address once `HomeAddressChooser` has recognised it: the phone is on the network it
+  was saved on (`NetworkIdentity`: subnet, gateway, DNS, domain and the router's link-local IPv6 address, none of which
+  needs a permission), a `ping` without credentials was answered by a Subsonic server, and the network is asked for
+  again once the connection is open. Never on mobile data or behind a VPN. A failed read is asked again at the main
+  address; a write that may have gone out is not.
 - Zero third-party telemetry, crash reporting, or analytics SDKs.
 - Incognito mode completely suppresses scrobbles and play-count increments.
 - Outbound third-party metadata lookups (LRCLIB) are gated behind an explicit, on-by-default consent

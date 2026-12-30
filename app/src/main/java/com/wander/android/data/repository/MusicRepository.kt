@@ -37,6 +37,7 @@ class MusicRepository @Inject constructor(
     private val historyDao: HistoryDao,
     private val secureStorage: SecureStorage,
     private val connectivity: ConnectivityObserver,
+    homeAddress: com.wander.android.data.sources.navidrome.home.HomeAddressChooser,
     private val scrobbleSyncScheduler: ScrobbleSyncScheduler,
     private val scrobbleForwardScheduler: com.wander.android.core.sync.ScrobbleForwardScheduler,
     private val scrobbleSuppression: ScrobbleSuppression,
@@ -51,7 +52,7 @@ class MusicRepository @Inject constructor(
     private val libraryFold: LibraryFold,
     val sources: Set<@JvmSuppressWildcards IMusicSource>
 ) {
-    private val reachability = SourceReachability(connectivity, secureStorage)
+    private val reachability = SourceReachability(connectivity, secureStorage, homeAddress)
 
     /** Configured sources that can answer now; see [SourceReachability] for a LAN server. */
     internal fun activeSources(): List<IMusicSource> = sources.filter { source ->

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A second address for the user’s own music server, used on their home network -->
+    <string name="home_address_title">Home address</string>
+    <!-- The same, as a field of the sign-in form that can be left empty -->
+    <string name="home_address_optional">Home address (optional)</string>
+    <!-- Example of an address on a home network, shown in the empty field -->
+    <string name="home_address_example" translatable="false">192.168.1.5:4533</string>
+    <!-- In the dialog where the address is typed -->
+    <string name="home_address_message">Your music skips the internet at home, and keeps playing if the connection drops. Save the address while you’re there: Wanda remembers that network and uses the address only there.</string>
+    <!-- Under the setting’s name: none is set -->
+    <string name="home_address_not_set">Reach your server without the internet when you’re at home</string>
+    <!-- Under the setting’s name. %1$s = the home address -->
+    <string name="home_address_in_use">In use now: %1$s</string>
+    <string name="home_address_checking">Checking whether it answers…</string>
+    <string name="home_address_away">Main address in use, as you’re not on your home network</string>
+    <string name="home_address_silent">Main address in use, as the home one isn’t answering</string>
+    <string name="home_address_unconfirmed">Main address in use until you save this one again at home</string>
+    <!-- Titles and texts of the notice after saving an address that can’t be used yet -->
+    <string name="home_address_saved_title">Address saved, not in use yet</string>
+    <string name="home_address_saved_silent">It isn’t answering right now, so Wanda keeps to the main address. When you’re at home with the server on, save it again in Settings › Connections › Home address.</string>
+    <string name="home_address_saved_refused">The server there doesn’t accept your username and password, so Wanda keeps to the main address. Check that it’s the same server.</string>
+    <!-- Why a typed address can’t be saved -->
+    <string name="home_address_invalid">That isn’t an address Wanda can use. Try one like 192.168.1.5:4533.</string>
+    <string name="home_address_needs_https">That address has to start with https://. Only one on your own network can go without.</string>
+    <string name="home_address_is_main">That’s already the main address.</string>
+</resources>
