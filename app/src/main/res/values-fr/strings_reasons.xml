@@ -17,7 +17,9 @@
     <string name="reason_lastfm_no_key">Connectez d’abord Last.fm : une clé d’API est nécessaire.</string>
     <string name="reason_lastfm_not_approved">Last.fm n’a pas encore autorisé Wanda. Donnez votre accord sur leur page, puis revenez ici.</string>
     <string name="reason_lastfm_no_user">Last.fm n’a aucun compte à ce nom.</string>
-    <string name="reason_lastfm_key_refused">Last.fm a refusé la clé d’API. Vérifiez-la et réessayez.</string>
+    <string name="reason_lastfm_key_refused">Last.fm a refusé la clé d’API. Vérifiez-la, ainsi que l’abonnement de son compte à Last.fm Pro.</string>
+    <string name="reason_lastfm_secret_refused">Last.fm a refusé le secret partagé. Vérifiez-le et réessayez.</string>
+    <string name="reason_lastfm_app_key_refused">Last.fm a refusé la clé de Wanda. Réessayez plus tard ou utilisez ListenBrainz.</string>
     <string name="reason_backup_not_wanda">Ce fichier n’est pas une sauvegarde Wanda.</string>
     <string name="reason_backup_other_version">Cette sauvegarde vient d’une autre version de Wanda. Mettez Wanda à jour, puis réessayez.</string>
     <string name="reason_backup_damaged">La sauvegarde est endommagée. Rien n’a été modifié sur cet appareil.</string>

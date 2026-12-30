@@ -6,6 +6,7 @@ import com.wander.android.core.security.SecureStorage
 import com.wander.android.data.sources.scrobble.LastFmClient
 import com.wander.android.data.sources.scrobble.ListenBrainzClient
 import com.wander.android.data.sources.scrobble.NowPlaying
+import com.wander.android.data.sources.scrobble.RefusedCredential
 import com.wander.android.data.sources.scrobble.ScrobbleOutcome
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -33,14 +34,14 @@ internal class ScrobbleForwarding @Inject constructor(
 ) {
     private val prefs get() = secureStorage.scrobbling
 
-    /** Why a service was signed out on its own, until the user connects it again; kept across restarts. */
-    private val _signedOut = MutableStateFlow<Map<ScrobbleService, String>>(
+    /** What a service that signed this device out refused, until the user connects it again; kept across restarts. */
+    private val _signedOut = MutableStateFlow<Map<ScrobbleService, RefusedCredential>>(
         buildMap {
-            prefs.listenBrainzSignedOut?.let { put(ScrobbleService.LISTENBRAINZ, it) }
-            prefs.lastFmSignedOut?.let { put(ScrobbleService.LASTFM, it) }
+            if (prefs.listenBrainzSignedOut != null) put(ScrobbleService.LISTENBRAINZ, RefusedCredential.SIGN_IN)
+            if (prefs.lastFmSignedOut != null) put(ScrobbleService.LASTFM, prefs.lastFmRefused)
         }
     )
-    val signedOut: StateFlow<Map<ScrobbleService, String>> = _signedOut.asStateFlow()
+    val signedOut: StateFlow<Map<ScrobbleService, RefusedCredential>> = _signedOut.asStateFlow()
 
     val isAnyOn: Boolean get() = prefs.listenBrainz.value.enabled || prefs.lastFm.value.enabled
 
@@ -81,7 +82,7 @@ internal class ScrobbleForwarding @Inject constructor(
                 ScrobbleOutcome.Done -> mark(plays.map { it.historyId })
                 is ScrobbleOutcome.Retry -> return true
                 is ScrobbleOutcome.Unauthorized -> {
-                    signOut(service, outcome.reason)
+                    signOut(service, outcome)
                     return false
                 }
             }
@@ -94,12 +95,12 @@ internal class ScrobbleForwarding @Inject constructor(
         if (secureStorage.isIncognitoMode) return
         prefs.listenBrainzToken?.takeIf { prefs.listenBrainz.value.enabled }?.let { token ->
             (listenBrainz.playingNow(token, track) as? ScrobbleOutcome.Unauthorized)?.let {
-                signOut(ScrobbleService.LISTENBRAINZ, it.reason)
+                signOut(ScrobbleService.LISTENBRAINZ, it)
             }
         }
         prefs.lastFmSession?.takeIf { prefs.lastFm.value.enabled }?.let { session ->
             (lastFm.nowPlaying(session, track) as? ScrobbleOutcome.Unauthorized)?.let {
-                signOut(ScrobbleService.LASTFM, it.reason)
+                signOut(ScrobbleService.LASTFM, it)
             }
         }
     }
@@ -131,12 +132,12 @@ internal class ScrobbleForwarding @Inject constructor(
     val lastFmShipsKey: Boolean get() = lastFm.shipsAppKey
     val lastFmHasKey: Boolean get() = lastFm.hasAppKey
 
-    private fun signOut(service: ScrobbleService, reason: String) {
+    private fun signOut(service: ScrobbleService, outcome: ScrobbleOutcome.Unauthorized) {
         when (service) {
-            ScrobbleService.LISTENBRAINZ -> prefs.disconnectListenBrainz(reason)
-            ScrobbleService.LASTFM -> prefs.disconnectLastFm(reason)
+            ScrobbleService.LISTENBRAINZ -> prefs.disconnectListenBrainz(outcome.reason)
+            ScrobbleService.LASTFM -> prefs.disconnectLastFm(outcome.reason, outcome.refused)
         }
-        _signedOut.value = _signedOut.value + (service to reason)
+        _signedOut.value = _signedOut.value + (service to outcome.refused)
     }
 
     private companion object {

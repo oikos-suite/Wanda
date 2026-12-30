@@ -23,6 +23,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wander.android.R
 import com.wander.android.core.security.ScrobbleAccount
 import com.wander.android.data.repository.ScrobbleService
+import com.wander.android.data.sources.scrobble.RefusedCredential
 import com.wander.android.ui.components.GroupedCard
 import com.wander.android.ui.components.text
 
@@ -92,9 +93,19 @@ internal fun ScrobblingSection(viewModel: ScrobblingViewModel = hiltViewModel())
     Column {
         SettingsSection(stringResource(R.string.scrobbling_section))
         GroupedCard(items = rows)
-        signedOut.keys.forEach { service ->
+        signedOut.forEach { (service, refused) ->
             Text(
-                text = stringResource(R.string.scrobbling_signed_out, stringResource(service.label)),
+                text = when (refused) {
+                    RefusedCredential.SIGN_IN ->
+                        stringResource(R.string.scrobbling_signed_out, stringResource(service.label))
+                    RefusedCredential.API_KEY -> stringResource(
+                        if (viewModel.lastFmShipsKey) {
+                            R.string.scrobbling_signed_out_app_key
+                        } else {
+                            R.string.scrobbling_signed_out_key
+                        }
+                    )
+                },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)

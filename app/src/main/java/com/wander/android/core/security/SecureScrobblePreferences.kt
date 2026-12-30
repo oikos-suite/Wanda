@@ -2,6 +2,7 @@ package com.wander.android.core.security
 
 import android.content.SharedPreferences
 import androidx.core.content.edit
+import com.wander.android.data.sources.scrobble.RefusedCredential
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -47,6 +48,13 @@ internal class SecureScrobblePreferences(private val prefs: SharedPreferences) {
     val listenBrainzSignedOut: String? get() = prefs.getString(KEY_LISTENBRAINZ_SIGNED_OUT, null)
     val lastFmSignedOut: String? get() = prefs.getString(KEY_LASTFM_SIGNED_OUT, null)
 
+    /** What Last.fm stopped accepting when it signed this device out; means nothing without [lastFmSignedOut]. */
+    val lastFmRefused: RefusedCredential
+        get() = when {
+            prefs.getBoolean(KEY_LASTFM_KEY_REFUSED, false) -> RefusedCredential.API_KEY
+            else -> RefusedCredential.SIGN_IN
+        }
+
     fun connectListenBrainz(username: String, token: String) {
         prefs.edit {
             remove(KEY_LISTENBRAINZ_SIGNED_OUT)
@@ -59,7 +67,7 @@ internal class SecureScrobblePreferences(private val prefs: SharedPreferences) {
 
     fun connectLastFm(username: String, session: String) {
         prefs.edit {
-            remove(KEY_LASTFM_SIGNED_OUT)
+            remove(KEY_LASTFM_SIGNED_OUT); remove(KEY_LASTFM_KEY_REFUSED)
             putString(KEY_LASTFM_USER, username)
             putString(KEY_LASTFM_SESSION, session)
             putBoolean(KEY_LASTFM_ENABLED, true)
@@ -89,10 +97,15 @@ internal class SecureScrobblePreferences(private val prefs: SharedPreferences) {
         _listenBrainz.value = ScrobbleAccount(null, false)
     }
 
-    fun disconnectLastFm(reason: String? = null) {
+    fun disconnectLastFm(reason: String? = null, refused: RefusedCredential = RefusedCredential.SIGN_IN) {
         prefs.edit {
             remove(KEY_LASTFM_SESSION); remove(KEY_LASTFM_USER); remove(KEY_LASTFM_ENABLED)
             if (reason != null) putString(KEY_LASTFM_SIGNED_OUT, reason) else remove(KEY_LASTFM_SIGNED_OUT)
+            if (refused == RefusedCredential.API_KEY) {
+                putBoolean(KEY_LASTFM_KEY_REFUSED, true)
+            } else {
+                remove(KEY_LASTFM_KEY_REFUSED)
+            }
         }
         _lastFm.value = ScrobbleAccount(null, false)
     }

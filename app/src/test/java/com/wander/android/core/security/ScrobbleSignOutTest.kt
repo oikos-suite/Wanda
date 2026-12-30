@@ -1,5 +1,6 @@
 package com.wander.android.core.security
 
+import com.wander.android.data.sources.scrobble.RefusedCredential
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -17,6 +18,20 @@ class ScrobbleSignOutTest {
         val reopened = SecureScrobblePreferences(prefs)
         assertEquals("Invalid session key", reopened.lastFmSignedOut)
         assertNull(reopened.lastFmSession)
+    }
+
+    /** A key refused by Last.fm is not something signing in again fixes, so it is told apart. */
+    @Test
+    fun aRefusedKeyIsRememberedAsOneUntilTheNextSignIn() {
+        val prefs = FakeSharedPreferences()
+        SecureScrobblePreferences(prefs).disconnectLastFm("Invalid API key", RefusedCredential.API_KEY)
+
+        val reopened = SecureScrobblePreferences(prefs)
+        assertEquals(RefusedCredential.API_KEY, reopened.lastFmRefused)
+
+        reopened.connectLastFm("me", "session")
+        reopened.disconnectLastFm("Invalid session key")
+        assertEquals(RefusedCredential.SIGN_IN, reopened.lastFmRefused)
     }
 
     @Test

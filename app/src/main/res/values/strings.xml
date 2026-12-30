@@ -1031,6 +1031,8 @@
     <string name="scrobbling_paused_as">Paused · signed in as %1$s</string>
     <string name="scrobbling_disconnect">Sign out of %1$s</string>
     <string name="scrobbling_signed_out">%1$s signed Wanda out. Connect again to keep sending what you play.</string>
+    <string name="scrobbling_signed_out_key">Last.fm refused your API key and signed Wanda out. Check that the key is right and that its account has Last.fm Pro, then connect again to keep sending what you play.</string>
+    <string name="scrobbling_signed_out_app_key">Last.fm refused Wanda’s own key and signed Wanda out. Connect again later to keep sending what you play, or use ListenBrainz.</string>
     <string name="scrobbling_lb_title">Connect ListenBrainz</string>
     <string name="scrobbling_lb_message">Paste your user token from listenbrainz.org/settings.</string>
     <string name="scrobbling_lb_open">Open ListenBrainz settings</string>
@@ -1038,6 +1040,7 @@
     <string name="scrobbling_connect">Connect</string>
     <string name="scrobbling_lfm_key_title">Last.fm API key</string>
     <string name="scrobbling_lfm_key_message">This build of Wanda has no Last.fm key of its own. Create one at last.fm/api/account/create and paste its key and secret here; they stay on this phone.</string>
+    <string name="scrobbling_lfm_key_pro">Last.fm only accepts a key whose account has Last.fm Pro, a paid subscription. ListenBrainz is free.</string>
     <string name="scrobbling_lfm_key_open">Create a key</string>
     <string name="scrobbling_lfm_api_key">API key</string>
     <string name="scrobbling_lfm_api_secret">Shared secret</string>

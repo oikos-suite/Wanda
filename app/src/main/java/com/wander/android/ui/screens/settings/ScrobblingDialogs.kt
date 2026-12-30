@@ -67,6 +67,7 @@ internal fun LastFmKeyDialog(onCreateKey: () -> Unit, onSave: (String, String) -
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.scrobbling_lfm_key_message))
+                Text(stringResource(R.string.scrobbling_lfm_key_pro))
                 TextButton(onClick = onCreateKey, shapes = ButtonDefaults.shapes()) {
                     Text(stringResource(R.string.scrobbling_lfm_key_open))
                 }

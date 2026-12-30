@@ -9,6 +9,7 @@ import com.wander.android.core.sync.ScrobbleForwardScheduler
 import com.wander.android.core.text.UiText
 import com.wander.android.data.repository.ScrobbleForwarding
 import com.wander.android.data.repository.ScrobbleService
+import com.wander.android.data.sources.scrobble.RefusedCredential
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -35,7 +36,10 @@ internal class ScrobblingViewModel @Inject constructor(
 
     val listenBrainz: StateFlow<ScrobbleAccount> = secureStorage.scrobbling.listenBrainz
     val lastFm: StateFlow<ScrobbleAccount> = secureStorage.scrobbling.lastFm
-    val signedOut: StateFlow<Map<ScrobbleService, String>> = forwarding.signedOut
+    val signedOut: StateFlow<Map<ScrobbleService, RefusedCredential>> = forwarding.signedOut
+
+    /** Whether the Last.fm key is Wanda's own, so nothing about the key is the user's to fix. */
+    val lastFmShipsKey: Boolean get() = forwarding.lastFmShipsKey
 
     private val _lastFmStep = MutableStateFlow<LastFmStep>(LastFmStep.Idle)
     val lastFmStep: StateFlow<LastFmStep> = _lastFmStep.asStateFlow()
