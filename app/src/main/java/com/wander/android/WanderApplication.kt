@@ -150,10 +150,9 @@ class WanderApplication : Application(), Configuration.Provider, SingletonImageL
         // Needed for YT Music's PO Token / signature-cipher deobfuscation (see InnerTubeClient).
         val isDebuggable = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
         ZemerCipher.initialize(context = this, debugLogging = isDebuggable)
-        // Lets a debug build's WebViews (Deezer and YouTube Music login, zemer-cipher's player JS) be inspected live
-        // from chrome://inspect on a connected machine — the only way to see a page that renders
-        // nothing and logs nothing itself, which `console.*`-only logging can't catch.
-        android.webkit.WebView.setWebContentsDebuggingEnabled(isDebuggable)
+        // No launch may call into `android.webkit`: the first call, even one that only turns web
+        // debugging off, starts the whole browser engine on the main thread. A debuggable build's
+        // WebViews show up in chrome://inspect without being asked to.
     }
 
     private companion object {

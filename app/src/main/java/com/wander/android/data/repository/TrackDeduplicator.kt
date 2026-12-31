@@ -82,17 +82,21 @@ object TrackDeduplicator {
 
     /**
      * The same list with later copies of a recording already in it removed.
+     *
+     * Every track is compared with every one kept so far, so a track's key, a dozen regular
+     * expressions over its title and artist, is worked out once and only if a comparison needs it.
      */
     fun distinctRecordings(
         tracks: List<UnifiedTrack>,
         splits: SplitSet = SplitSet.EMPTY,
         links: RecordingLinkSet = RecordingLinkSet.EMPTY
     ): List<UnifiedTrack> {
-        val kept = mutableListOf<UnifiedTrack>()
+        val kept = mutableListOf<Keyed>()
         for (track in tracks) {
-            if (kept.none { isSameRecording(it, track, splits, links) }) kept += track
+            val candidate = Keyed(track)
+            if (kept.none { isSameRecording(it, candidate, splits, links) }) kept += candidate
         }
-        return kept
+        return kept.map { it.track }
     }
 
     /** Within one bucket, merge tracks whose lengths agree and keep the best-ranked of each. */
@@ -126,12 +130,20 @@ object TrackDeduplicator {
         b: UnifiedTrack,
         splits: SplitSet = SplitSet.EMPTY,
         links: RecordingLinkSet = RecordingLinkSet.EMPTY
-    ): Boolean {
-        if (splits.isApart(a.id, b.id)) return false
-        if (links.isLinked(a.id, b.id)) return true
-        if (a.durationMs <= 0L || b.durationMs <= 0L) return false
-        if (keyOf(a) != keyOf(b)) return false
-        return abs(a.durationMs - b.durationMs) <= DURATION_TOLERANCE_MS
+    ): Boolean = isSameRecording(Keyed(a), Keyed(b), splits, links)
+
+    /** The keys come last: they cost far more than everything before them put together. */
+    private fun isSameRecording(a: Keyed, b: Keyed, splits: SplitSet, links: RecordingLinkSet): Boolean = when {
+        splits.isApart(a.track.id, b.track.id) -> false
+        links.isLinked(a.track.id, b.track.id) -> true
+        a.track.durationMs <= 0L || b.track.durationMs <= 0L -> false
+        abs(a.track.durationMs - b.track.durationMs) > DURATION_TOLERANCE_MS -> false
+        else -> a.key == b.key
+    }
+
+    /** A track and its [RecordingKey], worked out on first use and then kept. */
+    private class Keyed(val track: UnifiedTrack) {
+        val key: RecordingKey by lazy(LazyThreadSafetyMode.NONE) { keyOf(track) }
     }
 
     internal fun keyOf(track: UnifiedTrack) = TrackNormalizer.keyOf(track)

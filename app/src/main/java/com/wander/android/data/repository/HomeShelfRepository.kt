@@ -43,9 +43,7 @@ class HomeShelfRepository @Inject constructor(
         val tracks = withContext(Dispatchers.IO) {
             historyDao.getRecentlyPlayedTracksOnce(limit * OVERFETCH).map(TrackEntity::toUnifiedTrack)
         }
-        return recordingRules.current()
-            .distinct(tracks)
-            .take(limit)
+        return distinctOffMainThread(tracks).take(limit)
     }
 
     /**
@@ -122,9 +120,13 @@ class HomeShelfRepository @Inject constructor(
             }
         }
 
-        return recordingRules.current()
-            .distinct(interleaveBySource(top + perSource))
-            .take(limit)
+        return distinctOffMainThread(interleaveBySource(top + perSource)).take(limit)
+    }
+
+    /** Home asks for its shelves from the main thread, while it is drawing its first frames. */
+    private suspend fun distinctOffMainThread(tracks: List<UnifiedTrack>): List<UnifiedTrack> {
+        val rules = recordingRules.current()
+        return withContext(Dispatchers.Default) { rules.distinct(tracks) }
     }
 
     private companion object {
