@@ -24,6 +24,11 @@ back_to() {
   for _ in 1 2 3 4 5 6; do ui wait 1 "$1" > /dev/null 2>&1 && return 0; back; done
   log "never got back to $1"
 }
+# Puts the keyboard away. Escape goes back a page when there is none, and it often is not there.
+hide_keyboard() {
+  adb shell dumpsys input_method | grep -q "mInputShown=true" && key KEYCODE_ESCAPE
+  sleep 1
+}
 w=540; h=1200
 fling() { adb shell input swipe $((w / 2)) $((h * 7 / 10)) $((w / 2)) $((h / 4)) 120; sleep 1; }
 # Starts on the upper half and ends on the lower: never at the very top, which pulls Home back in time.
@@ -71,6 +76,8 @@ adb shell cmd package compile -m speed-profile -f "$pkg"
 adb shell dumpsys package dexopt | grep -A3 "\[$pkg\]" | tee "$out/dexopt.txt"
 activity="$(adb shell cmd package resolve-activity --brief "$pkg" | tail -1 | tr -d '\r')"
 start_app() { adb shell am start -W -n "$activity" > /dev/null; }
+# Home, as a new launch shows it, so an activity that loses its way costs only itself.
+fresh() { fresh; }
 
 # --- Setup, then the first sync ------------------------------------------------------------------
 start_app; sleep 8
@@ -81,7 +88,8 @@ field() { ui tap-under 28 "$1" && sleep 1.5 && type_text "$2" && sleep 1; }
 field "Server address" "http://10.0.2.2"
 field "Username" "$user"
 field "Password" "$password"
-key KEYCODE_ESCAPE; sleep 1
+hide_keyboard
+shot login-filled
 
 first_sync() {
   tap "Sign in"; sleep 8
@@ -91,7 +99,7 @@ first_sync() {
 }
 record first-sync first_sync
 ui tap "Don’t show again" > /dev/null 2>&1; ui tap "Later" > /dev/null 2>&1
-back_to "Library"
+ui wait 20 "Library" || { log "never reached Home"; shot no-home; exit 1; }
 
 # --- The app left alone while it works through the library -----------------------------------------
 record library-analysis sleep 60
@@ -115,7 +123,7 @@ library() {
   for _ in 1 2 3 4; do fling; done
 }
 record library-scroll library
-adb shell am force-stop "$pkg"; sleep 1; start_app; sleep 5
+fresh
 
 tap "Library"; sleep 2; tap "Albums"; sleep 2
 album="$(python3 "$here/ui.py" where "Bench Album 1" "Bench Album")" || { log "no album"; shot no-album; }
@@ -134,8 +142,7 @@ search_songs() {
   done
 }
 record search search_songs
-key KEYCODE_ESCAPE
-adb shell am force-stop "$pkg"; sleep 1; start_app; sleep 5
+fresh
 
 # --- A song playing ------------------------------------------------------------------------------
 tap "Library"; sleep 2; tap "Tracks"; sleep 2
@@ -164,16 +171,16 @@ queue_lyrics() {
   done
 }
 record lyrics-queue queue_lyrics
-back_to "Library"
 
 settings() {
   for _ in 1 2 3; do tap "Settings"; sleep 2; fling; tap "Look and feel" > /dev/null 2>&1 && { sleep 2; back; }; back_to "Good"; done
 }
-back_to "Good"
+fresh
 record settings settings
 
 # --- Left playing: what an hour of listening costs --------------------------------------------------
-key KEYCODE_MEDIA_PLAY; sleep 2
+fresh
+tap "Library"; sleep 2; tap "Tracks"; sleep 2; adb shell input tap $song; sleep 4; back_to "Good"; sleep 5
 record playing-screen-on sleep 45
 playing_dark() { key KEYCODE_SLEEP; sleep 60; }
 record playing-screen-off playing_dark

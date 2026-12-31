@@ -40,7 +40,9 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
           ALBUMS=300 TRACKS=6 SECONDS_PER_TRACK=20 bash scripts/perf/make-library.sh "$RUNNER_TEMP/server"
-          mkdir -p "$RUNNER_TEMP/device" && cp "$RUNNER_TEMP"/server/{a0,a1,long}*.mp3 "$RUNNER_TEMP/device"
+          # Nineteen of them on the phone too, with songs of a song's length to be played.
+          ALBUMS=19 TRACKS=6 SECONDS_PER_TRACK=200 bash scripts/perf/make-library.sh "$RUNNER_TEMP/device"
+          cp "$RUNNER_TEMP"/device/*.mp3 "$RUNNER_TEMP/server"
           ls "$RUNNER_TEMP/device" | wc -l
       - name: Start Navidrome
         run: |
