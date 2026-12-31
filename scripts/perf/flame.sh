@@ -24,11 +24,6 @@ back_to() {
   for _ in 1 2 3 4 5 6; do ui wait 1 "$1" > /dev/null 2>&1 && return 0; back; done
   log "never got back to $1"
 }
-# Puts the keyboard away. Escape goes back a page when there is none, and it often is not there.
-hide_keyboard() {
-  adb shell dumpsys input_method | grep -q "mInputShown=true" && key KEYCODE_ESCAPE
-  sleep 1
-}
 w=540; h=1200
 fling() { adb shell input swipe $((w / 2)) $((h * 7 / 10)) $((w / 2)) $((h / 4)) 120; sleep 1; }
 # Starts on the upper half and ends on the lower: never at the very top, which pulls Home back in time.
@@ -77,29 +72,33 @@ adb shell dumpsys package dexopt | grep -A3 "\[$pkg\]" | tee "$out/dexopt.txt"
 activity="$(adb shell cmd package resolve-activity --brief "$pkg" | tail -1 | tr -d '\r')"
 start_app() { adb shell am start -W -n "$activity" > /dev/null; }
 # Home, as a new launch shows it, so an activity that loses its way costs only itself.
-fresh() { fresh; }
+fresh() { adb shell am force-stop "$pkg"; sleep 1; start_app; sleep 5; }
 
 # --- Setup, then the first sync ------------------------------------------------------------------
 start_app; sleep 8
 ui wait 60 "Skip setup" "Next" || log "no welcome screen"
 ui tap-nth 1 "Sign in" || log "no Sign in"
 ui wait 15 "Server address" || log "no login screen"
-field() { ui tap-under 28 "$1" && sleep 1.5 && type_text "$2" && sleep 1; }
-field "Server address" "http://10.0.2.2"
-field "Username" "$user"
-field "Password" "$password"
-hide_keyboard
+# Enter goes to the next field and, on the last, signs in. Escape would leave the page.
+next_field() { sleep 1; key KEYCODE_ENTER; sleep 1; }
+shot login
+ui tap-under 28 "Server address"; sleep 2
+type_text "http://10.0.2.2"; next_field; next_field
+type_text "$user"; next_field
+type_text "$password"; sleep 1
 shot login-filled
 
 first_sync() {
-  tap "Sign in"; sleep 8
+  key KEYCODE_ENTER; sleep 6
+  ui wait 1 "Connect Subsonic" > /dev/null 2>&1 && tap "Sign in"
+  sleep 4
   for _ in 1 2; do tap "Next"; sleep 2; done
   tap "Start listening"
   sleep 60
 }
 record first-sync first_sync
 ui tap "Don’t show again" > /dev/null 2>&1; ui tap "Later" > /dev/null 2>&1
-ui wait 20 "Library" || { log "never reached Home"; shot no-home; exit 1; }
+ui wait 20 "Library" || { log "never reached Home"; shot no-home; ui dump "$out/no-home.xml"; exit 1; }
 
 # --- The app left alone while it works through the library -----------------------------------------
 record library-analysis sleep 60
