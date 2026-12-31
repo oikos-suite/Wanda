@@ -1,5 +1,6 @@
 package com.wander.android.data.repository
 
+import com.wander.android.core.audio.fingerprint.AnalysisThreads
 import com.wander.android.core.audio.fingerprint.AudioEmbedder
 import com.wander.android.core.database.dao.TrackDao
 import com.wander.android.core.database.dao.TrackEmbeddingDao
@@ -56,10 +57,12 @@ class RecordingIdentityRepository @Inject constructor(
         if (declaredMs > 0L) declaredMs else segments.toLong() * SEGMENT_HOP_MS
 
     /**
-     * Finds track ids holding the same recording as [trackId], best first.
+     * Finds track ids holding the same recording as [trackId], best first. Part of the library
+     * analysis, so on its threads, in the background.
      */
-    suspend fun matchesFor(trackId: String): List<Match> = withContext(Dispatchers.Default) {
-        val targetTrack = withContext(Dispatchers.IO) { trackDao.getTrackById(trackId) } ?: return@withContext emptyList()
+    suspend fun matchesFor(trackId: String): List<Match> = withContext(AnalysisThreads.dispatcher) {
+        val targetTrack = withContext(Dispatchers.IO) { trackDao.getTrackById(trackId) }
+            ?: return@withContext emptyList()
 
         val targetEntity = withContext(Dispatchers.IO) {
             embeddingDao.getForTrack(trackId, AudioEmbedder.MODEL_NAME, AudioEmbedder.EMBEDDER_VERSION)
@@ -198,64 +201,9 @@ class RecordingIdentityRepository @Inject constructor(
         }
     }
 
-    /**
-     * Links every duplicate in the library, for tracks nothing has asked about yet.
-     *
-     * `FingerprintIndexWorker` records links for each track *it* measures, which is enough while
-     * the phone is the only thing that measures anything. It is not enough once a desktop indexer
-     * writes the embeddings: those tracks arrive fingerprinted and unlinked, and an unlinked
-     * duplicate is worse than no duplicate at all — `EmbeddingRepository.findCompetitor` skips a
-     * runner-up it knows to be the same recording, and cannot skip one nobody told it about, so
-     * the pair defeat each other on [EmbeddingRepository.MIN_MARGIN] and *neither* is ever
-     * recognised. Measured on a real library: a flawless excerpt of one track led its own copy by
-     * 0.018 against a 0.04 margin, so no recording however good could have identified it.
-     *
-     * Bounded per run, and cheap per track: the duration gate means each one compares against a
-     * handful of candidates rather than the library. Tracks are taken oldest-measured first so a
-     * partial run makes steady progress instead of revisiting the same head each time.
-     *
-     * Returns how many tracks were examined.
-     */
-    suspend fun linkDuplicates(
-        linkRepository: RecordingLinkRepository,
-        secureStorage: com.wander.android.core.security.SecureStorage,
-        limit: Int = LINK_BACKFILL_LIMIT
-    ): Int = withContext(Dispatchers.Default) {
-        val after = secureStorage.duplicateScanCursor
-        val pending = withContext(Dispatchers.IO) {
-            embeddingDao.idsAfter(
-                AudioEmbedder.MODEL_NAME, AudioEmbedder.EMBEDDER_VERSION, after, limit
-            )
-        }
-        if (pending.isEmpty()) {
-            // The sweep reached the end. Reset rather than latch: the library gains tracks, and
-            // whether two of them are the same recording is a question that comes back.
-            if (after.isNotEmpty()) secureStorage.duplicateScanCursor = ""
-            return@withContext 0
-        }
-
-        var linked = 0
-        for (trackId in pending) {
-            val matches = matchesFor(trackId)
-            // Recorded when empty too, so a link that no longer holds is dropped. Safe now that
-            // the duration gate is symmetric — see `TrackEmbeddingDao.candidateIdsByDuration` —
-            // where before this pass would have cleared links only the other side could see.
-            linkRepository.record(trackId, matches)
-            if (matches.isNotEmpty()) linked++
-        }
-        secureStorage.duplicateScanCursor = pending.last()
-        android.util.Log.i(TAG, "Duplicate link pass: examined ${pending.size}, linked $linked")
-        pending.size
-    }
-
     companion object {
-        private const val TAG = "RecordingIdentity"
-
         /** Milliseconds of audio each stored segment advances. See `AudioEmbedder.HOP_SAMPLES`. */
         private const val SEGMENT_HOP_MS = 500L
-
-        /** Tracks examined for duplicates per run. See [linkDuplicates]. */
-        private const val LINK_BACKFILL_LIMIT = 300
 
         /** Ids per `IN (…)` query: under SQLite's 999-variable limit on older Android releases. */
         private const val IN_CHUNK = 500

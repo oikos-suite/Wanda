@@ -5,10 +5,9 @@ import com.wander.android.core.database.entity.TrackEntity
 import com.wander.android.core.playback.LIVE_SUFFIX
 import com.wander.android.data.model.isOneShotTrackId
 import com.wander.android.data.repository.AcousticFeatureRepository
+import com.wander.android.data.repository.DuplicateLinker
 import com.wander.android.data.repository.EmbeddingRepository
 import com.wander.android.data.repository.MusicRepository
-import com.wander.android.data.repository.RecordingIdentityRepository
-import com.wander.android.data.repository.RecordingLinkRepository
 import com.wander.android.data.repository.TrackReliefRepository
 import com.wander.android.data.sources.StreamInfo
 import java.io.File
@@ -26,8 +25,7 @@ import kotlinx.coroutines.withContext
 class FingerprintTrackProcessor @Inject constructor(
     private val acousticFeatures: AcousticFeatureRepository,
     private val embeddingSearch: EmbeddingRepository,
-    private val recordingIdentity: RecordingIdentityRepository,
-    private val recordingLinks: RecordingLinkRepository,
+    private val duplicates: DuplicateLinker,
     private val decoder: PcmDecoder,
     private val playbackChain: PlaybackChainSource,
     private val progress: FingerprintProgress,
@@ -127,11 +125,7 @@ class FingerprintTrackProcessor @Inject constructor(
     private suspend fun embed(track: TrackEntity, samples: FloatArray): Boolean {
         val segments = embeddingSearch.index(track.id, samples)
         if (segments == 0) return false
-        // With neural embeddings now stored, find duplicates among other indexed tracks
-        // and record links in recording_links. Recorded even when there are none: a
-        // re-index is a correction, and a link the fresh fingerprint no longer supports
-        // has to be able to go away.
-        recordingLinks.record(track.id, recordingIdentity.matchesFor(track.id))
+        duplicates.link(track.id)
         return EmbeddingRepository.coversTrack(track.durationMs, segments)
     }
 

@@ -26,17 +26,16 @@ interface TrackEmbeddingDao {
     suspend fun centroids(model: String, version: Int): List<Centroid>
 
     /**
-     * Embedded track ids after [after], in id order — the duplicate scan's cursor.
+     * Fingerprinted tracks whose centroid is still to be computed, at most [limit].
      *
-     * Ordered and resumable because the scan is a sweep of the whole library and a run is bounded:
-     * "which tracks have I examined for duplicates" is not answerable from `recording_links`,
-     * where a track with no duplicate and a track never looked at are the same absence.
+     * Asked at the start of every analysis run, and nearly always answered with nothing, so it
+     * reads no centroid to find out; asking [centroids] instead loaded megabytes per song played.
      */
     @Query(
-        "SELECT trackId FROM track_embeddings WHERE model = :model AND version = :version " +
-            "AND trackId > :after ORDER BY trackId LIMIT :limit"
+        "SELECT trackId FROM track_embeddings WHERE centroid IS NULL " +
+            "AND model = :model AND version = :version LIMIT :limit"
     )
-    suspend fun idsAfter(model: String, version: Int, after: String, limit: Int): List<String>
+    suspend fun idsWithoutCentroid(model: String, version: Int, limit: Int): List<String>
 
     /**
      * [centroids] for [trackIds] only: what the duplicate check reads before it opens any

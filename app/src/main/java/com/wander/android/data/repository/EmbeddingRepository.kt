@@ -70,15 +70,12 @@ class EmbeddingRepository @Inject constructor(
     }
 
     /**
-     * Gives centroids to rows written before the column existed, oldest shape first.
+     * Gives centroids to rows written before the column existed.
      */
     suspend fun backfillCentroids(limit: Int = EmbeddingScorer.CENTROID_BACKFILL_LIMIT): Int =
         withContext(Dispatchers.Default) {
             val missing = withContext(Dispatchers.IO) {
-                embeddingDao.centroids(AudioEmbedder.MODEL_NAME, AudioEmbedder.EMBEDDER_VERSION)
-                    .filter { it.centroid == null }
-                    .take(limit)
-                    .map { it.trackId }
+                embeddingDao.idsWithoutCentroid(AudioEmbedder.MODEL_NAME, AudioEmbedder.EMBEDDER_VERSION, limit)
             }
             if (missing.isEmpty()) return@withContext 0
 

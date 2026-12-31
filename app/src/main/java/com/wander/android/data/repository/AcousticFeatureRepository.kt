@@ -30,9 +30,8 @@ class AcousticFeatureRepository @Inject constructor(
      * rather than decode it again on every run.
      */
     suspend fun measure(trackId: String, samples: FloatArray): Boolean {
-        // The spectrogram is CPU work and belongs on Default; only the write is I/O.
-        val features = withContext(Dispatchers.Default) { extractor.extract(samples) }
-            ?: return false
+        // On the caller's thread, which is one of the analysis's own, in the background.
+        val features = extractor.extract(samples) ?: return false
         withContext(Dispatchers.IO) {
             featureDao.upsert(
                 TrackFeatureEntity(

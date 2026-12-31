@@ -52,8 +52,6 @@ internal val DEVICE_LOCAL_KEYS: Set<String> = setOf(
     KEY_LOCAL_WATERMARK,
     // Local track removals not yet reported to the server — an outbox for this library only.
     KEY_PENDING_FORGET,
-    // A position in this device's own track table for the duplicate-linking pass.
-    KEY_DUPLICATE_SCAN_CURSOR,
     // Catalogue read and publish positions on the paired server, and the marker saying which way
     // this device's copy was read. Unpairing drops them for the same reason.
     KEY_CATALOG_CURSOR,
