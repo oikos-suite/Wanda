@@ -1755,7 +1755,6 @@
     <ID>ReturnCount:SourceScrobbleOutbox.kt:SourceScrobbleOutbox$private suspend fun drain: Boolean</ID>
     <ID>ReturnCount:TrackActionsSheet.kt:@Composable fun TrackActionsSheet</ID>
     <ID>ReturnCount:TrackDeduplicator.kt:TrackDeduplicator$fun deduplicate: List&lt;UnifiedTrack&gt;</ID>
-    <ID>ReturnCount:TrackDeduplicator.kt:TrackDeduplicator$fun isSameRecording: Boolean</ID>
     <ID>ReturnCount:TrackErrorRecovery.kt:TrackErrorRecovery$fun refreshExpiredStream: Boolean</ID>
     <ID>ReturnCount:TrackErrorRecovery.kt:TrackErrorRecovery$fun skipPastFailedItem: Boolean</ID>
     <ID>ReturnCount:TrackMatcher.kt:TrackMatcher$suspend fun match: UnifiedTrack?</ID>
