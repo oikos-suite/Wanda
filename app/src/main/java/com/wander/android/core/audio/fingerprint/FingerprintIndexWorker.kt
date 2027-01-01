@@ -10,9 +10,8 @@ import com.wander.android.core.work.WorkControls
 import com.wander.android.data.repository.AcousticFeatureRepository
 import com.wander.android.core.notification.WorkProgressNotification
 import com.wander.android.data.repository.MusicRepository
+import com.wander.android.data.repository.DuplicateLinker
 import com.wander.android.data.repository.EmbeddingRepository
-import com.wander.android.data.repository.RecordingIdentityRepository
-import com.wander.android.data.repository.RecordingLinkRepository
 import com.wander.android.data.repository.TrackReliefRepository
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
@@ -42,8 +41,7 @@ import kotlinx.coroutines.withContext
 class FingerprintIndexWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted params: WorkerParameters,
-    private val recordingIdentity: RecordingIdentityRepository,
-    private val recordingLinks: RecordingLinkRepository,
+    private val duplicates: DuplicateLinker,
     private val secureStorage: com.wander.android.core.security.SecureStorage,
     private val acousticFeatures: AcousticFeatureRepository,
     private val embeddingSearch: EmbeddingRepository,
@@ -63,8 +61,7 @@ class FingerprintIndexWorker @AssistedInject constructor(
     private val trackProcessor = FingerprintTrackProcessor(
         acousticFeatures = acousticFeatures,
         embeddingSearch = embeddingSearch,
-        recordingIdentity = recordingIdentity,
-        recordingLinks = recordingLinks,
+        duplicates = duplicates,
         decoder = decoder,
         playbackChain = playbackChain,
         progress = progress,
@@ -93,8 +90,11 @@ class FingerprintIndexWorker @AssistedInject constructor(
         // Every pending id, not a page of them: see [FingerprintBatchPlanner] for what a `LIMIT`
         // taken before the backoff filter did to a library with a few hundred failing tracks.
         val needsFeatures = acousticFeatures.needingMeasurement(NO_LIMIT)
-        embeddingSearch.backfillCentroids()
-        recordingIdentity.linkDuplicates(recordingLinks, secureStorage)
+        // The sweep's to do: a run for one track may be going at the same time, over the same rows.
+        if (requestedId == null) {
+            embeddingSearch.backfillCentroids()
+            duplicates.linkUnchecked()
+        }
         val needsEmbedding = embeddingSearch.needingIndex(NO_LIMIT)
         // A shape is kept from any whole-track decode, but a track is decoded for its shape alone
         // only while the player's relief is on: nobody else pays for a second pass over a library.

@@ -127,4 +127,7 @@ object AppModule {
 
     @Provides fun provideLibrarySizeDao(db: WanderDatabase): com.wander.android.core.database.dao.LibrarySizeDao =
         db.librarySizeDao()
+
+    @Provides fun provideDuplicateCheckDao(db: WanderDatabase): com.wander.android.core.database.dao.DuplicateCheckDao =
+        db.duplicateCheckDao()
 }

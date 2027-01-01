@@ -13,7 +13,6 @@ class SecureStorageBackupTest {
         KEY_AGRO_DEVICE_ID to "this-phone",
         KEY_LOCAL_WATERMARK to 1_700_000_000L,
         KEY_PENDING_FORGET to setOf("track-1"),
-        KEY_DUPLICATE_SCAN_CURSOR to "track-42",
         KEY_CATALOG_CURSOR to 900L,
         KEY_CATALOG_INDEX_VERSION to 3,
         KEY_CATALOG_PUBLISHED_AT to 1_600L,

@@ -7,10 +7,8 @@ import com.wander.android.core.database.entity.TrackReliefEntity
 import com.wander.android.data.model.TrackRelief
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.withContext
 
 /** Measures and reads the tracks' shapes, for the player's relief. */
 @Singleton
@@ -18,10 +16,11 @@ class TrackReliefRepository @Inject constructor(private val dao: TrackReliefDao)
 
     /**
      * Measures and keeps the shape of [samples], a whole-track decode at [AudioFormat.SAMPLE_RATE];
-     * false when there is nothing to measure (too short, or silent).
+     * false when there is nothing to measure (too short, or silent). On the caller's thread, which
+     * is one of the analysis's own, in the background.
      */
     suspend fun measure(trackId: String, samples: FloatArray): Boolean {
-        val levels = withContext(Dispatchers.Default) { ReliefMeter.levels(samples) } ?: return false
+        val levels = ReliefMeter.levels(samples) ?: return false
         val coveredMs = samples.size * MS_PER_SECOND / AudioFormat.SAMPLE_RATE
         dao.put(TrackReliefEntity(trackId, levels, coveredMs, ReliefMeter.VERSION))
         return true

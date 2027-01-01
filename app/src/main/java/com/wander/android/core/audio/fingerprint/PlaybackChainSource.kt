@@ -39,6 +39,6 @@ class PlaybackChainSource @Inject constructor(
             .setKey(streamCacheKey(trackId, stream.format, stream.bitRateKbps, stream.client))
             .setHttpRequestHeaders(stream.headers)
             .build()
-        return Media3MediaDataSource(cacheManager.getAnalysisDataSourceFactory().createDataSource(), spec)
+        return Media3MediaDataSource(cacheManager.getAnalysisDataSourceFactory(), spec)
     }
 }

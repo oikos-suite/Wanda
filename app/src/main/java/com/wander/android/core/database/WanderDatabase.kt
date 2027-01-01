@@ -68,9 +68,10 @@ import com.wander.android.core.database.entity.TrackFeatureEntity
         com.wander.android.core.database.entity.TrackSkipEntity::class,
         com.wander.android.core.database.entity.TrackReliefEntity::class,
         com.wander.android.core.database.entity.PendingPlaylistEditEntity::class,
-        com.wander.android.core.database.entity.TrackFoldEntity::class
+        com.wander.android.core.database.entity.TrackFoldEntity::class,
+        com.wander.android.core.database.entity.DuplicateCheckEntity::class
     ],
-    version = 57,
+    version = 58,
     exportSchema = true
 )
 @TypeConverters(SourceTypeConverter::class)
@@ -109,5 +110,6 @@ abstract class WanderDatabase : RoomDatabase() {
     abstract fun librarySearchDao(): com.wander.android.core.database.dao.LibrarySearchDao
     abstract fun playlistEditDao(): com.wander.android.core.database.dao.PlaylistEditDao
     abstract fun trackFoldDao(): com.wander.android.core.database.dao.TrackFoldDao
+    abstract fun duplicateCheckDao(): com.wander.android.core.database.dao.DuplicateCheckDao
     abstract fun librarySizeDao(): com.wander.android.core.database.dao.LibrarySizeDao
 }

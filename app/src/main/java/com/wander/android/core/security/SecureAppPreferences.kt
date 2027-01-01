@@ -11,10 +11,6 @@ import kotlinx.coroutines.flow.asStateFlow
  */
 internal class SecureAppPreferences(private val prefs: SharedPreferences) {
 
-    var duplicateScanCursor: String
-        get() = prefs.getString(KEY_DUPLICATE_SCAN_CURSOR, "").orEmpty()
-        set(value) = prefs.edit { putString(KEY_DUPLICATE_SCAN_CURSOR, value) }
-
     /** The blend invitations already shown or announced, so a restart does not make them news again. */
     var seenBlendInvites: Set<String>
         get() = prefs.getStringSet(KEY_BLEND_INVITES_SEEN, emptySet()).orEmpty()
