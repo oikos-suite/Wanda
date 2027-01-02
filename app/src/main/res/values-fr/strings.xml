@@ -684,6 +684,7 @@
     <string name="settings_use_default">Par défaut</string>
     <string name="settings_use_wallpaper_palette_android_12">Utiliser la palette du fond d’écran (Android 12+)</string>
     <string name="settings_username_appears_when_someone_searches">Votre nom d’utilisateur apparaît quand quelqu’un le recherche. Désactivé, seules les personnes déjà ajoutées peuvent vous voir.</string>
+    <!-- The foot of the settings: the app's name and its version. -->
     <string name="settings_app_version">Wanda %1$s</string>
     <string name="settings_version">Version</string>
     <string name="settings_update_tap_to_check">%1$s · Touchez pour chercher une mise à jour</string>
@@ -1428,6 +1429,7 @@
     <string name="handoff_unnamed_device">un autre appareil</string>
     <!-- Over the name of the album Home opens on: paused or closed, then playing. -->
     <string name="home_lead_resume">Reprenez où vous en étiez</string>
+    <!-- How much of a song is left, after its name: "Cherry Blossom, 2:06 left". -->
     <string name="home_lead_left">encore %1$s</string>
     <string name="home_lead_playing">En cours de lecture</string>
     <!-- Reads out the button that chooses a source and rearranges Home's shelves. -->

@@ -4,6 +4,7 @@
     <string name="home_address_title">Adresse à la maison</string>
     <!-- The same, as a field of the sign-in form that can be left empty -->
     <string name="home_address_optional">Adresse à la maison (facultatif)</string>
+    <!-- Example of an address on a home network, shown in the empty field -->
     <!-- In the dialog where the address is typed -->
     <string name="home_address_message">Chez vous, votre musique se passe d’Internet et continue si la connexion tombe. Enregistrez l’adresse quand vous y êtes : Wanda retient ce réseau et n’utilise l’adresse que là.</string>
     <!-- Under the setting’s name: none is set -->
